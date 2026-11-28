@@ -4,8 +4,10 @@
    Aucune dépendance. Un flux en panne garde ses titres de la veille ; le fichier n'est jamais vidé.
    node outils/actus.cjs            écrit portail/actus.json
    node outils/actus.cjs --essai <flux> [<flux>…]   essaie des flux avec le même lecteur, sans rien écrire
-     (à lancer depuis GitHub avant d'ajouter une source : Actions ▸ Actus du portail ▸ Run workflow ▸ champ « essai ») ;
-     sans adresse sur la ligne, les lit dans la variable FLUX, séparées par des espaces.
+     Sans adresse sur la ligne : celles de la variable FLUX (séparées par des espaces), sinon outils/flux-a-essayer.txt.
+     À faire depuis GitHub avant d'ajouter une source, un site pouvant refuser ses serveurs : une PR qui touche
+     outils/flux-a-essayer.txt lance l'essai (journal du passage « Actus du portail »), ou à la main :
+     Actions ▸ Actus du portail ▸ Run workflow ▸ champ « essai ».
    Ajouter une source = une ligne dans SOURCES (son flux RSS, et le domaine où ses liens ont le droit de mener) ;
    en retirer une retire aussi ses titres du fichier au passage suivant.
    1jour1actu a été retiré le 29/11/2026 (Vincent : « Garder Le JDE seul ») : son site répond 403 à tout lecteur de flux
@@ -79,10 +81,21 @@ async function principal() {
   fs.writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), actus }, null, 1) + '\n');
   console.log(actus.length + ' titres écrits.');
 }
-/** Ce qu'un flux donnerait s'il devenait une source : combien de titres le lecteur en garde, et les plus récents. */
+/** Ce qu'un flux donnerait s'il devenait une source : combien de titres le lecteur en garde, et les plus récents.
+    Le domaine est celui où mène le premier article (il peut différer de celui du flux, avec ou sans « www. ») :
+    c'est lui qu'il faudrait écrire dans SOURCES. */
 function apercu(xml, flux) {
-  const actus = parDate(lire(xml, { nom: 'Essai', domaine: new URL(flux).hostname }));
-  return { titres: actus.length, dernier: (actus[0] || {}).date || '', exemples: actus.slice(0, 3).map(a => (a.date || 'sans date') + ' · ' + a.titre) };
+  let domaine = new URL(flux).hostname;
+  const premier = (String(xml).match(/<item\b[\s\S]*?<link\b[^>]*>([\s\S]*?)<\/link>/i) || [])[1];
+  try { domaine = new URL(texte(premier)).hostname; } catch (e) {}
+  const actus = parDate(lire(xml, { nom: 'Essai', domaine }));
+  return { titres: actus.length, domaine, dernier: (actus[0] || {}).date || '', exemples: actus.slice(0, 3).map(a => (a.date || 'sans date') + ' · ' + a.titre) };
+}
+/** Les adresses à essayer : celles de la ligne de commande, sinon celles de FLUX, sinon la liste du dépôt (une par ligne, # = remarque). */
+function aEssayer(ligne, variable, liste) {
+  if (ligne.length) return ligne;
+  const dites = String(variable || '').split(/\s+/).filter(Boolean);
+  return dites.length ? dites : String(liste()).split('\n').map(l => l.replace(/#.*/, '').trim()).filter(Boolean);
 }
 /** Essaie des flux avec le lecteur déclaré, sans rien écrire : la réponse du site, puis ce que le lecteur en tirerait. */
 async function essai(adresses) {
@@ -92,14 +105,14 @@ async function essai(adresses) {
       const r = await fetch(flux, { headers: EN_TETES, signal: AbortSignal.timeout(20000) });
       if (!r.ok) { console.log('REFUSÉ   ' + flux + ' : HTTP ' + r.status); continue; }
       const a = apercu(await r.text(), flux);
-      console.log((a.titres ? 'LISIBLE  ' : 'VIDE     ') + flux + ' : ' + a.titres + ' titres' + (a.dernier ? ', le plus récent du ' + a.dernier : ''));
+      console.log((a.titres ? 'LISIBLE  ' : 'VIDE     ') + flux + ' : ' + a.titres + ' titres' + (a.dernier ? ', le plus récent du ' + a.dernier : '') + ', liens vers ' + a.domaine);
       for (const e of a.exemples) console.log('           ' + e);
     } catch (e) { console.log('ILLISIBLE ' + flux + ' : ' + e.message); }
   }
 }
-module.exports = { lire, assemble, parDate, texte, apercu, SOURCES };
+module.exports = { lire, assemble, parDate, texte, apercu, aEssayer, SOURCES };
 if (require.main === module) {
   const i = process.argv.indexOf('--essai');
   if (i < 0) principal();
-  else essai(process.argv.length > i + 1 ? process.argv.slice(i + 1) : String(process.env.FLUX || '').split(/\s+/).filter(Boolean));
+  else essai(aEssayer(process.argv.slice(i + 1), process.env.FLUX, () => fs.readFileSync(path.join(__dirname, 'flux-a-essayer.txt'), 'utf8')));
 }
