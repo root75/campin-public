@@ -36,5 +36,8 @@ for (const b of donnees.blocs) {
 // Les trois portes de l'ancien « Coin des enseignants » du site de l'école y sont, pour qu'il puisse être retiré.
 for (const a of ['https://arcampin.be/secondaire/wp-admin/', 'https://v4.duplidoc.be/login', 'https://www.office.com/login?es=Click&ru=%2F'])
   assert.ok(vus.has(a), `${a} est repris`);
+// Les enseignants rangent leurs fichiers dans OneDrive, pas dans Google Drive (Vincent, 28/11/2026).
+assert.ok(vus.has('https://arcampinbe-my.sharepoint.com/'), 'OneDrive de l\'école');
+assert.ok(![...vus].some(a => /drive\.google\.com/.test(a)), 'pas de Google Drive');
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'logo-campin.png')));
 console.log(`Le coin des enseignants : ${donnees.blocs.length} blocs, ${total} liens, aucun serveur, aucune adresse de personne.`);
