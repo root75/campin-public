@@ -15,7 +15,14 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/actus.yml', 'outils/actus.cjs']
+  # Lancé à la main, sans rien dans « essai » : une lecture ordinaire. Avec des adresses de flux dans « essai » :
+  # on regarde seulement si GitHub arrive à les lire avec notre lecteur déclaré, rien n'est écrit ni publié.
   workflow_dispatch:
+    inputs:
+      essai:
+        description: "Flux à essayer, séparés par des espaces (rien n'est publié)"
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -33,10 +40,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Essayer des flux, sans rien publier
+        if: ${{ inputs.essai != '' }}
+        env:
+          FLUX: ${{ inputs.essai }}
+        run: node outils/actus.cjs --essai
       - run: node outils/actus.cjs
+        if: ${{ inputs.essai == '' }}
       - name: Vérifier avant de publier
+        if: ${{ inputs.essai == '' }}
         run: node tests/portail.cjs && node tests/actus.cjs
       - name: Publier s'il y a du neuf
+        if: ${{ inputs.essai == '' }}
         run: |
           if git diff --quiet -- portail/actus.json; then echo "Rien de neuf."; exit 0; fi
           git config user.name "github-actions[bot]"

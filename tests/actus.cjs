@@ -1,6 +1,6 @@
 /* Le lecteur de flux de « Quelques nouvelles » (outils/actus.cjs), sur un flux RSS imité. */
 const assert = require('node:assert/strict');
-const { lire, assemble, parDate, texte, SOURCES } = require('../outils/actus.cjs');
+const { lire, assemble, parDate, texte, apercu, SOURCES } = require('../outils/actus.cjs');
 const S = { nom:'Essai', domaine:'www.essai.test', sauf:/\/jeux\// };
 const item = (t, l) => '<item><title>' + t + '</title><link>' + l + '</link><description><![CDATA[<p>Texte https://ailleurs.test/x</p>]]></description></item>';
 const xml = '<?xml version="1.0"?><rss><channel><title>Le journal</title><link>https://www.essai.test/</link>'
@@ -43,4 +43,12 @@ assert.deepEqual(melange.map(n => n.titre), ['B mardi', 'A lundi'], 'les deux jo
 const flux = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '.github/workflows/actus.yml'), 'utf8');
 const crons = [...flux.matchAll(/- cron: '(\d+) (\d+) \* \* ([\d-]+)'/g)].map(m => m.slice(1));
 assert.ok(crons.length >= 2); for (const [, h, j] of crons) { assert.ok(Number(h) >= 16 && Number(h) <= 20, 'le soir (UTC)'); assert.equal(j, '0-4'); }
-console.log('actus : lecture du flux, dates, filtres, panne et horaire vérifiés.');
+// L'essai d'un flux avant de l'ajouter : ce que le lecteur en garderait, le plus récent d'abord ; et il ne publie jamais.
+{ const a = apercu(date('Un article de lundi', 'https://www.essai.test/l', 'Mon, 23 Nov 2026 07:30:00 +0000') + date('Un article de vendredi', 'https://www.essai.test/v', 'Fri, 27 Nov 2026 07:30:00 +0000')
+    + date('Un article venu d\'ailleurs', 'https://pirate.test/x', 'Sat, 28 Nov 2026 07:30:00 +0000'), 'https://www.essai.test/feed');
+  assert.equal(a.titres, 2); assert.equal(a.dernier, '2026-11-27'); assert.match(a.exemples[0], /^2026-11-27 · Un article de vendredi$/);
+  assert.equal(apercu('<html>page d erreur</html>', 'https://www.essai.test/feed').titres, 0);
+  const pas = flux.split(/\n      - /).slice(1).filter(p => /actus\.cjs|tests\/|git push/.test(p));
+  assert.equal(pas.length, 4); for (const p of pas) assert.match(p, /if: \$\{\{ inputs\.essai [!=]= '' \}\}/, 'chaque pas dit s\'il vaut pour un essai ou pour une lecture');
+  assert.match(pas.find(p => /git push/.test(p)), /inputs\.essai == ''/, 'un essai ne publie rien'); }
+console.log('actus : lecture du flux, dates, filtres, panne, horaire et essai d\'un flux vérifiés.');
