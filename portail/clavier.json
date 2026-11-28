@@ -1,0 +1,60 @@
+{
+ "note": "Les phrases de « Deux minutes de clavier » (portail/activite.js), par année. Elles reprennent ce que le cours fait retenir (les mots des pages « je révise »), et en 3e de vraies lignes de Python. Ajouter une phrase = une ligne. Règles d'écriture : apostrophe droite ('), guillemets droits (\") seulement dans le code, pas de « », pas de majuscule accentuée (À, É), pas de tiret long ni de symbole absent du clavier. « conseils » : un conseil par jour, à tour de rôle ; les touches portent leur nom anglais, comme sur le clavier.",
+ "duree": 120,
+ "conseils": [
+  "Pose tes index sur F et J : ces deux touches ont un petit relief.",
+  "Regarde l'écran, pas tes doigts.",
+  "Va lentement et sans faute : la vitesse vient toute seule.",
+  "La barre d'espace se frappe avec le pouce.",
+  "Une majuscule : Shift + la lettre.",
+  "Une faute ? Efface-la avec la touche Backspace (la flèche au-dessus de Enter), puis retape."
+ ],
+ "phrases": {
+  "1": [
+   "Je sélectionne le texte avant de cliquer sur un bouton.",
+   "Le bouton B met le texte en gras.",
+   "Le bouton I met le texte en italique.",
+   "Le bouton U souligne le texte.",
+   "Une liste à puces sert quand l'ordre ne compte pas.",
+   "Une liste à numéros sert quand l'ordre compte.",
+   "Pour aligner un texte, je clique sur un bouton d'alignement.",
+   "Je ne tape jamais des espaces pour déplacer un texte.",
+   "Une vraie liste se fait avec le bouton, pas à la main.",
+   "Le nom de mon document finit par mon prénom et mon nom.",
+   "Ctrl + Z annule ma dernière action.",
+   "Ctrl + C copie, Ctrl + V colle."
+  ],
+  "2": [
+   "L'objet dit de quoi parle le message.",
+   "Un message bien écrit commence par Bonjour.",
+   "Je relis mon message avant de cliquer sur Envoyer.",
+   "Je signe mon message : prénom, nom, classe.",
+   "Un message commencé mais pas parti reste dans Brouillons.",
+   "Le trombone sert à joindre un fichier au message.",
+   "Transférer fait suivre un message avec sa pièce jointe.",
+   "Avant d'ouvrir une pièce jointe, je regarde qui l'envoie.",
+   "Un message qui demande mon mot de passe est un hameçonnage.",
+   "Un message écrit tout en majuscules, c'est un cri.",
+   "Je garde les émoticônes pour mes amis.",
+   "Outlook est la messagerie de l'école.",
+   "Un spam va dans le dossier Courrier indésirable.",
+   "La nétiquette, ce sont les règles de politesse en ligne."
+  ],
+  "3": [
+   "print(\"Bonjour\")",
+   "vies = vies - 1",
+   "score = score + 10",
+   "print(\"Vies :\", vies)",
+   "nombre = int(input(\"Un nombre : \"))",
+   "if score >= 100:",
+   "Une variable est une boîte qui porte un nom.",
+   "Les guillemets entourent un texte.",
+   "Je lis le message d'erreur avant de corriger.",
+   "Je change une seule chose à la fois.",
+   "Un nombre à virgule s'écrit avec un point : 3.5",
+   "Le clavier est une entrée, l'écran est une sortie.",
+   "Windows est le système d'exploitation de notre PC.",
+   "Un commentaire commence par # et Python l'ignore."
+  ]
+ }
+}
