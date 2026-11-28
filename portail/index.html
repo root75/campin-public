@@ -253,10 +253,10 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     </div>
     <div class="panneau">
       <h2>Quelques nouvelles</h2>
-      <!-- Un titre tiré au hasard à chaque visite dans portail/actus.json (rempli chaque matin par outils/actus.cjs). -->
+      <!-- Le titre le plus récent de portail/actus.json (rempli la veille au soir par outils/actus.cjs) ; « Une autre » remonte le temps. -->
       <div id="nouvelle" hidden>
         <p class="nouvelle-titre"><a id="nouvelle-lien" target="_top" href="#"></a></p>
-        <p>Lu dans <b id="nouvelle-source"></b> · <button class="lien" id="nouvelle-autre" type="button">Une autre ▸</button></p>
+        <p>Lu dans <b id="nouvelle-source"></b><span id="nouvelle-quand"></span> · <button class="lien" id="nouvelle-autre" type="button">Une autre ▸</button></p>
       </div>
       <!-- Sans le fichier des titres, les deux journaux restent à un clic. -->
       <p id="nouvelle-repli">Deux journaux écrits pour les jeunes : <a target="_top" href="https://www.1jour1actu.com/"><b>1jour1actu</b></a> et <a target="_top" href="https://www.lejde.be/"><b>Le JDE</b></a>.</p>

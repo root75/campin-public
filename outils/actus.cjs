@@ -1,5 +1,6 @@
 /* Quelques nouvelles pour « Mon portail » : lit les flux RSS de journaux pour les jeunes et écrit portail/actus.json.
-   Lancé chaque matin d'école par .github/workflows/actus.yml ; la page tire ensuite un titre au hasard à chaque visite.
+   Lancé la veille au soir de chaque jour d'école par .github/workflows/actus.yml ; chaque titre porte sa date de parution,
+   le fichier va du plus récent au plus ancien, et la page montre le plus récent d'abord (« Une autre » remonte le temps).
    Aucune dépendance. Un flux en panne garde ses titres de la veille ; le fichier n'est jamais vidé.
    node outils/actus.cjs            écrit portail/actus.json
    Ajouter une source = une ligne dans SOURCES (son flux RSS, et le domaine où ses liens ont le droit de mener). */
@@ -31,7 +32,11 @@ function lire(xml, source) {
     if (source.sauf && source.sauf.test(adresse.pathname)) continue;
     if (titre.length < 8 || titre.length > 160 || vus.has(adresse.href)) continue;
     vus.add(adresse.href);
-    sortie.push({ titre, lien: adresse.href, source: source.nom });
+    // La date de parution (pubDate), au jour près : la page montre d'abord le titre le plus récent.
+    const paru = new Date(texte((item.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1]));
+    const actu = { titre, lien: adresse.href, source: source.nom };
+    if (!Number.isNaN(paru.getTime())) actu.date = paru.toISOString().slice(0, 10);
+    sortie.push(actu);
     if (sortie.length >= PAR_SOURCE) break;
   }
   return sortie;
@@ -43,7 +48,11 @@ function assemble(parSource, ancien) {
     const neuf = parSource[s.nom] || [];
     actus.push(...(neuf.length ? neuf : (ancien.actus || []).filter(a => a.source === s.nom)));
   }
-  return actus;
+  return parDate(actus);
+}
+/** Du plus récent au plus ancien ; à date égale (ou sans date), l'ordre des flux est gardé. Un titre sans date va à la fin. */
+function parDate(actus) {
+  return actus.map((a, i) => [a, i]).sort((x, y) => String(y[0].date || '').localeCompare(String(x[0].date || '')) || x[1] - y[1]).map(x => x[0]);
 }
 async function principal() {
   let ancien = {}; try { ancien = JSON.parse(fs.readFileSync(SORTIE, 'utf8')); } catch (e) {}
@@ -62,5 +71,5 @@ async function principal() {
   fs.writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), actus }, null, 1) + '\n');
   console.log(actus.length + ' titres écrits.');
 }
-module.exports = { lire, assemble, texte, SOURCES };
+module.exports = { lire, assemble, parDate, texte, SOURCES };
 if (require.main === module) principal();

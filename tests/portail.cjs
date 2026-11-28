@@ -69,13 +69,17 @@ assert.equal(p.$('date').hidden, false); assert.match(p.$('date-nom').textConten
 // Peu de distractions : pas de Canva ni de messagerie instantanée sur la page d'accueil.
 assert.doesNotMatch(html, /canva|chat\.google/i);
 assert.match(html, /href="https:\/\/www\.1jour1actu\.com\/"/);
-// Quelques nouvelles : jamais deux fois de suite le même titre, et rien d'autre qu'un lien https.
-const { tire } = p.ctx.PortailEssai;
-const A = [{ titre:'Un', lien:'https://a.test/1', source:'A' }, { titre:'Deux', lien:'https://a.test/2', source:'A' }];
-for (let i = 0; i < 20; i++) assert.equal(tire(A, 'https://a.test/1').titre, 'Deux');
-assert.equal(tire([A[0]], 'https://a.test/1').titre, 'Un', 'Un seul titre : on le garde');
-assert.equal(tire([{ titre:'Piège', lien:'javascript:alert(1)' }, { titre:'', lien:'https://a.test/3' }], ''), null);
-assert.equal(tire(null, ''), null);
+// Quelques nouvelles : le plus récent d'abord, les titres sans date à la fin, rien d'autre qu'un lien https, pas de doublon.
+const { nouvelles, quandNouvelle } = p.ctx.PortailEssai;
+const A = [{ titre:'Vieux', lien:'https://a.test/1', source:'A', date:'2026-11-20' }, { titre:'Sans date', lien:'https://a.test/2', source:'A' },
+  { titre:'Neuf', lien:'https://b.test/3', source:'B', date:'2026-11-27' }, { titre:'Neuf aussi', lien:'https://a.test/4', source:'A', date:'2026-11-27' },
+  { titre:'Piège', lien:'javascript:alert(1)', date:'2026-11-28' }, { titre:'', lien:'https://a.test/5', date:'2026-11-28' },
+  { titre:'Vieux, en double', lien:'https://a.test/1', date:'2026-11-28' }, { titre:'Date illisible', lien:'https://a.test/6', date:'hier' }];
+assert.deepEqual(Array.from(nouvelles(A), a => a.titre), ['Neuf', 'Neuf aussi', 'Vieux', 'Sans date', 'Date illisible']);
+assert.equal(nouvelles(null).length, 0);
+{ const midi = Date.UTC(2026, 10, 28, 11);   // samedi 28 novembre 2026, midi à Bruxelles
+  assert.equal(quandNouvelle('2026-11-28', midi), "aujourd'hui"); assert.equal(quandNouvelle('2026-11-27', midi), 'hier');
+  assert.equal(quandNouvelle('2026-11-25', midi), 'mercredi 25 novembre'); assert.equal(quandNouvelle('', midi), ''); assert.equal(quandNouvelle('27/11', midi), ''); }
 // Le fichier publié : des titres, de plus d'une source, tous en https.
 const actus = JSON.parse(fs.readFileSync(require.resolve('../portail/actus.json'), 'utf8')).actus;
 assert.ok(actus.length >= 4); assert.ok(new Set(actus.map(a => a.source)).size >= 2, 'Sources variées');

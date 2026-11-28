@@ -1,6 +1,6 @@
 /* Le lecteur de flux de « Quelques nouvelles » (outils/actus.cjs), sur un flux RSS imité. */
 const assert = require('node:assert/strict');
-const { lire, assemble, texte, SOURCES } = require('../outils/actus.cjs');
+const { lire, assemble, parDate, texte, SOURCES } = require('../outils/actus.cjs');
 const S = { nom:'Essai', domaine:'www.essai.test', sauf:/\/jeux\// };
 const item = (t, l) => '<item><title>' + t + '</title><link>' + l + '</link><description><![CDATA[<p>Texte https://ailleurs.test/x</p>]]></description></item>';
 const xml = '<?xml version="1.0"?><rss><channel><title>Le journal</title><link>https://www.essai.test/</link>'
@@ -25,4 +25,16 @@ const ancien = { actus: [{ titre:'Hier A', lien:'https://x/1', source:a }, { tit
 const neuf = assemble({ [a]: [{ titre:'Ce matin A', lien:'https://x/3', source:a }] }, ancien);
 assert.deepEqual(neuf.map(n => n.titre), ['Ce matin A', 'Hier B']);
 assert.deepEqual(assemble({}, {}), []);
-console.log('actus : lecture du flux, filtres et panne vérifiés.');
+// La date de parution est gardée au jour près ; le fichier va du plus récent au plus ancien, les titres sans date à la fin.
+const date = (t, l, d) => '<item><title>' + t + '</title><link>' + l + '</link>' + (d ? '<pubDate>' + d + '</pubDate>' : '') + '</item>';
+const dates = lire(date('Un article de vendredi', 'https://www.essai.test/v', 'Fri, 27 Nov 2026 07:30:00 +0000')
+  + date('Un article sans date', 'https://www.essai.test/s') + date('Un article à la date abîmée', 'https://www.essai.test/x', 'bientôt'), S);
+assert.deepEqual(dates.map(a => a.date), ['2026-11-27', undefined, undefined]);
+assert.deepEqual(parDate([{ lien:'1', date:'2026-11-20' }, { lien:'2' }, { lien:'3', date:'2026-11-27' }, { lien:'4', date:'2026-11-27' }]).map(a => a.lien), ['3', '4', '1', '2']);
+const melange = assemble({ [a]: [{ titre:'A lundi', lien:'https://x/4', source:a, date:'2026-11-23' }], [b]: [{ titre:'B mardi', lien:'https://x/5', source:b, date:'2026-11-24' }] }, {});
+assert.deepEqual(melange.map(n => n.titre), ['B mardi', 'A lundi'], 'les deux journaux se mêlent, le plus récent en tête');
+// La lecture programmée part la veille au soir (du dimanche au jeudi) : dix heures de retard chez GitHub laissent encore de la marge.
+const flux = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '.github/workflows/actus.yml'), 'utf8');
+const crons = [...flux.matchAll(/- cron: '(\d+) (\d+) \* \* ([\d-]+)'/g)].map(m => m.slice(1));
+assert.ok(crons.length >= 2); for (const [, h, j] of crons) { assert.ok(Number(h) >= 16 && Number(h) <= 20, 'le soir (UTC)'); assert.equal(j, '0-4'); }
+console.log('actus : lecture du flux, dates, filtres, panne et horaire vérifiés.');
