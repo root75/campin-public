@@ -59,7 +59,10 @@ async function principal() {
   const parSource = {};
   for (const s of SOURCES) {
     try {
-      const r = await fetch(s.flux, { headers: { 'user-agent': 'portail-scolaire (lecture du flux RSS, une fois par jour)' }, signal: AbortSignal.timeout(20000) });
+      // Le lecteur dit qui il est et d'où il vient, comme un lecteur de flux : jamais déguisé en navigateur.
+      // Mesuré le 28/11/2026 : 1jour1actu répondait 403 aux serveurs de GitHub depuis le 22/11 (ses titres n'avaient jamais changé).
+      const r = await fetch(s.flux, { headers: { 'user-agent': 'CampinPortail/1.0 (+https://root75.github.io/campin-public/portail/ ; lecteur de flux RSS, une lecture par jour)',
+        accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw Error('HTTP ' + r.status);
       parSource[s.nom] = lire(await r.text(), s);
       console.log(s.nom + ' : ' + parSource[s.nom].length + ' titres');

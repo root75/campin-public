@@ -245,6 +245,13 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div id="jeu-zone"></div>
   </section>
 
+  <!-- L'activité du jour (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Le mot du jour »
+       (portail/activite.js, qui apporte aussi sa mise en forme). Rien n'est coté ni envoyé. -->
+  <section class="panneau du-jour" id="du-jour" hidden aria-labelledby="du-jour-h">
+    <h2 id="du-jour-h"></h2>
+    <div id="du-jour-zone"></div>
+  </section>
+
   <section class="bas">
     <div class="panneau" id="meteo" hidden>
       <h2>Météo à Tournai</h2>
@@ -284,6 +291,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 </div>
 <!-- Adresse absolue : Apps Script abîme un script écrit dans la page (outils/pas-a-pas/LISEZMOI.md). -->
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
+<script src="https://root75.github.io/campin-public/portail/activite.js"></script>
 <script src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
 </body>
 </html>

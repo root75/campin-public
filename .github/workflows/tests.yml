@@ -51,6 +51,8 @@ jobs:
         run: node outils/verifier-cours.cjs --reseau
       - name: La tuile « maths » du portail, jouée dans Chromium
         run: node outils/essai-portail-maths.cjs
+      - name: L'activité du jour du portail (clavier, mot du jour), jouée dans Chromium
+        run: node outils/essai-activite.cjs
       - name: Le cours modèle, généré depuis sa fiche puis ouvert étape par étape
         run: |
           cp -r . "$RUNNER_TEMP/essai"

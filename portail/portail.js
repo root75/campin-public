@@ -49,6 +49,9 @@ function affiche(d){
   const annee = /^[123]/.test(d.classe || "") ? d.classe[0] : "";
   if(annee) $("porte-revise").href = SITE + "revisions/?niveau=" + annee;
   mathsAnnee(annee);
+  // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
+  globalThis.PortailClasse = { annee, cours: Array.isArray(d.cours) ? d.cours : [], prof: !!d.prof };
+  try { document.dispatchEvent(new CustomEvent("portail-classe")); } catch(e) {}
   mesRevisions(d.cours);
   // La date sous la forme AAAAMMJJ : seulement pour une classe qui suit un cours où l'on crée et nomme un document.
   if(Array.isArray(d.cours) && d.cours.some(c => NOMMER.includes(c))) $("date-nommer").hidden = false;
