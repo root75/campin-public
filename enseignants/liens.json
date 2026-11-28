@@ -6,9 +6,9 @@
       "liens": [
         { "nom": "École en ligne", "adresse": "http://arcampin.ecoleenligne.be/", "quoi": "Présences, journal de classe · autre identifiant", "ico": "ecole-en-ligne.svg" },
         { "nom": "Outlook", "adresse": "https://outlook.cloud.microsoft/mail/", "quoi": "Le courrier de l'école", "ico": "outlook.svg" },
-        { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, OneDrive, Teams", "ico": "word.svg" },
+        { "nom": "OneDrive", "adresse": "https://arcampinbe-my.sharepoint.com/", "quoi": "Les fichiers du compte de l'école", "ico": "onedrive.svg" },
+        { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, Teams", "ico": "word.svg" },
         { "nom": "Classroom", "adresse": "https://classroom.google.com/", "quoi": "Les cours et les devoirs en ligne", "ico": "classroom.png" },
-        { "nom": "Drive", "adresse": "https://drive.google.com/", "quoi": "Les fichiers du compte Google de l'école", "ico": "drive.png" },
         { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" },
         { "nom": "Site de l'école", "adresse": "https://arcampin.be/secondaire/wp-admin/", "quoi": "Publier une actualité · pour ceux qui ont un accès", "signe": "✏️" }
       ]
