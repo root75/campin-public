@@ -20,18 +20,24 @@ assert.equal(texte('<b>Gras</b>  et\n&lt;balise&gt;'), 'Gras et <balise>');
 assert.equal(lire('<html>page d erreur</html>', S).length, 0);
 assert.ok(lire(Array.from({ length: 30 }, (x, i) => item('Un titre assez long ' + i, 'https://www.essai.test/n' + i)).join(''), S).length <= 8);
 // Un flux en panne garde ses titres de la veille ; un flux qui répond les remplace.
-const [a, b] = SOURCES.map(s => s.nom);
+const a = 'Journal A', b = 'Journal B', DEUX = [{ nom:a }, { nom:b }];
 const ancien = { actus: [{ titre:'Hier A', lien:'https://x/1', source:a }, { titre:'Hier B', lien:'https://x/2', source:b }] };
-const neuf = assemble({ [a]: [{ titre:'Ce matin A', lien:'https://x/3', source:a }] }, ancien);
+const neuf = assemble({ [a]: [{ titre:'Ce matin A', lien:'https://x/3', source:a }] }, ancien, DEUX);
 assert.deepEqual(neuf.map(n => n.titre), ['Ce matin A', 'Hier B']);
 assert.deepEqual(assemble({}, {}), []);
+// Un journal retiré de la liste emporte ses vieux titres : ils ne restent pas dans le fichier.
+assert.deepEqual(assemble({}, ancien, [{ nom:b }]).map(n => n.titre), ['Hier B']);
+// Les journaux lus : un flux https par source, chacun sur son propre domaine. 1jour1actu n'en est plus (il refuse les lecteurs de flux).
+assert.ok(SOURCES.length >= 1);
+for (const s of SOURCES) { assert.equal(new URL(s.flux).protocol, 'https:'); assert.equal(new URL(s.flux).hostname, s.domaine); }
+assert.ok(!SOURCES.some(s => /1jour1actu/i.test(s.nom + s.flux)));
 // La date de parution est gardée au jour près ; le fichier va du plus récent au plus ancien, les titres sans date à la fin.
 const date = (t, l, d) => '<item><title>' + t + '</title><link>' + l + '</link>' + (d ? '<pubDate>' + d + '</pubDate>' : '') + '</item>';
 const dates = lire(date('Un article de vendredi', 'https://www.essai.test/v', 'Fri, 27 Nov 2026 07:30:00 +0000')
   + date('Un article sans date', 'https://www.essai.test/s') + date('Un article à la date abîmée', 'https://www.essai.test/x', 'bientôt'), S);
 assert.deepEqual(dates.map(a => a.date), ['2026-11-27', undefined, undefined]);
 assert.deepEqual(parDate([{ lien:'1', date:'2026-11-20' }, { lien:'2' }, { lien:'3', date:'2026-11-27' }, { lien:'4', date:'2026-11-27' }]).map(a => a.lien), ['3', '4', '1', '2']);
-const melange = assemble({ [a]: [{ titre:'A lundi', lien:'https://x/4', source:a, date:'2026-11-23' }], [b]: [{ titre:'B mardi', lien:'https://x/5', source:b, date:'2026-11-24' }] }, {});
+const melange = assemble({ [a]: [{ titre:'A lundi', lien:'https://x/4', source:a, date:'2026-11-23' }], [b]: [{ titre:'B mardi', lien:'https://x/5', source:b, date:'2026-11-24' }] }, {}, DEUX);
 assert.deepEqual(melange.map(n => n.titre), ['B mardi', 'A lundi'], 'les deux journaux se mêlent, le plus récent en tête');
 // La lecture programmée part la veille au soir (du dimanche au jeudi) : dix heures de retard chez GitHub laissent encore de la marge.
 const flux = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '.github/workflows/actus.yml'), 'utf8');

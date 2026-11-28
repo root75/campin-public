@@ -68,7 +68,8 @@ assert.equal(dateJour(new Date(2026, 10, 23)), 'Lundi 23 novembre 2026');
 assert.equal(p.$('date').hidden, false); assert.match(p.$('date-nom').textContent, /^\d{8}$/);
 // Peu de distractions : pas de Canva ni de messagerie instantanée sur la page d'accueil.
 assert.doesNotMatch(html, /canva|chat\.google/i);
-assert.match(html, /href="https:\/\/www\.1jour1actu\.com\/"/);
+assert.match(html, /href="https:\/\/www\.lejde\.be\/"/);
+assert.doesNotMatch(html, /1jour1actu/i, '1jour1actu refuse notre lecteur de flux : le portail ne l\'annonce plus');
 // Quelques nouvelles : le plus récent d'abord, les titres sans date à la fin, rien d'autre qu'un lien https, pas de doublon.
 const { nouvelles, quandNouvelle } = p.ctx.PortailEssai;
 const A = [{ titre:'Vieux', lien:'https://a.test/1', source:'A', date:'2026-11-20' }, { titre:'Sans date', lien:'https://a.test/2', source:'A' },
@@ -80,10 +81,12 @@ assert.equal(nouvelles(null).length, 0);
 { const midi = Date.UTC(2026, 10, 28, 11);   // samedi 28 novembre 2026, midi à Bruxelles
   assert.equal(quandNouvelle('2026-11-28', midi), "aujourd'hui"); assert.equal(quandNouvelle('2026-11-27', midi), 'hier');
   assert.equal(quandNouvelle('2026-11-25', midi), 'mercredi 25 novembre'); assert.equal(quandNouvelle('', midi), ''); assert.equal(quandNouvelle('27/11', midi), ''); }
-// Le fichier publié : des titres, de plus d'une source, tous en https.
+// Le fichier publié : des titres, tous en https, tous d'un journal que le lecteur lit encore.
 const actus = JSON.parse(fs.readFileSync(require.resolve('../portail/actus.json'), 'utf8')).actus;
-assert.ok(actus.length >= 4); assert.ok(new Set(actus.map(a => a.source)).size >= 2, 'Sources variées');
-for (const a of actus) { assert.match(a.lien, /^https:\/\/www\.(1jour1actu\.com|lejde\.be)\//); assert.ok(a.titre.length >= 8); }
+assert.ok(actus.length >= 4);
+{ const { SOURCES } = require('../outils/actus.cjs');
+  for (const a of actus) { const s = SOURCES.find(x => x.nom === a.source); assert.ok(s, 'source inconnue : ' + a.source);
+    assert.equal(new URL(a.lien).protocol, 'https:'); assert.equal(new URL(a.lien).hostname, s.domaine); assert.ok(a.titre.length >= 8); } }
 assert.equal(ciel(0), 'ciel dégagé'); assert.equal(ciel(61), 'pluie'); assert.equal(ciel(95), 'orage');
 assert.match(conseil(12, 61), /pluie/); assert.match(conseil(2, 3), /froid/); assert.equal(conseil(15, 1), '');
 console.log('portail : page publique, élève reconnu, hors école, redirection et météo vérifiés.');

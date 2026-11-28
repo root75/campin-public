@@ -1,12 +1,14 @@
-/* Quelques nouvelles pour « Mon portail » : lit les flux RSS de journaux pour les jeunes et écrit portail/actus.json.
+/* Quelques nouvelles pour « Mon portail » : lit le flux RSS d'un journal pour les jeunes et écrit portail/actus.json.
    Lancé la veille au soir de chaque jour d'école par .github/workflows/actus.yml ; chaque titre porte sa date de parution,
    le fichier va du plus récent au plus ancien, et la page montre le plus récent d'abord (« Une autre » remonte le temps).
    Aucune dépendance. Un flux en panne garde ses titres de la veille ; le fichier n'est jamais vidé.
    node outils/actus.cjs            écrit portail/actus.json
-   Ajouter une source = une ligne dans SOURCES (son flux RSS, et le domaine où ses liens ont le droit de mener). */
+   Ajouter une source = une ligne dans SOURCES (son flux RSS, et le domaine où ses liens ont le droit de mener) ;
+   en retirer une retire aussi ses titres du fichier au passage suivant.
+   1jour1actu a été retiré le 29/11/2026 (Vincent : « Garder Le JDE seul ») : son site répond 403 à tout lecteur de flux
+   qui dit qui il est, et on ne se déguise pas en navigateur pour passer. */
 const fs = require('node:fs'), path = require('node:path');
 const SOURCES = [
-  { nom: '1jour1actu', flux: 'https://www.1jour1actu.com/feed', domaine: 'www.1jour1actu.com' },
   { nom: 'Le JDE', flux: 'https://www.lejde.be/feed/', domaine: 'www.lejde.be', sauf: /\/jeux\// }
 ];
 const PAR_SOURCE = 8;
@@ -41,10 +43,10 @@ function lire(xml, source) {
   }
   return sortie;
 }
-/** Garde les titres de la veille pour une source dont le flux n'a rien donné. */
-function assemble(parSource, ancien) {
+/** Garde les titres de la veille pour une source dont le flux n'a rien donné ; ceux d'une source retirée de la liste s'en vont. */
+function assemble(parSource, ancien, sources = SOURCES) {
   const actus = [];
-  for (const s of SOURCES) {
+  for (const s of sources) {
     const neuf = parSource[s.nom] || [];
     actus.push(...(neuf.length ? neuf : (ancien.actus || []).filter(a => a.source === s.nom)));
   }
@@ -60,7 +62,6 @@ async function principal() {
   for (const s of SOURCES) {
     try {
       // Le lecteur dit qui il est et d'où il vient, comme un lecteur de flux : jamais déguisé en navigateur.
-      // Mesuré le 28/11/2026 : 1jour1actu répondait 403 aux serveurs de GitHub depuis le 22/11 (ses titres n'avaient jamais changé).
       const r = await fetch(s.flux, { headers: { 'user-agent': 'CampinPortail/1.0 (+https://root75.github.io/campin-public/portail/ ; lecteur de flux RSS, une lecture par jour)',
         accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw Error('HTTP ' + r.status);
