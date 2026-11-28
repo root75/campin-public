@@ -662,33 +662,44 @@ if(typeof fetch === "function"){
       $("meteo").hidden = false;
     }).catch(() => {});
 }
-/* ----- Quelques nouvelles : un titre différent à chaque visite, et à chaque clic sur « Une autre ». ----- */
+/* ----- Quelques nouvelles : le titre le plus récent d'abord, « Une autre » remonte vers les plus anciens. -----
+   Jusqu'au 28/11/2026 la page tirait un titre au hasard : avec deux journaux qui publient un article par jour à eux
+   deux, trois visites sur quatre retombaient sur un vieux titre (mesuré : 4 titres neufs sur 16 en cinq jours). */
 const ACTUS = "https://root75.github.io/campin-public/portail/actus.json";
-/** Un titre au hasard, jamais celui qu'on vient de voir quand il y en a d'autres. Seuls les liens https passent. */
-function tire(actus, dernier, hasard = Math.random){
-  const bons = (Array.isArray(actus) ? actus : []).filter(a => a && typeof a.titre === "string" && a.titre && /^https:\/\//.test(a.lien || ""));
-  const choix = bons.length > 1 ? bons.filter(a => a.lien !== dernier) : bons;
-  return choix.length ? choix[Math.floor(hasard() * choix.length)] : null;
+/** Les titres à montrer, du plus récent au plus ancien (sans date : à la fin, dans l'ordre du fichier). Seuls les liens
+ *  https passent, et un même lien ne revient pas deux fois. */
+function nouvelles(actus){
+  const vus = new Set();
+  return (Array.isArray(actus) ? actus : [])
+    .filter(a => a && typeof a.titre === "string" && a.titre && /^https:\/\//.test(a.lien || "") && !vus.has(a.lien) && vus.add(a.lien))
+    .map((a, i) => ({ a, i, d: /^\d{4}-\d{2}-\d{2}$/.test(a.date || "") ? a.date : "" }))
+    .sort((x, y) => y.d.localeCompare(x.d) || x.i - y.i).map(x => x.a);
+}
+/** Quand le titre est paru, dit simplement : « aujourd'hui », « hier », sinon le jour (« vendredi 27 novembre ») ; "" sans date. */
+function quandNouvelle(date, maintenant){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return "";
+  const cle = t => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Brussels" }).format(new Date(t));
+  if(date === cle(maintenant)) return "aujourd'hui";
+  if(date === cle(maintenant - 86400000)) return "hier";
+  return new Intl.DateTimeFormat("fr-BE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 }
 if(typeof fetch === "function"){
   fetch(ACTUS).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
-    let dernier = ""; try { dernier = localStorage.getItem("portail-nouvelle") || ""; } catch(e) {}
-    const vus = new Set();
+    const liste = nouvelles(d.actus); if(!liste.length) return;
+    let rang = 0;
     const montre = () => {
-      // Pendant la visite, on fait le tour de tous les titres avant d'en revoir un.
-      let reste = (d.actus || []).filter(x => x && !vus.has(x.lien));
-      if(!reste.length){ vus.clear(); reste = d.actus; }
-      const a = tire(reste, dernier); if(!a) return;
-      vus.add(a.lien);
-      dernier = a.lien; try { localStorage.setItem("portail-nouvelle", dernier); } catch(e) {}
+      const a = liste[rang % liste.length];
       $("nouvelle-lien").textContent = a.titre; $("nouvelle-lien").href = a.lien;
       $("nouvelle-source").textContent = a.source || "";
+      const q = quandNouvelle(a.date, Date.now());
+      if($("nouvelle-quand")) $("nouvelle-quand").textContent = q ? ", " + q : "";
       $("nouvelle").hidden = false; $("nouvelle-repli").hidden = true;
     };
-    $("nouvelle-autre").addEventListener("click", montre);
+    $("nouvelle-autre").addEventListener("click", () => { rang++; montre(); });
+    if(liste.length < 2) $("nouvelle-autre").hidden = true;
     montre();
   }).catch(() => {});
 }
-globalThis.PortailEssai = { tire, ciel, conseil, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
+globalThis.PortailEssai = { nouvelles, quandNouvelle, ciel, conseil, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
   anneeDe, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
 })();
