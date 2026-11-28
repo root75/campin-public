@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le coin des enseignants — AR R. Campin</title>
+<meta name="description" content="Les outils et les documents des enseignants de l'Athénée royal Robert Campin, sur une seule page.">
+<!-- Une page de travail, pas une vitrine : les moteurs de recherche n'ont pas à la proposer. -->
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Le coin des enseignants (Vincent, 28/11/2026) : la vue « collègue » du portail, première pierre d'un intranet.
+   Une page statique, sans serveur ni connexion : elle sera la page d'accueil de l'UO Google des professeurs.
+   Elle s'ouvre donc pour quiconque connaît son adresse : seulement des liens et des documents déjà publics.
+   Le contenu est dans liens.json : ajouter un lien = une ligne là-bas, rien à toucher ici. */
+:root{
+  --fond:#eef2f8; --fond2:#e2e9f4; --carte:#ffffff; --trait:#c5d1e3;
+  --texte:#14233f; --doux:#4d5d7a; --accent:#1f4e79; --ok:#0b7a6b;
+  --titre:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --corps:"Atkinson Hyperlegible",Calibri,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --fond:#0e1830; --fond2:#152445; --carte:#1a2b50; --trait:#30456f;
+    --texte:#f1f5fc; --doux:#a9b8d4; --accent:#ffbe2e; --ok:#5fd6c4; color-scheme:dark}
+}
+:root[data-theme="dark"]{
+  --fond:#0e1830; --fond2:#152445; --carte:#1a2b50; --trait:#30456f;
+  --texte:#f1f5fc; --doux:#a9b8d4; --accent:#ffbe2e; --ok:#5fd6c4; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--fond) linear-gradient(170deg,var(--fond),var(--fond2)) fixed;color:var(--texte);
+  font:400 18px/1.45 var(--corps)}
+.page{max-width:1180px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;gap:22px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.marque{display:flex;align-items:center;gap:12px;margin-right:auto}
+/* Le hibou de l'école : son texte est noir, il lui faut donc toujours un fond blanc. */
+.blason{width:72px;height:72px;border-radius:50%;background:#fff;padding:5px;flex:none}
+.marque b{display:block;font:800 20px/1.1 var(--titre)}
+.marque span{color:var(--doux);font-size:15px}
+.date{margin:0;font:600 19px var(--titre);text-align:right}
+.pastille{border:1px solid var(--trait);border-radius:999px;padding:7px 14px;font:400 15px var(--corps);color:var(--texte);background:transparent;cursor:pointer}
+.pastille:hover{border-color:var(--accent)}
+
+h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
+.chapeau{margin:6px 0 0;color:var(--doux)}
+
+.bloc h2{font:600 18px var(--titre);margin:0 0 10px;color:var(--ok)}
+.liens{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.lien{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:0 14px;height:100%;text-decoration:none;
+  background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:13px 16px;min-width:0;
+  transition:transform .15s,border-color .15s}
+.lien:hover{border-color:var(--accent);transform:translateY(-2px)}
+/* Les icônes des applis sont dessinées pour un fond clair : un rond blanc, comme le blason. */
+.rond{grid-row:1 / span 2;width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid var(--trait);
+  display:grid;place-items:center;font-size:24px;line-height:1}
+.rond img{width:28px;height:28px;object-fit:contain}
+.lien b{font:600 19px/1.2 var(--titre);align-self:end;overflow-wrap:anywhere}
+.lien span:not(.rond){color:var(--doux);font-size:15px;align-self:start}
+
+.panne{background:var(--carte);border:1px dashed var(--trait);border-radius:16px;padding:16px 18px;margin:0}
+.pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
+.auteur{margin-left:auto}
+@media (max-width:820px){.date{text-align:left;flex-basis:100%;order:3}}
+@media (prefers-reduced-motion:reduce){.lien{transition:none}.lien:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="bandeau">
+    <div class="marque"><img class="blason" src="../assets/logo-campin.png" alt="Logo de l'Athénée royal Robert Campin : un hibou coiffé d'une toque" width="72" height="72">
+      <div><b>Le coin des enseignants</b><span>Athénée royal Robert Campin · secondaire</span></div></div>
+    <p class="date" id="date" hidden></p>
+    <button class="pastille" id="theme" type="button" hidden>Mode sombre</button>
+  </header>
+
+  <div>
+    <h1>Tout sous la main</h1>
+    <p class="chapeau">Les outils, les documents et les liens de l'école, sur une seule page. Chaque lien s'ouvre dans un nouvel onglet.</p>
+  </div>
+
+  <main id="blocs" aria-live="polite"></main>
+
+  <!-- Si liens.json ne se charge pas, la page reste utile : elle renvoie au site de l'école. -->
+  <p class="panne" id="panne" hidden>Les liens ne se chargent pas pour le moment. En attendant : <a href="https://arcampin.be/secondaire/" target="_blank" rel="noopener">le site de l'école</a>.</p>
+  <noscript><p class="panne">Cette page a besoin de JavaScript pour afficher ses liens. En attendant : <a href="https://arcampin.be/secondaire/">le site de l'école</a>.</p></noscript>
+
+  <p class="pied"><span>Cette page ne contient que des liens publics. Un lien manque ou ne marche plus ? Dites-le à M. Louviaux.</span><span class="auteur">AR R. Campin</span></p>
+</div>
+<script src="enseignants.js"></script>
+</body>
+</html>

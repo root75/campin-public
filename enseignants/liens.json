@@ -1,0 +1,39 @@
+{
+  "a_savoir": "Le coin des enseignants : une ligne = un lien. Cette page est publique (qui connaît l'adresse la voit) : seulement des liens et des documents déjà publics, jamais une adresse de collègue, un horaire nominatif ou une note de service. « ico » = un fichier de assets/applis/ ; sinon « signe » = un émoji. Les PDF du site de l'école changent d'adresse (le ROI chaque été) : les revérifier à la rentrée.",
+  "blocs": [
+    {
+      "titre": "Mes outils",
+      "liens": [
+        { "nom": "École en ligne", "adresse": "http://arcampin.ecoleenligne.be/", "quoi": "Présences, journal de classe · autre identifiant", "ico": "ecole-en-ligne.svg" },
+        { "nom": "Outlook", "adresse": "https://outlook.cloud.microsoft/mail/", "quoi": "Le courrier de l'école", "ico": "outlook.svg" },
+        { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, OneDrive, Teams", "ico": "word.svg" },
+        { "nom": "Classroom", "adresse": "https://classroom.google.com/", "quoi": "Les cours et les devoirs en ligne", "ico": "classroom.png" },
+        { "nom": "Drive", "adresse": "https://drive.google.com/", "quoi": "Les fichiers du compte Google de l'école", "ico": "drive.png" },
+        { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" },
+        { "nom": "Site de l'école", "adresse": "https://arcampin.be/secondaire/wp-admin/", "quoi": "Publier une actualité · pour ceux qui ont un accès", "signe": "✏️" }
+      ]
+    },
+    {
+      "titre": "Documents de référence",
+      "liens": [
+        { "nom": "Règlement d'ordre intérieur", "adresse": "https://arcampin.be/secondaire/wp-content/uploads/2026/07/1697_ARR_CAMPIN_ROI_2026.pdf", "quoi": "Le ROI 2026, en PDF", "signe": "📘" },
+        { "nom": "Usage du téléphone", "adresse": "https://arcampin.be/secondaire/wp-content/uploads/2025/07/Annexe-Smartphones.pdf", "quoi": "Annexe 2 au ROI, en PDF", "signe": "📵" },
+        { "nom": "Projet d'établissement", "adresse": "https://arcampin.be/secondaire/wp-content/uploads/2022/05/Projet-de%CC%81tablissement.pdf", "quoi": "En PDF", "signe": "🧭" },
+        { "nom": "Règlement des études", "adresse": "https://www.wbe.be/reglementsdesetudes/", "quoi": "Celui de WBE, sur wbe.be", "signe": "⚖️" },
+        { "nom": "Projets éducatif et pédagogique", "adresse": "https://www.wbe.be/wbe-pouvoir-organisateur-denseignement/projet-educatif-et-pedagogique/", "quoi": "Ceux de WBE, sur wbe.be", "signe": "🎓" },
+        { "nom": "Tous les règlements", "adresse": "https://arcampin.be/secondaire/reglements-et-projets", "quoi": "La page « Règlements et Projets » du site de l'école", "signe": "🗂️" }
+      ]
+    },
+    {
+      "titre": "Vie de l'école",
+      "liens": [
+        { "nom": "Menu du restaurant", "adresse": "https://arcampin.be/secondaire/menu", "quoi": "Le menu de la période et les tarifs", "signe": "🍽️" },
+        { "nom": "Actualités", "adresse": "https://arcampin.be/secondaire/", "quoi": "Les dernières nouvelles du site de l'école", "signe": "📰" },
+        { "nom": "Le journal de l'Athénée", "adresse": "https://arcampin.be/secondaire/the-owl-news", "quoi": "The Owl News", "signe": "🦉" },
+        { "nom": "Le coin DYS", "adresse": "https://dyscampin.wixsite.com/le-coin-dys-campin", "quoi": "Aides pour les élèves à besoins spécifiques", "signe": "🧩" },
+        { "nom": "Contact", "adresse": "https://arcampin.be/secondaire/contact", "quoi": "Secrétariat du secondaire : 069 22 26 66", "signe": "☎️" },
+        { "nom": "Le portail des élèves", "adresse": "https://root75.github.io/campin-public/portail/?public", "quoi": "Ce que les élèves voient en ouvrant Chrome", "signe": "🚪" }
+      ]
+    }
+  ]
+}

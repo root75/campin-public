@@ -1,0 +1,40 @@
+/* Le coin des enseignants : une page statique et publique. Elle ne parle à aucun serveur, ne porte aucune adresse de
+   personne, et tout son contenu vient de liens.json (une ligne = un lien). */
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const dossier = path.join(__dirname, '..', 'enseignants');
+const html = fs.readFileSync(path.join(dossier, 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(dossier, 'enseignants.js'), 'utf8');
+const brut = fs.readFileSync(path.join(dossier, 'liens.json'), 'utf8');
+const donnees = JSON.parse(brut);
+
+// Publique mais pas une vitrine : hors des moteurs de recherche, sans serveur, sans adresse de personne.
+assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
+for (const [nom, texte] of [['index.html', html], ['enseignants.js', js], ['liens.json', brut]]) {
+  assert.doesNotMatch(texte, /script\.google\.com/, `${nom} n'appelle pas le serveur des cours`);
+  assert.doesNotMatch(texte, /[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}/i, `${nom} ne porte aucune adresse de courrier`);
+}
+assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|document\.write/, 'le contenu de liens.json est écrit par textContent');
+assert.match(html, /<script src="enseignants\.js"><\/script>/);
+assert.match(html, /id="panne" hidden>[\s\S]*arcampin\.be\/secondaire/, 'sans liens.json, la page renvoie au site de l\'école');
+
+// Les trois blocs décidés le 28/11/2026, dans cet ordre. Le quatrième (contenu réservé) n'a pas sa place sur une page publique.
+assert.deepEqual(donnees.blocs.map(b => b.titre), ['Mes outils', 'Documents de référence', 'Vie de l\'école']);
+const vus = new Set();
+let total = 0;
+for (const b of donnees.blocs) {
+  assert.ok(b.liens.length >= 1, `${b.titre} a au moins un lien`);
+  for (const l of b.liens) {
+    total++;
+    assert.ok(l.nom && l.nom.length <= 34, `${l.nom} : un nom court`);
+    assert.ok(l.quoi && l.quoi.length <= 90, `${l.nom} : une ligne qui dit à quoi il sert`);
+    assert.match(l.adresse, /^https?:\/\/[^\s]+$/, `${l.nom} : une adresse http(s)`);
+    assert.ok(!vus.has(l.adresse), `${l.adresse} n'apparaît qu'une fois`); vus.add(l.adresse);
+    assert.ok(Boolean(l.ico) !== Boolean(l.signe), `${l.nom} : une icône ou un signe, pas les deux`);
+    if (l.ico) assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'applis', l.ico)), `${l.ico} est dans assets/applis/`);
+  }
+}
+// Les trois portes de l'ancien « Coin des enseignants » du site de l'école y sont, pour qu'il puisse être retiré.
+for (const a of ['https://arcampin.be/secondaire/wp-admin/', 'https://v4.duplidoc.be/login', 'https://www.office.com/login?es=Click&ru=%2F'])
+  assert.ok(vus.has(a), `${a} est repris`);
+assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'logo-campin.png')));
+console.log(`Le coin des enseignants : ${donnees.blocs.length} blocs, ${total} liens, aucun serveur, aucune adresse de personne.`);
