@@ -63,22 +63,18 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   padding:13px 22px;border-radius:12px;text-decoration:none}
 .bouton:hover{filter:brightness(1.08)}
 
-.portes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.porte{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;
-  background:var(--carte);border:1px solid var(--trait);border-radius:20px;padding:26px 14px 22px;min-width:0;
+/* Le haut allégé (Vincent, 28/11/2026) : deux portes basses, celles du cours de numérique. Les applis et École en ligne
+   sont dans la grille à 9 points, en haut à droite ; les devoirs et les révisions se lisent juste dessous. */
+.portes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.porte{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:0 14px;text-decoration:none;
+  background:var(--carte);border:1px solid var(--trait);border-radius:18px;padding:14px 18px;min-width:0;
   transition:transform .15s,border-color .15s}
-.porte:hover{border-color:var(--accent);transform:translateY(-3px)}
-.rond{width:96px;height:96px;border-radius:50%;border:2px solid var(--trait);display:grid;place-items:center;margin-bottom:8px;background:var(--fond2)}
-.rond svg{width:52px;height:52px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.porte b{font:600 22px/1.15 var(--titre)}
-.porte span{color:var(--doux);font-size:16px}
-.porte em{font-style:normal;font-size:13px;border-radius:999px;padding:2px 10px;margin-top:6px;border:1px solid var(--trait);color:var(--doux)}
-
-.petites{display:flex;flex-wrap:wrap;gap:10px}
-.petites a{flex:1 1 150px;text-decoration:none;border:1px solid var(--trait);border-radius:14px;padding:12px 16px;background:var(--carte)}
-.petites a:hover{border-color:var(--accent)}
-.petites b{display:block;font:600 17px var(--titre)}
-.petites span{color:var(--doux);font-size:14px}
+.porte:hover{border-color:var(--accent);transform:translateY(-2px)}
+.rond{grid-row:1 / span 2;width:56px;height:56px;border-radius:50%;border:2px solid var(--trait);display:grid;place-items:center;background:var(--fond2)}
+.rond svg{width:32px;height:32px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.porte b{font:600 21px/1.15 var(--titre);align-self:end}
+.porte span:not(.rond){color:var(--doux);font-size:15px;align-self:start}
+.titre-lien{font:400 15px var(--corps);color:var(--accent);margin-left:10px;white-space:nowrap}
 
 .mes-devoirs h2,.mes-revisions h2,.jeu-tete h2{font:600 18px var(--titre);margin:0 0 8px;color:var(--ok)}
 .revisions-liste{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
@@ -164,8 +160,6 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 /* Le lanceur d'applis (assets/lanceur.js) se pose dans le bandeau ; ses points prennent la couleur douce du portail. */
 .applis{--lanceur-icone:var(--doux)}
 @media (max-width:820px){.portes{grid-template-columns:1fr}
-  .porte{display:grid;grid-template-columns:64px 1fr;justify-items:start;align-items:center;text-align:left;padding:16px;gap:2px 14px}
-  .porte .rond{grid-row:1 / span 3;width:64px;height:64px;margin:0}.rond svg{width:36px;height:36px}.porte em{margin:2px 0 0}
   .date{text-align:left;flex:1 1 100%;order:3}
   /* Sur un écran étroit, la grille à 9 points reste à côté du logo, en haut à droite, comme chez Google. */
   .marque{flex:1 1 0;min-width:0}#theme{order:4}}
@@ -194,7 +188,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div class="quoi">
       <span class="etiquette">Tu n'es pas connecté</span>
       <strong>Connecte-toi avec ton compte de l'école</strong>
-      <p>Avec ton adresse <b>@arcampin.be</b>, tu arrives directement dans ton cours et dans les devoirs de ta classe. Sans connexion, les révisions restent ouvertes à tous.</p>
+      <p>Avec ton adresse <b>@arcampin.be</b>, tu arrives directement dans ton cours et dans les devoirs de ta classe. Sans connexion, <a target="_top" href="https://root75.github.io/campin-public/revisions/">les révisions</a> restent ouvertes à tous.</p>
     </div>
     <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter ▸</a>
   </section>
@@ -217,20 +211,10 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   <nav class="portes" aria-label="Mes accès">
     <a class="porte" id="porte-cours" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec">
       <span class="rond"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h14a4 4 0 0 1 4 4v24a4 4 0 0 0-4-4H8zM40 10H26v28a4 4 0 0 1 4-4h10z"/></svg></span>
-      <b>Mes cours</b><span>ma séance, pas à pas</span><em>compte de l'école</em></a>
+      <b>Mes cours</b><span>ma séance, pas à pas</span></a>
     <a class="porte" id="porte-devoirs" target="_top" href="https://classroom.google.com/">
       <span class="rond"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="26" rx="3"/><circle cx="24" cy="19" r="4"/><path d="M16 30c1-4 4-6 8-6s7 2 8 6M18 41h12"/></svg></span>
-      <b>Mes devoirs</b><span id="devoirs-detail">Classroom : rendre, lire ma correction</span><em>compte de l'école</em></a>
-    <a class="porte" target="_top" href="http://arcampin.ecoleenligne.be/">
-      <span class="rond"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8 4 18l20 10 20-10zM12 23v10c3 4 8 6 12 6s9-2 12-6V23M44 18v12"/></svg></span>
-      <b>École en ligne</b><span>bulletin, journal de classe</span><em>autre identifiant</em></a>
-  </nav>
-
-  <nav class="petites" aria-label="Mes outils">
-    <a target="_top" href="https://drive.google.com/"><b>Drive</b><span>mes fichiers</span></a>
-    <a target="_top" href="https://docs.google.com/document/"><b>Docs</b><span>écrire</span></a>
-    <a target="_top" href="https://outlook.cloud.microsoft/"><b>Outlook</b><span>ma messagerie</span></a>
-    <a target="_top" id="porte-revise" href="https://root75.github.io/campin-public/revisions/"><b>Je révise</b><span>quiz, mots croisés, jeux d'images</span></a>
+      <b>Mes devoirs</b><span id="devoirs-detail">Classroom : rendre, lire ma correction</span></a>
   </nav>
 
   <!-- Connecté : les dernières annonces du flux Classroom du cours de la classe (serveur : mesAnnonces). Sinon, rien. -->
@@ -251,7 +235,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 
   <!-- Connecté : les révisions des cours ouverts pour la classe (revisions/revisions.json). Sinon, rien. -->
   <section class="mes-revisions" id="revisions" hidden aria-labelledby="revisions-titre">
-    <h2 id="revisions-titre">Mes révisions</h2>
+    <h2 id="revisions-titre">Mes révisions <a class="titre-lien" id="porte-revise" target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions ▸</a></h2>
     <div class="revisions-liste" id="revisions-liste"></div>
   </section>
 
