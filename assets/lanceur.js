@@ -33,6 +33,11 @@ const MICROSOFT = [
   ["Word", "https://word.cloud.microsoft/", ICO + "word.svg"],
   ["Excel", "https://excel.cloud.microsoft/", ICO + "excel.svg"]
 ];
+// L'école (Vincent, 28/11/2026) : École en ligne quitte le haut du portail pour le menu. Une ligne entière, pas une tuile :
+// elle dit que l'identifiant n'est pas celui de l'école. Un autre lien de l'école = une ligne de plus.
+const ECOLE = [
+  ["École en ligne", "http://arcampin.ecoleenligne.be/", ICO + "ecole-en-ligne.svg", "bulletin, journal de classe · autre identifiant"]
+];
 
 const css = `
 .applis{--g-fond:#e9eef6;--g-carte:#fff;--g-texte:#1f1f1f;--g-survol:#e8ebee;position:relative;flex:none;z-index:40}
@@ -55,6 +60,11 @@ const css = `
 .applis-grille.microsoft a{font-size:13px;padding:10px 0 8px}
 .applis-grille img{width:40px;height:40px;object-fit:contain}
 .applis-grille.microsoft img{width:44px;height:44px;margin:-2px 0}
+.applis-ecole{list-style:none;margin:8px 0 0;padding:6px;border-radius:20px;background:var(--g-carte)}
+.applis-ecole a{display:flex;align-items:center;gap:14px;padding:8px 10px;border-radius:14px;text-decoration:none;color:var(--g-texte);font:400 15px/1.2 "Google Sans",Roboto,Arial,sans-serif}
+.applis-ecole a:hover,.applis-ecole a:focus-visible{background:var(--g-survol)}
+.applis-ecole img{width:40px;height:40px;flex:none}
+.applis-ecole small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
 .applis-grille img.chouette{border-radius:50%;background:#fff;padding:2px}
 @media print{.applis{display:none}}`;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -64,11 +74,14 @@ const boite = document.createElement("div");
 boite.className = "applis" + (ici ? "" : " flotte suit-systeme");
 const tuile = ([nom, url, ico, cl]) =>
   `<li><a target="_top" href="${url}"><img src="${ico}" alt="" width="40" height="40" loading="lazy"${cl ? ` class="${cl}"` : ""}>${nom}</a></li>`;
+const ligne = ([nom, url, ico, detail]) =>
+  `<li><a target="_top" href="${url}"><img src="${ico}" alt="" width="40" height="40" loading="lazy"><span>${nom}<small>${detail}</small></span></a></li>`;
 const points = [6, 12, 18].flatMap(y => [6, 12, 18].map(x => `<circle cx="${x}" cy="${y}" r="2"/>`)).join("");
 boite.innerHTML = `<button class="applis-bouton" id="applis" type="button" aria-label="Applications" title="Applications" aria-expanded="false" aria-controls="applis-panneau">
 <svg viewBox="0 0 24 24" aria-hidden="true">${points}</svg></button>
 <div class="applis-panneau" id="applis-panneau" hidden><ul class="applis-grille">${APPLIS.map(tuile).join("")}</ul>
-<ul class="applis-grille microsoft" aria-label="Microsoft 365">${MICROSOFT.map(tuile).join("")}</ul></div>`;
+<ul class="applis-grille microsoft" aria-label="Microsoft 365">${MICROSOFT.map(tuile).join("")}</ul>
+<ul class="applis-ecole" aria-label="L'école">${ECOLE.map(ligne).join("")}</ul></div>`;
 (ici || document.body).appendChild(boite);
 
 /* Sur une page de cours, la cloche 🔔 tient déjà le coin : le lanceur se range à sa gauche, centré sur elle. */
