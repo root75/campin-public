@@ -17,5 +17,14 @@ for (const l of microsoft) {
   assert.match(url, /^https:\/\/((outlook|word|excel)\.cloud\.microsoft|arcampinbe-my\.sharepoint\.com)\//, `${url} : une adresse Microsoft 365 de l'école`);
   assert.ok(fs.existsSync(path.join(racine, 'assets/applis', ico)), `${ico} est dans assets/applis/`);
 }
+// Sous les deux grilles, l'école : École en ligne sur une ligne entière, qui dit que l'identifiant n'est pas celui de l'école.
+const ecole = js.match(/const ECOLE = \[([\s\S]*?)\n\];/)[1].split('\n').filter(l => l.trim().startsWith('['));
+assert.equal(ecole.length, 1);
+assert.match(ecole[0], /^\s*\["École en ligne", "http:\/\/arcampin\.ecoleenligne\.be\/", ICO \+ "ecole-en-ligne\.svg", "[^"]*autre identifiant"\]/);
+assert.ok(fs.existsSync(path.join(racine, 'assets/applis/ecole-en-ligne.svg')));
+// Le haut du portail ne répète plus le lanceur : deux portes (Mes cours, Mes devoirs), plus de rangée d'outils.
+{ const html = fs.readFileSync(path.join(racine, 'portail/index.html'), 'utf8'), haut = html.slice(html.indexOf('<nav class="portes"'), html.indexOf('id="annonces"'));
+  assert.deepEqual([...haut.matchAll(/<a class="porte" id="([^"]+)"/g)].map(m => m[1]), ['porte-cours', 'porte-devoirs']);
+  assert.doesNotMatch(haut, /Drive|Docs|Outlook|ecoleenligne/); }
 assert.match(js, /target="_top"/, "les liens sortent de l'iframe Apps Script");
-console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google et quatre Microsoft 365.`);
+console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365 et École en ligne.`);
