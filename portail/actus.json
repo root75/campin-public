@@ -1,6 +1,54 @@
 {
- "maj": "2026-11-27",
+ "maj": "2026-11-28",
  "actus": [
+  {
+   "titre": "Marc Marquez arrête sa carrière en MotoGP",
+   "lien": "https://www.lejde.be/sports/2026/11/27/marc-marquez-arrete-sa-carriere-en-motogp-47921/",
+   "source": "Le JDE",
+   "date": "2026-11-27"
+  },
+  {
+   "titre": "Eddy Merckx a été reçu par le pape Léon XIV au Vatican",
+   "lien": "https://www.lejde.be/monde/2026/11/25/eddy-merckx-a-ete-recu-par-le-pape-leon-xiv-au-vatican-47901/",
+   "source": "Le JDE",
+   "date": "2026-11-25"
+  },
+  {
+   "titre": "À Gembloux, des enfants ont découvert la vie d’enfants résistants chez nous (Vidéo)",
+   "lien": "https://www.lejde.be/belgique/2026/11/25/a-gembloux-des-enfants-ont-decouvert-la-vie-denfants-resistants-chez-nous-video-47889/",
+   "source": "Le JDE",
+   "date": "2026-11-25"
+  },
+  {
+   "titre": "Si tu avais une baguette magique…",
+   "lien": "https://www.lejde.be/belgique/2026/11/23/si-tu-avais-une-baguette-magique-47885/",
+   "source": "Le JDE",
+   "date": "2026-11-23"
+  },
+  {
+   "titre": "Dans le secrétariat de saint Nicolas (vidéo)",
+   "lien": "https://www.lejde.be/uncategorized/2026/11/19/dans-le-secretariat-de-saint-nicolas-video-47788/",
+   "source": "Le JDE",
+   "date": "2026-11-19"
+  },
+  {
+   "titre": "Sortie de GTA VI: pourquoi le jeu vidéo est-il déconseillé aux moins de 18 ans?",
+   "lien": "https://www.lejde.be/monde/2026/11/19/sortie-de-gta-vi-pourquoi-le-jeu-video-est-il-deconseille-aux-moins-de-18-ans-47784/",
+   "source": "Le JDE",
+   "date": "2026-11-19"
+  },
+  {
+   "titre": "Deux performances belges sur la Route du Rhum",
+   "lien": "https://www.lejde.be/monde/2026/11/18/deux-performances-belges-sur-la-route-du-rhum-47759/",
+   "source": "Le JDE",
+   "date": "2026-11-18"
+  },
+  {
+   "titre": "Au revoir Lukaku",
+   "lien": "https://www.lejde.be/sports/2026/11/18/au-revoir-lukaku-47734/",
+   "source": "Le JDE",
+   "date": "2026-11-18"
+  },
   {
    "titre": "Tes 3 infos de la semaine : les Restos du cœur, l’eau manque en Guyane, le succès mondial du jeu vidéo GTA 6",
    "lien": "https://www.1jour1actu.com/france/tes-3-infos-de-la-semaine-les-restos-du-coeur-leau-manque-en-guyane-le-succes-mondial-du-jeu-video-gta-6",
@@ -40,46 +88,6 @@
    "titre": "C’est quoi les jeux vidéo multijoueurs ?",
    "lien": "https://www.1jour1actu.com/culture/cest-quoi-les-jeux-video-multijoueurs",
    "source": "1jour1actu"
-  },
-  {
-   "titre": "Marc Marquez arrête sa carrière en MotoGP",
-   "lien": "https://www.lejde.be/sports/2026/11/27/marc-marquez-arrete-sa-carriere-en-motogp-47921/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "Eddy Merckx a été reçu par le pape Léon XIV au Vatican",
-   "lien": "https://www.lejde.be/monde/2026/11/25/eddy-merckx-a-ete-recu-par-le-pape-leon-xiv-au-vatican-47901/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "À Gembloux, des enfants ont découvert la vie d’enfants résistants chez nous (Vidéo)",
-   "lien": "https://www.lejde.be/belgique/2026/11/25/a-gembloux-des-enfants-ont-decouvert-la-vie-denfants-resistants-chez-nous-video-47889/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "Si tu avais une baguette magique…",
-   "lien": "https://www.lejde.be/belgique/2026/11/23/si-tu-avais-une-baguette-magique-47885/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "Dans le secrétariat de saint Nicolas (vidéo)",
-   "lien": "https://www.lejde.be/uncategorized/2026/11/19/dans-le-secretariat-de-saint-nicolas-video-47788/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "Sortie de GTA VI: pourquoi le jeu vidéo est-il déconseillé aux moins de 18 ans?",
-   "lien": "https://www.lejde.be/monde/2026/11/19/sortie-de-gta-vi-pourquoi-le-jeu-video-est-il-deconseille-aux-moins-de-18-ans-47784/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "Deux performances belges sur la Route du Rhum",
-   "lien": "https://www.lejde.be/monde/2026/11/18/deux-performances-belges-sur-la-route-du-rhum-47759/",
-   "source": "Le JDE"
-  },
-  {
-   "titre": "Au revoir Lukaku",
-   "lien": "https://www.lejde.be/sports/2026/11/18/au-revoir-lukaku-47734/",
-   "source": "Le JDE"
   }
  ]
 }
