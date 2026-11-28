@@ -2,14 +2,19 @@
 # Une adresse par ligne ; ce qui suit un # est une remarque. Une PR qui touche ce fichier lance l'essai
 # (.github/workflows/actus.yml) : rien n'est publié, le résultat se lit dans le journal du passage « Actus du portail ».
 # Ajouter une source pour de bon = une ligne dans SOURCES (outils/actus.cjs), avec l'accord de Vincent.
+# Les remarques disent le résultat de l'essai du 29/11/2026 depuis GitHub.
 
-https://www.lejde.be/feed/                                      # Le JDE (belge, 9-13 ans) : la source en place, sert de témoin
-https://www.1jour1actu.com/feed                                 # 1jour1actu : retiré le 29/11/2026 (403), sert de témoin
-https://www.franceinfo.fr/replay-radio/france-info-junior.rss   # franceinfo junior (8-15 ans), un sujet par semaine
-https://www.franceinfo.fr/l-actu-pour-les-jeunes.rss            # franceinfo, « L'actu pour les jeunes » : plusieurs titres par jour, plutôt lycéens
-https://dailyscience.be/feed/                                   # Daily Science (belge, sciences, tout public), un article par jour
-https://www.curieux.live/feed/                                  # Curieux ! (français, savoirs, tout public), un article par jour
-https://www.scan-r.be/feed/                                     # Scan-R (belge, textes écrits par des jeunes), un par semaine
-https://www.curiummag.com/feed/                                 # Curium (québécois, sciences, 14-17 ans), quelques articles par mois
-https://www.geoado.com/feed/                                    # Geo Ado : pas de réponse depuis le cloud de Claude
-https://www.lesdebrouillards.com/feed/                          # Les Débrouillards (québécois, sciences, 9-14 ans) : 403 depuis le cloud
+https://www.lejde.be/feed/                                      # Le JDE (belge, 9-13 ans) : la source en place, sert de témoin. Lisible.
+https://www.1jour1actu.com/feed                                 # 1jour1actu : retiré le 29/11/2026, sert de témoin. Refusé (403).
+https://www.franceinfo.fr/replay-radio/france-info-junior.rss   # franceinfo junior (8-15 ans), un sujet par semaine. Lisible.
+https://www.franceinfo.fr/l-actu-pour-les-jeunes.rss            # franceinfo, « L'actu pour les jeunes » : plusieurs titres par jour, plutôt lycéens, sujets durs. Lisible.
+https://dailyscience.be/feed/                                   # Daily Science (belge, sciences, tout public), un article par jour. Lisible.
+https://www.curieux.live/feed/                                  # Curieux ! (français, savoirs, tout public), un article par jour. Lisible.
+https://www.scan-r.be/feed/                                     # Scan-R (belge, textes écrits par des jeunes), un par semaine. Lisible (liens vers scan-r.be).
+https://www.curiummag.com/feed/                                 # Curium (québécois, sciences, 14-17 ans), quelques articles par mois. Lisible (liens vers curiummag.com).
+https://www.lesdebrouillards.com/feed/                          # Les Débrouillards (québécois, sciences, 9-14 ans) : articles mêlés de tests et de concours. Lisible (liens vers lesdebrouillards.com).
+https://www.geoado.com/feed/                                    # Geo Ado : pas de réponse, ni depuis GitHub ni depuis le cloud.
+
+# Essayés depuis le cloud le 29/11/2026, sans flux d'articles utilisable (pas relus depuis GitHub) : Okapi, Le Monde des ados,
+# Mon Quotidien et L'Actu, JDE France, Wapiti, Journal Albert, Les As de l'info, Le P'tit Libé (flux vide), Phosphore et
+# Topo (sommaires de magazine), Les Niouzz de la RTBF (pas de flux trouvé le 22/11).
