@@ -2,6 +2,12 @@
  "maj": "2026-11-29",
  "actus": [
   {
+   "titre": "Que va étudier la mission BepiColombo autour de la planète Mercure ?",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/que-va-etudier-la-mission-bepicolombo-autour-de-la-planete-mercure_8250550.html",
+   "source": "franceinfo junior",
+   "date": "2026-11-29"
+  },
+  {
    "titre": "Marc Marquez arrête sa carrière en MotoGP",
    "lien": "https://www.lejde.be/sports/2026/11/27/marc-marquez-arrete-sa-carriere-en-motogp-47921/",
    "source": "Le JDE",
@@ -66,12 +72,6 @@
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/comment-prevenir-les-jeunes-des-dangers-de-la-cigarette-et-des-addictions_8232061.html",
    "source": "franceinfo junior",
    "date": "2026-11-08"
-  },
-  {
-   "titre": "Les enfants à la découverte des peintures de Claude Monet",
-   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/les-enfants-a-la-decouverte-des-peintures-de-claude-monet_8221678.html",
-   "source": "franceinfo junior",
-   "date": "2026-11-01"
   }
  ]
 }
