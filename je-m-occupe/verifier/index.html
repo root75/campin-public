@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Je m'occupe : quels sites s'ouvrent ici ? — M. Louviaux</title>
+<meta name="robots" content="noindex">
+<!-- Pour le professeur (Vincent, 29/11/2026 : « vérifier quels sites de Je m'occupe sont bloqués par le DNS »).
+     Le filtre de l'école ne se mesure que depuis un poste de l'école : cette page, ouverte sur ce poste, essaie d'atteindre
+     chaque site de « Je m'occupe » (la liste est lue dans ../index.html, jamais recopiée ici) et dit lesquels répondent.
+     Elle mesure ce qui s'ouvre SUR CE POSTE, MAINTENANT : filtre DNS, pare-feu et mode du navigateur (concentration) confondus.
+     Ce qu'elle sait dire : « s'ouvre » est sûr (le poste a atteint le site). Un essai manqué, lui, ne prouve rien : le site est
+     fermé sur le poste, OU il interdit qu'une autre page lise sa réponse (en-tête Cross-Origin-Resource-Policy ; mesuré le
+     29/11/2026 hors de l'école sur Edclub et Pixilart, qui répondent pourtant). Le navigateur ne donne aucun moyen de
+     distinguer les deux (ni l'erreur, ni les mesures de temps de chargement) : ces sites-là sont « à ouvrir à la main ».
+     Aucun lien ne mène ici ; rien n'est envoyé nulle part. Essai : outils/essai-verifier-sites.cjs. -->
+<style>
+:root{--papier:#F4F6F9;--carte:#fff;--encre:#202020;--doux:#515966;--titre:#1F4E79;--bandeau:#1F4E79;--fromage:#e3a922;--fromage-pale:#fbf0d4;--ok:#1b6e3c;--non:#a3261c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papier:#141a1f;--carte:#1d252c;--encre:#e8edf1;--doux:#a3b0ba;--titre:#7cc3de;--bandeau:#16354f;--fromage:#e9b84a;--fromage-pale:#3a3120;--ok:#7fd39e;--non:#f29a90;color-scheme:dark}}
+:root[data-theme="dark"]{--papier:#141a1f;--carte:#1d252c;--encre:#e8edf1;--doux:#a3b0ba;--titre:#7cc3de;--bandeau:#16354f;--fromage:#e9b84a;--fromage-pale:#3a3120;--ok:#7fd39e;--non:#f29a90;color-scheme:dark}
+body{font-family:Calibri,"Segoe UI",system-ui,sans-serif;background:var(--papier);color:var(--encre);margin:0;line-height:1.5}
+header{background:var(--bandeau);color:#fff;padding:16px 22px}
+h1{margin:0;font-size:24px}
+main{max-width:720px;margin:0 auto;padding:24px 16px}
+h2{margin-top:28px;color:var(--titre);font-size:20px}
+a{color:var(--titre)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--titre);outline-offset:3px}
+.regle{background:var(--fromage-pale);border-left:5px solid var(--fromage);border-radius:6px;padding:10px 14px}
+.regle p{margin:4px 0}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid var(--titre);background:var(--titre);color:var(--papier);cursor:pointer;margin:14px 8px 0 0}
+button.second{background:transparent;color:var(--titre)}
+button[disabled]{opacity:.5;cursor:default}
+#bilan{font-size:19px;font-weight:700;margin:18px 0 6px}
+textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border-radius:8px;border:1px solid var(--doux);background:var(--carte);color:var(--encre);padding:8px}
+ul.sites{list-style:none;padding:0;margin:0}
+ul.sites li{background:var(--carte);border-radius:10px;padding:9px 14px;margin:6px 0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+ul.sites li a{font-weight:700;flex:1 1 200px;overflow-wrap:anywhere}
+ul.sites li .etat{flex:0 0 auto}
+.ok{color:var(--ok)} .non{color:var(--non)} .attente{color:var(--doux)}
+</style>
+</head>
+<body>
+<header><h1>Je m'occupe : quels sites s'ouvrent ici ?</h1></header>
+<main>
+<a href="../">← Je m'occupe</a>
+<section class="regle" aria-label="Mode d'emploi">
+<p><b>Pour le professeur.</b> Ouvre cette page sur un poste de l'école, dans le profil d'un élève, puis clique sur « Essayer tous les sites ».</p>
+<p>La page essaie d'atteindre chaque site de « Je m'occupe » et dit lesquels répondent <b>sur ce poste, maintenant</b> : filtre de l'école et mode du navigateur compris.</p>
+<p><b>✅ s'ouvre</b> est sûr. <b>❔ à ouvrir à la main</b> veut dire que l'essai n'a pas pu trancher : le site est fermé sur ce poste, ou il refuse ce genre d'essai. Clique sur son nom, il s'ouvre dans un nouvel onglet.</p>
+</section>
+<button id="essayer" type="button">Essayer tous les sites</button>
+<button id="copier" type="button" class="second" hidden>Copier le résultat</button>
+<p id="bilan" role="status" aria-live="polite"></p>
+<textarea id="texte" readonly hidden rows="6" aria-label="Le résultat, à copier avec Ctrl + C"></textarea>
+<div id="resultats"></div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const DELAI = 10000;   // au-delà de dix secondes sans réponse, le site est compté comme injoignable
+  const $ = id => document.getElementById(id);
+  /** Les sites de « Je m'occupe », lus dans le texte de sa page : [{ section, nom, etoile, lien }]. */
+  function sites(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html"), liste = [];
+    doc.querySelectorAll("section").forEach(s => {
+      const titre = (s.querySelector("h2") || {}).textContent || "";
+      s.querySelectorAll("a.carte[href]").forEach(a => {
+        const nom = ((a.querySelector("b") || a).textContent || "").trim();
+        liste.push({ section: titre.trim(), nom: nom.replace(/^⭐\s*/, ""), etoile: /^⭐/.test(nom), lien: a.getAttribute("href") });
+      });
+    });
+    return liste;
+  }
+  /** L'adresse essayée : celle de la carte, en https (une page https n'a pas le droit d'appeler une adresse http). */
+  function adresse(lien) { return String(lien).replace(/^http:\/\//i, "https://"); }
+  /** Essaie d'atteindre un site : "ok" s'il répond (peu importe quoi), "non" si le navigateur n'a rien pu lire (site fermé,
+      ou site qui interdit cet essai : les deux se ressemblent), "lent" sans réponse à temps. */
+  async function essaie(lien, delai) {
+    const arret = new AbortController(), minuteur = setTimeout(() => arret.abort(), delai);
+    try { await fetch(adresse(lien), { mode: "no-cors", cache: "no-store", credentials: "omit", redirect: "follow", signal: arret.signal }); return "ok"; }
+    catch (e) { return arret.signal.aborted ? "lent" : "non"; }
+    finally { clearTimeout(minuteur); }
+  }
+  const TEXTE = { ok: "✅ s'ouvre", non: "❔ à ouvrir à la main", lent: "⏳ pas de réponse en 10 secondes, à ouvrir à la main", attente: "… essai en cours" };
+  /** Le résultat en texte, à coller dans un message. */
+  function rapport(liste, quand) {
+    const lignes = ["Je m'occupe, sites essayés le " + quand + " :"];
+    for (const etat of ["non", "lent", "ok"]) {
+      const l = liste.filter(s => s.etat === etat);
+      if (l.length) lignes.push(TEXTE[etat] + " (" + l.length + ") : " + l.map(s => (s.etoile ? "⭐ " : "") + s.nom).join(", "));
+    }
+    if (liste.some(s => s.etat !== "ok")) lignes.push("(« à ouvrir à la main » : fermé sur le poste, ou site qui refuse l'essai. Seul un clic le dit.)");
+    return lignes.join("\n");
+  }
+  let liste = [], quand = "";
+  function affiche() {
+    const zone = $("resultats"); zone.textContent = "";
+    let section = null, ul = null;
+    for (const s of liste) {
+      if (s.section !== section) {
+        section = s.section;
+        const h = document.createElement("h2"); h.textContent = section; zone.appendChild(h);
+        ul = document.createElement("ul"); ul.className = "sites"; zone.appendChild(ul);
+      }
+      const li = document.createElement("li"), a = document.createElement("a"), e = document.createElement("span");
+      a.href = s.lien; a.target = "_blank"; a.rel = "noopener"; a.textContent = (s.etoile ? "⭐ " : "") + s.nom;
+      e.className = "etat " + (s.etat === "ok" ? "ok" : s.etat === "attente" ? "attente" : "non"); e.textContent = TEXTE[s.etat];
+      li.append(a, e); ul.appendChild(li);
+    }
+    const fini = liste.length && liste.every(s => s.etat !== "attente"), n = e => liste.filter(s => s.etat === e).length;
+    $("bilan").textContent = !liste.length ? "" : !fini ? "Essai en cours : " + (liste.length - n("attente")) + " sur " + liste.length + "…"
+      : n("ok") + " sites sur " + liste.length + " s'ouvrent sur ce poste." + (n("non") + n("lent") ? " " + (n("non") + n("lent")) + " à ouvrir à la main." : "");
+    $("copier").hidden = !fini;
+  }
+  async function lance() {
+    $("essayer").disabled = true; $("copier").hidden = true; $("bilan").textContent = "Lecture de la liste…";
+    try {
+      const r = await fetch("../index.html", { cache: "no-store" });
+      if (!r.ok) throw Error("HTTP " + r.status);
+      liste = sites(await r.text()).map(s => ({ ...s, etat: "attente" }));
+      if (!liste.length) throw Error("aucun site dans la page");
+    } catch (e) { $("bilan").textContent = "La liste de « Je m'occupe » ne se charge pas (" + e.message + ")."; $("essayer").disabled = false; return; }
+    quand = new Date().toLocaleString("fr-BE", { dateStyle: "short", timeStyle: "short" });
+    affiche();
+    // Six essais à la fois : assez pour finir vite, pas assez pour ressembler à une rafale.
+    let suivant = 0;
+    const ouvrier = async () => { while (suivant < liste.length) { const s = liste[suivant++]; s.etat = await essaie(s.lien, DELAI); affiche(); } };
+    await Promise.all(Array.from({ length: 6 }, ouvrier));
+    $("essayer").disabled = false; $("essayer").textContent = "Recommencer l'essai";
+  }
+  $("essayer").addEventListener("click", lance);
+  $("copier").addEventListener("click", async () => {
+    const texte = rapport(liste, quand);
+    try { await navigator.clipboard.writeText(texte); $("copier").textContent = "Copié ✓"; }
+    catch (e) { const t = $("texte"); t.value = texte; t.hidden = false; t.focus(); t.select(); return; }   // presse-papiers refusé : le texte s'affiche, sélectionné
+    setTimeout(() => { $("copier").textContent = "Copier le résultat"; }, 2500);
+  });
+  globalThis.VerifierEssai = { sites, adresse, rapport };
+})();
+</script>
+</body>
+</html>
