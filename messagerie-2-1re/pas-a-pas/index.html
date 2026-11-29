@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Messagerie 02, version 1re (sans fichier à modifier) — page faite à partir de pas-a-pas/modele/index.html (moteur pas-a-pas/blocs.js, mode d'emploi pas-a-pas/MOTEUR.md). -->
+<script>
+/* Une erreur JavaScript s'affiche en haut de la page : sur un téléphone ou un poste d'élève, pas de console. */
+addEventListener("error", e => {
+  if(e.target && e.target.tagName === "LINK") return;   // une police qui manque n'empêche rien
+  if(e.target && e.target.tagName === "IMG"){   // une image qui ne vient pas : jusqu'à 4 essais espacés (2, 5, 10, 20 s), sans alarmer l'élève
+    const im = e.target, n = +(im.dataset.reessai || 0), attente = [2000, 5000, 10000, 20000][n];
+    if(attente){ im.dataset.reessai = n + 1; setTimeout(() => { im.src = im.src.replace(/[?&]r=\d+$/, "") + (im.src.replace(/[?&]r=\d+$/, "").includes("?") ? "&" : "?") + "r=" + Date.now(); }, attente); }
+    return;
+  }
+  const p = document.createElement("p");
+  p.style.cssText = "background:#f8e3e0;color:#b23a2e;border-left:5px solid #b23a2e;padding:8px 12px;margin:8px 0;font:14px/1.4 Arial,sans-serif";
+  p.textContent = "⚠ Erreur dans la page : " + (e.message || (e.target && e.target.src ? "chargement de " + e.target.src : "inconnue")) + (e.lineno ? " (ligne " + e.lineno + ")" : "");
+  if(e.lineno){   // les lignes telles que la page les a reçues : ce que le serveur a pu y changer
+    const pre = document.createElement("pre");
+    pre.style.cssText = "white-space:pre-wrap;word-break:break-all;margin:6px 0 0;font:12px/1.35 monospace";
+    pre.textContent = document.documentElement.outerHTML.split("\n").slice(Math.max(0, e.lineno-4), e.lineno+2)
+      .map((l,i) => (Math.max(0, e.lineno-4)+i+1) + "│" + l).join("\n");
+    p.append(pre);
+  }
+  (document.body || document.documentElement).prepend(p);
+}, true);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messagerie 02 — Je lis, je réponds, je transfère — pas à pas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/fiche.css?v=ordre-20261126-recul-20261127">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/assets/navigation.css">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/python-missions.css?v=communs-20261112">
+<style>
+.mini-mail{display:grid;gap:2px;overflow-wrap:anywhere}.repere.exemple{display:grid;gap:8px}.repere.exemple .mini-mail{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:8px 12px}.avant{display:grid;gap:10px}.mini-mail .pj{font-family:ui-monospace,Consolas,monospace}
+table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,table.lettre td{border:1px solid var(--trait);padding:6px 8px;text-align:left;vertical-align:top}
+.reel{background:var(--fromage-pale);border-left:5px solid #c27c0e;padding:10px 14px;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.repere.regle,.repere.cote{background:var(--fromage-pale);border-left-color:#c27c0e}.repere.cote ol{margin:6px 0 0;padding-left:1.3rem}
+.demo-case{margin:10px 0 0 34px;border:1px solid var(--trait);border-radius:12px;padding:6px 10px;background:var(--carte)}.demo-case>summary{cursor:pointer;font-weight:700;color:var(--encre-bouton)}
+</style>
+</head>
+<body>
+<nav class="campin-navigation" aria-label="Navigation du site">
+  <details class="campin-menu">
+    <summary>☰ Menu</summary>
+    <div class="campin-menu-liens">
+      <a href="https://root75.github.io/campin-public/portail/" target="_top">Mon portail</a>
+      <a href="https://root75.github.io/campin-public/cours/" target="_top">Mes cours</a>
+      <a href="https://root75.github.io/campin-public/revisions/" target="_top">Révisions et entraînements</a>
+      <a href="https://root75.github.io/campin-public/se-connecter/#rendre" target="_top">Rendre un devoir</a>
+      <a href="https://root75.github.io/campin-public/" target="_top">Accueil</a>
+    </div>
+  </details>
+</nav>
+
+<div class="page">
+  <header class="entete"><span class="mascotte" id="mascotte" aria-hidden="true" style="font-size:64px;line-height:1">📎</span><div>
+    <div class="surtitre">Numérique · La messagerie · Messagerie 02</div>
+    <h1>Messagerie 02 — Je lis, je réponds, je transfère</h1>
+    <p class="bulle" id="bulle">Aujourd’hui : une pièce jointe à ouvrir sans risque, une réponse à écrire, un message à faire suivre.</p>
+  </div></header>
+  <p class="qui" id="qui"></p>
+
+  <section class="humeur" id="humeur" hidden aria-label="Humeur du jour"></section>
+
+  <div class="progres" id="progres" aria-hidden="true"></div>
+
+  <main class="panneau" id="bloc" aria-live="polite"></main>
+
+  <details class="coince" id="coince">
+    <summary>Ça coince ?</summary>
+    <ul id="coince-liste"></ul>
+    <p class="protocole">Toujours bloqué ? Relis le bloc → demande au voisin (il explique, il ne touche pas ta souris) → sonne la cloche 🔔, en haut à droite, et continue ce qui reste possible.</p>
+  </details>
+
+  <section id="aide" aria-label="Demander de l’aide"><button id="aide-btn" type="button" aria-label="J'attends de l'aide" title="Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.">🔔<span class="mot">J'attends de l'aide</span></button><p id="aide-texte">Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.</p></section>
+  <div id="bravo" role="status" aria-live="polite"></div>
+
+  <div class="actions">
+    <button class="btn vide" type="button" id="memo-btn">📌 Les repères</button>
+  </div>
+
+  <footer><span id="pied"></span><span class="auteur">M. Louviaux</span></footer>
+</div>
+
+<dialog id="memo">
+  <h3>📌 Les repères</h3>
+  <div class="encart" style="margin-top:10px">
+    <table><tr><th>À l’écran</th><th>Pour une lettre</th></tr><tr><td>📎 La carte du fichier</td><td>le document glissé dans l’enveloppe</td></tr><tr><td>↩ Répondre</td><td>je réponds à celui qui m’a écrit</td></tr><tr><td>↩↩ Répondre à tous</td><td>je réponds à tous ceux qui l’ont reçue</td></tr><tr><td>↪ Transférer (TR:)</td><td>je fais suivre la lettre, pièce jointe comprise</td></tr><tr><td>Cc</td><td>une photocopie pour quelqu’un d’autre</td></tr><tr><td>Aperçu</td><td>je lis le document sans le sortir de l’enveloppe</td></tr></table></div><div class="encart" style="margin-top:10px"><table><tr><th>Mon professeur est</th><th>Je salue</th></tr><tr><td>un homme</td><td>Bonjour Monsieur,</td></tr><tr><td>une femme</td><td>Bonjour Madame,</td></tr></table><p class="note">Dans Outlook, je choisis toujours la ligne qui finit par @arcampin.be.</p>
+  </div>
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn plein">Fermer</button></form>
+</dialog>
+
+<!-- Ordre : sequence-eleve (différé), fiche.js (les données), phrase-fin, blocs.js (le moteur). -->
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/recompense.js?v=tresor-20261117"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/sequence-eleve.js?v=regarde-20261126"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=une-image-20261117"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=nuage-20261117"></script>
+<script src="https://root75.github.io/campin-public/messagerie-2-1re/pas-a-pas/demos.js?v=20261129"></script>
+<script src="https://root75.github.io/campin-public/messagerie-2-1re/pas-a-pas/fiche.js?v=moi-20261118-1re-20261129"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
+<script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=moi-20261118-chat-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127"></script>
+</body>
+</html>

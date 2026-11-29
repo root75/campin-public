@@ -10,7 +10,7 @@ const CRITERES = ['1. Choix et usage des outils de communication', '2. Respect d
 const moteur = fs.readFileSync(path.join(racine, 'pas-a-pas/blocs.js'), 'utf8');
 assert.ok(moteur.includes('if(typeof GRILLE!=="undefined") etat.moi = etat.moi || {};'), 'moteur : etat.moi existe dès qu\'une fiche porte une grille');
 assert.ok(moteur.includes('if(s && s.moi && typeof GRILLE!=="undefined") etat.moi = s.moi;'), 'moteur : les lettres reviennent du serveur');
-for (const [id, dossier] of [['messagerie-1', 'messagerie'], ['messagerie-2', 'messagerie-2'], ['messagerie-3', 'messagerie-3']]) {
+for (const [id, dossier] of [['messagerie-1', 'messagerie'], ['messagerie-2', 'messagerie-2'], ['messagerie-2-1re', 'messagerie-2-1re'], ['messagerie-3', 'messagerie-3']]) {
   const { GRILLE, FIN } = require(path.join(racine, dossier, 'pas-a-pas/fiche.js'));
   assert.ok(GRILLE && FIN, id + ' : la fiche exporte GRILLE');
   const c = catalogue.find(x => x.id === id);
@@ -33,4 +33,4 @@ for (const [id, dossier] of [['messagerie-1', 'messagerie'], ['messagerie-2', 'm
   assert.match(page, /blocs\.js\?v=moi-20261118/, id + ' charge le moteur à jour');
   assert.match(page, /fiche\.js\?v=moi-20261118/, id + ' charge la fiche à jour');
 }
-console.log('auto-evaluation : OK (3 cours, 12 questions, 48 phrases)');
+console.log('auto-evaluation : OK (4 cours, 16 questions, 64 phrases)');

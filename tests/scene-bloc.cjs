@@ -8,7 +8,7 @@ assert.match(moteur, /if\(scene\) scene\.joue\("juste"\)/, 'la réussite joue la
 assert.match(moteur, /if\(scene\) scene\.joue\("faux"\)/, 'une erreur joue la scène');
 assert.match(moteur, /aria-hidden/, 'le décor est caché aux lecteurs d\'écran : le retour écrit dit la même chose');
 
-const ATTENDU = { 'messagerie-2': 3, 'messagerie-3': 7 };
+const ATTENDU = { 'messagerie-2': 3, 'messagerie-2-1re': 3, 'messagerie-3': 7 };
 let total = 0;
 for (const cours of Object.keys(ATTENDU)) {
   const src = lis(cours + '/pas-a-pas/fiche.js'), preuves = JSON.parse(lis(cours + '/pas-a-pas/preuves.json')).blocs;

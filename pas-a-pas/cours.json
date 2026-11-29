@@ -18,6 +18,14 @@
       "criteres": 4
     },
     {
+      "id": "messagerie-2-1re",
+      "titre": "Messagerie 02 — Je lis, je réponds, je transfère (1re)",
+      "chemin": "messagerie-2-1re/pas-a-pas/",
+      "etapes": 8,
+      "preuves": "messagerie-2-1re/pas-a-pas/preuves.json",
+      "criteres": 4
+    },
+    {
       "id": "messagerie-3",
       "titre": "Messagerie 03 — Bien communiquer en ligne",
       "chemin": "messagerie-3/pas-a-pas/",
