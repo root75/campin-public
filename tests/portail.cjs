@@ -68,7 +68,7 @@ assert.equal(dateJour(new Date(2026, 10, 23)), 'Lundi 23 novembre 2026');
 assert.equal(p.$('date').hidden, false); assert.match(p.$('date-nom').textContent, /^\d{8}$/);
 // Peu de distractions : pas de Canva ni de messagerie instantanée sur la page d'accueil.
 assert.doesNotMatch(html, /canva|chat\.google/i);
-assert.match(html, /href="https:\/\/www\.lejde\.be\/"/);
+assert.match(html, /href="https:\/\/www\.lejde\.be\/"/); assert.match(html, /href="https:\/\/www\.franceinfo\.fr\/replay-radio\/france-info-junior\/"/);
 assert.doesNotMatch(html, /1jour1actu/i, '1jour1actu refuse notre lecteur de flux : le portail ne l\'annonce plus');
 // Quelques nouvelles : le plus récent d'abord, les titres sans date à la fin, rien d'autre qu'un lien https, pas de doublon.
 const { nouvelles, quandNouvelle } = p.ctx.PortailEssai;

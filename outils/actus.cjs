@@ -14,7 +14,10 @@
    qui dit qui il est, et on ne se déguise pas en navigateur pour passer. */
 const fs = require('node:fs'), path = require('node:path');
 const SOURCES = [
-  { nom: 'Le JDE', flux: 'https://www.lejde.be/feed/', domaine: 'www.lejde.be', sauf: /\/jeux\// }
+  { nom: 'Le JDE', flux: 'https://www.lejde.be/feed/', domaine: 'www.lejde.be', sauf: /\/jeux\// },
+  // franceinfo junior (8-15 ans, des enfants interrogent un spécialiste) : choisi par Vincent le 29/11/2026, lu depuis GitHub
+  // sans refus. Un sujet par semaine : on n'en garde que quatre (« max »), pour ne pas montrer des sujets vieux de deux mois.
+  { nom: 'franceinfo junior', flux: 'https://www.franceinfo.fr/replay-radio/france-info-junior.rss', domaine: 'www.franceinfo.fr', max: 4 }
 ];
 const PAR_SOURCE = 8;
 // Le lecteur dit qui il est et d'où il vient, comme un lecteur de flux : jamais déguisé en navigateur.
@@ -30,7 +33,8 @@ function texte(s) {
     .replace(/&([a-z]+);/gi, (m, n) => ENTITES[n.toLowerCase()] ?? m)
     .replace(/\s+/g, ' ').trim();
 }
-/** Les titres d'un flux RSS : [{ titre, lien, source }], liens https du domaine de la source uniquement. */
+/** Les titres d'un flux RSS : [{ titre, lien, source }], liens https du domaine de la source uniquement,
+    huit au plus (ou « max » pour une source qui publie peu). */
 function lire(xml, source) {
   const vus = new Set(), sortie = [];
   for (const item of String(xml).match(/<item\b[\s\S]*?<\/item>/gi) || []) {
@@ -39,6 +43,7 @@ function lire(xml, source) {
     if (!lien) lien = (item.replace(/<title\b[\s\S]*?<\/title>/i, '').match(/https:\/\/[^\s<>"']+/) || [''])[0];
     let adresse; try { adresse = new URL(lien); } catch (e) { continue; }
     if (adresse.protocol !== 'https:' || adresse.hostname !== source.domaine) continue;
+    adresse.hash = '';   // la fin « #xtor=RSS… » de certains flux ne sert qu'à compter les lecteurs
     if (source.sauf && source.sauf.test(adresse.pathname)) continue;
     if (titre.length < 8 || titre.length > 160 || vus.has(adresse.href)) continue;
     vus.add(adresse.href);
@@ -47,7 +52,7 @@ function lire(xml, source) {
     const actu = { titre, lien: adresse.href, source: source.nom };
     if (!Number.isNaN(paru.getTime())) actu.date = paru.toISOString().slice(0, 10);
     sortie.push(actu);
-    if (sortie.length >= PAR_SOURCE) break;
+    if (sortie.length >= (source.max || PAR_SOURCE)) break;
   }
   return sortie;
 }
