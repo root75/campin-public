@@ -1,11 +1,17 @@
 {
- "maj": "2026-11-28",
+ "maj": "2026-11-29",
  "actus": [
   {
    "titre": "Marc Marquez arrête sa carrière en MotoGP",
    "lien": "https://www.lejde.be/sports/2026/11/27/marc-marquez-arrete-sa-carriere-en-motogp-47921/",
    "source": "Le JDE",
    "date": "2026-11-27"
+  },
+  {
+   "titre": "Mortelle Adèle et le plaisir de la lecture chez les enfants",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/mortelle-adele-et-le-plaisir-de-la-lecture-chez-les-enfants_8250553.html",
+   "source": "franceinfo junior",
+   "date": "2026-11-26"
   },
   {
    "titre": "Eddy Merckx a été reçu par le pape Léon XIV au Vatican",
@@ -48,6 +54,24 @@
    "lien": "https://www.lejde.be/sports/2026/11/18/au-revoir-lukaku-47734/",
    "source": "Le JDE",
    "date": "2026-11-18"
+  },
+  {
+   "titre": "Comment le jeu vidéo \"Absolum\" a-t-il été créé ?",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/comment-le-jeu-video-absolum-a-t-il-ete-cree_8242267.html",
+   "source": "franceinfo junior",
+   "date": "2026-11-15"
+  },
+  {
+   "titre": "Comment prévenir les jeunes des dangers de la cigarette et des addictions ?",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/comment-prevenir-les-jeunes-des-dangers-de-la-cigarette-et-des-addictions_8232061.html",
+   "source": "franceinfo junior",
+   "date": "2026-11-08"
+  },
+  {
+   "titre": "Les enfants à la découverte des peintures de Claude Monet",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/les-enfants-a-la-decouverte-des-peintures-de-claude-monet_8221678.html",
+   "source": "franceinfo junior",
+   "date": "2026-11-01"
   }
  ]
 }

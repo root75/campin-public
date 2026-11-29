@@ -6,7 +6,7 @@
 
 https://www.lejde.be/feed/                                      # Le JDE (belge, 9-13 ans) : la source en place, sert de témoin. Lisible.
 https://www.1jour1actu.com/feed                                 # 1jour1actu : retiré le 29/11/2026, sert de témoin. Refusé (403).
-https://www.franceinfo.fr/replay-radio/france-info-junior.rss   # franceinfo junior (8-15 ans), un sujet par semaine. Lisible.
+https://www.franceinfo.fr/replay-radio/france-info-junior.rss   # franceinfo junior (8-15 ans), un sujet par semaine. Lisible. Source depuis le 29/11/2026.
 https://www.franceinfo.fr/l-actu-pour-les-jeunes.rss            # franceinfo, « L'actu pour les jeunes » : plusieurs titres par jour, plutôt lycéens, sujets durs. Lisible.
 https://dailyscience.be/feed/                                   # Daily Science (belge, sciences, tout public), un article par jour. Lisible.
 https://www.curieux.live/feed/                                  # Curieux ! (français, savoirs, tout public), un article par jour. Lisible.

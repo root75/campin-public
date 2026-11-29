@@ -18,7 +18,12 @@ assert.equal(lus[1].titre, 'L’eau manque & la pluie arrive');
 assert.equal(lus[0].source, 'Essai');
 assert.equal(texte('<b>Gras</b>  et\n&lt;balise&gt;'), 'Gras et <balise>');
 assert.equal(lire('<html>page d erreur</html>', S).length, 0);
-assert.ok(lire(Array.from({ length: 30 }, (x, i) => item('Un titre assez long ' + i, 'https://www.essai.test/n' + i)).join(''), S).length <= 8);
+const trente = Array.from({ length: 30 }, (x, i) => item('Un titre assez long ' + i, 'https://www.essai.test/n' + i)).join('');
+assert.equal(lire(trente, S).length, 8);
+// Une source qui publie peu en garde moins (« max ») : pas de sujet vieux de deux mois sous les yeux des élèves.
+assert.equal(lire(trente, { ...S, max: 4 }).length, 4);
+// La fin « #xtor=RSS… » d'un lien ne sert qu'à compter les lecteurs : elle n'est pas gardée, et ne fait pas un doublon.
+assert.deepEqual(lire(item('Un article suivi à la trace', 'https://www.essai.test/a.html#xtor=RSS-3-%5Bjunior%5D') + item('Le même, sans la trace', 'https://www.essai.test/a.html'), S).map(a => a.lien), ['https://www.essai.test/a.html']);
 // Un flux en panne garde ses titres de la veille ; un flux qui répond les remplace.
 const a = 'Journal A', b = 'Journal B', DEUX = [{ nom:a }, { nom:b }];
 const ancien = { actus: [{ titre:'Hier A', lien:'https://x/1', source:a }, { titre:'Hier B', lien:'https://x/2', source:b }] };
@@ -31,6 +36,7 @@ assert.deepEqual(assemble({}, ancien, [{ nom:b }]).map(n => n.titre), ['Hier B']
 assert.ok(SOURCES.length >= 1);
 for (const s of SOURCES) { assert.equal(new URL(s.flux).protocol, 'https:'); assert.equal(new URL(s.flux).hostname, s.domaine); }
 assert.ok(!SOURCES.some(s => /1jour1actu/i.test(s.nom + s.flux)));
+assert.deepEqual(SOURCES.map(s => s.nom), ['Le JDE', 'franceinfo junior'], 'les journaux choisis par Vincent (29/11/2026)');
 // La date de parution est gardée au jour près ; le fichier va du plus récent au plus ancien, les titres sans date à la fin.
 const date = (t, l, d) => '<item><title>' + t + '</title><link>' + l + '</link>' + (d ? '<pubDate>' + d + '</pubDate>' : '') + '</item>';
 const dates = lire(date('Un article de vendredi', 'https://www.essai.test/v', 'Fri, 27 Nov 2026 07:30:00 +0000')
