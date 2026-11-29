@@ -51,6 +51,15 @@
 @@||turbowarp.org^$important
 @@||veyon.io^$important
 @@||vsassets.io^$important
+! 2026-11-29 allow — sites de la page « Je m'occupe » (je-m-occupe/), mesurés bloqués sur le serveur des labos.
+! blockly.games tombait sous la règle des domaines en .games, jeu.escape-fake.fr sous le mot « jeu ».
+! geoguessr.com porte Seterra (www.geoguessr.com/seterra) : le DNS ne filtre pas par chemin, tout le domaine s'ouvre.
+! tests/dns.cjs refuse qu'une carte de la page soit bloquée par cette liste.
+@@||blockly.games^$important
+@@||geoguessr.com^$important
+@@||jeu.escape-fake.fr^$important
+@@||play2048.co^$important
+@@||quickdraw.withgoogle.com^$important
 ! ==============================================================================
 ! === BLOCAGE REGEX — TLDs et mots-clés à risque ===
 ! ==============================================================================
@@ -338,7 +347,6 @@
 ||littlealchemy.com^$important
 ||memuplay.com^$important
 ||nexusmods.com^$important
-||play2048.co^$important
 ||playhop.com^$important
 ||playsaurus.com^$important
 ||playsnake.org^$important
