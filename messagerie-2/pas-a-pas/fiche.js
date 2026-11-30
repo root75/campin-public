@@ -196,4 +196,36 @@ const FIN = {
   lien:'<a href="https://root75.github.io/campin-public/messagerie-2/" target="_blank" rel="noopener">la page « Je réponds et je joins »</a>'
 };
 
+/* Le but de chaque vue, en titre au-dessus de ses gestes (Vincent, 30/11/2026 : « d'abord dire "passe à la page
+   suivante", puis le comment »). Clé = « bloc.rang » de la PREMIÈRE case de la vue. Seulement dans les blocs qui ont
+   plusieurs vues : un bloc d'une seule vue est déjà titré par son titre et son but (« veux »). Du texte seul, sans
+   point final, à l'impératif. Le test du cours refuse une vue sans but dans un bloc à plusieurs vues. */
+const BUTS = {
+  '3.1': 'Ouvre le message de ton professeur',
+  '3.4': 'Vérifie l’expéditeur et le fichier joint',
+
+  '4.1': 'Ouvre la fiche pour la modifier',
+  '4.4': 'Regarde où Word a rangé ta fiche',
+
+  '7.1': 'Cherche ta fiche dans OneDrive',
+  '7.3': 'Joins ta fiche à ta réponse',
+
+  '8.1': 'Écris ta réponse ici et fais-la vérifier',
+  '8.4': 'Colle ta réponse dans Outlook',
+
+  '9.1': 'Relis, puis envoie ta réponse',
+  '9.3': 'Vérifie que ta réponse est bien partie',
+
+  '10.1': 'Transfère le message de ton professeur',
+  '10.3': 'Mets ton voisin en À et ton professeur en Cc',
+  '10.5': 'Ajoute un mot pour ton voisin, puis envoie',
+
+  '11.1': 'Ouvre un nouveau contact',
+  '11.4': 'Enregistre ton voisin dans tes contacts'
+};
+Object.keys(BUTS).forEach(cle => {
+  const [bloc, rang] = cle.split('.').map(Number), G = BLOCS[bloc - 1].gestes, g = G[rang - 1];
+  G[rang - 1] = Object.assign(typeof g === 'string' ? { geste: g } : g, { but: BUTS[cle] });
+});
+
 if(typeof module!=='undefined') module.exports = { erreursReponse, BLOCS, FIN, GRILLE, COURS };
