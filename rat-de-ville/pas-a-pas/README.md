@@ -17,6 +17,12 @@ Les clés de suivi du quiz (`quiz:rat-de-ville-formatif`) ne changent pas.
 > relire les anciennes lignes du Journal. Retirés avec l'ancien moteur : la jauge « missions », le bouton
 > « Affichage compact », « Voir toutes les aides ». **La suite de ce fichier décrit l'ancien moteur : historique.**
 
+**30/11/2026 — le but en titre de chaque vue (Vincent).** « Mets le titre centré, en gras et en majuscules », « Passe
+à la page suivante pour ton bloc-notes » : chaque vue s'ouvre sur ce qu'on obtient, puis les gestes disent comment.
+45 buts dans la table `BUTS`, en fin de `fiche.js` (clé = « étape.rang » de la première case de la vue) ; le moteur les
+affiche (`but`, voir `pas-a-pas/MOTEUR.md`). Aucune clé de case ne change. Au passage : l'accord du texte renvoyait à
+« l'étape 4 », reste des dix étapes ; c'est l'étape 3.
+
 **25/11/2026 — un geste de sens par vue (Vincent).** 61 cases, 45 vues (`ensembles` de chaque étape) : titre /
 strophes / auteur à l'étape 4, sélectionner + Liste à puces à l'étape 6, « Mes gestes » + Liste numérotée à l'étape 7,
 trous + phrase dans Docs à l'étape 8, cinq vérifications par zone à l'étape 9, joindre puis rendre à l'étape 10.

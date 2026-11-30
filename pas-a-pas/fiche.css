@@ -175,6 +175,8 @@ form.bilan label>input[type=checkbox]{width:24px;height:24px;flex:none;margin:1p
 #bloc ol.gestes-progressifs>li.geste-actuel{outline:2px solid var(--fromage);outline-offset:3px;border-radius:8px}
 #bloc ol.etapes>li.sous-geste>label>input{display:none}
 #bloc ol.etapes>li.sous-geste>label::before{content:attr(data-n);font-weight:700;min-width:1.6em;color:var(--encre-bouton,#1f5c73)}
+/* Le but d'une vue, en titre au-dessus de ses gestes (B.gestes : {geste, but}). */
+#bloc ol.etapes>li>.but-geste{margin:0 0 10px;font-weight:800;font-size:1.12em;line-height:1.3;color:var(--encre)}
 #bloc ol.etapes>li.vue-avant{border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:4px;border-bottom-width:0}
 #bloc ol.etapes>li.vue-suite{margin-top:-10px;border-top-left-radius:0;border-top-right-radius:0;padding-top:4px;border-top-width:0}
 #bloc .demo-vue .demo+.demo{margin-top:10px}

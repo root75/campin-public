@@ -141,8 +141,8 @@ const BLOCS = [
    },
    "Vérifie les <b>lignes vides</b> : une seule après le titre, entre deux strophes et avant l’auteur, 7 strophes en tout. Il en manque une ? Clique à la fin du dernier vers de la strophe, puis Enter.",
    {
-    "geste": "Montre ton <b>texte</b> au professeur : clique sur le bouton <b>🔔 Texte prêt : appeler le professeur</b> ci-dessous, puis continue à l’étape 4 sans attendre. Quand il a regardé, cette case se coche toute seule.",
-    "accord": { "bouton": "🔔 Texte prêt : appeler le professeur", "attente": "✋ Ton professeur sait que ton texte est prêt. Continue à l’étape 4 : cette case se cochera toute seule.", "ok": "✅ Le professeur a regardé ton texte." }
+    "geste": "Montre ton <b>texte</b> au professeur : clique sur le bouton <b>🔔 Texte prêt : appeler le professeur</b> ci-dessous, puis continue à l’étape 3 sans attendre. Quand il a regardé, cette case se coche toute seule.",
+    "accord": { "bouton": "🔔 Texte prêt : appeler le professeur", "attente": "✋ Ton professeur sait que ton texte est prêt. Continue à l’étape 3 : cette case se cochera toute seule.", "ok": "✅ Le professeur a regardé ton texte." }
    }
   ],
   "vois": "Je compte sept groupes de quatre vers et je regarde la première lettre de chaque vers.<br><span class=\"note\">Les strophes sont maintenant plus faciles à repérer.</span>",
@@ -708,6 +708,66 @@ BLOCS.splice(0, BLOCS.length,
   fusionne(BLOCS[5], BLOCS[6], 'Mes deux listes'),
   BLOCS[7],
   fusionne(BLOCS[8], BLOCS[9], 'Je vérifie et je remets', 'Je vérifie, je remets'));
+/* Le but de chaque vue, en titre au-dessus de ses gestes (Vincent, 30/11/2026 : « d'abord dire "passe à la page
+   suivante", puis le comment »). Le titre dit ce qu'on obtient ; les gestes en dessous disent comment. Clé = « étape.rang »
+   de la PREMIÈRE case de la vue, dans les six étapes affichées. Une vue ajoutée ou déplacée prend sa ligne ici :
+   tests/rat-de-ville.cjs refuse une vue sans but. Du texte seul, sans point final, à l'impératif. */
+const BUTS = {
+  '1.1': 'Crée ton document',
+  '1.2': 'Donne un nom à ton document',
+  '1.3': 'Mets le cours et ton document côte à côte',
+
+  '2.1': 'Écris le titre de la fable',
+  '2.2': 'Recopie la strophe 1',
+  '2.3': 'Recopie la strophe 2',
+  '2.4': 'Recopie la strophe 3',
+  '2.5': 'Recopie la strophe 4',
+  '2.6': 'Recopie la strophe 5',
+  '2.7': 'Recopie la strophe 6',
+  '2.8': 'Recopie la strophe 7',
+  '2.9': 'Écris le nom de l’auteur',
+  '2.10': 'Corrige le début de chaque vers',
+  '2.11': 'Vérifie que les strophes sont bien séparées',
+  '2.12': 'Fais regarder ton texte par le professeur',
+
+  '3.1': 'Mets le titre centré, en gras et en majuscules',
+  '3.4': 'Centre les 7 strophes',
+  '3.5': 'Mets l’auteur à droite, en italique et souligné',
+  '3.8': 'Change la police et la taille de la strophe 1',
+  '3.9': 'Change la police et la taille de la strophe 2',
+  '3.10': 'Change la police et la taille de la strophe 3',
+  '3.11': 'Change la police et la taille de la strophe 4',
+  '3.12': 'Change la police et la taille de la strophe 5',
+  '3.13': 'Change la police et la taille de la strophe 6',
+  '3.14': 'Change la police et la taille de la strophe 7',
+
+  '4.1': 'Passe à la page suivante pour ton bloc-notes',
+  '4.2': 'Prépare ta liste : trois choses du repas',
+  '4.3': 'Transforme tes trois lignes en liste à puces',
+  '4.5': 'Commence la liste numérotée « Mes gestes »',
+  '4.7': 'Raconte ton geste 1 dans la liste',
+  '4.8': 'Raconte ton geste 2 dans la liste',
+  '4.9': 'Raconte ton geste 3 dans la liste',
+  '4.10': 'Raconte ton geste 4 dans la liste',
+  '4.11': 'Raconte ton geste 5 dans la liste',
+  '4.12': 'Raconte ton geste 6 dans la liste',
+
+  '5.1': 'Explique pourquoi une seule strophe change de police',
+
+  '6.1': 'Vérifie l’orthographe et le nom du document',
+  '6.3': 'Vérifie le texte de la fable',
+  '6.6': 'Vérifie la mise en forme',
+  '6.10': 'Vérifie la page du bloc-notes',
+  '6.11': 'Fais relire ton document par ton voisin',
+  '6.12': 'Fais valider ton document par le professeur',
+  '6.13': 'Ouvre le devoir dans Classroom',
+  '6.14': 'Joins ton document au devoir',
+  '6.17': 'Rends le devoir'
+};
+Object.keys(BUTS).forEach(cle => {
+  const [etape, rang] = cle.split('.').map(Number), G = BLOCS[etape - 1].gestes, g = G[rang - 1];
+  G[rang - 1] = Object.assign(typeof g === 'string' ? { geste: g } : g, { but: BUTS[cle] });
+});
 BLOCS.forEach((B, i) => {
   B.coince = [].concat(i === 1 ? AIDES_FRAPPE : [], i >= 2 && i <= 5 ? AIDES_FORME : [], i === 5 ? AIDES_REMISE : [], [AIDE_RETROUVER]);
 });

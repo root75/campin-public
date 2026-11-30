@@ -130,6 +130,12 @@ toucher au Journal, à `cours.json` ni à Code.gs. Une case absente des ensemble
 Dans une vue de plusieurs cases, les gestes sont numérotés sans case et **un seul bouton « C'est fait »** coche en
 coulisse toutes les cases de la vue (Vincent, 25/11/2026) ; grisé tant qu'une case est verrouillée. Une vue qui porte
 un accord du professeur garde ses cases.
+**Le but en titre** (`but`, Vincent, 30/11/2026 : « d'abord dire "passe à la page suivante", puis le comment »). La
+première case d'une vue peut porter `{geste:'…', but:'Passe à la page suivante'}` : le moteur l'écrit en titre
+au-dessus des gestes de la vue (`<p class="but-geste">`, style dans `fiche.css`). Le titre dit ce qu'on obtient, les
+gestes disent comment ; pas d'étiquette « quoi / comment ». Du texte nu, à l'impératif, sans point final. Le Rat de
+ville range ses 45 buts dans une table `BUTS` en fin de `fiche.js` (clé « étape.rang » de la première case de la vue) ;
+son test refuse une vue sans but. Rien ne change aux cases, au Journal ni à Code.gs.
 Un texte à trous peut porter `effacer:'<p>…</p>'` : une fois réussi, ce HTML remplace la phrase, pour que l'élève
 écrive ensuite avec ses mots au lieu de recopier (Rat de ville, étape 8, les deux cases sur une vue).
 
