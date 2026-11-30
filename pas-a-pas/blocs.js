@@ -478,9 +478,12 @@ function pause(z){
    {geste:'…', sous:'<img …>'} : du HTML sous la case (un extrait à recopier, une aide repliée).
    {geste:'…', trous:{ titre, intro, bravo, variantes:[{ texte, mots, pieges }] }} : un texte à trous d'entraînement sous
    la case, corrigé dans la page. En mode déclaratif, sa réussite permet de cocher le geste effectué dans Docs.
-   {geste:'…', accord:true} (mode déclaratif) : la case de l'accord du professeur, voir accordCases(). */
-const gestesHtml = l => !l ? "" : '<ol class="etapes">'+l.map(g=>{const [t,a,s]=typeof g==="string"?[g,"",""]:[g.geste,g.attention,g.sous];
-  return '<li><label><input type="checkbox"><span>'+t+'</span></label>'+(a?'<p class="attention">'+a+'</p>':'')+(s?'<div class="sous-case">'+s+'</div>':'')+'</li>';}).join("")+'</ol>';
+   {geste:'…', accord:true} (mode déclaratif) : la case de l'accord du professeur, voir accordCases().
+   {geste:'…', but:'Passe à la page suivante'} : le but, en titre au-dessus du geste (Vincent, 30/11/2026 : « d'abord
+   dire "passe à la page suivante", puis le comment »). Il se pose sur la première case d'une vue (`ensembles`) : le
+   titre dit ce qu'on obtient, les gestes numérotés en dessous disent comment. Du texte, sans étiquette « quoi / comment ». */
+const gestesHtml = l => !l ? "" : '<ol class="etapes">'+l.map(g=>{const [t,a,s,b]=typeof g==="string"?[g,"","",""]:[g.geste,g.attention,g.sous,g.but];
+  return '<li>'+(b?'<p class="but-geste">'+b+'</p>':'')+'<label><input type="checkbox"><span>'+t+'</span></label>'+(a?'<p class="attention">'+a+'</p>':'')+(s?'<div class="sous-case">'+s+'</div>':'')+'</li>';}).join("")+'</ol>';
 /* Un geste à la fois : les cases et leurs aides restent les mêmes, seul leur affichage change.
    La vue complète est toujours accessible ; aucune validation supplémentaire ni appel au serveur. */
 let tousLesGestes = false;

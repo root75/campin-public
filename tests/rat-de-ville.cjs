@@ -101,3 +101,32 @@ assert.ok(!/colonne/.test(FIN.texte)&&!actions.some(([,t])=>/colonne « Moi »/.
 {const moteur=fs.readFileSync(__dirname+'/../pas-a-pas/blocs.js','utf8');
 assert.ok(/"fait-vue"/.test(moteur)&&/g && g\.accord; \}\)\) return;/.test(moteur),'le moteur : une case par vue, sauf accord');
 BLOCS.forEach((b,i)=>(b.ensembles||[]).forEach(e=>{if(e.length>1)assert.ok(!e.some(n=>b.gestes[n-1].accord),'étape '+(i+1)+' : l’accord reste seul dans sa vue');}));}
+// Le but en titre de chaque vue, puis les gestes (Vincent, 30/11/2026 : « d'abord dire "passe à la page suivante", puis
+// le comment »). La première case de chaque vue porte `but`, et elle seule ; du texte nu, à l'impératif, sans point final.
+{
+  let buts=0;
+  BLOCS.forEach((b,i)=>{
+    const premieres=new Set(),suites=new Set();
+    (b.ensembles||[]).forEach(e=>{premieres.add(e[0]);e.slice(1).forEach(n=>suites.add(n));});
+    b.gestes.forEach((g,k)=>{
+      const ou='étape '+(i+1)+', case '+(k+1);
+      if(suites.has(k+1)){assert.ok(!g.but,ou+' : le but se pose sur la première case de la vue');return;}
+      assert.ok(g&&typeof g.but==='string'&&g.but.trim(),ou+' : la vue n’a pas de but en titre (BUTS de fiche.js)');
+      assert.ok(!/[<>]/.test(g.but),ou+' : le but est du texte, sans balise');
+      assert.ok(!/[.;:]$/.test(g.but.trim()),ou+' : un titre, sans point final');
+      assert.ok(!/(^|[.:] )(Je|J’)\b|\b(je|j’|mon|ma|mes)\b/.test(g.but),ou+' : but pas à l’impératif : '+g.but);
+      assert.ok(g.but.length<=60,ou+' : but trop long pour un titre ('+g.but.length+' caractères)');
+      buts++;
+    });
+  });
+  assert.equal(buts,45,'un but par vue');
+  assert.equal(BLOCS[2].gestes[0].but,'Mets le titre centré, en gras et en majuscules');
+  assert.equal(BLOCS[3].gestes[0].but,'Passe à la page suivante pour ton bloc-notes');
+  const moteur=fs.readFileSync(__dirname+'/../pas-a-pas/blocs.js','utf8'),style=fs.readFileSync(__dirname+'/../pas-a-pas/fiche.css','utf8');
+  assert.ok(/'<li>'\+\(b\?'<p class="but-geste">'\+b\+'<\/p>':''\)\+'<label>/.test(moteur),'le moteur écrit le but au-dessus de la case');
+  assert.ok(/\.but-geste\{/.test(style),'fiche.css : le style du but');
+  assert.match(page,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assert.match(page,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assert.match(page,/rat-de-ville\/pas-a-pas\/fiche\.js\?v=buts-20261130/);
+  // L'accord du texte renvoie à l'étape qui suit dans les six étapes (« étape 4 » datait des dix étapes).
+  assert.ok(!/étape 4/.test(JSON.stringify(BLOCS[1].gestes)),'étape 2 : la mise en forme est l’étape 3');
+  console.log('OK Rat de ville : '+buts+' vues, chacune avec son but en titre.');
+}
