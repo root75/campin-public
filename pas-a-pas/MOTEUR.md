@@ -136,6 +136,9 @@ au-dessus des gestes de la vue (`<p class="but-geste">`, style dans `fiche.css`)
 gestes disent comment ; pas d'étiquette « quoi / comment ». Du texte nu, à l'impératif, sans point final. Le Rat de
 ville range ses 45 buts dans une table `BUTS` en fin de `fiche.js` (clé « étape.rang » de la première case de la vue) ;
 son test refuse une vue sans but. Rien ne change aux cases, au Journal ni à Code.gs.
+Messagerie 02 et sa version 1re ont la même table, pour les seuls blocs à plusieurs vues : un bloc d'une seule vue
+est déjà titré par son titre et son « veux », un but de plus le répéterait. Une vue d'un seul petit geste (« Clique sur
+Envoyer ») ne se titre pas non plus : on regroupe d'abord les gestes d'un même but dans une vue (`ensembles`).
 Un texte à trous peut porter `effacer:'<p>…</p>'` : une fois réussi, ce HTML remplace la phrase, pour que l'élève
 écrive ensuite avec ses mots au lieu de recopier (Rat de ville, étape 8, les deux cases sur une vue).
 

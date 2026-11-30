@@ -126,3 +126,16 @@ console.log('OK Messagerie 02 : '+cases.length+' cases, chacune avec son mot-cl�
 // Un geste de sens par vue (Vincent, 25/11/2026) : survoler la carte, ▾, Modifier dans le navigateur = une vue.
 {let vues=0;F.BLOCS.forEach((B,i)=>{if(!B.gestes)return;const vu=new Set();(B.ensembles||[]).forEach(e=>e.forEach((n,k)=>{assert.ok(n>=1&&n<=B.gestes.length&&!vu.has(n),'bloc '+(i+1)+' : case '+n);assert.ok(k===0||n===e[k-1]+1,'bloc '+(i+1)+' : cases qui se suivent');vu.add(n);}));vues+=(B.ensembles||[]).length+B.gestes.length-vu.size;});
 assert.equal(vues,17,'vues de Messagerie 02');console.log('OK Messagerie 02 : '+vues+' vues.');}
+// Le but en titre de chaque vue, puis les gestes (Vincent, 30/11/2026). Dans un bloc à plusieurs vues, la première case
+// de chaque vue porte `but`, et elle seule ; un bloc d'une seule vue est déjà titré par son titre et son « veux ».
+{const fsB=require('node:fs'),FB=require('../messagerie-2/pas-a-pas/fiche.js'),pageB=fsB.readFileSync(__dirname+'/../messagerie-2/pas-a-pas/index.html','utf8');let buts=0;
+FB.BLOCS.forEach((B,i)=>{if(!B.gestes)return;const premieres=new Set(),dans=new Set();(B.ensembles||[]).forEach(e=>{premieres.add(e[0]);e.forEach(n=>dans.add(n));});
+  B.gestes.forEach((g,k)=>{if(!dans.has(k+1))premieres.add(k+1);});
+  B.gestes.forEach((g,k)=>{const ou='bloc '+(i+1)+', case '+(k+1),but=g&&g.but;
+    if(premieres.size<2||!premieres.has(k+1)){assert.ok(!but,ou+' : pas de but ici (bloc d’une seule vue, ou case qui n’ouvre pas sa vue)');return;}
+    assert.ok(typeof but==='string'&&but.trim(),ou+' : la vue n’a pas de but en titre (BUTS de fiche.js)');
+    assert.ok(!/[<>]/.test(but)&&!/[.;:]$/.test(but.trim())&&but.length<=60,ou+' : un titre court, en texte, sans point final : '+but);
+    assert.ok(!/(^|[.:] )(Je|J’)\b|\b(je|j’|mon|ma|mes)\b/.test(but),ou+' : but pas à l’impératif : '+but);buts++;});});
+assert.equal(buts,15,'buts de messagerie-2');
+assert.match(pageB,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assert.match(pageB,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assert.match(pageB,/messagerie-2\/pas-a-pas\/fiche\.js\?v=[^"]*buts-20261130/);
+console.log('OK messagerie-2 : '+buts+' vues titrées par leur but.');}
