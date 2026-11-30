@@ -245,6 +245,8 @@
 ||www.rapidwebapp.com^$important
 ||xbitlabs.com^$important
 ||red-ball4.com^$important
+! 2026-11-30 — site inconnu derrière Cloudflare, ouvert d'EC1-PC-14 en Wi-Fi de 8h37 à 9h50 (relevé Suricata)
+||sky-ndedu.cfd^$important
 ! ==============================================================================
 ! === REPRISE DE NEXTDNS (26/11/2026) — ce que le profil NextDNS bloquait et
 ! === que cette liste ne couvrait pas encore. Relevé dans le tableau de bord
