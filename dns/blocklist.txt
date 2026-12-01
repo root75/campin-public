@@ -73,45 +73,94 @@
 /^(.*\.)?.*anime.*\.(com|fr|net|org|co|eu|be|tv|to|si|fan)$/
 ! Bloque tout domaine contenant "clash"
 /^(.*\.)?.*clash.*\.(com|fr|net|org|co|eu|be)$/
+! Domaines de premier niveau .game, .games et .lol (repris de NextDNS le 26/11/2026)
+/\.(game|games|lol)$/
+! 2026-11-16 — Geometry Dash sous tous ses noms
+/geometry-?(dash|lite)/
+! 2026-11-27 — PS279 (jeux et proxys « unblocked » ; miroirs sur tout domaine contenant ps279)
+/ps279/
+! 2026-12-01 — Eaglercraft (Minecraft dans le navigateur) sous tous ses noms
+/eagler/
 ! ==============================================================================
-! === BLOCAGE — Contournements & Proxies ===
+! === BLOCAGE — Contournements, proxies, VPN et DNS chiffrés ===
 ! ==============================================================================
+||1vpn.co^$important
+||1vpn.org^$important
 ||4everproxy.com^$important
+||cloudburstcdn.com^$important
+||cloudflaracdn.com^$important
+||cloudflare-dns.com^$important
+||cloudflingcdn.com^$important
+||cloudtimecdn.com^$important
 ||croxy.network^$important
 ||croxyproxy.com^$important
 ||croxyproxy.net^$important
+||dns.google^$important
+||doh-mullvad.quad9.net^$important
+||doh.dns.apple.com^$important
+||family.adguard-dns.com^$important
+||freevpnplanet.com^$important
 ||hide.me^$important
 ||hola.org^$important
 ||kproxy.com^$important
+||mask.icloud.com^$important
+||nettleweb.com^$important
 ||proxysite.com^$important
+||sandvpn.com^$important
 ||translate.goog^$important
 ||ultrasurf.us^$important
 ||unblockasites.com^$important
 ||unblocksites.co^$important
+||unfiltered.adguard-dns.com^$important
+||vpn.mozilla.org^$important
 ||vpnbook.com^$important
+||webpkgcache.com^$important
+||wlvpn.com^$important
 ! ==============================================================================
-! === BLOCAGE — Sites de Jeux (non couverts par les regex) ===
+! === BLOCAGE — Sites de jeux (non couverts par les regex) ===
 ! ==============================================================================
-||1001jeux.fr^$important
+||1v1-lol.cc^$important
+||1v1lol.fr^$important
+||1v1lol.me^$important
 ||1v1lol.us.com^$important
 ||2dans.com^$important
 ||3daimtrainer.com^$important
-||addictinggames.com^$important
-||agame.com^$important
-||azgames.io^$important
+||amongusplay.online^$important
 ||blipzi.com^$important
+||blockgame.info^$important
+||blockmango.com^$important
+||bluestacks.com^$important
+||boomlings.com^$important
+||brawlify.com^$important
+||brawlstars.com^$important
 ||bubblebox.com^$important
 ||car-soccer.com^$important
 ||classroom6x.com^$important
 ||classroomcommunity.com^$important
-||coolmathgames.com^$important
-||crazygames.com^$important
-||crazygames.fr^$important
+||cookie-clicker2.com^$important
+||cookieclicker.ee^$important
+||cookieclicker.eu^$important
+||cookieclicker.gg^$important
+||cookieclicker.me^$important
+||cookieclicker.uk^$important
+||cookieclickercity.com^$important
+||cookieclickeronline.net^$important
+||crazymaplestudios.com^$important
 ||dashnet.org^$important
 ||definitelyscience.com^$important
+||dinorunner.com^$important
+||e.subwayrunner.com^$important
 ||eaglecraft.com^$important
 ||epsteinclicker.com^$important
 ||ezclasswork.com^$important
+||fallguys.onl^$important
+||flappybird.com^$important
+||flappybird.ee^$important
+||flappybird.gg^$important
+||flappybird.online^$important
+||flappybird.org^$important
+||flappybird2.com^$important
+||flappybirdonline.com^$important
 ||freezenova.com^$important
 ||friv.com^$important
 ||friv2.com^$important
@@ -120,91 +169,136 @@
 ||funclap.com^$important
 ||funkypotato.com^$important
 ||funlabmobile.com^$important
-||gameflare.com^$important
+||gamecollections.me^$important
+||gdbrowser.com^$important
+||geodash.org^$important
+||getawayshootout.pages.dev^$important
+||goodoldtetris.com^$important
+||gta5-mods.com^$important
 ||guesstherank.org^$important
 ||gun-spin.com^$important
 ||gun-spin.org^$important
 ||humanornot.so^$important
+||igroutka.ru^$important
 ||iogames.space^$important
 ||jeu.info^$important
-||jeuxfriv.com^$important
-||jeuxgratuits.fr^$important
 ||kizi.com^$important
+||kodub.com^$important
+||lbsg.net^$important
+||letsplayuno.com^$important
+||littlealchemy.com^$important
+||memuplay.com^$important
 ||miniclip.com^$important
 ||neal.fun^$important
 ||neonwarp.com^$important
+||nexusmods.com^$important
 ||nowgg.nl^$important
 ||pixelgun3d.com^$important
+||playflappybird.com^$important
+||playhop.com^$important
+||playmox.com^$important
+||playsaurus.com^$important
+||playsnake.org^$important
 ||poki.com^$important
 ||polytrack.fr^$important
 ||polytrackonline.com^$important
 ||polytrak.co^$important
+||ppy.sh^$important
+||pvz.ee^$important
 ||ragdollhit.com^$important
+||red-ball4.com^$important
 ||retrobowl.school^$important
-||silvergames.com^$important
+||roblox.com^$important
+||rocketleague.com^$important
+||saltygames.com.au^$important
+||shellshockio-181719.firebaseapp.com^$important
+||slope-online.org^$important
+||slope2.online^$important
+||slopeonline.online^$important
+||smashbros.com^$important
+||snake.be^$important
+||snake.fr^$important
 ||snokido.com^$important
 ||snokido.fr^$important
 ||solarsmashonline.com^$important
+||startgamer.ru^$important
+||stickmanhookonline.pages.dev^$important
 ||stumbleguys.com^$important
-||subway-surfers-jeux.fr^$important
+||stumbleguys.helpshift.com^$important
 ||subwaysurfer.fr^$important
 ||subwaysurfers.com^$important
 ||subwaysurferscity.com^$important
 ||subwaysurfersenligne.fr^$important
+||subwaysurfersgo.com^$important
 ||subwaysurfersonline.es^$important
+||templerun.org^$important
 ||theducklair.com^$important
+||tlauncher.org^$important
 ||totallyscience.co^$important
 ||totallyscienceco.com^$important
+||trex-runner.com^$important
+||unblockedgames.ee^$important
+||warofsticks.com^$important
 ||wavedash.com^$important
+||wgplayer.com^$important
 ||worldguessr.com^$important
-||www.snake.be^$important
 ||y8.com^$important
 ||yurk.com^$important
 ! 2026-11-20 block — Truffled (jeux « unblocked »)
 ||garbsoftball.com^$important
 ! 2026-11-20 block — faux IXL (jeux « unblocked » derrière une page d'école)
 ||ixl.boats^$important
-! 2026-11-20 block — fichiers GitHub servis comme pages web (jeux HTML)
-||rawcdn.githack.com^$important
 ! 2026-11-20 block — serveur Minecraft (bloqué jusqu'ici par l'amont NextDNS, quitté)
 ||hypixel.net^$important
-! 2026-11-27 block — PS279 (jeux et proxys « unblocked » ; miroirs sur tout domaine contenant ps279)
-||ps279.org^$important
-/ps279/
 ! 2026-12-01 block — serveur Eaglercraft (Minecraft dans le navigateur), relevé sur trois postes le 27/11
 ||arch.mc^$important
-! 2026-12-01 block — Eaglercraft sous tous ses noms (jusqu'ici fermé par une liste tierce seulement)
-/eagler/
 ! 2026-12-01 block — jeux dans le navigateur relevés le 01/12
 ||drift-hunters.com^$important
 ||drifthuntersfree.com^$important
 ||gta5browser.com^$important
-! 2026-12-01 block — téléchargement de logiciels : un jeu installé sur un poste est venu par là le 01/12
-||download.it^$important
-||freedownloadmanager.org^$important
-||sourceforge.net^$important
 ! ==============================================================================
-! === BLOCAGE — Anime & Streaming non autorisé (non couverts par regex) ===
+! === BLOCAGE — Hébergeurs de pages servant des jeux HTML ===
+! ==============================================================================
+||herokuapp.com^$important
+||neocities.org^$important
+||rawcdn.githack.com^$important
+||sites.google.com^$important
+||vercel.app^$important
+! ==============================================================================
+! === BLOCAGE — Anime, streaming et sons ===
 ! ==============================================================================
 ||adinplay.com^$important
-||animevostfr.tv^$important
+||anime-sama.vip^$important
+||aniwatch.to^$important
 ||cdn.instants.meme^$important
-||french-anime.com^$important
-||mavanimes.co^$important
+||coflix.mov^$important
+||dl.opensubtitles.org^$important
 ||myinstants.com^$important
+||myinstants.net^$important
 ||neko-sama.com^$important
+||solarmovies1.com^$important
 ||soundbuttons.com^$important
 ||soundbuttonsworld.com^$important
+||spotify.com^$important
+||tinyzonetv.stream^$important
+||vexmovies.biz.id^$important
 ||voirdrama.org^$important
 ||wakanim.net^$important
 ||watchdocumentaries.com^$important
 ! ==============================================================================
-! === BLOCAGE — Réseaux sociaux & Distractions ===
+! === BLOCAGE — Réseaux sociaux & distractions ===
 ! ==============================================================================
 ||assets.msn.com^$important
+||discord.com^$important
+||facebook.com^$important
 ||pinterest.com^$important
+||shein.com^$important
 ||tiktok.com^$important
-||www.yoosfuhl.com^$important
+||tiktokv.eu^$important
+||tiktokw.eu^$important
+||whatsapp.com^$important
+||whatsapp.net^$important
+||yoosfuhl.com^$important
 ! ==============================================================================
 ! === BLOCAGE — Outils de triche / Solvers ===
 ! ==============================================================================
@@ -218,21 +312,16 @@
 ||mathslack.com^$important
 ||solvecalc.net^$important
 ! ==============================================================================
-! === BLOCAGE — Sites de téléchargement (16/11/2026) ===
+! === BLOCAGE — Sites de téléchargement ===
 ! ==============================================================================
+||aptoide.com^$important
+||malavida.com^$important
 ||softonic.com^$important
 ||uptodown.com^$important
-! ==============================================================================
-! === BLOCAGE — Geometry Dash (16/11/2026) — mot-clé + serveurs du jeu ===
-! ==============================================================================
-||boomlings.com^$important
-||gdbrowser.com^$important
-||geometry-dash.nl^$important
-||geometrydash-pc.com^$important
-||geometrydashpc.fr^$important
-||geometrylitepc.net^$important
-||www.geometrydash.com^$important
-/geometry-?(dash|lite)/
+! 2026-12-01 block — téléchargement de logiciels : un jeu installé sur un poste est venu par là le 01/12
+||download.it^$important
+||freedownloadmanager.org^$important
+||sourceforge.net^$important
 ! ==============================================================================
 ! === BLOCAGE — Divers indésirables ===
 ! ==============================================================================
@@ -247,6 +336,7 @@
 ||myfluneo.eu^$important
 ||packasandwich.com^$important
 ||qiniu.keepwork.com^$important
+||rapidwebapp.com^$important
 ||scratch.mit.edu^$important
 ||thief.ro^$important
 ||totalbeauty.com^$important
@@ -254,147 +344,27 @@
 ||v2z.ru^$important
 ||weslack.com^$important
 ||wpad.cyberclasse.cyber^$important
-||www.rapidwebapp.com^$important
 ||xbitlabs.com^$important
-||red-ball4.com^$important
 ! 2026-11-30 — site inconnu derrière Cloudflare, ouvert d'EC1-PC-14 en Wi-Fi de 8h37 à 9h50 (relevé Suricata)
 ||sky-ndedu.cfd^$important
-! ==============================================================================
-! === REPRISE DE NEXTDNS (26/11/2026) — ce que le profil NextDNS bloquait et
-! === que cette liste ne couvrait pas encore. Relevé dans le tableau de bord
-! === (liste noire du profil + domaines bloqués sur 30 jours).
-! ==============================================================================
-! Domaines de premier niveau bloqués par NextDNS
-/\.(game|games|lol)$/
-! Liste noire tenue à la main dans NextDNS
-||1v1-lol.cc^$important
-||1v1lol.fr^$important
-||1v1lol.me^$important
-||amongusplay.online^$important
-||anime-sama.vip^$important
-||aniwatch.to^$important
-||aptoide.com^$important
-||blockgame.info^$important
+! Repris de la liste noire NextDNS (26/11/2026), motif non noté
 ||clarity.ms^$important
-||coflix.mov^$important
-||cookie-clicker2.com^$important
-||cookieclicker.ee^$important
-||cookieclicker.eu^$important
-||cookieclicker.gg^$important
-||cookieclicker.me^$important
-||cookieclicker.uk^$important
-||cookieclickercity.com^$important
-||cookieclickeronline.net^$important
-||dl.opensubtitles.org^$important
-||e.subwayrunner.com^$important
-||facebook.com^$important
-||fallguys.onl^$important
-||flappybird2.com^$important
-||flappybird.io^$important
-||flappybird.ee^$important
-||flappybird.com^$important
-||flappybird.gg^$important
-||flappybird.online^$important
-||flappybirdonline.com^$important
-||flappybirdgame.org^$important
-||playflappybird.com^$important
-||flappybird.org^$important
-||gamecollections.me^$important
-||geodash.org^$important
-||getawayshootout.pages.dev^$important
 ||glov3.me^$important
-||goodoldtetris.com^$important
-||herokuapp.com^$important
 ||horreur.net^$important
-||kodub.com^$important
 ||logicieleducatif.fr^$important
-||malavida.com^$important
 ||me.com^$important
 ||moto-station.com^$important
-||myinstants.net^$important
 ||mypokecard.com^$important
 ||naunoniwaimoo.net^$important
-||neocities.org^$important
-||nettleweb.com^$important
-||playmox.com^$important
 ||pomu.com^$important
 ||pomu.es^$important
 ||pomu.fr^$important
-||pvz.ee^$important
 ||rainstorm92.xyz^$important
-||saltygames.com.au^$important
 ||saltyspamz.xyz^$important
-||shein.com^$important
-||shellshockio-181719.firebaseapp.com^$important
-||sites.google.com^$important
-||slope-online.org^$important
-||slope2.online^$important
-||slopeonline.online^$important
-||snake.fr^$important
-||solarmovies1.com^$important
 ||sorryapp.com^$important
-||spotify.com^$important
-||startgamer.ru^$important
-||stickmanhookonline.pages.dev^$important
-||subwaysurfersgo.com^$important
 ||summerbatch.co.uk^$important
 ||symbaloo.com^$important
 ||techgrapple.com^$important
-||templerun.org^$important
-||tiktokv.eu^$important
-||tiktokw.eu^$important
-||tinyzonetv.stream^$important
-||unblockedgames.ee^$important
-||vercel.app^$important
 ||viverse.com^$important
-||warofsticks.com^$important
-||webpkgcache.com^$important
-||wgplayer.com^$important
-||whatsapp.com^$important
-||whatsapp.net^$important
-||www.vexmovies.biz.id^$important
 ||yandex.ru^$important
 ||yell0wsuit.page^$important
-! Jeux et plateformes de jeu vus bloqués par la catégorie « Jeux » de NextDNS
-||blockmango.com^$important
-||bluestacks.com^$important
-||brawlify.com^$important
-||brawlstars.com^$important
-||crazymaplestudios.com^$important
-||dinorunner.com^$important
-||discord.com^$important
-||gta5-mods.com^$important
-||igroutka.ru^$important
-||lbsg.net^$important
-||letsplayuno.com^$important
-||littlealchemy.com^$important
-||memuplay.com^$important
-||nexusmods.com^$important
-||playhop.com^$important
-||playsaurus.com^$important
-||playsnake.org^$important
-||ppy.sh^$important
-||roblox.com^$important
-||rocketleague.com^$important
-||smashbros.com^$important
-||stumbleguys.helpshift.com^$important
-||tlauncher.org^$important
-||trex-runner.com^$important
-! VPN gratuits et DNS chiffrés publics (contournement du filtrage)
-||1vpn.co^$important
-||1vpn.org^$important
-||cloudburstcdn.com^$important
-||cloudflaracdn.com^$important
-||cloudflare-dns.com^$important
-||cloudflingcdn.com^$important
-||cloudtimecdn.com^$important
-||dns.google^$important
-||doh-mullvad.quad9.net^$important
-||doh.dns.apple.com^$important
-||family.adguard-dns.com^$important
-||freevpnplanet.com^$important
-||mask.icloud.com^$important
-||sandvpn.com^$important
-||unfiltered.adguard-dns.com^$important
-||vpn.mozilla.org^$important
-||wlvpn.com^$important
