@@ -19,10 +19,12 @@ assert.equal(duJour('{date}',new Date(2027,0,5,9,0).getTime()),'20270105','mois 
 assert.equal(duJour('Une ligne ordinaire, {sans} repère connu.',le(8,12)),'Une ligne ordinaire, {sans} repère connu.','les autres conducteurs ne changent pas');
 assert.match(duJour('{h}'),/^\d{1,2} h( \d\d)?$/,'sans heure de lancement (le panneau, avant le cours) : maintenant');
 
-// Le tableau : un seul bouton, la projection reste sur ce poste.
-const etat=bout('function dessineEtatSeq','function repeter');
-assert.match(etat,/if\(SEQ\.contenu\.projete\)\{ b\("Projeter le déroulé", "", repeter\); return; \}/,'un seul bouton, qui ne passe pas par le serveur');
-assert.ok(etat.indexOf('SEQ.contenu.projete){ b(')<etat.indexOf('"Lancer le cours collectif"'),'ni « Lancer le cours collectif » ni « Répéter » pour ce conducteur');
+// Le tableau : un bouton par déroulé, la projection reste sur ce poste.
+const etat=bout('function dessineEtatSeq','function finRepetition');
+assert.match(etat,/else b\("Projeter le déroulé", "", repeter\);/,'un seul déroulé : un seul bouton, qui ne passe pas par le serveur');
+assert.match(etat,/SEQ\.deroules\.forEach\(\(d, k\) => b\("Projeter · " \+ d\.nom, [^)]*\(\) => \{ choisitDeroule\(k\); repeter\(\); \}\)\)/,'plusieurs déroulés : un bouton par déroulé, à son nom');
+assert.match(etat,/function repeter\(i\)\{\s*SEQ\.reel = SEQ\.etat; SEQ\.apercu = true;/,'la projection part du chemin local');
+assert.ok(etat.indexOf('if(SEQ.contenu.projete){')<etat.indexOf('"Lancer le cours collectif"'),'ni « Lancer le cours collectif » ni « Répéter » pour ce conducteur');
 assert.match(etat,/"Projection en cours, rien sur les postes"/);
 assert.match(js,/const PILOTAGE = \["piloter", "reprendreSequence", "arreterSequence", "reponses", "partagerCommun"\]/,'en projection seule, rien de cela ne part au serveur');
 assert.match(js,/\(c\.projete \? "À projeter — " : "Cours collectif — "\) \+ c\.titre/);
@@ -32,29 +34,75 @@ assert.match(scene,/SEQ\.apercu && !SEQ\.contenu\.projete \? \[txt\("b","apercu-
 assert.match(scene,/duJour\(l, lancement\(\)\)/,'les lignes projetées portent les heures du lancement');
 assert.match(js,/lignes: \(m\.lignes \|\| \[\]\)\.map\(l => duJour\(l, lancement\(\)\)\)/,'ce qui part aux postes (« Aussi sur les postes ») porte les mêmes heures');
 
+// Le panneau du conducteur : cliquer une étape d'un déroulé projeté ne pilote jamais la classe.
+assert.match(js,/if\(c\.projete && !SEQ\.apercu\) repeter\(i\); else allerA\(i\);/,'une étape cliquée dans le panneau ouvre la projection locale');
+// Corriger une feuille ensemble : la question projetée, puis la réponse, sur demande.
+assert.match(js,/if\(m\.type === "ecran" && m\.reponse && !SEQ\.montre\)\{ t = "Montrer la réponse";/,'le bouton de la barre');
+assert.match(scene,/if\(m\.reponse && SEQ\.montre\) box\.append\(txt\("p","reponse-projetee"/,'la réponse ne s’affiche qu’après le bouton');
+assert.match(js,/SEQ\.depuis = Date\.now\(\); SEQ\.montre = false;/,'elle se recache à la question suivante');
+assert.match(fs.readFileSync(__dirname+'/../pas-a-pas/tableau.html','utf8'),/\.reponse-projetee\{/);
+// Plusieurs déroulés sous un même cours : celui qu'on projette devient le conducteur courant.
+{
+  const SEQ={},ctx={SEQ,dessineConducteur(){}};
+  vm.runInNewContext(bout('function avecDeroules','/* Voir la projection'),ctx);
+  const un={titre:'T',projete:true,moments:[{titre:'a'}]};
+  assert.equal(vm.runInNewContext('avecDeroules',ctx)(un),un,'un conducteur sans « deroules » ne change pas');
+  assert.equal(SEQ.deroules,null);
+  const deux={titre:'T',objectif:'O',projete:true,deroules:[{nom:'A',moments:[{titre:'a'}]},{nom:'B',objectif:'P',moments:[{titre:'b'},{titre:'c'}]}]};
+  const c0=vm.runInNewContext('avecDeroules',ctx)(deux);
+  assert.deepEqual([c0.titre,c0.objectif,c0.projete,c0.moments.length],['A','O',true,1],'le premier déroulé, par défaut');
+  vm.runInNewContext('choisitDeroule',ctx)(1);
+  assert.deepEqual([SEQ.contenu.titre,SEQ.contenu.objectif,SEQ.contenu.moments.length,SEQ.choix],['B','P',2,1],'le déroulé choisi');
+  assert.equal(vm.runInNewContext('avecDeroules',ctx)({titre:'T',deroules:[{nom:'A',moments:[]}]}).deroules.length,1,'« deroules » ne vaut que pour un conducteur projeté');
+}
+
 // Les conducteurs.
 const brut=fs.readFileSync(__dirname+'/../pas-a-pas/sequences.json','utf8'),S=JSON.parse(brut);
 assert.ok(brut.length<90000,'sequences.json : '+brut.length+' caractères, le serveur ne garde en cache que sous 90 000');
 const repere=/\{(h(\+\d+)?|date)\}/;
 for(const [id,c] of Object.entries(S)){
-  const lignes=c.moments.flatMap(m=>m.lignes||[]);
+  assert.ok(Array.isArray(c.moments)!==Array.isArray(c.deroules),id+' : des moments, ou des déroulés, pas les deux');
+  if(c.deroules) assert.ok(c.projete&&c.deroules.every(d=>d.nom&&Array.isArray(d.moments)&&d.moments.length),id+' : chaque déroulé a son nom et ses moments');
+  const moments=c.moments||c.deroules.flatMap(d=>d.moments),lignes=moments.flatMap(m=>m.lignes||[]);
   // Le poste élève affiche lui-même les écrans d'un cours « ecransSurPostes » : il ne connaît pas ces repères.
   if(c.ecransSurPostes) assert.ok(!lignes.some(l=>repere.test(l)),id+' : pas de {h} ni de {date} dans un cours dont les écrans s’affichent sur les postes');
+  if(!c.projete) assert.ok(!moments.some(m=>m.type==='ecran'&&m.reponse),id+' : « reponse » sur un écran ne vaut qu’en projection seule, les postes ne la connaissent pas');
   if(c.projete){
     assert.ok(!c.ecransSurPostes,id+' : projeté seulement');
-    assert.ok(c.moments.every(m=>m.type==='ecran'),id+' : des écrans seulement, rien à piloter sur les postes');
+    assert.ok(moments.every(m=>m.type==='ecran'),id+' : des écrans seulement, rien à piloter sur les postes');
     assert.ok(!lignes.some(l=>/\d{1,2} h( \d\d)?\b|\b20\d{6}\b/.test(l)),id+' : ni heure ni date écrites, elles se calculent');
+    (c.deroules||[c]).forEach(d=>assert.equal(d.moments.reduce((n,m)=>n+m.min,0),50,id+' · '+(d.nom||c.titre)+' : une période'));
   }
 }
-const B=S['rat-de-ville-6'];
-assert.ok(B&&B.projete,'le Bilan mise en forme se projette depuis le cours du Rat de ville, son formatif');
+const C=S['rat-de-ville-6'];
+assert.ok(C&&C.projete,'la révision et le Bilan mise en forme se projettent depuis le cours du Rat de ville, leur formatif');
+assert.deepEqual(C.deroules.map(d=>d.nom),['Révision avant le Bilan','Bilan mise en forme']);
+const B=C.deroules[1];
 const [auj,nom]=B.moments;
 assert.equal(B.moments.length,2);
 assert.equal(auj.titre,'Aujourd’hui');
 assert.equal(auj.lignes.length,4,'un titre et trois lignes');
 assert.ok(auj.lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
 assert.match(nom.lignes[0],/^\{date\} Bilan mise en forme – Prénom Nom$/,'le nom du document, à la date du jour');
-assert.equal(B.moments.reduce((n,m)=>n+m.min,0),50,'une période');
 // Une sommative : ni icône ni raccourci, ni nom de bouton pour les gestes évalués.
 assert.ok(!B.moments.flatMap(m=>m.lignes).some(l=>/Ctrl|Shift|bouton|icône|aligne|centr|police|taille|puce/i.test(l)),'le déroulé ne souffle aucun geste évalué');
-console.log('OK tableau : déroulé projeté seulement, heures et date calculées au lancement ; sequences.json '+brut.length+' caractères');
+// La révision : le déroulé du jour, la feuille seul, puis les cinq questions de la fiche imprimée, une à la fois.
+const R=C.deroules[0],Q=R.moments.filter(m=>m.reponse);
+assert.equal(R.moments[0].titre,'Aujourd’hui');
+assert.equal(R.moments[0].lignes.length,4,'un titre et trois lignes');
+assert.ok(R.moments[0].lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
+{ // les heures annoncées sont celles des moments
+  const debut=t=>{let n=0;for(const m of R.moments){if(m.titre===t)return n;n+=m.min;}};
+  assert.deepEqual(R.moments[0].lignes.slice(1).map(l=>Number((l.match(/^\{h\+(\d+)\}/)||[0,0])[1])),[0,debut('Question 1 sur 5'),debut('Sur ton poste')]);
+}
+assert.equal(Q.length,5);
+Q.forEach((m,k)=>{assert.equal(m.titre,'Question '+(k+1)+' sur 5');assert.equal(m.lignes.length,1,'une question à la fois');});
+// Les mêmes questions et les mêmes réponses que la fiche de révision imprimée (QUIZ de la page du cours).
+{
+  const page=fs.readFileSync(__dirname+'/../rat-de-ville/index.html','utf8');
+  const QUIZ=vm.runInNewContext('('+page.slice(page.indexOf('[',page.indexOf('const QUIZ')),page.indexOf('];',page.indexOf('const QUIZ'))+1)+')');
+  const net=t=>String(t).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/['’]/g,'’').replace(/\s+/g,' ').trim();
+  assert.equal(QUIZ.length,5);
+  QUIZ.forEach((q,k)=>{assert.equal(net(Q[k].lignes[0]),net(q.q),'question '+(k+1));assert.equal(net(Q[k].reponse),net(q.c[0]),'réponse '+(k+1));});
+}
+console.log('OK tableau : déroulés projetés seulement (révision, Bilan), réponse sur demande, heures et date calculées au lancement ; sequences.json '+brut.length+' caractères');

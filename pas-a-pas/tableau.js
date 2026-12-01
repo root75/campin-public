@@ -733,7 +733,12 @@ function dessineEtatSeq(){
   const b = (t, cls, f) => { const x = txt("button", "btn "+cls, t); x.type = "button"; x.addEventListener("click", f); z.append(x); };
   if(SEQ.apercu){ z.append(txt("span","maj",SEQ.contenu.projete ? "Projection en cours, rien sur les postes" : "Répétition en cours, sans les élèves")); return; }
   // « projete » : un déroulé pour le tableau seulement (une évaluation sur feuille). Ni séance, ni poste élève.
-  if(SEQ.contenu.projete){ b("Projeter le déroulé", "", repeter); return; }
+  // Un cours peut en porter plusieurs (« deroules ») : un bouton par déroulé, à son nom.
+  if(SEQ.contenu.projete){
+    if(SEQ.deroules) SEQ.deroules.forEach((d, k) => b("Projeter · " + d.nom, k === SEQ.choix ? "" : "vide", () => { choisitDeroule(k); repeter(); }));
+    else b("Projeter le déroulé", "", repeter);
+    return;
+  }
   if(SEQ.etat){
     z.append(txt("span","maj","Cours collectif en cours · moment "+(SEQ.etat.i+1)+" / "+SEQ.contenu.moments.length));
     b("Reprendre le cours collectif", "", ()=>serveur("reprendreSequence", $("cours").value, choisie().classe).then(e=>{ SEQ.etat = e; ouvreProjection(); }).catch(erreur));
@@ -743,10 +748,19 @@ function dessineEtatSeq(){
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
   b("Répéter sans les élèves", "vide", repeter);
 }
+/* Un conducteur « projete » qui porte plusieurs déroulés : celui qu'on projette devient le contenu courant
+   (ses moments, son nom, son objectif), tout le reste du tableau le lit comme un conducteur ordinaire. */
+function avecDeroules(c){
+  SEQ.deroules = c && c.projete && Array.isArray(c.deroules) && c.deroules.length ? c.deroules : null;
+  SEQ.base = c; SEQ.choix = 0;
+  return SEQ.deroules ? deroule(0) : c;
+}
+const deroule = k => Object.assign({}, SEQ.base, { titre: SEQ.deroules[k].nom, objectif: SEQ.deroules[k].objectif || SEQ.base.objectif, moments: SEQ.deroules[k].moments });
+function choisitDeroule(k){ SEQ.choix = k; SEQ.contenu = deroule(k); dessineConducteur(); }
 /* Voir la projection avant le cours : rien ne part au serveur, la séquence réelle de la classe n'est pas touchée. */
-function repeter(){
+function repeter(i){
   SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.etat = null; SEQ.depuis = 0;
-  allerA(0, "", true);
+  allerA(typeof i === "number" ? i : 0, "", true);
 }
 function finRepetition(){
   SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
@@ -768,9 +782,10 @@ function dessineConducteur(){
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
     const li = txt("li"), b = txt("button","btn vide",m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
-    b.type="button"; b.addEventListener("click",()=>allerA(i)); li.append(b);
+    b.type="button"; b.addEventListener("click",()=>{ if(c.projete && !SEQ.apercu) repeter(i); else allerA(i); }); li.append(b);
     if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
     (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
+    if(m.reponse) li.append(txt("p","astuce","Réponse : "+m.reponse));
     (m.questions || []).forEach(t=>li.append(txt("p",null,"À demander : "+t)));
     if(m.code) li.append(txt("pre","programme-projete",m.code));
     if(m.trace) li.append(tableTrace(m.trace));
@@ -795,7 +810,7 @@ let demandeSequence = 0;
 function chargeSequence(frais = false){
   const demande = ++demandeSequence;
   SEQ.contenu = null; SEQ.etat = null; dessineEtatSeq();
-  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = r.sequence; SEQ.etat = r.etat; dessineEtatSeq(); }).catch(()=>{});
+  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; dessineEtatSeq(); }).catch(()=>{});
 }
 
 /* Co-enseignement (Vincent, 01/12/2026) : le cours collectif pilote aussi les classes cochées dans « Voir aussi » dont
@@ -852,6 +867,8 @@ function action(){
   const m = momentCourant(), a = $("seq-action"), ph = SEQ.etat.phase;
   let t = "", f = null;
   if(m.type === "mots" && !SEQ.montre){ t = "Montrer les mots"; f = ()=>{ SEQ.montre = true; scene(); }; }
+  // Corriger une feuille ensemble : la question projetée, un élève tiré au sort répond, puis la réponse s'affiche.
+  if(m.type === "ecran" && m.reponse && !SEQ.montre){ t = "Montrer la réponse"; f = ()=>{ SEQ.montre = true; scene(); }; }
   if(m.type === "vote" && ph === "ouvert"){ t = "Clore le vote"; f = ()=>allerA(SEQ.etat.i, "clos"); }
   if(m.type === "vote" && ph === "clos"){ t = m.situations.some(s => s.bonne != null) ? "Montrer la bonne réponse" : "Montrer la mise en commun"; f = ()=>allerA(SEQ.etat.i, "corrige"); }
   if(m.saisie){   // réponse écrite (saisie « texte ») : afficher, clore, corriger
@@ -923,6 +940,7 @@ function scene(){
     (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", duJour(l, lancement()))));
     if(m.paires){ const g = txt("div","paires"); m.paires.forEach(([a,b])=>{ const c = txt("div","paire"); c.append(txt("b",null,a), txt("span",null,b)); g.append(c); }); box.append(g); }
     if(m.exemple && !m.trace) box.append(txt("p","exemple", m.exemple));   // avec un tableau (trace), l'exemple est la version texte des postes élèves
+    if(m.reponse && SEQ.montre) box.append(txt("p","reponse-projetee", duJour(m.reponse, lancement())));
   }
   if(m.code) box.append(txt("pre","programme-projete",m.code));
   if(m.trace) box.append(tableTrace(m.trace));
