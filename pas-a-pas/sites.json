@@ -34,7 +34,38 @@
       "arcampinbe-my.sharepoint.com",
       "classroom.google.com",
       "drive.google.com"
-    ]
+    ],
+    "messagerie-1": [
+      "outlook.cloud.microsoft",
+      "outlook.office.com",
+      "outlook.office365.com",
+      "m365.cloud.microsoft",
+      "arcampinbe-my.sharepoint.com"
+    ],
+    "messagerie-3": [
+      "outlook.cloud.microsoft",
+      "outlook.office.com",
+      "outlook.office365.com",
+      "m365.cloud.microsoft",
+      "arcampinbe-my.sharepoint.com"
+    ],
+    "python-1": [
+      "classroom.google.com"
+    ],
+    "python-2": [
+      "classroom.google.com"
+    ],
+    "python-3": [
+      "classroom.google.com"
+    ],
+    "python-4": [
+      "classroom.google.com"
+    ],
+    "python-bugs": [
+      "classroom.google.com"
+    ],
+    "python-revision-express": [],
+    "vie-en-ligne-1": []
   },
   "bonus": [
     "1jour1actu.com",

@@ -362,6 +362,9 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
     <fieldset id="dlg-classes" class="reglages" style="border:0;padding:0;margin:8px 0"><legend>Classes</legend></fieldset>
     <label class="filtre-aide"><input type="checkbox" id="dlg-chat" checked><span>💬 Ouvrir aussi le chat de la classe</span></label>
     <p class="astuce">Le chat se ferme quand tu termines la séance. Décoche la case pour une évaluation.</p>
+    <label class="filtre-aide" id="dlg-cadenas-ligne" hidden><span>🔒 Mode cours pendant</span>
+      <select id="dlg-cadenas" aria-describedby="dlg-cadenas-note"><option value="1">1 heure de cours</option><option value="2">2 heures de cours</option><option value="3">3 heures de cours</option><option value="0">pas de cadenas</option></select></label>
+    <p class="astuce" id="dlg-cadenas-note" hidden></p>
     <div class="reglages"><button class="btn" value="ok">Ouvrir</button><button class="btn vide" value="annuler" formnovalidate>Annuler</button></div>
     <details style="margin-top:12px"><summary>Recommencer à zéro…</summary>
       <p class="astuce">Rare : refaire tout le cours avec la classe cochée. Ses élèves <b>repartent du bloc 1</b> et le tableau est vide ; dans un cours à cases (Le rat de ville), leurs cases et leurs lettres « Moi » sont vidées. Rien n'est effacé : l'ancienne séance reste dans la liste et dans la feuille.</p>
@@ -370,7 +373,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=ou-classe-20261128"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=cadenas-20261201"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 </body>
 </html>
