@@ -58,7 +58,8 @@ assert.match(fs.readFileSync(__dirname+'/../pas-a-pas/tableau.html','utf8'),/\.r
 
 // Les conducteurs.
 const brut=fs.readFileSync(__dirname+'/../pas-a-pas/sequences.json','utf8'),S=JSON.parse(brut);
-assert.ok(brut.length<90000,'sequences.json : '+brut.length+' caractères, le serveur ne garde en cache que sous 90 000');
+// Le serveur garde en cache le conducteur d'UN cours, plus le fichier entier (Code.gs, sequence_) : c'est lui qui reste sous 90 000.
+for(const [id,c] of Object.entries(S))assert.ok(JSON.stringify(c).length<90000,'conducteur '+id+' : '+JSON.stringify(c).length+' caractères, le serveur ne garde en cache que sous 90 000');
 const repere=/\{(h(\+\d+)?|date)\}/;
 for(const [id,c] of Object.entries(S)){
   assert.ok(Array.isArray(c.moments)!==Array.isArray(c.deroules),id+' : des moments, ou des déroulés, pas les deux');

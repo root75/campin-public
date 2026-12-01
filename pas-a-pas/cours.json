@@ -80,6 +80,15 @@
       "criteres": 4
     },
     {
+      "id": "labo-07-revision",
+      "titre": "Labo 07 — Révision avant l’interro",
+      "chemin": "labo-07-revision/pas-a-pas/",
+      "etapes": 1,
+      "cases": {
+        "1": 3
+      }
+    },
+    {
       "id": "rat-de-ville-6",
       "titre": "Mise en forme 03 — Le rat de ville (formatif)",
       "chemin": "rat-de-ville/pas-a-pas/",
