@@ -289,6 +289,15 @@
 ||e.subwayrunner.com^$important
 ||facebook.com^$important
 ||fallguys.onl^$important
+||flappybird2.com^$important
+||flappybird.io^$important
+||flappybird.ee^$important
+||flappybird.com^$important
+||flappybird.gg^$important
+||flappybird.online^$important
+||flappybirdonline.com^$important
+||flappybirdgame.org^$important
+||playflappybird.com^$important
 ||flappybird.org^$important
 ||gamecollections.me^$important
 ||geodash.org^$important
