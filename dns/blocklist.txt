@@ -171,6 +171,18 @@
 ! 2026-11-27 block — PS279 (jeux et proxys « unblocked » ; miroirs sur tout domaine contenant ps279)
 ||ps279.org^$important
 /ps279/
+! 2026-12-01 block — serveur Eaglercraft (Minecraft dans le navigateur), relevé sur trois postes le 27/11
+||arch.mc^$important
+! 2026-12-01 block — Eaglercraft sous tous ses noms (jusqu'ici fermé par une liste tierce seulement)
+/eagler/
+! 2026-12-01 block — jeux dans le navigateur relevés le 01/12
+||drift-hunters.com^$important
+||drifthuntersfree.com^$important
+||gta5browser.com^$important
+! 2026-12-01 block — téléchargement de logiciels : un jeu installé sur un poste est venu par là le 01/12
+||download.it^$important
+||freedownloadmanager.org^$important
+||sourceforge.net^$important
 ! ==============================================================================
 ! === BLOCAGE — Anime & Streaming non autorisé (non couverts par regex) ===
 ! ==============================================================================
