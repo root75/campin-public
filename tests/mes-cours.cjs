@@ -63,9 +63,17 @@ async function affiche(cours, {choix=false, seance=null}={}){
   await choix.actualise();
   await choix.actualise();
   assert.equal(choix.rejoints(),0,'Le choix explicite ne rejoint jamais automatiquement la séance');
-  assert.equal(choix('mes-cours').hidden,false);
-  assert.equal(choix('cours').children.length,6);
+  // Pendant la séance, « Mes cours » ne montre que le cours du jour : la liste des autres cours est cachée.
+  assert.equal(choix('mes-cours').hidden,true,'pendant la séance, la liste des autres cours est cachée');
+  assert.equal(choix('seance-en-cours').hidden,false);
+  assert.equal(choix('seance').children.length,1);
   assert.equal(choix('seance').children[0].href,'/python-1');
+  assert.match(choix('seance').children[0].textContent,/Python 01/);
+  // Séance terminée ou expirée : la liste complète revient.
+  const apres = await affiche(cours,{choix:true});
+  assert.equal(apres('mes-cours').hidden,false,'sans séance, tous les cours ouverts à la classe sont là');
+  assert.equal(apres('cours').children.length,6);
+  assert.equal(apres('seance-en-cours').hidden,true);
   const automatique = await affiche(cours,{seance});
   await automatique.actualise();
   assert.equal(automatique.rejoints(),1,'L’entrée normale conserve la reprise automatique');
@@ -77,6 +85,7 @@ async function affiche(cours, {choix=false, seance=null}={}){
   const fs = require('fs'), path = require('path'), assert = require('assert');
   const page = fs.readFileSync(path.join(__dirname, '..', 'pas-a-pas', 'mes-cours.html'), 'utf8');
   assert.match(page, /assets\/navigation\.css/, 'Mes cours : la feuille du menu est chargée');
+  assert.match(page, /id="seance-en-cours" hidden>[\s\S]*Pendant le cours, c'est le seul à faire\.[\s\S]*<\/section>\s*<!-- Sans séance/, 'Mes cours : la phrase qui explique la liste réduite est dans le panneau de la séance');
   for (const lien of ['portail/', 'revisions/', 'se-connecter/#rendre'])
     assert.ok(page.includes('href="https://root75.github.io/campin-public/' + lien + '" target="_top"'), 'Mes cours : le menu mène à ' + lien);
 }

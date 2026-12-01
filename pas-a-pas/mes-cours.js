@@ -86,11 +86,13 @@ function affiche(d){
   // Après le premier choix, le lien _top ouvre la séance avec un geste explicite,
   // nécessaire pour quitter l'iframe Google. Aux visites suivantes, doGet sert la fiche directement.
   // L'ancien HTML peut rester dix minutes dans le cache du serveur pendant la publication.
+  let seanceMontree = false;
   if($("seance-en-cours") && $("seance")){
     $("seance").replaceChildren();
     if(d.seance){
       const a = txt("a", "btn cours", "Ouvrir ma séance · " + d.seance.titre + " ▸");
       a.href = d.seance.url; a.target = "_top"; $("seance").append(a);
+      seanceMontree = true;
     }
     $("seance-en-cours").hidden = !d.seance;
   }
@@ -99,7 +101,10 @@ function affiche(d){
   $("cours").replaceChildren(...cours.map(c=>{
     const a = txt("a", "btn cours", c.titre + " ▸"); a.href = c.url; a.target = "_top"; return a; }));
   $("aucun").hidden = d.cours.length > 0;
-  $("mes-cours").hidden = false;
+  /* Pendant la séance, la page ne montre que le cours du jour (Vincent, 01/12/2026 : au milieu d'une révision de
+     Python, des élèves ont ouvert un labo qu'ils voyaient dans la liste). Les autres cours reviennent dès que la
+     séance est terminée ou expirée ; la liste reste là si la séance n'a pas pu être montrée (ancienne page en cache). */
+  $("mes-cours").hidden = seanceMontree;
   // La récompense n'apparaît que si le professeur l'a ouverte pour cet élève (tableau ▸ 🎁).
   const jusqua = Number(d.recompense) || 0;
   if($("je-m-occupe") && jusqua){
