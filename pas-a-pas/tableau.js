@@ -723,7 +723,8 @@ function dessineEtatSeq(){
   if(SEQ.etat){
     z.append(txt("span","maj","Cours collectif en cours · moment "+(SEQ.etat.i+1)+" / "+SEQ.contenu.moments.length));
     b("Reprendre le cours collectif", "", ()=>serveur("reprendreSequence", $("cours").value, choisie().classe).then(e=>{ SEQ.etat = e; ouvreProjection(); }).catch(erreur));
-    b("Arrêter", "vide", ()=>serveur("arreterSequence", $("cours").value, choisie().classe).then(()=>{ SEQ.etat = null; dessineEtatSeq(); }).catch(erreur));
+    b("Arrêter", "vide", ()=>{ const cours = $("cours").value; classesSuivies().forEach(c=>serveur("arreterSequence", cours, c).catch(erreur));
+      serveur("arreterSequence", cours, choisie().classe).then(()=>{ SEQ.etat = null; dessineEtatSeq(); }).catch(erreur); });
   } else if(SEANCES.length) b("Lancer le cours collectif", ouverte ? "" : "vide", ()=>allerA(0, "", true));
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
   b("Répéter sans les élèves", "vide", repeter);
@@ -783,10 +784,17 @@ function chargeSequence(frais = false){
   serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = r.sequence; SEQ.etat = r.etat; dessineEtatSeq(); }).catch(()=>{});
 }
 
+/* Co-enseignement (Vincent, 01/12/2026) : le cours collectif pilote aussi les classes cochées dans « Voir aussi » dont
+   la séance de ce cours est en cours. Un appel piloter() par classe, le serveur ne change pas. Sans cela, ces élèves
+   n'ont ni les écrans collectifs ni l'arrêt de la fiche au bloc de l'atelier. Les réponses projetées (mots, vote)
+   restent celles de la classe choisie. */
+const classesSuivies = () => SEQ.apercu || !SUIVI ? [] : autresSeances().filter(s=>!s.sansSeance && enCours(s, SEANCES.indexOf(s))).map(s=>s.classe);
 function allerA(i, phase, nouvelle){
   const n = SEQ.contenu.moments.length;
   if(i < 0 || i >= n) return;
-  serveur("piloter", $("cours").value, i, phase || "", !!nouvelle, choisie().classe).then(e=>{
+  const cours = $("cours").value;
+  serveur("piloter", cours, i, phase || "", !!nouvelle, choisie().classe).then(e=>{
+    classesSuivies().forEach(c=>serveur("piloter", cours, i, phase || "", !!nouvelle, c).catch(erreur));
     if(!SEQ.etat || e.i !== SEQ.etat.i || nouvelle){ SEQ.depuis = Date.now(); SEQ.montre = false; SEQ.choisi = null; SEQ.rep = null; }
     SEQ.etat = e; ouvreProjection();
     const s = choisie(); if(!SEQ.apercu && s.plafond){ delete s.plafond; delete s.messagePlafond; dessinePlafond(); }   // piloter() a levé le blocage
@@ -871,6 +879,7 @@ function pousseCommun(){
   if(cle === PARTAGE.dernier) return;
   PARTAGE.dernier = cle;
   serveur("partagerCommun", $("cours").value, choisie().classe, snap).catch(()=>{ PARTAGE.dernier = ""; });
+  classesSuivies().forEach(c=>serveur("partagerCommun", $("cours").value, c, snap).catch(()=>{}));
 }
 /* L'interrupteur vit dans la barre de commande de la projection ; posé ici pour qu'une page gardée en cache l'ait aussi. */
 function interrupteurPartage(){
@@ -1023,13 +1032,106 @@ $("seq-tableau").addEventListener("click", fermeProjection);
 $("seq-plein").addEventListener("click", ()=>document.fullscreenElement ? document.exitFullscreen() : $("projection").requestFullscreen().catch(()=>{}));
 /* Clavier et télécommande de présentation (elle envoie Page suivante / Page précédente). */
 document.addEventListener("keydown", e=>{
-  if($("projection").hidden || e.target.closest("input,select,textarea")) return;
+  if(TIRAGE.ouvert || $("projection").hidden || e.target.closest("input,select,textarea")) return;
+  if(e.key === "t" || e.key === "T"){ e.preventDefault(); ouvreTirage(); return; }
   if(["ArrowRight","PageDown"].includes(e.key) || (e.key === " " && e.target === document.body)){ e.preventDefault(); allerA(SEQ.etat.i+1); }
   else if(["ArrowLeft","PageUp"].includes(e.key)){ e.preventDefault(); allerA(SEQ.etat.i-1); }
   else if(e.key === "f" || e.key === "F") $("seq-plein").click();
 });
 
 $("conducteur-actualiser").addEventListener("click",()=>chargeSequence(true));
+
+/* ===== Tirage au sort : un élève, nommé au projecteur (Vincent, 01/12/2026) =====
+   « Toujours, c'est nous qui donnons le nom de l'élève. » Le tirage sert là où personne ne se déplace : qui répond.
+   Les élèves : ceux des classes affichées (la séance choisie et « Voir aussi »), d'après « Mes cours » (CL.eleves),
+   présents ou non : « Absent » sort un élève de la ronde du jour. Une ronde : personne n'est tiré deux fois avant que
+   tous soient passés. Tout reste sur ce poste : rien ne part au serveur, rien n'est écrit au Journal. */
+const TIRAGE = { ouvert: false, eleve: null, minuterie: 0 };
+/* La ronde, sans la page : `ronde` = { passes, absents } (des adresses). Rend l'élève tiré et la ronde suivante.
+   Tous passés : on recommence, sans redonner tout de suite le dernier. */
+function tireEleve(eleves, ronde, hasard = Math.random){
+  const absents = (ronde && ronde.absents) || [], presents = eleves.filter(e=>!absents.includes(e.email));
+  if(!presents.length) return { eleve: null, ronde: { passes: [], absents } };
+  let passes = ((ronde && ronde.passes) || []).filter(m=>presents.some(e=>e.email === m));
+  let reste = presents.filter(e=>!passes.includes(e.email));
+  if(!reste.length){ const dernier = passes[passes.length-1]; passes = []; reste = presents.length > 1 ? presents.filter(e=>e.email !== dernier) : presents; }
+  const eleve = reste[Math.min(reste.length-1, Math.floor(hasard()*reste.length))];
+  return { eleve, ronde: { passes: passes.concat(eleve.email), absents } };
+}
+const classesTirage = () => [choisie().classe, ...autresSeances().map(s=>s.classe)].filter(Boolean);
+const elevesTirage = () => { const cl = classesTirage(); return ((CL && CL.eleves) || []).filter(e=>cl.includes(e.classe)); };
+const cleTirage = () => "tableau:tirage:" + new Date().toLocaleDateString("fr-BE") + ":" + classesTirage().slice().sort().join("+");
+const litRonde = () => { try { return JSON.parse(localStorage.getItem(cleTirage())) || {}; } catch(e){ return {}; } };
+const ecritRonde = r => { try { localStorage.setItem(cleTirage(), JSON.stringify(r)); } catch(e){} };
+function styleTirage(){
+  if($("style-tirage")) return;
+  const st = txt("style"); st.id = "style-tirage";
+  st.textContent = ".tirage{position:fixed;inset:0;z-index:40;background:var(--papier);color:var(--encre);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:12px;padding:24px;text-align:center}"
+    + ".tirage .sur{font-weight:700;color:var(--doux);font-size:clamp(1.1rem,2.4vw,2rem);margin:0}"
+    + ".tirage .prenom{font-family:var(--display);font-weight:800;font-size:clamp(3rem,13vw,13rem);line-height:1.05;margin:0;overflow-wrap:anywhere}"
+    + ".tirage .prenom.roule{color:var(--doux)}"
+    + ".tirage .qui{font-size:clamp(1rem,2vw,1.6rem);color:var(--doux);margin:0;min-height:1.4em}"
+    + ".tirage .ligne{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}"
+    + ".tirage .btn{font-size:1.1rem;padding:8px 18px}";
+  document.head.append(st);
+}
+function fermeTirage(){
+  clearInterval(TIRAGE.minuterie); TIRAGE.ouvert = false; TIRAGE.eleve = null;
+  if($("tirage")) $("tirage").remove();
+}
+function ouvreTirage(){
+  styleTirage(); fermeTirage();
+  const z = txt("section","tirage"); z.id = "tirage"; z.setAttribute("role","dialog"); z.setAttribute("aria-modal","true"); z.setAttribute("aria-label","Tirage au sort d’un élève");
+  const sur = txt("p","sur","🎲 C’est à…"), prenom = txt("p","prenom","…"), qui = txt("p","qui"), ligne = txt("div","ligne");
+  prenom.setAttribute("aria-live","assertive");
+  const b = (t, cls, titre, f) => { const x = txt("button","btn "+cls,t); x.type = "button"; x.title = titre; x.addEventListener("click", f); ligne.append(x); return x; };
+  const autre = b("🎲 Un autre", "", "Tirer un autre élève (Enter ou barre d’espace)", ()=>tirage());
+  const absent = b("Absent", "vide", "Cet élève n’est pas là : il sort du tirage pour aujourd’hui", ()=>{
+    if(!TIRAGE.eleve) return;
+    const r = litRonde(); r.absents = [...(r.absents || []), TIRAGE.eleve.email]; r.passes = (r.passes || []).filter(m=>m !== TIRAGE.eleve.email); ecritRonde(r); tirage(); });
+  b("Fermer", "vide", "Fermer le tirage (Esc)", fermeTirage);
+  z.append(sur, prenom, qui, ligne);
+  // En plein écran, seule la projection se voit : le tirage s'y pose.
+  (document.fullscreenElement || document.body).append(z);
+  TIRAGE.ouvert = true;
+  function tirage(){
+    clearInterval(TIRAGE.minuterie);
+    const eleves = elevesTirage(), dit = prenoms(eleves), plusieurs = new Set(eleves.map(e=>e.classe)).size > 1;
+    const t = tireEleve(eleves, litRonde());
+    TIRAGE.eleve = t.eleve; absent.hidden = !t.eleve; autre.hidden = !t.eleve;
+    if(!t.eleve){
+      prenom.classList.remove("roule"); prenom.textContent = "—";
+      qui.textContent = !classesTirage().length ? "Choisis d’abord une séance : le tirage prend les élèves de la classe affichée."
+        : !eleves.length ? "Aucun élève connu dans " + classesTirage().join(" et ") + " : la liste est celle de l’onglet « Élèves »."
+        : "Tous les élèves sont marqués absents aujourd’hui.";
+      return;
+    }
+    ecritRonde(t.ronde);
+    const montre = () => { prenom.classList.remove("roule"); prenom.textContent = dit(t.eleve);
+      const presents = eleves.length - t.ronde.absents.filter(m=>eleves.some(e=>e.email === m)).length;
+      qui.textContent = (plusieurs ? t.eleve.classe + " · " : "") + t.ronde.passes.length + " sur " + presents + (t.ronde.passes.length > 1 ? " sont passés" : " est passé"); };
+    // Un court roulement de prénoms avant le nom tiré ; rien ne roule si le poste demande moins d'animations.
+    if(eleves.length < 3 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ montre(); return; }
+    let k = 0; prenom.classList.add("roule"); qui.textContent = "";
+    TIRAGE.minuterie = setInterval(()=>{
+      if(++k > 10){ clearInterval(TIRAGE.minuterie); montre(); return; }
+      prenom.textContent = dit(eleves[Math.floor(Math.random()*eleves.length)]);
+    }, 80);
+  }
+  const lance = () => { tirage(); autre.focus(); };
+  if(CL) lance(); else { qui.textContent = "Je lis la liste des élèves…"; chargeClasses().then(()=>{ if(TIRAGE.ouvert) lance(); }); }
+}
+document.addEventListener("keydown", e=>{
+  if(!TIRAGE.ouvert) return;
+  if(e.key === "Escape"){ e.preventDefault(); fermeTirage(); }
+});
+/* Les deux boutons, posés ici pour qu'une page gardée en cache par le serveur les ait aussi : dans l'en-tête du
+   tableau, à côté du cours et de la séance, et dans la barre de la projection. */
+(function boutonsTirage(){
+  const b = (id, t, titre) => { const x = txt("button","btn vide",t); x.type = "button"; x.id = id; x.title = titre; x.addEventListener("click", ouvreTirage); return x; };
+  if($("quoi") && !$("tirer-eleve")) $("quoi").append(b("tirer-eleve", "🎲 Tirer un élève", "Un élève de la classe affichée, au hasard, en grand : pour répondre à voix haute"));
+  if($("seq-suiv") && !$("seq-tirer")) $("seq-suiv").before(b("seq-tirer", "🎲", "Tirer un élève au sort (T)"));
+})();
 
 /* ===== Mes cours : classes, cours ouverts, classe de chaque élève ===== */
 let CL = null;

@@ -388,6 +388,13 @@ se fait ailleurs (un mail dans Outlook) et que le professeur la cote, l'évaluat
 ton document »). Ni preuves, ni auto-évaluation, ni chemin de clics : la page ne corrige rien, elle donne la même
 consigne à tous, projetable, et occupe l'élève qui a fini. Catalogue : `"etapes": 1, "cases": { "1": 5 }` ; une ligne
 dans `sites.json` pour que le mode cours laisse passer l'outil. Test : `tests/messagerie-eval.cjs`.
+Son cours collectif (`sequences.json`, `"ecransSurPostes": true`) s'ouvre par un écran « Aujourd’hui » : le déroulé du
+jour, un titre et trois lignes « heure · ce qu'on fait », projeté et affiché sur les postes ; puis un `atelier` sans
+`blocs`, qui laisse la fiche libre jusqu'à l'écran de fin. Les heures sont celles du jour : à réécrire avant le cours.
+La grille du professeur s'affiche sous les gestes par `extra:'<aside class="encart">…</aside>'` : l'élève connaît ses
+critères avant d'écrire. Le destinataire dépend de la classe de l'élève : `<span data-rappel="prof">ton professeur</span>`
+dans un geste, et `const RAPPELS = { prof:(d, ctx) => … ctx.classe … }` dans la fiche ; classe inconnue, le texte
+d'origine reste. Une étape qui tient sur une seule vue n'a pas de bande d'avancement (« Partie 1 sur 1 »).
 
 ## Vérifier avant de publier
 

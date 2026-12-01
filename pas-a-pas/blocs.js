@@ -525,6 +525,9 @@ function rythmeGestes(z){
   const vues = []; const vueDe = cases.map(()=>-1);
   (BLOCS[ici].ensembles||[]).forEach(e=>{ const v = e.map(n=>n-1).filter(k=>k>=0 && k<cases.length && vueDe[k]<0); if(v.length){ v.forEach(k=>{ vueDe[k] = vues.length; }); vues.push(v); } });
   cases.forEach((c,k)=>{ if(vueDe[k]<0){ vueDe[k] = vues.length; vues.push([k]); } });
+  /* Une seule vue (Vincent, 01/12/2026, mini-cours d'évaluation : « la bande avec partie 1/1 est ici inutile ») : tout
+     est déjà à l'écran, la bande d'avancement ne dit rien. Le bouton « C'est fait » porte l'état. */
+  if(vues.length===1) outils.hidden = true;
   vues.sort((a,b)=>a[0]-b[0]); vues.forEach((v,i)=>v.forEach(k=>{ vueDe[k] = i; }));
   /* Une seule case par vue (Vincent, 25/11/2026) : dans une vue de plusieurs cases, les gestes sont numérotés sans
      case, et un seul bouton « C'est fait » coche en coulisse toutes les cases de la vue. Les cases d'origine restent

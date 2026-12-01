@@ -14,9 +14,23 @@ const MODE = 'declaratif';
 const ECRAN_LEGER = true;   // la consigne seule : ni « Voir tous les gestes », ni « Un coup de pouce »
 const DECOUVERTES = [["✉️", "Mail envoyé"]];
 const HORS_SUIVI = 'Aperçu libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
-const PROFESSEUR = 'M. Louviaux';
+/* Le destinataire est le professeur de la classe de l'élève (Vincent, 01/12/2026 : cours commun, deux professeurs).
+   Le moteur donne la classe au rappel <span data-rappel="prof"> ; classe inconnue (aperçu libre) : « ton professeur »,
+   sans nom, plutôt qu'un nom faux. Même règle que Messagerie 01 (M1.prof). */
+const professeurDe = classe => { const c = String(classe || '').replace(/\s/g, '').toUpperCase(); return /^2E/.test(c) ? 'Mme Michiels' : c ? 'M. Louviaux' : ''; };
+const RAPPELS = { prof: (d, ctx) => { const p = professeurDe(ctx.classe); return p ? 'ton professeur, ' + p : ''; } };
 /* Sous les boutons de l'étape, à la place de la phrase du moteur (« le professeur examine ton document »). */
 const NOTE_ETAPE = 'Coche « C’est fait » quand ton mail est parti. Ton professeur le reçoit et le lit.';
+
+/* La grille, sous la consigne (Vincent, 01/12/2026 : « comme ça, ils savent comment ils sont cotés ») : les cinq
+   critères du professeur, un point chacun. Elle dit ce qui est attendu, jamais comment le faire. */
+const GRILLE_MAIL = '<aside class="encart grille-mail"><h3>📌 Comment ton mail est coté : sur 5, un point par critère</h3><table>'
+  + [['Le destinataire', 'ton mail est arrivé chez ton professeur'],
+     ['L’objet', 'un titre court annonce le sujet de ta situation'],
+     ['La salutation', 'elle est là, avec sa majuscule et sa virgule'],
+     ['Le message', 'il dit ta situation, en phrases complètes, avec majuscules et ponctuation'],
+     ['La fin', 'une formule pour finir, puis ton prénom, ton nom et ta classe']]
+    .map(([c, t], k) => '<tr><td>' + (k + 1) + '</td><td style="white-space:nowrap"><b>' + c + '</b></td><td>' + t + '</td></tr>').join('') + '</table></aside>';
 
 /* Les trois situations : même forme, même difficulté, un sujet différent. Celle de l'élève se lit dans l'objet de son mail. */
 const situation = texte => '<aside class="repere"><h3>📌 Ta situation (elle est inventée)</h3><p>' + texte + '</p></aside>';
@@ -33,12 +47,13 @@ const BLOCS = [
    ],
    gestes:[
      'Lis <b>ta situation</b>, dans l’encadré au-dessus.',
-     'Ouvre Outlook et écris un <b>mail</b> à ton professeur, ' + PROFESSEUR + '.',
+     'Ouvre Outlook et écris un <b>mail</b> à <span data-rappel="prof">ton professeur</span>.',
      'Vérifie que ton mail est <b>complet</b> : le destinataire, un objet, une salutation, ton message, une formule pour finir, ta signature (prénom, nom, classe).',
      '<b>Relis</b> ton mail et corrige-le.',
      '<b>Envoie</b> ton mail.'
    ],
-   vois:'Mon mail est parti. Mon professeur le lit et le cote sur 5 : les critères sont dans « 📌 Les critères », en bas de la page.',
+   extra:GRILLE_MAIL,
+    vois:'Mon mail est parti. Mon professeur le lit et le cote sur 5, avec la grille sous la consigne.',
    coince:['Mon poste bloque : sonne la cloche 🔔, en haut à droite. Ton professeur te dit où continuer.',
            'Je ne sais plus comment faire un geste : c’est ce que l’évaluation mesure. Fais de ton mieux, avec ce que tu sais.'] }
 ];
