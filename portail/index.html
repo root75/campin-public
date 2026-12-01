@@ -12,18 +12,19 @@
    Ouverte ici (GitHub Pages), elle est publique : « Tu n'es pas connecté », liens généraux.
    Servie par Apps Script (…/exec?vue=portail), elle connaît l'élève : sa séance, le Classroom de sa classe.
    Aucune donnée d'élève dans ce fichier : tout ce qui est nominatif vient du serveur. */
+/* Clair par défaut (Vincent, 01/12/2026) ; le bouton « Mode sombre » garde le choix de l'élève dans son navigateur. */
 :root{
-  --fond:#0e1830; --fond2:#152445; --carte:#1a2b50; --trait:#30456f;
-  --texte:#f1f5fc; --doux:#a9b8d4; --accent:#ffbe2e; --sur-accent:#1a1400;
-  --ok:#5fd6c4; --alerte:#ffb3a3;
-  --titre:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --corps:"Atkinson Hyperlegible",Calibri,"Segoe UI",system-ui,sans-serif;
-  color-scheme:dark;
-}
-:root[data-theme="light"]{
   --fond:#eef2f8; --fond2:#e2e9f4; --carte:#ffffff; --trait:#c5d1e3;
   --texte:#14233f; --doux:#4d5d7a; --accent:#1f4e79; --sur-accent:#ffffff;
-  --ok:#0b7a6b; --alerte:#a3301a; color-scheme:light}
+  --ok:#0b7a6b; --alerte:#a3301a;
+  --titre:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --corps:"Atkinson Hyperlegible",Calibri,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --fond:#0e1830; --fond2:#152445; --carte:#1a2b50; --trait:#30456f;
+  --texte:#f1f5fc; --doux:#a9b8d4; --accent:#ffbe2e; --sur-accent:#1a1400;
+  --ok:#5fd6c4; --alerte:#ffb3a3; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{min-height:100%}
@@ -179,7 +180,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <div><b>Mon portail</b><span>Athénée royal Robert Campin · Informatique</span></div></div>
     <!-- La date du jour : l'élève en a besoin pour nommer son travail (AAAAMMJJ Titre – Prénom Nom). -->
     <p class="date" id="date" hidden><b id="date-jour"></b><span id="date-nommer" hidden>Pour nommer ton travail : <b id="date-nom"></b></span></p>
-    <button class="pastille" id="theme" type="button">Mode clair</button>
+    <button class="pastille" id="theme" type="button">Mode sombre</button>
     <!-- Le lanceur d'applis, comme sur les pages Google : la grille à 9 points, tout en haut à droite (assets/lanceur.js). -->
     <div data-lanceur-applis></div>
   </header>

@@ -44,7 +44,12 @@ assert.equal(p.$('porte-devoirs').href, 'https://classroom.google.com/w/ABC/t/al
 assert.equal(p.$('devoirs-detail').textContent, 'Classroom, directement dans le cours de 2B');
 assert.equal(p.$('maintenant').hidden, false); assert.equal(p.$('seance-lien').href, 'https://x/exec?cours=messagerie-2');
 assert.equal(p.$('lien-prof').hidden, true);
-assert.equal(p.ctx.document.documentElement.dataset.theme, 'dark', 'Le stockage bloqué ne casse pas la page');
+assert.equal(p.ctx.document.documentElement.dataset.theme, 'light', 'Le stockage bloqué ne casse pas la page : clair par défaut');
+assert.equal(p.$('theme').textContent, 'Mode sombre');
+// Clair par défaut, dans la page comme dans le script ; le sombre est un choix, gardé dans le navigateur.
+assert.match(html, /:root\{\s*--fond:#eef2f8;[\s\S]*?color-scheme:light;\s*\}\s*:root\[data-theme="dark"\]\{/);
+assert.match(html, /id="theme" type="button">Mode sombre</);
+assert.match(script, /theme\(garde === "dark" \? "dark" : "light"\)/);
 
 // Classe sans Classroom noté : le lien général reste, pas de séance.
 p = lance({ email:'eleve@example.test', prenom:'Sam', classe:'2E', prof:false, mesCours:'https://x/exec', devoirs:'', seance:null, tableau:'' });

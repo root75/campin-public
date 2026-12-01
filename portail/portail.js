@@ -7,11 +7,12 @@ const EXEC = "https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1Pu
 const SUIVI = typeof google !== "undefined" && google.script && google.script.run;
 const $ = id => document.getElementById(id);
 
-/* ----- Mode clair / sombre : un confort par navigateur, la page marche sans. ----- */
+/* ----- Mode clair / sombre : un confort par navigateur, la page marche sans. Clair par défaut (Vincent, 01/12/2026) :
+   seul l'élève qui a choisi le sombre avec le bouton le retrouve. ----- */
 const racine = document.documentElement;
 function theme(t){ racine.dataset.theme = t; $("theme").textContent = t === "light" ? "Mode sombre" : "Mode clair"; }
 let garde = ""; try { garde = localStorage.getItem("portail-theme") || ""; } catch(e) {}
-theme(garde === "light" ? "light" : "dark");
+theme(garde === "dark" ? "dark" : "light");
 $("theme").addEventListener("click", () => {
   const t = racine.dataset.theme === "light" ? "dark" : "light";
   theme(t); try { localStorage.setItem("portail-theme", t); } catch(e) {}
