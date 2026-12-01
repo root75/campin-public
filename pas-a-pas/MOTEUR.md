@@ -379,6 +379,16 @@ si le catalogue ne connaît aucune activité pour ce cours.
 l'auto-évaluation, sans clic ni nouvel onglet : l'élève qui a fini a de quoi faire. En mode déclaratif, elle attend
 que toutes les étapes soient terminées. Si le jeu ne se charge pas, un bouton mène à la page de la grille.
 
+**Une évaluation en mini-cours** (Messagerie 01 — Évaluation, `messagerie-eval/pas-a-pas/`). Quand la production
+se fait ailleurs (un mail dans Outlook) et que le professeur la cote, l'évaluation est un cours déclaratif d'**une
+étape** : la consigne dans `avant` (`avantTitre:'À lire'` remplace « À observer »), une situation par élève
+(`variantes:[{avant:…},{avant:…}]`, tirées par le moteur d'après son adresse), les gestes sur une seule vue
+(`ensembles:[[1,2,3,4,5]]`, une case « C’est fait »), `const ECRAN_LEGER = true`, puis l'écran de fin et
+`FIN.motsCroises`. `const NOTE_ETAPE = '…'` remplace la phrase du moteur sous les boutons (« le professeur examine
+ton document »). Ni preuves, ni auto-évaluation, ni chemin de clics : la page ne corrige rien, elle donne la même
+consigne à tous, projetable, et occupe l'élève qui a fini. Catalogue : `"etapes": 1, "cases": { "1": 5 }` ; une ligne
+dans `sites.json` pour que le mode cours laisse passer l'outil. Test : `tests/messagerie-eval.cjs`.
+
 ## Vérifier avant de publier
 
 ```bash
