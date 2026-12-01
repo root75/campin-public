@@ -163,11 +163,11 @@
    },
    {
     "type": "saisie",
-    "q": "Retourne dans l’onglet Courrier. Sur la carte du fichier, recopie ce qui est écrit sous son nom, maintenant.",
+    "q": "Retourne dans l’onglet Courrier. Sous l’objet du message, regarde la carte du fichier « Ma fiche a completer.docx ». Trois mots sont apparus sous ce nom, après une coche ✓ : recopie-les.",
     "regle": {
-     "motif": "enregistre.*onedrive"
+     "motif": "enr\\w+.*drive"
     },
-    "faux": "Comment faire : en haut de Chrome, onglet Courrier ▸ le message de ton professeur ▸ la carte du fichier, sous l’objet. Recopie les trois mots écrits sur la carte, juste sous le nom du fichier.",
+    "faux": "Ce n’est pas dans Word ni dans le texte du message : c’est sur la carte du fichier. En haut de Chrome, onglet Courrier ▸ le message de ton professeur ▸ le petit rectangle sous l’objet. Sous « Ma fiche a completer.docx », tu lis : ✓ Enregistré sur … Recopie les trois mots, le dernier compris.",
     "aide": "Comment faire : en haut de Chrome, onglet Courrier ▸ le message de ton professeur ▸ regarde sur la carte du fichier, juste sous son nom."
    },
    {
