@@ -710,6 +710,18 @@ const DEMO_SEQ = {
   }
 };
 
+/* Les heures et la date du jour dans les lignes d'un écran (Vincent, 01/12/2026 : un déroulé projeté pendant une
+   évaluation sur feuille, quatre classes à quatre heures différentes). `{h}` = l'heure du lancement, arrondie aux
+   cinq minutes ; `{h+8}` = huit minutes plus tard ; `{date}` = la date du jour, AAAAMMJJ (le début d'un nom de
+   fichier). Rien à réécrire avant le cours, et le conducteur ne porte ni heure ni date. */
+function duJour(texte, lance){
+  const d0 = new Date(Math.round((lance || Date.now()) / 300000) * 300000), p = n => String(n).padStart(2, "0");
+  return String(texte)
+    .replace(/\{h(?:\+(\d+))?\}/g, (_, n) => { const d = new Date(d0.getTime() + (Number(n) || 0) * 60000); return d.getHours() + " h" + (d.getMinutes() ? " " + p(d.getMinutes()) : ""); })
+    .replace(/\{date\}/g, () => d0.getFullYear() + p(d0.getMonth() + 1) + p(d0.getDate()));
+}
+const lancement = () => SEQ.etat ? SEQ.etat.lance : 0;
+
 /* L'état dans l'en-tête du tableau : lancer, reprendre, arrêter. */
 function dessineEtatSeq(){
   const z = $("seq-etat"); z.replaceChildren();
@@ -719,7 +731,9 @@ function dessineEtatSeq(){
   z.hidden = false;
   const k = Number($("seance").value), ouverte = !$("bande") || enCours(SEANCES[k] || {}, k);   // hors séance, le bouton plein est « Ouvrir pour une classe… »
   const b = (t, cls, f) => { const x = txt("button", "btn "+cls, t); x.type = "button"; x.addEventListener("click", f); z.append(x); };
-  if(SEQ.apercu){ z.append(txt("span","maj","Répétition en cours, sans les élèves")); return; }
+  if(SEQ.apercu){ z.append(txt("span","maj",SEQ.contenu.projete ? "Projection en cours, rien sur les postes" : "Répétition en cours, sans les élèves")); return; }
+  // « projete » : un déroulé pour le tableau seulement (une évaluation sur feuille). Ni séance, ni poste élève.
+  if(SEQ.contenu.projete){ b("Projeter le déroulé", "", repeter); return; }
   if(SEQ.etat){
     z.append(txt("span","maj","Cours collectif en cours · moment "+(SEQ.etat.i+1)+" / "+SEQ.contenu.moments.length));
     b("Reprendre le cours collectif", "", ()=>serveur("reprendreSequence", $("cours").value, choisie().classe).then(e=>{ SEQ.etat = e; ouvreProjection(); }).catch(erreur));
@@ -742,7 +756,7 @@ function dessineConducteur(){
   const c = SEQ.contenu, panneau = $("conducteur");
   panneau.hidden = !c;
   if(!c) return;
-  $("conducteur-titre").textContent = "Cours collectif — " + c.titre;
+  $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Cours collectif — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
   $("conducteur-objectif").textContent = (c.objectif || "") + " · Environ " + duree + " min, à adapter au groupe.";
   const prep = $("conducteur-preparation"); prep.replaceChildren();
@@ -756,7 +770,7 @@ function dessineConducteur(){
     const li = txt("li"), b = txt("button","btn vide",m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
     b.type="button"; b.addEventListener("click",()=>allerA(i)); li.append(b);
     if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
-    (m.lignes || []).forEach(t=>li.append(txt("p",null,t)));
+    (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
     (m.questions || []).forEach(t=>li.append(txt("p",null,"À demander : "+t)));
     if(m.code) li.append(txt("pre","programme-projete",m.code));
     if(m.trace) li.append(tableTrace(m.trace));
@@ -861,7 +875,7 @@ function communCourant(){
   const masques = litSeq("masques", []), visibles = r ? r.mots.filter(x=>!masques.includes(x.cle)) : [];
   const mot = x => ({ texte: x.texte, n: x.n });
   if(m.type === "ecran" && !m.visuel && !SEQ.contenu.ecransSurPostes)
-    c.ecran = { lignes: m.lignes || [], questions: m.questions || [], paires: m.paires || [], exemple: m.exemple || "" };
+    c.ecran = { lignes: (m.lignes || []).map(l => duJour(l, lancement())), questions: m.questions || [], paires: m.paires || [], exemple: m.exemple || "" };
   if(m.type === "mots" && SEQ.montre && r) c.mots = visibles.map(mot);
   if(m.type === "tri" && r){
     const place = litSeq("tri", {});
@@ -894,18 +908,19 @@ function interrupteurPartage(){
 function scene(){
   const m = momentCourant(), n = SEQ.contenu.moments.length, r = SEQ.rep;
   interrupteurPartage();
+  if($("seq-partage")) $("seq-partage").parentElement.hidden = !!SEQ.contenu.projete;   // rien ne part aux postes
   const box = txt("div");
   if(SEQ.contenu.classe) box.classList.add(SEQ.contenu.classe);   // l'habillage du cours (sequences.json)
   // Un moment peut porter un « visuel » (Visuels[nom], chargé par la page) : il remplace ses lignes et sa correction,
   // qui en sont la version texte, lue si le visuel n'est pas chargé.
   const vis = m.visuel && window.Visuels && Visuels[m.visuel] ? Visuels[m.visuel]({ corrige: SEQ.etat.phase === "corrige" }) : null;
   box.append(txt("p","sur", m.titre));
-  $("seq-ou").replaceChildren(...(SEQ.apercu ? [txt("b","apercu-marque","Répétition — rien n’est envoyé, réponses fictives · ")] : []), txt("b",null,(SEQ.etat.i+1)+" / "+n+" · "+m.titre), " — "+(m.methode||""));
+  $("seq-ou").replaceChildren(...(SEQ.apercu && !SEQ.contenu.projete ? [txt("b","apercu-marque","Répétition — rien n’est envoyé, réponses fictives · ")] : []), txt("b",null,(SEQ.etat.i+1)+" / "+n+" · "+m.titre), " — "+(m.methode||""));
   $("seq-prec").disabled = SEQ.etat.i === 0;
   $("seq-suiv").disabled = SEQ.etat.i === n-1;
   if(vis && m.type === "ecran") box.append(...(m.question ? [txt("h2","grand",m.question)] : []), vis);
   if(!vis && (m.type === "ecran" || m.type === "fin" || m.type === "atelier")){
-    (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", l)));
+    (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", duJour(l, lancement()))));
     if(m.paires){ const g = txt("div","paires"); m.paires.forEach(([a,b])=>{ const c = txt("div","paire"); c.append(txt("b",null,a), txt("span",null,b)); g.append(c); }); box.append(g); }
     if(m.exemple && !m.trace) box.append(txt("p","exemple", m.exemple));   // avec un tableau (trace), l'exemple est la version texte des postes élèves
   }
