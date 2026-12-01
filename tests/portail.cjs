@@ -39,7 +39,7 @@ function lance(reponse, { suivi = true, devoirs, annonces } = {}){
 let p = lance({ email:'eleve@example.test', prenom:'Camille', classe:'2B', prof:false, mesCours:'https://x/exec', tableau:'',
   devoirs:'https://classroom.google.com/w/ABC/t/all', seance:{ titre:'Messagerie 02', url:'https://x/exec?cours=messagerie-2' } });
 assert.equal(p.$('non-connecte').hidden, true);
-assert.equal(p.$('bonjour').textContent, 'Bonjour Camille, par où commences-tu ?');
+assert.equal(p.$('bonjour').textContent, 'Bonjour Camille, ton cours t\'attend.', 'séance ouverte : le titre de la page le dit');
 assert.equal(p.$('porte-devoirs').href, 'https://classroom.google.com/w/ABC/t/all');
 assert.equal(p.$('devoirs-detail').textContent, 'Classroom, directement dans le cours de 2B');
 assert.equal(p.$('maintenant').hidden, false); assert.equal(p.$('seance-lien').href, 'https://x/exec?cours=messagerie-2');
@@ -49,6 +49,10 @@ assert.equal(p.ctx.document.documentElement.dataset.theme, 'dark', 'Le stockage 
 // Classe sans Classroom noté : le lien général reste, pas de séance.
 p = lance({ email:'eleve@example.test', prenom:'Sam', classe:'2E', prof:false, mesCours:'https://x/exec', devoirs:'', seance:null, tableau:'' });
 assert.equal(p.$('porte-devoirs').href, ''); assert.equal(p.$('maintenant').hidden, true);
+assert.equal(p.$('bonjour').textContent, 'Bonjour Sam, par où commences-tu ?');
+// Le bloc du cours ouvert : en premier dans la page, avant les portes, et dans sa forme mise en avant.
+assert.match(html, /<section class="avis seance" id="maintenant" hidden>[\s\S]*Continuer mon cours ▸[\s\S]*<nav class="portes"/);
+assert.match(html, /\.avis\.seance\{background:var\(--accent\)/);
 
 // Compte hors école servi par Apps Script : la page reste publique.
 p = lance({ email:'' });
@@ -265,7 +269,8 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     const els = new Map(), $ = id => { if(!els.has(id)) els.set(id, noeud(id)); return els.get(id); };
     const pont = { withSuccessHandler(f){ this.f = f; return this; }, withFailureHandler(){ return this; },
       portail(){ this.f({ ...d, seance }); }, rejoindreSeance(){ demandes.push(1); this.f(fiche); } };
-    const ctx = { document:{ documentElement:{ dataset:{} }, getElementById:$, addEventListener(){}, createElement:t=>({ tag:t, textContent:'', enfants:[], append(){} }), head:{ append(){} } },
+    const clics = [];
+    const ctx = { document:{ documentElement:{ dataset:{} }, getElementById:$, addEventListener(t, f){ if(t === 'click') clics.push(f); }, createElement:t=>({ tag:t, textContent:'', enfants:[], append(){} }), head:{ append(){} } },
       location:{ protocol:'https:', search:'' }, localStorage:{ getItem(){ return null; }, setItem(){} }, sessionStorage:ss, guets:[],
       google:{ script:{ run:pont } } };
     ctx.setInterval = (f, ms) => ctx.guets.push({ f, ms }); ctx.clearInterval = () => {};
@@ -275,12 +280,46 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     assert.equal(demandes.length, 1, 'le cours est demandé tout de suite');
     assert.deepEqual(remplace, [['head', 'tête'], ['body', 'corps']], 'le cours remplace le portail');
     assert.deepEqual(ctx.guets.map(g => g.ms).filter(ms => ms === 60000), [], 'pas de chat du portail derrière le cours');
-    // Revenu au portail (« Mon portail ») : il y reste, avec le bouton « Ouvrir ma séance ▸ ».
-    const ctx2 = { ...ctx, guets:[], document:{ ...ctx.document, head:{ append(){} } } };
-    ctx2.setInterval = (f, ms) => ctx2.guets.push({ f, ms }); ctx2.window = ctx2; ctx2.globalThis = ctx2;
-    vm.runInNewContext(script, ctx2); await tic(); await tic();
-    assert.equal(demandes.length, 1, 'une seule fois par cours et par jour');
+    const recharge = () => { const c = { ...ctx, guets:[], document:{ ...ctx.document, addEventListener(){}, head:{ append(){} } } };
+      c.setInterval = (f, ms) => c.guets.push({ f, ms }); c.window = c; c.globalThis = c;
+      vm.runInNewContext(script, c); return c; };
+    // Le portail revient sans que l'élève l'ait choisi (page rechargée, onglet rouvert, retour d'une évaluation) :
+    // le cours s'ouvre de nouveau, tant que la séance court.
+    recharge(); await tic(); await tic();
+    assert.equal(demandes.length, 2, 'le cours revient devant à chaque arrivée sur le portail');
+    assert.equal(ss.m.size, 0, 'rien de noté tant que l\'élève n\'a pas choisi le portail');
+    // Dans le cours, un clic ailleurs que sur « Mon portail » ne note rien ; le clic sur « Mon portail » note le choix.
+    const clic = href => clics.forEach(f => f({ target:{ closest:sel => sel === 'a[href]' && href ? { getAttribute:() => href } : null } }));
+    clic(''); clic('https://root75.github.io/campin-public/revisions/'); clic('https://classroom.google.com/');
+    assert.equal(ss.m.size, 0, 'un autre lien ne dit pas que l\'élève a choisi le portail');
+    clic('https://root75.github.io/campin-public/portail/');
+    assert.equal(ss.m.size, 1, 'le clic sur « Mon portail » est noté');
+    // Revenu par « Mon portail » : il y reste, avec son cours en premier et le bouton « Continuer mon cours ▸ ».
+    const c3 = recharge(); await tic(); await tic();
+    assert.equal(demandes.length, 2, 'celui qui a choisi le portail y reste');
     assert.equal($('maintenant').hidden, false); assert.equal($('seance-lien').href, seance.url);
+    assert.equal($('bonjour').textContent, 'Bonjour ' + d.prenom + ', ton cours t\'attend.');
+    assert.deepEqual(c3.guets.map(g => g.ms), [60000], 'le chat de la séance reste joignable depuis le portail');
+    // Le choix vaut pour CE cours : une autre séance de la journée s'ouvre seule.
+    pont.portail = function(){ this.f({ ...d, seance:{ titre:'Messagerie 03', url:'https://x/exec?cours=messagerie-3' } }); };
+    recharge(); await tic(); await tic();
+    assert.equal(demandes.length, 3, 'un autre cours ouvert le même jour s\'ouvre seul');
+  }
+  // Le serveur ne rend pas la fiche : le portail reste, et un clic vers le portail n'y note aucun choix
+  // (aucun cours n'a été ouvert dans cette page).
+  {
+    const ss = stockage(), clics = [], els = new Map(), $ = id => { if(!els.has(id)) els.set(id, noeud(id)); return els.get(id); };
+    const pont = { withSuccessHandler(f){ this.f = f; return this; }, withFailureHandler(){ return this; },
+      portail(){ this.f({ ...d, seance }); }, rejoindreSeance(){ this.f(null); } };
+    const ctx = { document:{ documentElement:{ dataset:{} }, getElementById:$, addEventListener(t, f){ if(t === 'click') clics.push(f); }, createElement:t=>({ tag:t, textContent:'', enfants:[], append(){} }), head:{ append(){} } },
+      location:{ protocol:'https:', search:'' }, localStorage:{ getItem(){ return null; }, setItem(){} }, sessionStorage:ss, guets:[],
+      google:{ script:{ run:pont } } };
+    ctx.setInterval = (f, ms) => ctx.guets.push({ f, ms }); ctx.clearInterval = () => {}; ctx.window = ctx; ctx.globalThis = ctx;
+    vm.runInNewContext(script, ctx); await tic(); await tic();
+    assert.equal($('maintenant').hidden, false, 'fiche non servie : le cours reste proposé en premier');
+    assert.equal(clics.length, 1);
+    clics[0]({ target:{ closest:() => ({ getAttribute:() => 'https://root75.github.io/campin-public/portail/' }) } });
+    assert.equal(ss.m.size, 0, 'sans cours ouvert dans la page, rien n\'est noté');
   }
   // Séance ouverte APRÈS l'arrivée : la guette de 30 s la trouve et ouvre le cours, en journée de classe.
   {
@@ -304,6 +343,6 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
   // Le professeur et l'aperçu « Voir en tant que » ne sont jamais emmenés.
   assert.equal(lance({ ...d, prof:true }).ctx.guets.length, 0);
   assert.equal(lance({ ...d, apercu:'1B' }).ctx.guets.length, 0);
-  console.log('Portail : la séance de la classe s\'ouvre seule, une fois par cours et par jour.');
+  console.log('Portail : la séance de la classe s\'ouvre seule à chaque arrivée, sauf pour l\'élève qui a choisi « Mon portail ».');
 })().catch(e => { console.error(e); process.exit(1); });
 
