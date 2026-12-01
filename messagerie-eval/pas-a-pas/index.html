@@ -73,34 +73,22 @@ addEventListener("error", e => {
   <div id="bravo" role="status" aria-live="polite"></div>
 
   <div class="actions">
-    <button class="btn vide" type="button" id="memo-btn">📌 Les critères</button>
+    <button class="btn vide" type="button" id="memo-btn" hidden>📌 Les critères</button>
   </div>
 
   <footer><span id="pied"></span><span class="auteur">M. Louviaux</span></footer>
 </div>
 
-<dialog id="memo">
-  <h3>📌 Les critères : ton mail est coté sur 5</h3>
-  <div class="encart" style="margin-top:10px">
-    <table>
-      <tr><th>Critère</th><th>1 point si…</th></tr>
-      <tr><td><b>Le destinataire</b></td><td>ton mail est arrivé chez ton professeur</td></tr>
-      <tr><td><b>L’objet</b></td><td>un titre court annonce le sujet de ta situation</td></tr>
-      <tr><td><b>La salutation</b></td><td>elle est là, avec sa majuscule et sa virgule</td></tr>
-      <tr><td><b>Le message</b></td><td>il dit ta situation, en phrases complètes, avec majuscules et ponctuation</td></tr>
-      <tr><td><b>La fin</b></td><td>une formule pour finir, puis ton prénom, ton nom et ta classe</td></tr>
-    </table>
-  </div>
-  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn plein">Fermer</button></form>
-</dialog>
+<!-- La grille est sous la consigne (fiche.js, GRILLE_MAIL). Le moteur attend ce bouton et cette fenêtre : ils restent, cachés. -->
+<dialog id="memo"></dialog>
 
 <!-- Ordre : sequence-eleve (différé), fiche.js (les données), phrase-fin, blocs.js (le moteur). -->
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/recompense.js?v=tresor-20261117"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/sequence-eleve.js?v=regarde-20261126"></script>
-<script src="https://root75.github.io/campin-public/messagerie-eval/pas-a-pas/fiche.js?v=20261201"></script>
+<script src="https://root75.github.io/campin-public/messagerie-eval/pas-a-pas/fiche.js?v=20261201b"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
 <script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
-<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=moi-20261118-chat-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127-but-20261130-grille-20261201-note-20261201"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=moi-20261118-chat-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127-but-20261130-grille-20261201-note-20261201-vue-20261201"></script>
 </body>
 </html>

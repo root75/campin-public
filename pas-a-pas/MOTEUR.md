@@ -388,6 +388,10 @@ se fait ailleurs (un mail dans Outlook) et que le professeur la cote, l'évaluat
 ton document »). Ni preuves, ni auto-évaluation, ni chemin de clics : la page ne corrige rien, elle donne la même
 consigne à tous, projetable, et occupe l'élève qui a fini. Catalogue : `"etapes": 1, "cases": { "1": 5 }` ; une ligne
 dans `sites.json` pour que le mode cours laisse passer l'outil. Test : `tests/messagerie-eval.cjs`.
+La grille du professeur s'affiche sous les gestes par `extra:'<aside class="encart">…</aside>'` : l'élève connaît ses
+critères avant d'écrire. Le destinataire dépend de la classe de l'élève : `<span data-rappel="prof">ton professeur</span>`
+dans un geste, et `const RAPPELS = { prof:(d, ctx) => … ctx.classe … }` dans la fiche ; classe inconnue, le texte
+d'origine reste. Une étape qui tient sur une seule vue n'a pas de bande d'avancement (« Partie 1 sur 1 »).
 
 ## Vérifier avant de publier
 
