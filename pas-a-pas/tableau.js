@@ -264,6 +264,7 @@ function dessine(d){
     const n1 = td("nom", nom(e.email)); n1.title = e.email;
     if(d._classes){ const c = txt("span","qui"," · "+e.classe); c.style.cssText = "color:var(--doux);font-weight:400"; n1.append(c); }
     if(SUIVI&&(e._d||d).reprisesParSuivi&&(e._d||d).peutReprendre){const cours=$("cours").value,seance=e._seance||choisie();const r=txt("button","btn vide","Recommencer");r.type="button";r.setAttribute("aria-label","Faire recommencer "+nom(e.email));r.addEventListener("click",()=>{choisirEtape(nom(e.email),NB_BLOCS[cours]||n,e.atteint).then(bloc=>{if(!bloc)return;r.disabled=true;google.script.run.withSuccessHandler(()=>{charge();}).withFailureHandler(err=>{r.disabled=false;erreur(err);}).noter(cours,{type:'prof-reprise',email:e.email,debut:seance.debut,bloc:bloc});});});n1.append(r);}
+    const bv = boutonValider(e, d, NB_BLOCS[$("cours").value]||n); if(bv) n1.append(bv);
     n1.append(caseRecompense(e));
     const bi = boutonIntervention(e, d); if(bi) n1.append(bi);
     const h = td("hum", e.humeur ? e.humeur.split(" ")[0] : ""); if(e.humeur) h.title = e.humeur;
@@ -271,6 +272,7 @@ function dessine(d){
     for(let i=0;i<n;i++){ const s=txt("span");
       if(e.etapes){ s.className = e.etapes[i] ? "fait" : (i===e.position-1 ? "ici" : ""); s.title = "Étape "+(i+1)+" : "+((e.parts||[])[i]||0)+" / "+((d.cases||{})[i+1]||0)+" cases"+(i===e.position-1 ? " — sa place" : ""); }
       else s.className = i<e.atteint ? "fait" : (i===e.atteint && !e.fini ? "ici" : "");
+      if((e.parProf||[]).includes(i+1)){ s.classList.add("prof"); s.title = (s.title ? s.title+" — " : "Étape "+(i+1)+" : ")+"validée par le professeur"; }
       b.append(s); }
     td().append(b);
     const nb = td("num"); nb.append(e.fini ? txt("span",null,"fini") : lienBloc(blocDe(Object.assign({},e,{aide:null})), blocDe(Object.assign({},e,{aide:null}))+" / "+n));
@@ -547,7 +549,7 @@ function rafraichitSelonOnglet(){
 /* Données fictives : l'aperçu hors Apps Script. */
 function demo(){
   const t = Date.now(), m = 60000;
-  const e = (email, atteint, erreurs, erreursIci, derniere, extra) => Object.assign({email, atteint, erreurs, erreursIci, aide:null, fini:false, derniere:t-derniere*m, humeur:"", avis:null, interventions:DEMO_INTERVENTIONS.par[email]||[]}, extra||{});
+  const e = (email, atteint, erreurs, erreursIci, derniere, extra) => DEMO_VALIDEES.applique(Object.assign({email, atteint, erreurs, erreursIci, aide:null, fini:false, derniere:t-derniere*m, humeur:"", avis:null, interventions:DEMO_INTERVENTIONS.par[email]||[]}, extra||{}));
   const vr = (...l) => l.map(([erreurs,eleves],k)=>({v:k+1, erreurs, eleves}));
   return { maintenant:t, tresor:57, tresorPresents:8, tresorPot:1, tresorPaliers:7, parBloc:{1:2,4:5,5:3,6:9,8:4,9:6,10:2,12:1},
     variantes:{1:vr([1,3],[1,2],[0,3]), 4:vr([1,3],[4,3],[0,2]), 6:vr([2,3],[1,2],[6,3]), 9:vr([2,2],[2,3],[2,3])}, eleves:[
@@ -1649,6 +1651,66 @@ function annonceIntervention(e, cours, id, motif){
 const DEMO_INTERVENTIONS = { par:{ "adam.peeters@arcampin.be":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
   ajoute(e, motif){ const id = "i" + Date.now(); (this.par[e.email] = this.par[e.email] || []).push({ t:Date.now(), motif, id }); return { id }; },
   retire(e, id){ this.par[e.email] = (this.par[e.email] || []).filter(x=>x.id !== id); return { annulee:true }; } };
+
+/* « ✓ Valider » (Vincent, 01/12/2026) : le professeur valide lui-même les étapes 1 à N d'un élève. Deux usages : il a
+   fait le geste mais bute sur la preuve ; le cours a été refondu et il avait déjà fait ces étapes. Une ligne
+   « valide-prof » au Journal, rien d'effacé, pas d'étoile au trésor ; les étapes validées ainsi sont hachurées dans
+   sa barre. Pour revenir en arrière : « Recommencer ». Pas de bouton pour un élève qui a fini, sur une séance
+   terminée, ni avec un serveur antérieur qui ne connaît pas validerEleve. */
+function boutonValider(e, d, n){
+  if(SUIVI && (typeof google.script.run.validerEleve !== "function" || !(e._d||d).peutReprendre)) return null;
+  if(e.fini || e.atteint >= n) return null;
+  const b = txt("button", "btn vide valider", "✓ Valider"); b.type = "button";
+  b.title = "Valider moi-même des étapes pour cet élève, sans preuve";
+  b.setAttribute("aria-label", "Valider des étapes pour " + nom(e.email));
+  b.addEventListener("click", ()=>choisirValidation(nom(e.email), n, e).then(bloc=>{
+    if(!bloc) return;
+    const cours = $("cours").value, seance = e._seance || choisie();
+    b.disabled = true;
+    const appel = SUIVI ? new Promise((ok, ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko).validerEleve(cours, e.email, seance.debut, bloc))
+      : Promise.resolve(DEMO_VALIDEES.ajoute(e, bloc));
+    appel.then(()=>{ annonceValidation(e, bloc); charge(); }, err=>{ b.disabled = false; erreur(err); });
+  }));
+  return b;
+}
+/* Ce qu'il reste à dire à l'élève, sous le menu et pas dans la ligne : le bandeau survit au rafraîchissement. */
+let minuterieValidation = 0;
+function annonceValidation(e, bloc){
+  let z = $("validation-notee");
+  if(!z){ z = txt("p", "demo"); z.id = "validation-notee"; z.setAttribute("role", "status"); $("chiffres").before(z); }
+  z.textContent = "✓ "+nom(e.email)+" : validé jusqu’à l’étape "+bloc+". Sa fiche avance seule s’il a sonné la cloche ; sinon, dis-lui de recharger sa page (touche F5).";
+  z.hidden = false; clearTimeout(minuterieValidation);
+  minuterieValidation = setTimeout(()=>{ z.hidden = true; }, 20000);
+}
+/* La petite fenêtre : jusqu'à quelle étape valider. Proposée d'office : l'étape où il est. Rend le numéro, ou 0. */
+function choisirValidation(qui, n, e){
+  let d = $("dlg-valider");
+  if(!d){
+    d = document.createElement("dialog"); d.id = "dlg-valider";
+    d.innerHTML = '<form method="dialog"><h2>Valider des étapes</h2><p id="dlg-valider-qui"></p>'
+      +'<label>Valider jusqu’à l’étape <select id="dlg-valider-etape" aria-label="Dernière étape à valider"></select></label>'
+      +'<p class="astuce" id="dlg-valider-effet"></p>'
+      +'<div class="reglages"><button class="btn" value="ok">Valider</button><button class="btn vide" value="annuler" formnovalidate>Annuler</button></div></form>';
+    document.body.append(d);
+  }
+  const sel = d.querySelector("#dlg-valider-etape"), effet = d.querySelector("#dlg-valider-effet"), fait = Math.min(e.atteint, n);
+  const ici = Math.min(n, Math.max(fait+1, blocDe(Object.assign({}, e, { aide:null }))));
+  sel.replaceChildren(...Array.from({length:n-fait},(_,i)=>{ const k = fait+1+i, o = txt("option",null,"Étape "+k+(k===ici ? " (il y est)" : "")); o.value = k; return o; }));
+  sel.value = String(ici);
+  const dit = () => { const k = Number(sel.value);
+    effet.textContent = (k>fait+1 ? "Les étapes "+(fait+1)+" à "+k+" sont validées" : "L’étape "+k+" est validée")
+      +" sans preuve"+(k<n ? ", il continue à l’étape "+(k+1) : ", il arrive à la fin du cours")+". Rien n’est effacé ; pour revenir en arrière : « Recommencer »."; };
+  sel.onchange = dit; dit();
+  d.querySelector("#dlg-valider-qui").textContent = qui+" : jusqu’ici, "+fait+" étape(s) validée(s) sur "+n+".";
+  return new Promise(ok=>{ d.onclose = ()=>ok(d.returnValue==="ok" ? Number(sel.value) : 0); d.returnValue = ""; d.showModal(); });
+}
+/* Aperçu fictif : les validations restent dans la page. */
+const DEMO_VALIDEES = { par:{ "lucas.renard@arcampin.be":4 },
+  ajoute(e, bloc){ this.par[e.email] = bloc; return { valide:true, bloc }; },
+  applique(e){ const k = this.par[e.email]; if(!k) return e;
+    if(k > e.atteint){ e.parProf = Array.from({length:k-e.atteint},(_,i)=>e.atteint+1+i); e.atteint = k; e.erreursIci = 0; if(e.aide && e.aide.bloc<=k) e.aide = null; }
+    else e.parProf = [k];
+    return e; } };
 
 /* « Recommencer » : une petite fenêtre demande à quelle étape l'élève reprend. Les étapes d'avant restent validées ;
    celle-ci et les suivantes sont à refaire. Rend le numéro choisi, ou 0 si on annule. */

@@ -69,6 +69,8 @@ tr.fini td{color:var(--doux)}
 .barre span{flex:1;height:10px;border-radius:2px;background:var(--trait)}
 .barre span.fait{background:var(--juste)}
 .barre span.ici{background:var(--encre-bouton)}
+/* Étape validée par le professeur (« ✓ Valider »), pas par une preuve de l'élève : hachurée. */
+.barre span.prof{background:repeating-linear-gradient(135deg,var(--juste) 0 3px,var(--trait) 3px 6px)}
 .pastille{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.85rem;font-weight:700;white-space:nowrap}
 .pastille.silence{background:var(--fromage-pale);color:#1f2a33;border:1px dashed var(--fromage)}
 .pastille.aide{background:var(--fromage);color:#1f2a33}
@@ -373,7 +375,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=cadenas-20261201"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=valider-20261201"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 </body>
 </html>

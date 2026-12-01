@@ -696,6 +696,24 @@ function accordCases(z, B){
   lis.slice(k+1).forEach((x,j)=>{ if(etat.cases[(ici+1)+"."+(k+j+2)]) return; x.querySelector("input[type=checkbox]").disabled = true; x.classList.add("ferme-accord"); ferme++; });
   if(ferme) li.append(txt("p","note-accord","🔒 Les cases suivantes se cochent quand le professeur a donné son accord. Tu peux déjà lire la suite."));
 }
+/* Le professeur a validé lui-même les étapes 1 à n (tableau ▸ « ✓ Valider », validerEleve dans Code.gs) : la fiche
+   avance sans preuve. La nouvelle arrive avec l'état de la cloche (etatAide, { valide:n }) quand elle est allumée ;
+   sans cloche, c'est etat() qui le dit au rechargement de la page. Ne recule jamais, et ne fait rien si l'élève en
+   est déjà là. Cours à cases : toutes les cases de ces étapes se cochent (le serveur les compte déjà). */
+function valideParProf(n){
+  n = Math.min(Math.floor(Number(n))||0, BLOCS.length); if(n<1) return;
+  if(DECLARATIF){
+    let neuf = 0;
+    for(let i=0;i<n;i++) for(let j=1;j<=nbCases(i);j++){ const k = (i+1)+"."+j; if(!etat.cases[k]){ etat.cases[k] = true; neuf++; } }
+    if(!neuf) return;
+    if(ici<n) ici = Math.min(n, BLOCS.length-1);
+  } else {
+    if(n<=etat.atteint) return;
+    etat.atteint = n; ici = Math.min(n, BLOCS.length);
+  }
+  ecrit(etat); affiche(); scrollTo(0,0);
+  bravo("✅ Ton professeur a validé "+(n>1 ? "les étapes 1 à "+n : "l’étape 1")+" : continue !", true);
+}
 /* Redessine l'étape affichée sans perdre la place dans la page. */
 const redessine = () => { const y = scrollY; affiche(); scrollTo(0, y); };
 function demandeAccord(cle){
@@ -1925,6 +1943,7 @@ if(SUIVI && !APERCU){
     const poseAvant = accordPose;   // la demande d'accord était-elle écrite AVANT cette lecture ? (une lecture lancée plus tôt peut répondre après)
     google.script.run.withSuccessHandler(r=>{
       if(r && r.active===true && enAide && r.reponse) motCloche(r);   // la réponse du professeur, cloche encore allumée
+      if(r && r.valide) valideParProf(r.valide);   // le professeur a validé des étapes depuis le tableau
       if(!r || r.active!==false || !enAide)return;
       if(attendAccord && !poseAvant)return;   // la demande d'accord n'est pas encore écrite : cet état date d'avant le clic
       enAide=false; motCloche(r);
