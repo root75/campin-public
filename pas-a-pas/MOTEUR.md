@@ -406,6 +406,16 @@ Dans les `lignes` d'un écran, trois repères se calculent au lancement : `{h}` 
 `{h+8}` (huit minutes plus tard) et `{date}` (AAAAMMJJ, le début d'un nom de fichier). Le conducteur ne porte donc ni
 heure ni date, et sert tel quel à quatre classes comme l'an prochain. Ces repères ne valent que pour ce que le
 tableau projette ou partage : pas dans un cours `"ecransSurPostes": true`, dont le poste affiche lui-même les écrans.
+Un même cours peut porter **plusieurs déroulés projetés** : à la place de `moments`, `"deroules": [{ "nom", "objectif", "moments" }, …]`.
+Le tableau montre alors un bouton par déroulé, « Projeter · » suivi de son nom (ici « Projeter · Révision avant le
+Bilan » et « Projeter · Bilan mise en forme »). Cliquer une étape dans le panneau du conducteur ouvre la même
+projection locale, à cette étape : un déroulé projeté ne pilote jamais la classe.
+**Corriger une feuille ensemble** : un écran qui porte `"reponse"` projette la question seule ; « 🎲 » (touche T) tire
+l'élève qui répond, la classe valide, puis le bouton « Montrer la réponse » de la barre l'affiche sous la question et
+chacun corrige sa feuille. La réponse se recache au moment suivant. `reponse` ne vaut qu'en projection seule : les
+postes ne la connaissent pas (le test le refuse ailleurs).
+`sequences.json` doit rester sous 90 000 caractères (cache du serveur) : un conducteur stable s'écrit avec un moment
+par ligne, ce qui ne change rien à son contenu.
 Test : `tests/tableau-projete.cjs`.
 
 ## Vérifier avant de publier
