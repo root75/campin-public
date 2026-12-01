@@ -40,11 +40,7 @@ function affiche(d){
     $("porte-devoirs").href = d.devoirs;
     $("devoirs-detail").textContent = "Classroom, directement dans le cours de " + d.classe;
   }
-  if(d.seance){
-    $("seance-titre").textContent = d.seance.titre;
-    $("seance-lien").href = d.seance.url;
-    $("maintenant").hidden = false;
-  }
+  if(d.seance) montreSeance(d.seance, d);
   if(d.prof && d.tableau){ $("lien-prof").href = d.tableau; $("lien-prof").hidden = false; }
   const annee = /^[123]/.test(d.classe || "") ? d.classe[0] : "";
   if(annee) $("porte-revise").href = SITE + "revisions/?niveau=" + annee;
@@ -79,22 +75,38 @@ function affiche(d){
    - séance déjà ouverte au chargement ▸ le cours s'ouvre tout de suite ;
    - séance ouverte APRÈS l'arrivée ▸ en journée de classe, une question toutes les 30 s pendant l'heure qui suit le
      chargement, onglet visible seulement (même appel que « Mes cours », qui le fait toutes les 5 s).
-   Une seule fois par cours et par jour dans cet onglet : l'élève qui revient au portail par « Mon portail » y reste,
-   avec le bloc « En ce moment · Ouvrir ma séance ▸ » en haut. */
+   Le cours revient devant à CHAQUE arrivée sur le portail tant que la séance court (Vincent, 01/12/2026, après une
+   évaluation : les élèves « se sont retrouvés sur la page mais ils ne savaient pas quoi faire »). Avant, il ne s'ouvrait
+   qu'une fois par jour dans l'onglet : le cours ouvert ici garde l'adresse du portail, donc une page rechargée ou
+   rouverte retombait sur le portail, sans rien rouvrir.
+   Une seule exception : l'élève qui a cliqué « Mon portail » dans son cours a choisi de venir ici. Il y reste, pour ce
+   cours et pour la journée dans cet onglet, avec son cours en grand, en premier (« Continuer mon cours ▸ »). */
 const GUET_SEANCE = 30000, GUET_SEANCE_MAX = 60 * 60000;
 const heureDeClasse = t => { const d = new Date(t), h = d.getHours() + d.getMinutes() / 60; return d.getDay() >= 1 && d.getDay() <= 5 && h >= 7.5 && h < 17.5; };
 const appelServeur = fn => new Promise((ok, ko) => {
   const pont = google.script.run.withSuccessHandler(ok).withFailureHandler(ko);
   if(typeof pont[fn] === "function") pont[fn](); else ko(new Error(fn));
 });
-const cleOuverte = s => "seance-ouverte:" + s.url + ":" + new Date().toDateString();
-function dejaOuverte(s){ try { return sessionStorage.getItem(cleOuverte(s)) === "1"; } catch(e) { return false; } }
+const cleChoisi = s => "portail-choisi:" + s.url + ":" + new Date().toDateString();
+function portailChoisi(s){ try { return sessionStorage.getItem(cleChoisi(s)) === "1"; } catch(e) { return false; } }
+/* Le cours ouvert dans cette page (elle garde l'adresse du portail). Un clic sur un lien vers le portail, dans ce
+   cours, note le choix de l'élève : ce script survit au remplacement de la page, l'écouteur aussi. */
+const VERS_PORTAIL = /\/campin-public\/portail\/?([?#].*)?$|[?&]vue=portail\b/;
+let seanceOuverte = null;
+if(document.addEventListener) document.addEventListener("click", e => {
+  const a = seanceOuverte && e && e.target && e.target.closest ? e.target.closest("a[href]") : null;
+  if(a && VERS_PORTAIL.test(a.getAttribute("href") || "")) try { sessionStorage.setItem(cleChoisi(seanceOuverte), "1"); } catch(x) {}
+}, true);
 function ouvreSeance(s){
-  if(dejaOuverte(s)) return Promise.resolve(false);
-  try { sessionStorage.setItem(cleOuverte(s), "1"); } catch(e) {}
-  return appelServeur("rejoindreSeance").then(html => html ? ouvreFiche(html).then(() => true) : false).catch(() => false);
+  if(portailChoisi(s)) return Promise.resolve(false);
+  return appelServeur("rejoindreSeance").then(html => html ? ouvreFiche(html).then(() => { seanceOuverte = s; return true; }) : false).catch(() => false);
 }
-const seanceAOuvrir = d => !!(SUIVI && d.seance && !d.prof && d.classe && !d.apercu && !dejaOuverte(d.seance));
+const seanceAOuvrir = d => !!(SUIVI && d.seance && !d.prof && d.classe && !d.apercu && !portailChoisi(d.seance));
+/* Le cours de la classe, en premier et en grand ; le titre de la page le dit aussi à l'élève. */
+function montreSeance(s, d){
+  $("seance-titre").textContent = s.titre; $("seance-lien").href = s.url; $("maintenant").hidden = false;
+  if(d && d.classe && !d.prof && !d.apercu) $("bonjour").textContent = "Bonjour " + (d.prenom || "") + ", ton cours t'attend.";
+}
 function guetteSeance(d){
   if(!SUIVI || d.prof || !d.classe || d.seance || d.apercu) return;
   const depart = Date.now();
@@ -106,7 +118,7 @@ function guetteSeance(d){
     appelServeur("mesCours").then(r => {
       if(!r || !r.seance) return;
       clearInterval(minuterie);
-      $("seance-titre").textContent = r.seance.titre; $("seance-lien").href = r.seance.url; $("maintenant").hidden = false;
+      montreSeance(r.seance, d);
       return ouvreSeance(r.seance).then(ouvert => { if(!ouvert) chatPortail(Object.assign({}, d, { seance: r.seance })); });
     }).catch(() => {}).finally(() => { enCours = false; });
   };

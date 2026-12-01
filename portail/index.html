@@ -57,6 +57,12 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .etiquette{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .avis strong{display:block;font:600 22px/1.2 var(--titre)}
 .avis p{margin:4px 0 0;color:var(--doux);font-size:16px}
+/* Le cours ouvert pour la classe passe devant tout le reste (Vincent, 01/12/2026 : « bien mettre leur révision en avant »). */
+.avis.seance{background:var(--accent);color:var(--sur-accent);padding:22px 26px}
+.avis.seance .etiquette,.avis.seance p{color:inherit}
+.avis.seance strong{font:800 clamp(26px,3.6vw,38px)/1.12 var(--titre);text-wrap:balance}
+.avis.seance .bouton{background:var(--sur-accent);color:var(--accent);font-size:22px;padding:16px 26px}
+.avis.seance :focus-visible{outline-color:var(--sur-accent)}
 .avis.public{border-color:var(--alerte)}
 .avis.public .etiquette{color:var(--alerte)}
 .bouton{display:inline-block;background:var(--accent);color:var(--sur-accent);font:600 19px var(--titre);
@@ -194,12 +200,13 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   </section>
 
   <!-- État connecté : la séance ouverte pour la classe, quand il y en a une. -->
-  <section class="avis" id="maintenant" hidden>
+  <section class="avis seance" id="maintenant" hidden>
     <div class="quoi">
       <span class="etiquette">En ce moment</span>
       <strong id="seance-titre"></strong>
+      <p>Ton cours est ouvert. Tu le reprends là où tu t'es arrêté.</p>
     </div>
-    <a class="bouton" id="seance-lien" target="_top" href="#">Ouvrir ma séance ▸</a>
+    <a class="bouton" id="seance-lien" target="_top" href="#">Continuer mon cours ▸</a>
   </section>
 
   <!-- Place réservée à l'extension « Campin — cours » : elle y posera le bandeau « Je m'occupe » des élèves qui y ont droit.
