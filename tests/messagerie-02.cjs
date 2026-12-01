@@ -139,3 +139,12 @@ FB.BLOCS.forEach((B,i)=>{if(!B.gestes)return;const premieres=new Set(),dans=new 
 assert.equal(buts,15,'buts de messagerie-2');
 assert.match(pageB,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assert.match(pageB,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assert.match(pageB,/messagerie-2\/pas-a-pas\/fiche\.js\?v=[^"]*buts-20261130/);
 console.log('OK messagerie-2 : '+buts+' vues titrées par leur but.');}
+
+// Les mots croisés s'ouvrent d'office à l'écran de fin (Vincent, 01/12/2026) : la fiche nomme une grille qui existe,
+// le moteur la monte dans la page, et les deux fichiers changent de version pour que les postes les rechargent.
+{const fsM=require('node:fs'),FM=require('../messagerie-2/pas-a-pas/fiche.js'),pageM=fsM.readFileSync(__dirname+'/../messagerie-2/pas-a-pas/index.html','utf8');
+const grilles=JSON.parse(fsM.readFileSync(__dirname+'/../mots-croises/grilles.json','utf8')).grilles,moteur=fsM.readFileSync(__dirname+'/../pas-a-pas/blocs.js','utf8');
+assert.equal(FM.FIN.motsCroises,'messagerie-2');assert.ok(grilles[FM.FIN.motsCroises].mots.length>=8,'la grille des mots croisés existe');
+assert.match(moteur,/FIN\.motsCroises && \(!DECLARATIF \|\| premierManque\(\)>=BLOCS\.length\) && encartMotsCroises\(\)/);assert.match(moteur,/MotsCroises\.monte\(boite, id, g\[id\]\)/);
+assert.match(pageM,/pas-a-pas\/blocs\.js\?v=[^"]*grille-20261201/);assert.match(pageM,/messagerie-2\/pas-a-pas\/fiche\.js\?v=[^"]*grille-20261201/);
+console.log('OK messagerie-2 : les mots croisés s’ouvrent à l’écran de fin.');}

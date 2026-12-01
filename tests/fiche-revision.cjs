@@ -22,3 +22,7 @@ for (const [d, seq] of Object.entries(PIEDS)) {
   pages++;
 }
 console.log('OK : ' + pages + ' pages « je révise » portent la fiche de révision à imprimer.');
+// Le nom de la séquence ouvre le titre imprimé : deux fiches du même cours ne se confondent plus (01/12/2026).
+assert.match(js, /const sequence = pied\.split\(" — "\)\.pop\(\)\.trim\(\);/);
+assert.match(js, /propre\(nomme\(titre\.textContent\.trim\(\)\)\)/);
+console.log('OK : le titre de la fiche imprimée commence par le nom de la séquence.');

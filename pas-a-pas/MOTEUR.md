@@ -374,6 +374,11 @@ catalogue : elle apparaît à la fin du cours, sur la page des révisions et au 
 `FIN.revision` (`titre`, `texte`, `url`) reste permis : son texte sert d'introduction, et son lien ne s'affiche que
 si le catalogue ne connaît aucune activité pour ce cours.
 
+**Les mots croisés ouverts d'office.** `FIN.motsCroises` = l'identifiant d'une grille de `mots-croises/grilles.json`
+(`true` = la grille du cours). À l'écran de fin, la grille se monte alors toute seule dans la page, sous
+l'auto-évaluation, sans clic ni nouvel onglet : l'élève qui a fini a de quoi faire. En mode déclaratif, elle attend
+que toutes les étapes soient terminées. Si le jeu ne se charge pas, un bouton mène à la page de la grille.
+
 ## Vérifier avant de publier
 
 ```bash
