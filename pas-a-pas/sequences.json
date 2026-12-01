@@ -41,11 +41,7 @@
     "min": 4,
     "methode": "Collectif : chaque mot rangé est justifié",
     "source": 1,
-    "colonnes": [
-     "Messagerie instantanée",
-     "On hésite",
-     "E-mail"
-    ]
+    "colonnes": ["Messagerie instantanée", "On hésite", "E-mail"]
    },
    {
     "type": "ecran",
@@ -53,14 +49,8 @@
     "min": 2,
     "methode": "Exposé bref",
     "paires": [
-     [
-      "synchrone",
-      "Le coup de fil : l'autre doit être là, maintenant."
-     ],
-     [
-      "asynchrone",
-      "La lettre : elle attend dans la boîte."
-     ]
+     ["synchrone", "Le coup de fil : l'autre doit être là, maintenant."],
+     ["asynchrone", "La lettre : elle attend dans la boîte."]
     ],
     "exemple": "J'écris à Monsieur le soir. Il me répond le lendemain."
    },
@@ -71,9 +61,7 @@
     "saisie": "texte",
     "visuel": "sms",
     "question": "Ce message part chez ton professeur, par e-mail. Que changes-tu ?",
-    "champs": [
-     "Je change"
-    ],
+    "champs": ["Je change"],
     "lignes": [
      "À un copain, sur ton téléphone : « slt c koi le devoir de math stp ??? »",
      "Tu poses la même question à ton professeur, par e-mail."
@@ -112,9 +100,7 @@
      "Dans arcampin.be, arcampin est le nom choisi et be est le domaine de premier niveau. .be seul n’est donc pas le domaine complet de ton adresse."
     ],
     "repere": "Laisser chacun écrire sans donner la réponse. Montrer les réponses anonymes, demander de justifier, puis clore les réponses et afficher la correction. Faire distinguer arcampin.be, @arcampin.be et .be. Cette activité collective ne valide aucune étape du simulateur.",
-    "champs": [
-     "Domaine"
-    ],
+    "champs": ["Domaine"],
     "visuel": "adresse",
     "exemples": [
      ["arcampin.be", 12],
@@ -129,10 +115,7 @@
     "min": 4,
     "methode": "Choix individuels, justification orale et correction collective",
     "question": "Camille utilise camille.martin@example.org. Pour lui écrire, chaque adresse est-elle à utiliser ou à écarter ?",
-    "choix": [
-     "À utiliser",
-     "À écarter"
-    ],
+    "choix": ["À utiliser", "À écarter"],
     "situations": [
      {
       "texte": "camille.martin@example.org",
@@ -180,11 +163,7 @@
     "min": 4,
     "methode": "Choix individuels puis correction et justification au tableau",
     "question": "Dans quel champ faut-il écrire chaque élément ?",
-    "choix": [
-     "À",
-     "Objet",
-     "Corps du message"
-    ],
+    "choix": ["À", "Objet", "Corps du message"],
     "situations": [
      {
       "texte": "L’adresse scolaire du camarade destinataire",
@@ -215,10 +194,7 @@
     "min": 3,
     "saisie": "texte",
     "question": "Que tapes-tu dans À, puis dans Cc ?",
-    "champs": [
-     "À",
-     "Cc"
-    ],
+    "champs": ["À", "Cc"],
     "lignes": [
      "Tu écris à Léo Dubois (leo.dubois@example.org) pour lui demander l’heure de l’entraînement de foot. Sa coach, Nora Petit (nora.petit@example.org), reçoit une copie."
     ],
@@ -244,11 +220,7 @@
     "min": 4,
     "saisie": "texte",
     "question": "Comment commences-tu et termines-tu ce mail ?",
-    "champs": [
-     "Salutation",
-     "Formule de fin",
-     "Signature"
-    ],
+    "champs": ["Salutation", "Formule de fin", "Signature"],
     "lignes": [
      "Tu écris à Léo Dubois (leo.dubois@example.org) pour lui demander l’heure de l’entraînement de foot. Sa coach, Nora Petit (nora.petit@example.org), reçoit une copie."
     ],
@@ -277,9 +249,7 @@
     "min": 3,
     "saisie": "texte",
     "question": "Quel objet donnes-tu à ce mail ?",
-    "champs": [
-     "Objet"
-    ],
+    "champs": ["Objet"],
     "lignes": [
      "Le mail est écrit. Il ne manque plus que l’objet.",
      "À : leo.dubois@example.org · Cc : nora.petit@example.org\nBonjour Léo,\nÀ quelle heure commence l’entraînement de foot samedi ?\nBonne journée,\nLina Dupont, 2B"
@@ -382,10 +352,7 @@
     "min": 5,
     "methode": "Choix individuels, justification orale et correction collective",
     "question": "Pour chaque message reçu, coche ce que tu fais, puis envoie tes choix.",
-    "choix": [
-     "J’ouvre",
-     "Je n’ouvre pas"
-    ],
+    "choix": ["J’ouvre", "Je n’ouvre pas"],
     "situations": [
      {
       "texte": "Secrétariat <secretariat@arcampin.be> · 📎 horaire.pdf",
@@ -454,10 +421,7 @@
     "min": 5,
     "methode": "Choix individuels, justification orale et correction collective",
     "question": "Pour chaque message reçu, coche ce que tu fais, puis envoie tes choix.",
-    "choix": [
-     "J’ouvre",
-     "Je n’ouvre pas"
-    ],
+    "choix": ["J’ouvre", "Je n’ouvre pas"],
     "situations": [
      {
       "texte": "Secrétariat <secretariat@arcampin.be> · 📎 horaire.pdf",
@@ -524,16 +488,12 @@
     "titre": "Bloc 1 — Courriel ou messagerie instantanée ?",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "À qui j’écris ? Un professeur, l’école : un courriel."
-    ],
+    "lignes": ["À qui j’écris ? Un professeur, l’école : un courriel."],
     "blocs": [
      1,
      1
     ],
-    "questions": [
-     "À qui écris-tu par courriel ? Et par messagerie instantanée ?"
-    ],
+    "questions": ["À qui écris-tu par courriel ? Et par messagerie instantanée ?"],
     "repere": "Lire le tableau à voix haute, ligne « Pour ». Chacun répond sur son poste, puis on corrige."
    },
    {
@@ -541,16 +501,12 @@
     "titre": "Bloc 2 — Lu ou non lu ?",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "Un message non lu est en gras, avec une barre bleue."
-    ],
+    "lignes": ["Un message non lu est en gras, avec une barre bleue."],
     "blocs": [
      2,
      2
     ],
-    "questions": [
-     "À quoi sert de remettre un message en « non lu » ?"
-    ],
+    "questions": ["À quoi sert de remettre un message en « non lu » ?"],
     "repere": "Montrer une seule fois, au projecteur : clic droit sur un message ▸ Marquer comme non lu. Puis chacun le fait dans Outlook."
    },
    {
@@ -558,16 +514,12 @@
     "titre": "Bloc 3 — Le spam et le courrier indésirable",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "Un message douteux : je ne l’ouvre pas, je le signale."
-    ],
+    "lignes": ["Un message douteux : je ne l’ouvre pas, je le signale."],
     "blocs": [
      3,
      3
     ],
-    "questions": [
-     "À quoi as-tu reconnu le message douteux ?"
-    ],
+    "questions": ["À quoi as-tu reconnu le message douteux ?"],
     "repere": "Dans Courrier indésirable, on regarde la liste, on n’ouvre rien. Le signalement se fait dans le simulateur de la fiche, pas dans la vraie boîte."
    },
    {
@@ -575,9 +527,7 @@
     "titre": "Bloc 4 — Le message qui veut mon mot de passe",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "Deux contrôles : l’adresse, puis ce que le message demande."
-    ],
+    "lignes": ["Deux contrôles : l’adresse, puis ce que le message demande."],
     "blocs": [
      4,
      4
@@ -593,16 +543,12 @@
     "titre": "Bloc 5 — Cc ou Cci ?",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "À, Cc, Cci : qui voit quelle adresse ?"
-    ],
+    "lignes": ["À, Cc, Cci : qui voit quelle adresse ?"],
     "blocs": [
      5,
      5
     ],
-    "questions": [
-     "40 parents qui ne se connaissent pas : pourquoi Cci, et pas Cc ?"
-    ],
+    "questions": ["40 parents qui ne se connaissent pas : pourquoi Cci, et pas Cc ?"],
     "repere": "Lire la colonne « Qui la voit ? » du tableau. Former les groupes de trois pour les deux blocs suivants."
    },
    {
@@ -610,16 +556,12 @@
     "titre": "Bloc 6 — Écrire un message en copie cachée",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "Mon adresse dans À, deux camarades dans Cci. Je n’envoie pas encore."
-    ],
+    "lignes": ["Mon adresse dans À, deux camarades dans Cci. Je n’envoie pas encore."],
     "blocs": [
      6,
      6
     ],
-    "questions": [
-     "Où est le bouton Cci ?"
-    ],
+    "questions": ["Où est le bouton Cci ?"],
     "repere": "Montrer une seule fois : Nouveau message ▸ clic dans la ligne À ▸ Cci, au bout de la ligne, à droite. Passer voir les postes : objet « Essai de copie cachée », rien d’envoyé."
    },
    {
@@ -627,16 +569,12 @@
     "titre": "Bloc 7 — Envoyer et vérifier avec un camarade",
     "min": 4,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "J’envoie. Mon camarade ouvre le message : voit-il l’adresse de l’autre ?"
-    ],
+    "lignes": ["J’envoie. Mon camarade ouvre le message : voit-il l’adresse de l’autre ?"],
     "blocs": [
      7,
      7
     ],
-    "questions": [
-     "Qu’a vu ton camarade dans le message reçu ?"
-    ],
+    "questions": ["Qu’a vu ton camarade dans le message reçu ?"],
     "repere": "Un message resté dans Brouillons n’est pas parti : l’ouvrir, puis Envoyer."
    },
    {
@@ -644,9 +582,7 @@
     "titre": "Bloc 8 — La nétiquette et les émoticônes",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "La nétiquette : les règles de politesse d’internet."
-    ],
+    "lignes": ["La nétiquette : les règles de politesse d’internet."],
     "blocs": [
      8,
      8
@@ -662,16 +598,12 @@
     "titre": "Bloc 9 — Verrouiller ou se déconnecter ?",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "Une pause : je verrouille. La fin de l’heure : je me déconnecte."
-    ],
+    "lignes": ["Une pause : je verrouille. La fin de l’heure : je me déconnecte."],
     "blocs": [
      9,
      9
     ],
-    "questions": [
-     "Quelle différence entre verrouiller et se déconnecter ?"
-    ],
+    "questions": ["Quelle différence entre verrouiller et se déconnecter ?"],
     "repere": "Tous en même temps : Ctrl + Alt + Delete ▸ Verrouiller, puis le mot de passe et Enter. Un mot de passe qui ne passe pas : regarder Caps Lock."
    },
    {
@@ -679,16 +611,12 @@
     "titre": "Bloc 10 — Et sur l’ordinateur de quelqu’un d’autre ?",
     "min": 5,
     "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
-    "lignes": [
-     "Sur l’ordinateur d’un autre, je me déconnecte avant de partir."
-    ],
+    "lignes": ["Sur l’ordinateur d’un autre, je me déconnecte avant de partir."],
     "blocs": [
      10,
      10
     ],
-    "questions": [
-     "Fermer l’onglet, est-ce que ça suffit ? Pourquoi ?"
-    ],
+    "questions": ["Fermer l’onglet, est-ce que ça suffit ? Pourquoi ?"],
     "repere": "À l’école, on ne se déconnecte pas d’Outlook : on se déconnecte de Windows, à la fin de l’heure."
    },
    {
@@ -725,12 +653,8 @@
     "titre": "Accroche",
     "min": 1,
     "methode": "Collectif",
-    "lignes": [
-     "Le logigramme « Les vies », l'ordinateur sait-il le lire ?"
-    ],
-    "questions": [
-     "Que faut-il traduire pour que l'ordinateur exécute nos instructions ?"
-    ],
+    "lignes": ["Le logigramme « Les vies », l'ordinateur sait-il le lire ?"],
+    "questions": ["Que faut-il traduire pour que l'ordinateur exécute nos instructions ?"],
     "exemple": "Aujourd'hui, nous allons écrire ces instructions en Python."
    },
    {
@@ -738,9 +662,7 @@
     "titre": "Du logigramme à Python",
     "min": 2,
     "methode": "Collectif",
-    "lignes": [
-     "Même algorithme, autre écriture."
-    ],
+    "lignes": ["Même algorithme, autre écriture."],
     "questions": [
      "Où se trouve la variable qui reçoit la valeur ?",
      "Quelle instruction permet d'afficher ?"
@@ -754,11 +676,7 @@
     "min": 1,
     "methode": "Prédire seul, voter, puis expliquer",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "2",
-     "3",
-     "vies"
-    ],
+    "choix": ["2", "3", "vies"],
     "situations": [
      {
       "texte": "vies = 3\nvies = vies - 1\nprint(vies)",
@@ -772,9 +690,7 @@
     "titre": "Mise en commun — Programme 1",
     "min": 2,
     "methode": "Collectif",
-    "lignes": [
-     "Explique ton raisonnement, sans exécuter."
-    ],
+    "lignes": ["Explique ton raisonnement, sans exécuter."],
     "questions": [
      "Qui a choisi 2 ? Explique ce qui se passe à chaque ligne.",
      "Qui a choisi 3 ? À quel moment gardes-tu la valeur de départ ?",
@@ -787,30 +703,12 @@
     "titre": "Trace — Programme 1",
     "min": 1,
     "methode": "Collectif",
-    "lignes": [
-     "La variable reçoit le résultat du calcul."
-    ],
+    "lignes": ["La variable reçoit le résultat du calcul."],
     "trace": [
-     [
-      "Instruction",
-      "Valeur de vies",
-      "Affichage"
-     ],
-     [
-      "vies = 3",
-      "3",
-      "—"
-     ],
-     [
-      "vies = vies - 1",
-      "2",
-      "—"
-     ],
-     [
-      "print(vies)",
-      "2",
-      "2"
-     ]
+     ["Instruction", "Valeur de vies", "Affichage"],
+     ["vies = 3", "3", "—"],
+     ["vies = vies - 1", "2", "—"],
+     ["print(vies)", "2", "2"]
     ],
     "exemple": "Le résultat attendu est 2."
    },
@@ -820,11 +718,7 @@
     "min": 1,
     "methode": "Prédire seul, voter, puis expliquer",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "2",
-     "3",
-     "vies"
-    ],
+    "choix": ["2", "3", "vies"],
     "situations": [
      {
       "texte": "vies = 3\nvies - 1\nprint(vies)",
@@ -838,9 +732,7 @@
     "titre": "Mise en commun — Programme 2",
     "min": 2,
     "methode": "Collectif",
-    "lignes": [
-     "Compare les deux programmes."
-    ],
+    "lignes": ["Compare les deux programmes."],
     "questions": [
      "Qui a choisi 2 ? Où ranges-tu le résultat du calcul ?",
      "Qui a choisi 3 ? Quelle ligne ne modifie plus la variable ?",
@@ -853,30 +745,12 @@
     "titre": "Trace — Programme 2",
     "min": 1,
     "methode": "Collectif",
-    "lignes": [
-     "Calculer ne change pas la variable."
-    ],
+    "lignes": ["Calculer ne change pas la variable."],
     "trace": [
-     [
-      "Instruction",
-      "Valeur de vies",
-      "Affichage"
-     ],
-     [
-      "vies = 3",
-      "3",
-      "—"
-     ],
-     [
-      "vies - 1",
-      "3 (le calcul donne 2)",
-      "—"
-     ],
-     [
-      "print(vies)",
-      "3",
-      "3"
-     ]
+     ["Instruction", "Valeur de vies", "Affichage"],
+     ["vies = 3", "3", "—"],
+     ["vies - 1", "3 (le calcul donne 2)", "—"],
+     ["print(vies)", "3", "3"]
     ],
     "exemple": "Il faut vies = vies - 1 pour ranger le résultat. Le programme affiche 3."
    },
@@ -900,9 +774,7 @@
     "titre": "Pause collective — La trace de x",
     "min": 4,
     "methode": "Collectif",
-    "lignes": [
-     "Après chaque ligne, que contient x ?"
-    ],
+    "lignes": ["Après chaque ligne, que contient x ?"],
     "questions": [
      "Après la première ligne ?",
      "Pour calculer x + x, quelle valeur de x utilises-tu ?",
@@ -931,9 +803,7 @@
     "titre": "Démonstration — De la fiche au fichier",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Un programme qui se garde s'écrit dans Thonny."
-    ],
+    "lignes": ["Un programme qui se garde s'écrit dans Thonny."],
     "questions": [
      "Où retrouveras-tu ton fichier à la prochaine séance ?",
      "Quelle zone sert à écrire : l'éditeur du haut ou la console du bas ?"
@@ -992,13 +862,8 @@
     "titre": "Reprise — où en étions-nous ?",
     "min": 2,
     "methode": "Collectif",
-    "lignes": [
-     "Que doit contenir un programme pour modifier puis afficher vies ?"
-    ],
-    "questions": [
-     "Qui retrouve son fichier Les vies ?",
-     "Qui doit encore le créer ?"
-    ],
+    "lignes": ["Que doit contenir un programme pour modifier puis afficher vies ?"],
+    "questions": ["Qui retrouve son fichier Les vies ?", "Qui doit encore le créer ?"],
     "exemple": "L'objectif du jour : lire l'erreur avant de modifier le code."
    },
    {
@@ -1021,9 +886,7 @@
     "titre": "Mise en commun — Le raisonnement",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Explique une prédiction, puis vérifie-la ligne par ligne."
-    ],
+    "lignes": ["Explique une prédiction, puis vérifie-la ligne par ligne."],
     "questions": [
      "Qui propose sa réponse et son raisonnement ?",
      "Quelqu'un a-t-il raisonné autrement ?",
@@ -1037,9 +900,7 @@
     "titre": "Notre méthode pour réparer",
     "min": 2,
     "methode": "Collectif",
-    "lignes": [
-     "J'exécute → je lis → j'explique → je corrige → je vérifie."
-    ],
+    "lignes": ["J'exécute → je lis → j'explique → je corrige → je vérifie."],
     "questions": [
      "Quelle ligne le message indique-t-il ?",
      "Quel est le nom de l'erreur ?",
@@ -1067,9 +928,7 @@
     "titre": "Mise en commun — Trois erreurs",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Quelles erreurs produisent un message rouge ?"
-    ],
+    "lignes": ["Quelles erreurs produisent un message rouge ?"],
     "questions": [
      "print(1 + 2 +) : quel caractère pose problème ?",
      "nom = Joe : Python cherche-t-il un texte ou une variable ?",
@@ -1082,9 +941,7 @@
     "titre": "Erreur de logique — Les soldes",
     "min": 3,
     "methode": "Travail autonome — fiches accessibles",
-    "lignes": [
-     "Bloc 6 : compare le résultat à l’attendu avant de modifier le calcul."
-    ],
+    "lignes": ["Bloc 6 : compare le résultat à l’attendu avant de modifier le calcul."],
     "blocs": [
      6,
      6
@@ -1096,9 +953,7 @@
     "titre": "Retour à Thonny — Prédire, casser, réparer",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Retrouve ton fichier et exécute-le une première fois."
-    ],
+    "lignes": ["Retrouve ton fichier et exécute-le une première fois."],
     "questions": [
      "Quelle sortie attends-tu avec TES nombres ?",
      "Que pourrait provoquer une majuscule ou une parenthèse manquante ?"
@@ -1171,9 +1026,7 @@
     "titre": "Rappel — Quelle sorte d'erreur ?",
     "min": 3,
     "methode": "Travail autonome — fiches accessibles",
-    "lignes": [
-     "Bloc 1 : nomme la sorte d'erreur avant de répondre."
-    ],
+    "lignes": ["Bloc 1 : nomme la sorte d'erreur avant de répondre."],
     "blocs": [
      1,
      1
@@ -1186,12 +1039,7 @@
     "min": 1,
     "methode": "Prédire seul, voter, puis expliquer",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "34",
-     "7",
-     "3 + 4",
-     "Une erreur"
-    ],
+    "choix": ["34", "7", "3 + 4", "Une erreur"],
     "situations": [
      {
       "texte": "a = \"3\"\nb = \"4\"\nprint(a + b)",
@@ -1205,9 +1053,7 @@
     "titre": "Mise en commun — Texte ou nombre",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Les guillemets changent tout."
-    ],
+    "lignes": ["Les guillemets changent tout."],
     "questions": [
      "Qui a choisi 7 ? Que changent les guillemets ?",
      "Qui a choisi 34 ? Que fait + avec deux textes ?",
@@ -1237,12 +1083,7 @@
     "min": 1,
     "methode": "Prédire seul, voter, puis expliquer",
     "question": "On tape 3 puis Enter. Qu'affiche la dernière ligne ?",
-    "choix": [
-     "3333333333",
-     "30",
-     "Une erreur TypeError",
-     "nombre * 10"
-    ],
+    "choix": ["3333333333", "30", "Une erreur TypeError", "nombre * 10"],
     "situations": [
      {
       "texte": "nombre = input(\"Un nombre ? \")\nprint(nombre * 10)",
@@ -1256,9 +1097,7 @@
     "titre": "Mise en commun — input() rend un texte",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Ce qu'on tape au clavier est toujours du texte."
-    ],
+    "lignes": ["Ce qu'on tape au clavier est toujours du texte."],
     "questions": [
      "Qui a choisi 30 ? Qu'est-ce que input() a rangé dans nombre ?",
      "Où placer int() ?",
@@ -1287,9 +1126,7 @@
     "titre": "Du logigramme au programme",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Lire → int(input(…)) ; ← → = ; × → * ; Afficher → print()."
-    ],
+    "lignes": ["Lire → int(input(…)) ; ← → = ; × → * ; Afficher → print()."],
     "questions": [
      "Combien de lignes Python pour ce logigramme ?",
      "Quel nom de boîte, sans accent ?"
@@ -1332,10 +1169,7 @@
     "titre": "Bilan",
     "min": 4,
     "methode": "Bilan oral",
-    "lignes": [
-     "Enregistre 02_Le-score_Nom.py.",
-     "Texte ou nombre : comment le savoir ?"
-    ],
+    "lignes": ["Enregistre 02_Le-score_Nom.py.", "Texte ou nombre : comment le savoir ?"],
     "questions": [
      "Pourquoi \"3\" * 10 donne-t-il 3333333333 ?",
      "Que fait int() ?",
@@ -1365,9 +1199,7 @@
     "titre": "Aujourd'hui, le programme décide",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "Le losange de LogProg 03 attendait sa traduction : c'est if."
-    ],
+    "lignes": ["Le losange de LogProg 03 attendait sa traduction : c'est if."],
     "questions": [
      "Dans un jeu, quelles décisions le programme prend-il tout seul ?",
      "Dans le logigramme « Le score », que se passe-t-il avec 5 pièces ?"
@@ -1379,9 +1211,7 @@
     "titre": "Rappel et comparaisons",
     "min": 9,
     "methode": "Travail autonome — fiches accessibles",
-    "lignes": [
-     "Blocs 1 à 3 : int(input()), True / False, le seuil du bonus."
-    ],
+    "lignes": ["Blocs 1 à 3 : int(input()), True / False, le seuil du bonus."],
     "blocs": [
      1,
      3
@@ -1394,12 +1224,7 @@
     "min": 1,
     "methode": "Prédire seul, voter, puis expliquer",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "Fin du tour, seulement",
-     "Tu joues, puis Fin du tour",
-     "Rien du tout",
-     "Une erreur"
-    ],
+    "choix": ["Fin du tour, seulement", "Tu joues, puis Fin du tour", "Rien du tout", "Une erreur"],
     "situations": [
      {
       "texte": "vies = 0\nif vies > 0:\n    print(\"Tu joues\")\nprint(\"Fin du tour\")",
@@ -1413,9 +1238,7 @@
     "titre": "Mise en commun — le décalage",
     "min": 4,
     "methode": "Collectif",
-    "lignes": [
-     "Deux-points, puis 4 espaces : la ligne décalée dépend du if."
-    ],
+    "lignes": ["Deux-points, puis 4 espaces : la ligne décalée dépend du if."],
     "questions": [
      "Quelle ligne dépend du if ? Laquelle s'exécute toujours ?",
      "Que change le vote si on décale aussi le dernier print ?",
@@ -1444,13 +1267,8 @@
     "titre": "Deux branches : else",
     "min": 3,
     "methode": "Collectif",
-    "lignes": [
-     "La branche NON du losange a aussi sa ligne : else."
-    ],
-    "questions": [
-     "Où se place else : décalé ou à gauche ?",
-     "Pourquoi \"oui\" entre guillemets ?"
-    ],
+    "lignes": ["La branche NON du losange a aussi sa ligne : else."],
+    "questions": ["Où se place else : décalé ou à gauche ?", "Pourquoi \"oui\" entre guillemets ?"],
     "code": "if cle == \"oui\":\n    print(\"…\")\nelse:\n    print(\"…\")",
     "exemple": "Le logigramme « La porte » de LogProg 03. Ne pas écrire les messages de la fiche : chaque élève a sa version."
    },
@@ -1504,10 +1322,7 @@
     "titre": "Bilan",
     "min": 4,
     "methode": "Bilan oral",
-    "lignes": [
-     "Enregistre 03_Le-bonus_Nom.py.",
-     "Un losange = un if ; la branche NON = else."
-    ],
+    "lignes": ["Enregistre 03_Le-bonus_Nom.py.", "Un losange = un if ; la branche NON = else."],
     "questions": [
      "Pourquoi 5 pièces ne donnent-elles pas de bonus ?",
      "À quoi servent les 4 espaces ?",
@@ -1551,10 +1366,7 @@
      "Choisis un fichier que tu as déjà enregistré dans OneDrive.",
      "Où penses-tu le retrouver ?"
     ],
-    "questions": [
-     "Quel indice donne son emplacement ?",
-     "Que faut-il observer avant de conclure ?"
-    ],
+    "questions": ["Quel indice donne son emplacement ?", "Que faut-il observer avant de conclure ?"],
     "repere": "Le fichier du Labo 06 peut servir si disponible ; sinon utiliser un autre fichier connu ou une démo. Utiliser des exemples fictifs, sans copie d’élève projetée."
    },
    {
@@ -1588,9 +1400,7 @@
      "Chacun manipule. Première réponse seul, comparaison à deux ensuite.",
      "Mission 1 : une manipulation à la fois, et tu notes ce que tu lis dans le site. Le rapport vient après."
     ],
-    "questions": [
-     "Qu’est-ce qui ferait changer ton avis ?"
-    ],
+    "questions": ["Qu’est-ce qui ferait changer ton avis ?"],
     "repere": "Les moments sont organisés par contenu : reprendre selon les besoins. Le rapport se rédige après la mission 1, en une seule étape guidée."
    },
    {
@@ -1623,11 +1433,7 @@
     "titre": "Mise en commun 1 — Qu’est-ce qui a fait varier ?",
     "min": 5,
     "methode": "Collectif : chaque réponse rangée est justifiée",
-    "colonnes": [
-     "Le calcul (processeur)",
-     "On hésite",
-     "L’image de GIMP (mémoire)"
-    ],
+    "colonnes": ["Le calcul (processeur)", "On hésite", "L’image de GIMP (mémoire)"],
     "repere": "Prendre une réponse, demander « dans quelle colonne, et pourquoi ? » ; ranger seulement si la justification tient. « On hésite » accueille un relevé sans moment (avant ? pendant ?) ou une valeur inattendue : c’est la question de l’écran suivant. Attendu : le processeur monte pendant le calcul et redescend après ; la mémoire monte avec l’image de GIMP et redescend à la fin de tâche.",
     "source": 4
    },
@@ -1648,41 +1454,11 @@
     ],
     "repere": "Déroulé (5 min) : 1 min de lecture en silence, puis les questions dans l’ordre, en faisant répondre avec un chiffre. Attendus : sur les deux PC, le calcul fait monter le processeur près de 100 %, et l’image de GIMP ajoute environ 6 points de mémoire, rendus à la fin de tâche : même effet, même si les points de départ diffèrent. Sur le PC B, le processeur ne redescend pas : un autre logiciel travaille (mise à jour, synchronisation OneDrive, onglets de Chrome) ; on ne peut pas tout attribuer au Banc d’essai. Le vérifier : Processus, trier la colonne Processeur. Sa mémoire de départ plus haute vient d’autres logiciels ouverts, pas de GIMP. Conclusion attendue : une variation montre un effet, pas une cause unique ; il faut comparer avant / pendant / après, et regarder qui travaille. Après la discussion : écran suivant, la synthèse. Observation des ressources = prolongement, sans compétence de 3e artificiellement attribuée.",
     "trace": [
-     [
-      "Moment",
-      "PC A · processeur",
-      "PC A · mémoire",
-      "PC B · processeur",
-      "PC B · mémoire"
-     ],
-     [
-      "Avant",
-      "5 %",
-      "38 %",
-      "22 %",
-      "61 %"
-     ],
-     [
-      "Pendant le calcul",
-      "97 %",
-      "44 %",
-      "100 %",
-      "67 %"
-     ],
-     [
-      "Après 1 min",
-      "6 %",
-      "44 %",
-      "35 %",
-      "67 %"
-     ],
-     [
-      "Après fin de tâche",
-      "5 %",
-      "38 %",
-      "33 %",
-      "61 %"
-     ]
+     ["Moment", "PC A · processeur", "PC A · mémoire", "PC B · processeur", "PC B · mémoire"],
+     ["Avant", "5 %", "38 %", "22 %", "61 %"],
+     ["Pendant le calcul", "97 %", "44 %", "100 %", "67 %"],
+     ["Après 1 min", "6 %", "44 %", "35 %", "67 %"],
+     ["Après fin de tâche", "5 %", "38 %", "33 %", "61 %"]
     ],
     "exemple": "Relevés fictifs (avant → pendant le calcul → après 1 min → après fin de tâche). PC A : processeur 5 → 97 → 6 → 5 %, mémoire 38 → 44 → 44 → 38 %. PC B : processeur 22 → 100 → 35 → 33 %, mémoire 61 → 67 → 67 → 61 %."
    },
@@ -1731,11 +1507,7 @@
     "titre": "Mise en commun 2 — Lisible sans réseau ?",
     "min": 5,
     "methode": "Collectif : chaque réponse rangée est justifiée",
-    "colonnes": [
-     "Oui",
-     "On ne sait pas",
-     "Non, réseau nécessaire"
-    ],
+    "colonnes": ["Oui", "On ne sait pas", "Non, réseau nécessaire"],
     "repere": "Pour chaque réponse : quel indice ? « Oui » seulement avec une coche verte (cercle à bord vert ou disque vert plein) ; nuage bleu : « Non » ; deux flèches, croix rouge, statut non affiché ou « synchronisé » sans icône : « On ne sait pas ». Une réponse sans indice reste dans la réserve : demander l’indice à la classe. Aucun changement des réglages OneDrive.",
     "source": 9
    },
@@ -1755,26 +1527,10 @@
     ],
     "repere": "Attendus : Plan.docx, non — le nuage bleu dit « en ligne seulement ». Notes.docx, oui — la coche verte dit « disponible sur ce PC », et il reste synchronisé : local et synchronisé ne s’excluent pas. Exposé.docx, on ne peut pas conclure : il faut afficher la colonne Statut (Afficher ▸ Détails) ou vérifier le chemin. Aucun changement des réglages OneDrive. Après la discussion : écran suivant, la synthèse.",
     "trace": [
-     [
-      "Fichier",
-      "Statut affiché",
-      "Lisible sans réseau ?"
-     ],
-     [
-      "Plan.docx",
-      "☁ nuage bleu",
-      "?"
-     ],
-     [
-      "Notes.docx",
-      "✓ coche verte, cercle blanc",
-      "?"
-     ],
-     [
-      "Exposé.docx",
-      "(rien d’affiché)",
-      "?"
-     ]
+     ["Fichier", "Statut affiché", "Lisible sans réseau ?"],
+     ["Plan.docx", "☁ nuage bleu", "?"],
+     ["Notes.docx", "✓ coche verte, cercle blanc", "?"],
+     ["Exposé.docx", "(rien d’affiché)", "?"]
     ],
     "exemple": "Plan.docx : nuage bleu. Notes.docx : coche verte sur cercle blanc. Exposé.docx : aucun statut affiché."
    },
@@ -1840,11 +1596,7 @@
     "titre": "Mise en commun 3 — Ce test est-il sans risque ?",
     "min": 5,
     "methode": "Collectif : chaque réponse rangée est justifiée",
-    "colonnes": [
-     "Sans risque, réversible",
-     "On hésite",
-     "À éviter"
-    ],
+    "colonnes": ["Sans risque, réversible", "On hésite", "À éviter"],
     "repere": "Pour chaque test : que vérifie-t-il, et peut-on revenir en arrière ? « À éviter » : arrêter le PC, débrancher, supprimer, terminer une tâche au hasard. Faire dire quel indice le test a donné. Ne pas demander un deuxième incident rédigé.",
     "source": 15
    },
@@ -1906,9 +1658,7 @@
      "Je distingue machine, Windows, applications et fichiers.",
      "Si ton rapport n’est pas encore remis : étape « Je rédige mon rapport », dernier geste."
     ],
-    "questions": [
-     "Quelle preuve manque pour être plus sûr ?"
-    ],
+    "questions": ["Quelle preuve manque pour être plus sûr ?"],
     "repere": "Rendu unique quand le travail est terminé. Le site ne peut ni joindre un document ni vérifier la remise Classroom. Pour continuer un travail inachevé, garder le même document et la même séance Mes cours. Le « Je retiens » est accessible en tête de fiche et à la fin : situations orales ou mentales, aucune rédaction ni collecte supplémentaire. Corriger sur exemples fictifs ; ne projeter aucune réponse individuelle. Les ressources restent un prolongement."
    },
    {
@@ -1951,14 +1701,8 @@
     "titre": "Lancement",
     "min": 4,
     "methode": "Question projetée, à l’oral, puis la consigne de travail",
-    "lignes": [
-     "Tu envoies un message à un ami.",
-     "Il l’a lu. Il ne répond pas."
-    ],
-    "questions": [
-     "Qu’est-ce que tu te dis ?",
-     "Qu’est-ce que tu ressens ?"
-    ],
+    "lignes": ["Tu envoies un message à un ami.", "Il l’a lu. Il ne répond pas."],
+    "questions": ["Qu’est-ce que tu te dis ?", "Qu’est-ce que tu ressens ?"],
     "repere": "Trois ou quatre réponses, sans commenter : elles ne sont pas les mêmes, c’est le sujet du cours. Puis la consigne : chacun avance seul sur sa fiche, à son rythme ; on se retrouve deux fois, à la fin, pour l’image intime et pour nos règles."
    },
    {
@@ -2000,9 +1744,7 @@
     "titre": "Mise en commun — Nos règles",
     "min": 8,
     "methode": "Collectif, à partir du panneau « Leurs phrases » du tableau",
-    "lignes": [
-     "Vos règles pour le groupe de la classe sont au tableau, sans les noms."
-    ],
+    "lignes": ["Vos règles pour le groupe de la classe sont au tableau, sans les noms."],
     "questions": [
      "Quelles règles reviennent le plus souvent ?",
      "Laquelle gardons-nous pour la classe ?"
@@ -2054,12 +1796,7 @@
     "min": 2,
     "methode": "Voter seul sur son poste, expliquer, puis corriger ensemble",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "20",
-     "5",
-     "26",
-     "7"
-    ],
+    "choix": ["20", "5", "26", "7"],
     "situations": [
      {
       "texte": "total = 7\ntotal = total - 2\ntotal = total * 4\nprint(total)",
@@ -2075,12 +1812,7 @@
     "min": 2,
     "methode": "Voter seul sur son poste, expliquer, puis corriger ensemble",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "10",
-     "4",
-     "6",
-     "Une erreur"
-    ],
+    "choix": ["10", "4", "6", "Une erreur"],
     "situations": [
      {
       "texte": "energie = 6\nenergie + 4\nprint(energie)",
@@ -2096,12 +1828,7 @@
     "min": 2,
     "methode": "Voter seul sur son poste, expliquer, puis corriger ensemble",
     "question": "Qu'affiche ce programme ?",
-    "choix": [
-     "14",
-     "age",
-     "\"age\"",
-     "Une erreur"
-    ],
+    "choix": ["14", "age", "\"age\"", "Une erreur"],
     "situations": [
      {
       "texte": "age = 14\nprint(\"age\")",
@@ -2117,12 +1844,7 @@
     "min": 2,
     "methode": "Voter seul sur son poste, expliquer, puis corriger ensemble",
     "question": "NameError: name 'Bonus' is not defined. Par quoi remplacer la ligne 2 ?",
-    "choix": [
-     "print(BONUS)",
-     "Print(bonus)",
-     "print bonus",
-     "print(bonus)"
-    ],
+    "choix": ["print(BONUS)", "Print(bonus)", "print bonus", "print(bonus)"],
     "situations": [
      {
       "texte": "bonus = 2\nprint(Bonus)",
@@ -2138,12 +1860,7 @@
     "min": 2,
     "methode": "Voter seul sur son poste, expliquer, puis corriger ensemble",
     "question": "Quelle ligne Python traduit ce pseudo-code ?",
-    "choix": [
-     "billes * 3",
-     "billes = billes x 3",
-     "billes = billes * 3",
-     "billes ← billes * 3"
-    ],
+    "choix": ["billes * 3", "billes = billes x 3", "billes = billes * 3", "billes ← billes * 3"],
     "situations": [
      {
       "texte": "billes ← billes × 3",
@@ -2166,6 +1883,37 @@
     ],
     "exemple": "Lâche la souris et le clavier : l'évaluation arrive sur ton poste.",
     "repere": "Dernier moment : les postes restent sur « Regarde le tableau » jusqu'au lancement de l'évaluation."
+   }
+  ]
+ },
+ "rat-de-ville-6": {
+  "titre": "Bilan mise en forme — déroulé projeté",
+  "objectif": "Pendant l’évaluation sur feuille : le déroulé du jour, puis le nom du document. La consigne reste sur la feuille, rien ne s’affiche sur les postes. Les heures et la date se calculent au lancement.",
+  "projete": true,
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui",
+    "min": 3,
+    "methode": "Déroulé projeté",
+    "lignes": [
+     "Aujourd’hui : le Bilan mise en forme",
+     "{h} · Reçois ta feuille. Crée et nomme ton document.",
+     "{h+8} · Recopie le poème. Mets en forme. Écris ton bloc-notes.",
+     "{h+46} · Relis ta checklist et rends le devoir."
+    ]
+   },
+   {
+    "type": "ecran",
+    "titre": "Le nom de ton document",
+    "min": 47,
+    "methode": "Reste projeté jusqu’à la sonnerie",
+    "lignes": [
+     "{date} Bilan mise en forme – Prénom Nom",
+     "Travaille seul, en silence.",
+     "Tu bloques ? Entoure la case sur ta feuille, puis passe à la suite.",
+     "{h+46} · Relis ta checklist et rends le devoir."
+    ]
    }
   ]
  }

@@ -46,5 +46,5 @@ assert.match(a,/!s\.sansSeance && enCours\(s, SEANCES\.indexOf\(s\)\)/,'seulemen
 assert.match(a,/classesSuivies\(\)\.forEach\(c=>serveur\("piloter", cours, i, phase \|\| "", !!nouvelle, c\)/);
 assert.match(js,/classesSuivies\(\)\.forEach\(c=>serveur\("arreterSequence", cours, c\)/,'« Arrêter » arrête aussi ces classes');
 assert.match(js,/classesSuivies\(\)\.forEach\(c=>serveur\("partagerCommun", \$\("cours"\)\.value, c, snap\)/,'« Aussi sur les postes » pour elles aussi');
-assert.match(html,/tableau\.js\?v=tirage-20261201/,'la page charge le nouveau script');
+assert.match(html,/tableau\.js\?v=[a-z]+-\d{8}/,'la page charge le script avec sa version');
 console.log('Tableau : « 🎲 Tirer un élève » — ronde sans redite, absents, plein écran ; cours collectif pour les classes de « Voir aussi ».');

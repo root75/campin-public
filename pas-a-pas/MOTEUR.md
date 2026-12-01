@@ -396,6 +396,18 @@ critères avant d'écrire. Le destinataire dépend de la classe de l'élève : `
 dans un geste, et `const RAPPELS = { prof:(d, ctx) => … ctx.classe … }` dans la fiche ; classe inconnue, le texte
 d'origine reste. Une étape qui tient sur une seule vue n'a pas de bande d'avancement (« Partie 1 sur 1 »).
 
+**Un déroulé projeté seulement, pour une évaluation sur feuille** (Bilan mise en forme, 01/12/2026). Quand la consigne
+est sur la feuille, l'écran ne la double pas : le tableau projette le déroulé du jour, puis ce qui doit rester sous les
+yeux (le nom du document), et rien ne s'affiche sur les postes. Dans `sequences.json`, sous l'id d'un cours du
+catalogue (ici le formatif de la même séquence, `rat-de-ville-6`) : `"projete": true` et des moments `ecran`
+seulement. Le tableau n'offre alors qu'un bouton, « Projeter le déroulé » : aucune séance à ouvrir, rien ne part au
+serveur, pas de case « Aussi sur les postes ». Chaque clic repart de zéro, une fois par classe.
+Dans les `lignes` d'un écran, trois repères se calculent au lancement : `{h}` (l'heure, arrondie aux cinq minutes),
+`{h+8}` (huit minutes plus tard) et `{date}` (AAAAMMJJ, le début d'un nom de fichier). Le conducteur ne porte donc ni
+heure ni date, et sert tel quel à quatre classes comme l'an prochain. Ces repères ne valent que pour ce que le
+tableau projette ou partage : pas dans un cours `"ecransSurPostes": true`, dont le poste affiche lui-même les écrans.
+Test : `tests/tableau-projete.cjs`.
+
 ## Vérifier avant de publier
 
 ```bash
