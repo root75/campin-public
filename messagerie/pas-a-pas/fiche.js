@@ -307,7 +307,7 @@ const BLOCS = [
        juste:'Les cinq points y sont. Une dernière question, juste en dessous.'},
      validation:{juste:'Tu as préparé les parties de ta réponse. Explique au professeur comment tu réponds à la question de Camille.'}}},
 
- {partie:'D — Dans Outlook, pour de vrai', titre:'Ouvrir et lire dans Outlook', min:4,
+ {partie:'D — Dans Outlook, pour de vrai', titre:'Ouvrir et lire dans Outlook', min:4, ensembles:[[1,2,3],[4,5]],
   veux:'À partir d’ici, tout est réel : j’ouvre Outlook avec mon compte scolaire et je lis le message de mon professeur, en entier.',
   avant:'<p>Tu ne réponds pas à ton professeur : tu vas te servir de <b>sa question</b> à l’étape suivante.</p><p><a class="btn plein" href="https://outlook.office.com/" target="_blank" rel="noopener">Ouvrir Outlook ↗</a></p>',
   gestes:['Ouvre <b>Boîte de réception</b>, à gauche.',
@@ -325,7 +325,7 @@ const BLOCS = [
        juste:'Ta question est gardée. Une dernière question, juste en dessous.'},
      validation:{juste:'Tu as trouvé ce que ton professeur demande. À l’étape suivante, tu poses sa question à ton camarade.'}}},
 
- {partie:'D — Dans Outlook, pour de vrai', titre:'Rédiger dans le corps du message', min:8,
+ {partie:'D — Dans Outlook, pour de vrai', titre:'Rédiger dans le corps du message', min:8, ensembles:[[2,3,4,5],[7,8,9]],
   veux:'Écrire un vrai message à un camarade tiré au sort, avec mon professeur en copie.',
   avant:'<aside class="repere correspondant"><b>🎲 Ton correspondant, tiré au sort</b><p class="corr-nom"><span data-rappel="corrNom">Pas encore de nom : le tirage se fait en classe, pendant la séance. Rien ne s’affiche après quelques secondes ? Demande à ton professeur à qui écrire.</span></p><p class="corr-adresse"><span data-rappel="corrAdresse"></span></p><p class="note">Un autre camarade a tiré ton nom : toi aussi, tu vas recevoir un message. Son prénom porte un accent ? Écris-le comme lui.</p></aside>',
   arrive:api=>M1.correspondant(api),
@@ -345,7 +345,7 @@ const BLOCS = [
   coince:['Je ne vois pas la ligne Cc : elle est juste sous la ligne À. Sinon, clique sur « Cc », à droite de la ligne À.','Outlook ne propose pas mon camarade : vérifie son adresse avec lui, lettre par lettre ; elle finit par @arcampin.be.','Je ne sais plus la question du professeur : rouvre son message dans Boîte de réception.'],
   q:{serveur:true}},
 
- {partie:'D — Dans Outlook, pour de vrai', titre:'Envoyer et retrouver son mail', min:4,
+ {partie:'D — Dans Outlook, pour de vrai', titre:'Envoyer et retrouver son mail', min:4, ensembles:[[1,2],[3,4,5]],
   veux:'Relire mon mail, corriger l’orthographe, l’envoyer, puis vérifier qu’il est bien parti.',
   avant:'<p>Avant l’envoi, relis ton mail dans Outlook.</p><ul class="controle"><li><b>À</b> : l’adresse de ton camarade.</li><li><b>Cc</b> : ton professeur, '+PROF_M1+', avec une adresse qui finit par @arcampin.be.</li><li><b>Objet</b> : il annonce ta question.</li><li>Le corps contient la salutation, la question du professeur, une formule de fin et ta signature (prénom, nom, classe).</li><li>Tu as relu l’orthographe : majuscule au début, point d’interrogation à la fin de ta question.</li></ul>'+COTE(true),
   gestes:['Cherche les mots <b>soulignés en rouge</b> dans ton mail : Outlook pense qu’ils sont mal écrits.',
@@ -357,7 +357,7 @@ const BLOCS = [
   coince:['Mon mail est dans Brouillons : il n’est pas parti. Ouvre-le, puis clique sur Envoyer.','Mon camarade n’a rien reçu : comparez l’adresse de la ligne À avec son adresse scolaire, lettre par lettre.','J’ai oublié mon professeur en Cc : écris un nouveau message, avec lui en Cc cette fois.'],
   q:{serveur:true}},
 
- {partie:'D — Dans Outlook, pour de vrai', titre:'Répondre à son camarade', min:6,
+ {partie:'D — Dans Outlook, pour de vrai', titre:'Répondre à son camarade', min:6, ensembles:[[1,2,3],[4,5]],
   veux:'Répondre au mail reçu de mon camarade, avec « Répondre à tous » : mon professeur reste en copie.',
   avant:'<p>Ouvre le mail reçu de ton camarade.</p>'+COTE_REPONSE,
   gestes:['Lis <b>sa question</b> en entier.',
@@ -412,5 +412,30 @@ const FIN = {
   plus:'Donne ton avis, juste au-dessus : trois phrases courtes. Bonus : agrandis le ruban d’Outlook. Le ruban, en haut, tient sur une seule ligne et ses boutons n’ont pas de nom ? Clique sur la petite flèche ˅ tout en bas à droite du ruban (« Changer de disposition ») : il s’agrandit, avec le nom sous chaque bouton. Si ton professeur te le propose, deviens aidant : va voir un camarade qui a sonné la cloche 🔔. Tu expliques avec des mots, tu ne touches pas sa souris.',
   lien:'<a href="https://root75.github.io/campin-public/messagerie/" target="_blank" rel="noopener">la page « Mon premier message — je révise »</a>'
 };
+
+/* Un but par vue, en titre, puis les gestes (Vincent, 30/11 et 01/12/2026 : « d'abord dire "passe à la page suivante",
+   puis le comment »). Les gestes d'un même but sont regroupés sur une vue (« ensembles » de chaque bloc) : un seul
+   bouton « C'est fait » pour le groupe. Les cases et leurs clés « bloc.rang » ne changent pas.
+   Clé = « bloc.rang » de la PREMIÈRE case de la vue. Du texte seul, sans point final, à l'impératif. */
+const BUTS = {
+  '9.1': 'Ouvre le message de ton professeur et lis-le',
+  '9.4': 'Trouve la question qu’il te pose',
+
+  '10.1': 'Regarde à qui tu écris',
+  '10.2': 'Ouvre un nouveau message et choisis les destinataires',
+  '10.6': 'Donne un objet à ton message',
+  '10.7': 'Écris ton message, de la salutation à la signature',
+
+  '11.1': 'Corrige l’orthographe de ton mail',
+  '11.3': 'Envoie ton mail et vérifie qu’il est parti',
+
+  '12.1': 'Lis sa question, puis réponds à tous',
+  '12.4': 'Écris ta réponse, polie et complète',
+  '12.6': 'Envoie ta réponse et vérifie qu’elle est partie'
+};
+Object.keys(BUTS).forEach(cle => {
+  const [bloc, rang] = cle.split('.').map(Number), G = BLOCS[bloc - 1].gestes, g = G[rang - 1];
+  G[rang - 1] = Object.assign(typeof g === 'string' ? { geste: g } : g, { but: BUTS[cle] });
+});
 
 if(typeof module!=='undefined') module.exports = { M1, BLOCS, FIN, GRILLE, COURS, PARTAGE, RAPPELS };

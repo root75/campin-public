@@ -96,3 +96,18 @@ cases.forEach(c=>assert.ok(/<b[\s>]/.test(c),'Messagerie 03, case sans mot en gr
 const interdit=/(?:^|[.;:!?]\s+)(?:Ne|N[’'])\s?\S+ (?:pas|jamais|ni|aucun|rien)/,sansB=c=>c.replace(/<[^>]+>/g,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
 cases.forEach(c=>assert.ok(!interdit.test(sansB(c))&&!/^⚠|class="attention"/.test(sansB(c)+c),'Messagerie 03, une interdiction dans une case : '+sansB(c).slice(0,70)));
 console.log('OK Messagerie 03 : '+cases.length+' cases, chacune avec son mot-clé en gras.');}
+// Un but par vue, en titre, puis les gestes (Vincent, 30/11 et 01/12/2026). Les gestes d'un même but sont regroupés
+// (« ensembles ») ; dans un bloc à plusieurs vues, la première case de chaque vue porte `but`, et elle seule.
+{const fsB=require('node:fs'),assertB=require('node:assert/strict'),FB=require('../messagerie-3/pas-a-pas/fiche.js'),pageB=fsB.readFileSync(__dirname+'/../messagerie-3/pas-a-pas/index.html','utf8');let buts=0,vues=0;
+FB.BLOCS.forEach((B,i)=>{if(!B.gestes)return;const premieres=new Set(),dans=new Set();
+  (B.ensembles||[]).forEach(e=>{premieres.add(e[0]);e.forEach((n,k)=>{assertB.ok(n>=1&&n<=B.gestes.length&&!dans.has(n),'bloc '+(i+1)+' : case '+n+' hors du bloc ou dans deux vues');assertB.ok(k===0||n===e[k-1]+1,'bloc '+(i+1)+' : une vue = des cases qui se suivent');dans.add(n);});});
+  B.gestes.forEach((g,k)=>{if(!dans.has(k+1))premieres.add(k+1);});vues+=premieres.size;
+  assertB.ok(premieres.size<B.gestes.length,'bloc '+(i+1)+' : les gestes d’un même but sont regroupés');
+  B.gestes.forEach((g,k)=>{const ou='bloc '+(i+1)+', case '+(k+1),but=g&&g.but;
+    if(premieres.size<2||!premieres.has(k+1)){assertB.ok(!but,ou+' : pas de but ici (case qui n’ouvre pas sa vue)');return;}
+    assertB.ok(typeof but==='string'&&but.trim(),ou+' : la vue n’a pas de but en titre (BUTS de fiche.js)');
+    assertB.ok(!/[<>]/.test(but)&&!/[.;:]$/.test(but.trim())&&but.length<=60,ou+' : un titre court, en texte, sans point final : '+but);
+    assertB.ok(!/(^|[.:] )(Je|J’)\b|\b(je|j’|mon|ma|mes)\b/.test(but),ou+' : but pas à l’impératif : '+but);buts++;});});
+assertB.equal(buts,13,'buts de messagerie-3');assertB.equal(vues,13,'vues de messagerie-3');
+assertB.match(pageB,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assertB.match(pageB,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assertB.match(pageB,/messagerie-3\/pas-a-pas\/fiche\.js\?v=[^"]*buts-20261201/);
+console.log('OK messagerie-3 : '+vues+' vues, chacune titrée par son but.');}
