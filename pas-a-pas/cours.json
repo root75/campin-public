@@ -10,6 +10,15 @@
       "criteres": 4
     },
     {
+      "id": "messagerie-1-eval",
+      "titre": "Messagerie 01 — Évaluation : un mail à mon professeur",
+      "chemin": "messagerie-eval/pas-a-pas/",
+      "etapes": 1,
+      "cases": {
+        "1": 5
+      }
+    },
+    {
       "id": "messagerie-2",
       "titre": "Messagerie 02 — Je réponds, je joins, je transfère",
       "chemin": "messagerie-2/pas-a-pas/",

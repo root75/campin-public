@@ -942,7 +942,7 @@ function affiche(){
        cases ne demandent jamais de lire ce qui n'est pas encore à l'écran, comme la question de preuve. */
     if(B.avant && LEGER && B.gestes){
       /* Écran léger : replié dès qu'une case de l'étape est cochée ; l'élève l'a lu avant de commencer. */
-      const d = el("details","avant avant-repliable"), s = txt("summary",null,"À observer");
+      const d = el("details","avant avant-repliable"), s = txt("summary",null,B.avantTitre || "À observer");   // avantTitre : « À lire » pour une consigne
       d.open = !B.gestes.some((g,k)=>(etat.cases||{})[(ici+1)+"."+(k+1)]);   // hors mode déclaratif, pas de etat.cases : ouvert
       d.append(s, el("div",null,B.avant)); z.append(d);
     }
@@ -1052,7 +1052,8 @@ function affiche(){
   basEtape(z);
   if(typeof B.arrive==="function"){ try { B.arrive(apiBloc(z)); } catch(e){} }   // au choix du bloc : brancher un jeu, demander une donnée au serveur
   liensClassroom(z);
-  if(DECLARATIF) nav.after(txt("p","note","Tu peux continuer même si une case reste vide. Coche quand tu as terminé ; le professeur examine ton document."));
+  /* La phrase sous les boutons d'une étape déclarative ; une fiche dit la sienne par const NOTE_ETAPE (un mail, pas un document). */
+  if(DECLARATIF) nav.after(txt("p","note",typeof NOTE_ETAPE!=="undefined" ? NOTE_ETAPE : "Tu peux continuer même si une case reste vide. Coche quand tu as terminé ; le professeur examine ton document."));
 }
 
 /* Lien vers « Travaux et devoirs » de la classe (Rat de ville, étape 10, Vincent, 24/11/2026 : la gaufre n'est pas
@@ -1675,7 +1676,7 @@ function encartMotsCroises(){
 
 function fin(z){
   const loin = document.getElementById("plus-loin"); if(loin) loin.hidden = false;
-  if(DECLARATIF) z.append(txt("div","numero","Étape finale · après les "+BLOCS.length+" étapes"));
+  if(DECLARATIF) z.append(txt("div","numero",BLOCS.length>1 ? "Étape finale · après les "+BLOCS.length+" étapes" : "Étape finale"));
   z.append(txt("h2",null,FIN.titre), txt("p",null,FIN.texte));
   if(typeof FIN.diplome==="function"){ try { const d = FIN.diplome({ email:emailMoteur, classe:classeMoteur, valeurs:lisPartage() }); if(d) z.append(d); } catch(e){} }   // au choix de la fiche : un élément de plus sous le titre
   if(typeof GRILLE!=="undefined") z.append(grilleMoi());
