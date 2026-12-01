@@ -71,4 +71,21 @@ assert.ok(!/À REMPLACER/.test(page), 'plus de « À REMPLACER »');
 for (const f of ['pas-a-pas/blocs.js?v=', 'pas-a-pas/sequence-eleve.js', 'pas-a-pas/cloche.js', 'pas-a-pas/recompense.js', 'messagerie-eval/pas-a-pas/fiche.js?v='])
   assert.ok(page.includes('https://root75.github.io/campin-public/' + f), 'index.html charge ' + f);
 assert.ok(/blocs\.js\?v=[^"]*grille-20261201[^"]*note-20261201[^"]*vue-20261201/.test(page), 'la page charge le moteur qui porte les mots croisés de fin et NOTE_ETAPE');
+
+// Bloc 0 « Aujourd'hui » (Vincent, 01/12/2026) : le cours collectif s'ouvre par le déroulé du jour, projeté ET sur
+// les postes ; puis la correction du devoir ; puis l'évaluation, fiche libre (pas de "blocs" : l'écran de fin et les
+// mots croisés restent atteignables).
+{
+  const seq = JSON.parse(fs.readFileSync(path.join(racine, 'pas-a-pas/sequences.json'), 'utf8'))[COURS];
+  assert.ok(seq, 'un conducteur collectif pour ' + COURS);
+  assert.equal(seq.ecransSurPostes, true, 'les écrans collectifs partent aussi sur les postes');
+  const [jour, correction, evaluation] = seq.moments;
+  assert.equal(seq.moments.length, 3);
+  assert.equal(jour.type, 'ecran'); assert.equal(jour.titre, 'Aujourd’hui');
+  assert.equal(jour.lignes.length, 4, 'un titre et trois lignes : le déroulé tient en trois temps');
+  jour.lignes.slice(1).forEach(l => assert.ok(/^\d{1,2} h \d{2} · /.test(l), 'chaque temps commence par son heure : ' + l));
+  assert.equal(correction.type, 'ecran'); assert.ok(/tiré au sort/.test(correction.lignes.join(' ')));
+  assert.ok(!/bin[ôo]me|déplace|photo|smartphone/i.test(JSON.stringify(seq)), 'ni binôme dispersé, ni photo');
+  assert.equal(evaluation.type, 'atelier'); assert.equal(evaluation.blocs, undefined, 'évaluation : la fiche reste libre jusqu’à l’écran de fin');
+}
 console.log('messagerie-eval : ok');

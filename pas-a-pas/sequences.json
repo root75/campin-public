@@ -21,54 +21,18 @@
     "question": "Un e-mail, c'est…",
     "max": 3,
     "exemples": [
-     [
-      "lent",
-      5
-     ],
-     [
-      "une lettre",
-      4
-     ],
-     [
-      "pour les profs",
-      3
-     ],
-     [
-      "sérieux",
-      3
-     ],
-     [
-      "on attend la réponse",
-      2
-     ],
-     [
-      "Outlook",
-      2
-     ],
-     [
-      "@",
-      2
-     ],
-     [
-      "avec un objet",
-      1
-     ],
-     [
-      "officiel",
-      1
-     ],
-     [
-      "long",
-      1
-     ],
-     [
-      "gratuit",
-      1
-     ],
-     [
-      "message",
-      2
-     ]
+     ["lent", 5],
+     ["une lettre", 4],
+     ["pour les profs", 3],
+     ["sérieux", 3],
+     ["on attend la réponse", 2],
+     ["Outlook", 2],
+     ["@", 2],
+     ["avec un objet", 1],
+     ["officiel", 1],
+     ["long", 1],
+     ["gratuit", 1],
+     ["message", 2]
     ]
    },
    {
@@ -123,30 +87,12 @@
     ],
     "repere": "Une idée par élève suffit : « dire bonjour », « pas d’abréviations », « signer »… Afficher les réponses, faire regrouper celles qui disent la même chose, puis Clore ▸ Corriger ensemble : au projecteur, le message du téléphone devient un mail, partie par partie. Faire nommer chaque partie qui apparaît. Le message à un copain n’est pas « mal écrit » : il est écrit pour un copain. Ce moment ne valide aucune étape de la fiche.",
     "exemples": [
-     [
-      "dire bonjour",
-      9
-     ],
-     [
-      "pas d’abréviations",
-      6
-     ],
-     [
-      "mettre mon nom",
-      4
-     ],
-     [
-      "les fautes",
-      3
-     ],
-     [
-      "un seul point d’interrogation",
-      2
-     ],
-     [
-      "rien",
-      1
-     ]
+     ["dire bonjour", 9],
+     ["pas d’abréviations", 6],
+     ["mettre mon nom", 4],
+     ["les fautes", 3],
+     ["un seul point d’interrogation", 2],
+     ["rien", 1]
     ]
    },
    {
@@ -171,22 +117,10 @@
     ],
     "visuel": "adresse",
     "exemples": [
-     [
-      "arcampin.be",
-      12
-     ],
-     [
-      "@arcampin.be",
-      4
-     ],
-     [
-      ".be",
-      3
-     ],
-     [
-      "arcampin",
-      2
-     ]
+     ["arcampin.be", 12],
+     ["@arcampin.be", 4],
+     [".be", 3],
+     ["arcampin", 2]
     ]
    },
    {
@@ -296,30 +230,12 @@
     ],
     "repere": "Laisser chacun taper sans donner la réponse. Afficher les réponses : les réponses identiques sont regroupées (×n). Faire trouver au tableau les adresses fausses (espace, @ oublié, autre domaine) et les champs inversés (Léo dans Cc). Clore, puis corriger ensemble. Rien n’est envoyé : aucune étape de la fiche n’est validée.",
     "exemples": [
-     [
-      "À : leo.dubois@example.org",
-      14
-     ],
-     [
-      "À : leo.dubois @example.org",
-      2
-     ],
-     [
-      "À : nora.petit@example.org",
-      2
-     ],
-     [
-      "Cc : nora.petit@example.org",
-      13
-     ],
-     [
-      "Cc : leo.dubois@example.org",
-      2
-     ],
-     [
-      "Cc : nora.petit@example.com",
-      1
-     ]
+     ["À : leo.dubois@example.org", 14],
+     ["À : leo.dubois @example.org", 2],
+     ["À : nora.petit@example.org", 2],
+     ["Cc : nora.petit@example.org", 13],
+     ["Cc : leo.dubois@example.org", 2],
+     ["Cc : nora.petit@example.com", 1]
     ]
    },
    {
@@ -344,42 +260,15 @@
     ],
     "repere": "Les majuscules sont gardées au tableau : « bonjour léo, » et « Bonjour Léo, » restent deux réponses. Faire trouver « Bonjour, » sans prénom, la virgule oubliée, la minuscule, la signature sans nom ou sans classe. Les signatures affichent les prénoms et noms des élèves.",
     "exemples": [
-     [
-      "Salutation : Bonjour Léo,",
-      9
-     ],
-     [
-      "Salutation : Bonjour,",
-      4
-     ],
-     [
-      "Salutation : bonjour léo,",
-      3
-     ],
-     [
-      "Salutation : Bonjour Léo",
-      2
-     ],
-     [
-      "Formule de fin : Bonne journée,",
-      10
-     ],
-     [
-      "Formule de fin : À bientôt,",
-      5
-     ],
-     [
-      "Formule de fin : bonne journée",
-      2
-     ],
-     [
-      "Signature : Lina Dupont, 2B",
-      1
-     ],
-     [
-      "Signature : Inès",
-      1
-     ]
+     ["Salutation : Bonjour Léo,", 9],
+     ["Salutation : Bonjour,", 4],
+     ["Salutation : bonjour léo,", 3],
+     ["Salutation : Bonjour Léo", 2],
+     ["Formule de fin : Bonne journée,", 10],
+     ["Formule de fin : À bientôt,", 5],
+     ["Formule de fin : bonne journée", 2],
+     ["Signature : Lina Dupont, 2B", 1],
+     ["Signature : Inès", 1]
     ]
    },
    {
@@ -402,22 +291,10 @@
     ],
     "repere": "L’objet vient en dernier : on résume la question du mail en quelques mots. Plusieurs objets sont justes : faire dire pour chacun s’il annonce la question. Faire écarter « Bonjour », l’objet vide et la question entière recopiée.",
     "exemples": [
-     [
-      "Heure de l’entraînement",
-      8
-     ],
-     [
-      "Entraînement de foot",
-      5
-     ],
-     [
-      "Bonjour",
-      3
-     ],
-     [
-      "À quelle heure est l’entraînement de foot ?",
-      2
-     ]
+     ["Heure de l’entraînement", 8],
+     ["Entraînement de foot", 5],
+     ["Bonjour", 3],
+     ["À quelle heure est l’entraînement de foot ?", 2]
     ]
    },
    {
@@ -434,6 +311,48 @@
   ],
   "objectif": "Comprendre une adresse et la forme du mail avant de s’entraîner. Durées du collectif indicatives ; prévoir ensuite 25–35 min de simulation et 20–30 min d’échange Outlook, répartissables sur plusieurs séances.",
   "classe": "messagerie-scene"
+ },
+ "messagerie-1-eval": {
+  "titre": "Messagerie 01 — Évaluation, en cours commun",
+  "objectif": "Ouvrir le cours par le déroulé du jour, corriger le devoir ensemble, puis lancer l’évaluation. Les trois lignes d’« Aujourd’hui » se réécrivent avant chaque cours.",
+  "ecransSurPostes": true,
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui, en trois temps",
+     "13 h 25 · On corrige le devoir ensemble.",
+     "13 h 40 · Évaluation : un mail à ton professeur, puis les mots croisés.",
+     "14 h 15 · Messagerie 03, tous ensemble, un bloc à la fois."
+    ]
+   },
+   {
+    "type": "ecran",
+    "titre": "Correction du devoir",
+    "min": 10,
+    "methode": "Chacun sa feuille, un élève tiré au sort répond",
+    "lignes": [
+     "Prends ta feuille de révision et un stylo.",
+     "Tu gardes ta feuille : tu la corriges toi-même.",
+     "Un élève tiré au sort répond, la classe valide."
+    ],
+    "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand."
+   },
+   {
+    "type": "atelier",
+    "titre": "Évaluation — un mail à ton professeur",
+    "min": 15,
+    "methode": "Individuel, en silence",
+    "lignes": [
+     "Tu travailles seul, en silence : 15 minutes.",
+     "La consigne et la grille sont sur ton poste.",
+     "Fini ? Coche « C’est fait » : les mots croisés s’ouvrent."
+    ]
+   }
+  ]
  },
  "messagerie-2": {
   "rappel": "https://root75.github.io/campin-public/messagerie-2/rappel/",
