@@ -96,7 +96,7 @@ const BLOCS = [
   coince:['« Chat » est un autre mot pour messagerie instantanée : une conversation écrite, en direct.','Un SMS n’est pas une messagerie instantanée par internet, mais il sert à la même chose : une conversation rapide.'],
   scene:{avant:['✉️ 💬','Deux outils attendent ton choix…'],juste:['📬','Bien choisi : chaque message part par le bon outil.'],faux:['📭','Un message s’est trompé de chemin. Relis le tableau.']},
   q:{serveur:true}},
- {partie:'B — Ma boîte de réception', titre:'Lu ou non lu ?', min:5,
+ {partie:'B — Ma boîte de réception', titre:'Lu ou non lu ?', min:5, ensembles:[[1,2,3],[4,5]],
   veux:'Repérer les messages que je n’ai pas encore lus, et garder un message à lire plus tard.',
   avant:REEL,
   gestes:[OUVRIR,'À gauche, clique sur <b>Boîte de réception</b>.','Regarde la liste : un message <b>non lu</b> est en <b>gras</b>, avec une <b>barre bleue</b> à gauche.',DROIT+' sur un message que tu as déjà lu ▸ <b>Marquer comme non lu</b>.','Regarde : il <b>repasse en gras</b>, avec la barre bleue.',DROIT+' sur le même message ▸ <b>Marquer comme lu</b>.'],
@@ -104,7 +104,7 @@ const BLOCS = [
   vois:'Dans Outlook, ton message est repassé en gras, puis il est redevenu normal.',
   coince:[AIDE_DROIT,'Sans la souris : onglet <b>Accueil</b> ▸ bouton <b>Lu / non lu</b> (l’enveloppe), dans le ruban agrandi. Le ruban tient sur une ligne ? Petite flèche ˅ tout en bas à droite du ruban.','Je ne vois pas « Marquer comme non lu » : fais le clic droit sur le message lui-même, dans la liste, pas dans le volet de lecture.','Tous mes messages sont en gras : tu ne les as pas encore ouverts. Ouvre-en un, puis recommence.'],
   q:{serveur:true}},
- {partie:'B — Ma boîte de réception', titre:'Le spam et le courrier indésirable', min:5,
+ {partie:'B — Ma boîte de réception', titre:'Le spam et le courrier indésirable', min:5, ensembles:[[1,2],[3,4,5]],
   veux:'Savoir où Outlook range les messages douteux, et ne pas me faire avoir.',
   avant:'<aside class="repere"><h3>📮 Le spam</h3><p>Un <b>spam</b>, c’est un message envoyé à des milliers de personnes : publicité, faux cadeau, arnaque. Outlook le range souvent tout seul dans le dossier <b>Courrier indésirable</b>.</p><p>Un spam est arrivé dans ta Boîte de réception ? '+DROIT+' dessus ▸ <b>Signaler du courrier indésirable</b>.</p></aside>',
   gestes:['Dans Courrier, à gauche, clique sur <b>Courrier indésirable</b>. Regarde la liste, n’ouvre rien.','Retourne dans <b>Boîte de réception</b>.','Dans le simulateur ci-dessous, trouve le <b>message douteux</b> : lis l’adresse de chaque expéditeur.',DROIT+' sur ce message ▸ <b>Signaler du courrier indésirable</b>.','Clique sur le dossier <b>Courrier indésirable</b> du simulateur : ton message y est.'],
@@ -128,7 +128,7 @@ const BLOCS = [
   coince:['« Cci » veut dire « copie carbone invisible ». En anglais : Bcc.'],
   scene:{avant:['👥','Plusieurs personnes attendent le message…'],juste:['📨','Chacun reçoit le message sur la bonne ligne.'],faux:['🤔','Pas encore : relis le tableau des trois lignes.']},
   q:{serveur:true}},
- {partie:'C — Écrire à plusieurs', titre:'Écrire un message en copie cachée', min:5,
+ {partie:'C — Écrire à plusieurs', titre:'Écrire un message en copie cachée', min:5, ensembles:[[1,2],[3,4,5]],
   veux:'Préparer un vrai message pour deux camarades, sans qu’ils voient l’adresse l’un de l’autre.',
   avant:REEL,
   gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, tape ton propre nom ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.','Au bout de la ligne À, à droite, clique sur <b>Cci</b> : une nouvelle ligne apparaît.','Dans <b>Cci</b>, tape le nom d’un camarade ▸ sa ligne en @arcampin.be. Puis un deuxième camarade.',{geste:'Dans <b>Ajouter un objet</b>, tape : Essai de copie cachée.',attention:'⚠️ N’envoie pas encore : tu écris le message au bloc suivant.'}],
@@ -136,7 +136,7 @@ const BLOCS = [
   demos:{'4':['cci'],'cote 1.2':['cote']},
   coince:['Je ne vois pas Cci : il est au bout de la ligne À, à droite. Clique dans la ligne À d’abord.','Outlook propose plusieurs lignes : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».'],
   q:{serveur:true}},
- {partie:'C — Écrire à plusieurs', titre:'Envoyer et vérifier avec un camarade', min:4,
+ {partie:'C — Écrire à plusieurs', titre:'Envoyer et vérifier avec un camarade', min:4, ensembles:[[1,2],[3,4]],
   veux:'Envoyer mon message, puis vérifier avec un camarade que la copie cachée a marché.',
   gestes:['Dans le <b>corps</b> : « Bonjour, ceci est un essai de copie cachée. », puis ton prénom.','Clique sur <b>Envoyer</b>.','À gauche, <b>Éléments envoyés</b> ▸ ouvre ton message.','Demande à un de tes deux camarades d’ouvrir ton message chez lui : <b>voit-il l’adresse de l’autre</b> ?'],
   vois:'Dans Outlook, ton message est dans Éléments envoyés : ton adresse dans À, tes deux camarades dans Cci.', stop:true,
@@ -149,7 +149,7 @@ const BLOCS = [
   coince:['« Nétiquette » : le mot vient de « net » (internet) et « étiquette » (les règles de politesse).'],
   scene:{avant:['💬','Un message est prêt à partir…'],juste:['🤝','Message poli : il sera bien reçu.'],faux:['😬','Aïe : regarde encore l’encadré, puis réessaie.']},
   q:{serveur:true}},
- {partie:'D — Je quitte mon poste', titre:'Verrouiller ou se déconnecter ?', min:5,
+ {partie:'D — Je quitte mon poste', titre:'Verrouiller ou se déconnecter ?', min:5, ensembles:[[1,2],[3,4]],
   veux:'Que personne n’utilise mon compte quand je quitte mon ordinateur.',
   avant:'<table class="lettre"><tr><th>Quand ?</th><th>Je fais</th><th>Le chemin</th></tr><tr><td>Une <b>pause</b> : je me lève quelques minutes</td><td>🔒 Je <b>verrouille</b></td><td><b>Ctrl + Alt + Delete</b> ▸ <b>Verrouiller</b> (ou touche Windows ⊞ + L)</td></tr><tr><td>La <b>fin de l’heure</b> de cours</td><td>🚪 Je me <b>déconnecte</b></td><td>Touche Windows ⊞ ▸ clic sur <b>mon nom</b>, en bas à gauche du menu ▸ <b>Se déconnecter</b> (ou <b>Ctrl + Alt + Delete</b> ▸ <b>Se déconnecter</b>)</td></tr></table><p>Sinon, l’élève suivant arrive dans <b>ma</b> session : mes courriels, mon Drive, en mon nom.</p>',
   gestes:['Appuie en même temps sur <b>Ctrl + Alt + Delete</b>.','Clique sur <b>Verrouiller</b> : l’écran de verrouillage s’affiche.','Appuie sur une touche, tape ton mot de passe, puis <b>Enter</b>.','Tu <b>retrouves cette fiche</b>, ouverte : rien n’est perdu.','Retiens : à la fin de l’heure, touche Windows ⊞ ▸ ton nom (en bas à gauche du menu) ▸ <b>Se déconnecter</b>.'],
@@ -205,5 +205,33 @@ const FIN = {
   plus:'À la fin de l’heure : touche Windows ⊞ ▸ ton nom (en bas à gauche du menu) ▸ Se déconnecter. En attendant, si ton professeur te le propose, deviens aidant : va voir un camarade qui a sonné la cloche 🔔, explique avec des mots, ne touche pas sa souris.',
   lien:'<a href="https://root75.github.io/campin-public/messagerie-3/" target="_blank" rel="noopener">la page « Bien communiquer en ligne »</a>'
 };
+
+/* Un but par vue, en titre, puis les gestes (Vincent, 30/11 et 01/12/2026 : « d'abord dire "passe à la page suivante",
+   puis le comment »). Les gestes d'un même but sont regroupés sur une vue (« ensembles » de chaque bloc) : un seul
+   bouton « C'est fait » pour le groupe. Les cases et leurs clés « bloc.rang » ne changent pas.
+   Clé = « bloc.rang » de la PREMIÈRE case de la vue. Du texte seul, sans point final, à l'impératif. */
+const BUTS = {
+  '2.1': 'Repère les messages non lus dans ta boîte',
+  '2.4': 'Garde un message à lire plus tard',
+  '2.6': 'Remets ce message comme lu',
+
+  '3.1': 'Va voir où Outlook range les messages douteux',
+  '3.3': 'Signale un message douteux, dans le simulateur',
+
+  '6.1': 'Ouvre un nouveau message',
+  '6.3': 'Mets-toi en À et deux camarades en copie cachée',
+  '6.6': 'Donne un objet à ton message',
+
+  '7.1': 'Écris ton message, puis envoie-le',
+  '7.3': 'Vérifie que la copie cachée a marché',
+
+  '9.1': 'Verrouille ton ordinateur',
+  '9.3': 'Rouvre ta session',
+  '9.5': 'Retiens le geste de la fin de l’heure'
+};
+Object.keys(BUTS).forEach(cle => {
+  const [bloc, rang] = cle.split('.').map(Number), G = BLOCS[bloc - 1].gestes, g = G[rang - 1];
+  G[rang - 1] = Object.assign(typeof g === 'string' ? { geste: g } : g, { but: BUTS[cle] });
+});
 
 if(typeof module!=='undefined') module.exports = { BLOCS, FIN, GRILLE, COURS };

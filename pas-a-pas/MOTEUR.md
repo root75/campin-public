@@ -139,6 +139,8 @@ son test refuse une vue sans but. Rien ne change aux cases, au Journal ni à Cod
 Messagerie 02 et sa version 1re ont la même table, pour les seuls blocs à plusieurs vues : un bloc d'une seule vue
 est déjà titré par son titre et son « veux », un but de plus le répéterait. Une vue d'un seul petit geste (« Clique sur
 Envoyer ») ne se titre pas non plus : on regroupe d'abord les gestes d'un même but dans une vue (`ensembles`).
+Messagerie 01 (étapes 9 à 12) et Messagerie 03 (étapes 2, 3, 6, 7, 9) sont regroupées ainsi depuis le 01/12/2026 :
+11 et 13 vues, chacune avec son but.
 Un texte à trous peut porter `effacer:'<p>…</p>'` : une fois réussi, ce HTML remplace la phrase, pour que l'élève
 écrive ensuite avec ses mots au lieu de recopier (Rat de ville, étape 8, les deux cases sur une vue).
 

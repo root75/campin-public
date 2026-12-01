@@ -215,7 +215,7 @@ for(const [i,bons] of Object.entries(variantes)){const l=proofs.blocs[i];assert.
  assert.ok(g.some(c=>/data-rappel="questionProf"/.test(c.geste||c)),'bloc 10 : la question recopiée au bloc 9 est rappelée');
  assert.ok(/n’envoie pas encore/.test(g[g.length-1].attention)&&/adresse fictive de Camille/.test(g[0].attention),'bloc 10 : deux avertissements ⚠️, hors des cases');
  pareil(BLOCS[9].demos,{'6':['nouveau']},'bloc 10 : démo Nouveau message sous la case Objet');
- assert.ok(/Dans <b>Objet<\/b>/.test(g[5]),'bloc 10 : la 6e case est celle de l’objet');}
+ assert.ok(/Dans <b>Objet<\/b>/.test(g[5].geste||g[5]),'bloc 10 : la 6e case est celle de l’objet');}   // elle porte un but depuis le 01/12/2026
 
 // Blocs 9 à 12 (dans le vrai Outlook) : une case à cocher par consigne, au moins un mot-clé en gras par case (Vincent, 13/11/2026).
 // Un « ne fais pas » = un encadré ⚠️ à côté du geste, jamais dans le texte d'une case (règle du 12/11/2026).
@@ -226,3 +226,18 @@ for(const [i,bons] of Object.entries(variantes)){const l=proofs.blocs[i];assert.
   assert.ok(!/<b[^>]*>[^<]*<span data-rappel/.test(c),'pas de rappel dans un gras : '+sansB(c).slice(0,70));
   assert.ok(!interdit.test(sansB(c))&&!/^⚠|class="attention"/.test(sansB(c)+c),'une interdiction dans une case : '+sansB(c).slice(0,70));});}
 console.log('OK : Messagerie 01 sur le moteur commun — contrôles, 12 preuves, état partagé, cases, page.');
+// Un but par vue, en titre, puis les gestes (Vincent, 30/11 et 01/12/2026). Les gestes d'un même but sont regroupés
+// (« ensembles ») ; dans un bloc à plusieurs vues, la première case de chaque vue porte `but`, et elle seule.
+{const fsB=require('node:fs'),assertB=require('node:assert/strict'),FB=require('../messagerie/pas-a-pas/fiche.js'),pageB=fsB.readFileSync(__dirname+'/../messagerie/pas-a-pas/index.html','utf8');let buts=0,vues=0;
+FB.BLOCS.forEach((B,i)=>{if(!B.gestes)return;const premieres=new Set(),dans=new Set();
+  (B.ensembles||[]).forEach(e=>{premieres.add(e[0]);e.forEach((n,k)=>{assertB.ok(n>=1&&n<=B.gestes.length&&!dans.has(n),'bloc '+(i+1)+' : case '+n+' hors du bloc ou dans deux vues');assertB.ok(k===0||n===e[k-1]+1,'bloc '+(i+1)+' : une vue = des cases qui se suivent');dans.add(n);});});
+  B.gestes.forEach((g,k)=>{if(!dans.has(k+1))premieres.add(k+1);});vues+=premieres.size;
+  assertB.ok(premieres.size<B.gestes.length,'bloc '+(i+1)+' : les gestes d’un même but sont regroupés');
+  B.gestes.forEach((g,k)=>{const ou='bloc '+(i+1)+', case '+(k+1),but=g&&g.but;
+    if(premieres.size<2||!premieres.has(k+1)){assertB.ok(!but,ou+' : pas de but ici (case qui n’ouvre pas sa vue)');return;}
+    assertB.ok(typeof but==='string'&&but.trim(),ou+' : la vue n’a pas de but en titre (BUTS de fiche.js)');
+    assertB.ok(!/[<>]/.test(but)&&!/[.;:]$/.test(but.trim())&&but.length<=60,ou+' : un titre court, en texte, sans point final : '+but);
+    assertB.ok(!/(^|[.:] )(Je|J’)\b|\b(je|j’|mon|ma|mes)\b/.test(but),ou+' : but pas à l’impératif : '+but);buts++;});});
+assertB.equal(buts,11,'buts de messagerie');assertB.equal(vues,11,'vues de messagerie');
+assertB.match(pageB,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assertB.match(pageB,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assertB.match(pageB,/messagerie\/pas-a-pas\/fiche\.js\?v=[^"]*buts-20261201/);
+console.log('OK messagerie : '+vues+' vues, chacune titrée par son but.');}
