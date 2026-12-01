@@ -581,9 +581,27 @@ $("nouvelle").addEventListener("click", async()=>{
       const lab=txt("label","filtre-aide"),cb=txt("input");
       cb.type="checkbox";cb.name="classe";cb.value=n;lab.append(cb,txt("span",null,n));return lab;}));
     if($("dlg-chat"))$("dlg-chat").checked=true;
+    reglageCadenas();
     $("dlg").returnValue="";$("dlg").showModal();zone.querySelector("input").focus();
   }finally{bouton.disabled=false;}
 });
+/* Le cadenas du mode cours part avec la séance (Vincent, 01/12/2026) : le Chrome des élèves de la classe ne laisse
+   passer que ce cours et ses sites, jusqu'à la fin de l'heure de cours — ou de la 2e, de la 3e, pour un cours double.
+   Seul un cours dont les sites sont listés (pas-a-pas/sites.json) le reçoit : le serveur envoie « listes ». Sans
+   liste, le poser fermerait Outlook ou Classroom au début de l'heure ; on le dit ici au lieu de le poser.
+   Un serveur antérieur n'envoie pas « listes » : la ligne reste cachée, rien ne change. */
+function reglageCadenas(){
+  const ligne=$("dlg-cadenas-ligne"),note=$("dlg-cadenas-note"),sel=$("dlg-cadenas");
+  if(!ligne||!note||!sel)return;
+  const listes=CL&&Array.isArray(CL.listes)?CL.listes:null;
+  ligne.hidden=note.hidden=!listes;
+  if(!listes)return;
+  const connu=listes.includes($("cours").value);
+  sel.disabled=!connu;sel.value=connu?"1":"0";
+  note.textContent=connu
+    ?"Le Chrome des élèves ne laisse passer que ce cours et ses sites, jusqu'à la sonnerie. Il se lève quand tu termines la séance. Choisis « pas de cadenas » pour une évaluation."
+    :"Pas de cadenas pour ce cours : ses sites ne sont pas encore listés (pas-a-pas/sites.json). Le bouton « 🔒 Lancer » reste disponible.";
+}
 /* Terminer : la séance en cours s'arrête, les élèves ne sont plus envoyés sur ce cours. Rien n'est effacé. */
 function etatTerminer(){
   const i=Number($("seance").value),s=SEANCES[i]||{};
@@ -641,9 +659,12 @@ $("dlg").addEventListener("close", async()=>{
     let l;
     /* Le chat de la classe s'ouvre avec la séance, sauf case décochée (une évaluation, par exemple). */
     const sansChat=!!$("dlg-chat")&&!$("dlg-chat").checked;
-    if(zero)for(const c of choix)l=await serveur("nouvelleSeance",cours,c,sansChat);
-    else l=await serveur("ouvrirSeances",cours,choix,sansChat);
+    /* Le cadenas : nombre d'heures de cours choisi, 0 pour aucun. Ligne cachée (serveur antérieur) : rien n'est envoyé. */
+    const cadenas=$("dlg-cadenas-ligne")&&!$("dlg-cadenas-ligne").hidden?Number($("dlg-cadenas").value):null;
+    if(zero)for(const c of choix)l=await serveur("nouvelleSeance",cours,c,sansChat,cadenas);
+    else l=await serveur("ouvrirSeances",cours,choix,sansChat,cadenas);
     affiche(l);
+    chargeClasses();   // le cadenas vient d'être posé : la case « Mode cours » l'affiche
   }catch(e){
     erreur(/ouvrirSeances/.test(String(e&&e.message||e))?Error("le serveur Apps Script n'est pas à jour : redéploie Code.gs (branche main), puis recharge le tableau."):e);
   }finally{b.disabled=false;}
@@ -1014,7 +1035,7 @@ const DEMO_CL = {
   fil: [],
   d: { cours:[],
        classes:{ "1C":["messagerie-1"], "2B":["messagerie-1"], "2E":["messagerie-1"], "3F":["python-1"] },
-       modes:{}, chats:{}, classroom:["2B","3F"], progres:true,
+       modes:{}, listes:["messagerie-1"], chats:{}, classroom:["2B","3F"], progres:true,
        eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();
