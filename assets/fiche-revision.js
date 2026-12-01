@@ -46,13 +46,17 @@
 }`;
   document.head.append(el("style", null, css));
 
+  /* Le nom de la séquence (la fin du pied de page : « Messagerie 02 ») en tête du titre, s'il n'y est pas déjà :
+     deux fiches du même cours ne doivent pas se confondre une fois imprimées (constaté en classe le 01/12/2026). */
+  const sequence = pied.split(" — ").pop().trim();
+  const nomme = t => !sequence || sequence === pied || t.toLowerCase().includes(sequence.toLowerCase()) ? t : sequence + " — " + t;
   const fiche = el("section"); fiche.id = "fiche-papier"; fiche.setAttribute("aria-hidden", "true");
   const titre = (document.querySelector(".page h1") || document.querySelector("h1")).cloneNode(true);
   titre.querySelectorAll("em").forEach(e => e.remove());
   fiche.append(
     el("div", "fp-champs", "<span>Nom :</span><span>Classe :</span><span>Date :</span>"),
     el("div", "fp-sur", propre(txt(".surtitre")) + " · fiche de révision"),
-    el("h1", null, propre(titre.textContent.trim()))
+    el("h1", null, propre(nomme(titre.textContent.trim())))
   );
 
   const resume = document.querySelector("ol.resume");

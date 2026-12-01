@@ -1626,12 +1626,43 @@ function encartRevisions(){
   return zone;
 }
 
+/* Les mots croisés du cours, ouverts d'office à l'écran de fin pour l'élève qui a fini (Vincent, 01/12/2026).
+   Au choix de la fiche : FIN.motsCroises = l'identifiant d'une grille de mots-croises/grilles.json (true = celle du
+   cours). Le jeu se monte dans la page, comme au portail (mots-croises/jeu.js) : un nouvel onglet ouvert sans clic
+   serait refusé par le navigateur. Rien n'est envoyé ni coté ; les lettres restent sur le poste. */
+let outilsMotsCroises = null;
+function encartMotsCroises(){
+  const id = FIN.motsCroises === true ? COURS : FIN.motsCroises;
+  if(typeof id !== "string" || !/^[\w-]+$/.test(id)) return null;
+  const JEU = SITE_REVISIONS+"mots-croises/", zone = el("div","encart mots-croises-fin"), boite = el("div");
+  zone.append(txt("h3",null,"🧩 Les mots croisés du cours"),
+    txt("p",null,"Le parcours est terminé : remplis la grille en attendant la suite. Rien n’est coté."), boite);
+  boite.textContent = "La grille arrive…";
+  if(!outilsMotsCroises){
+    const script = src => new Promise((oui,non)=>{ const s = document.createElement("script"); s.src = src; s.onload = oui; s.onerror = non; document.head.append(s); });
+    const style = document.createElement("link"); style.rel = "stylesheet"; style.href = JEU+"jeu.css"; document.head.append(style);
+    outilsMotsCroises = Promise.all([fetch(JEU+"grilles.json").then(r=>r.ok ? r.json() : Promise.reject()), script(JEU+"grille.js").then(()=>script(JEU+"jeu.js"))])
+      .then(([d])=>d.grilles||{});
+    outilsMotsCroises.catch(()=>{ outilsMotsCroises = null; });
+  }
+  outilsMotsCroises.then(g=>{
+    if(!Object.prototype.hasOwnProperty.call(g,id)) throw new Error("grille absente");
+    MotsCroises.monte(boite, id, g[id]);
+  }).catch(()=>{   // le jeu ne se charge pas ici : il reste sa page
+    const a = txt("a","btn vide","Ouvrir les mots croisés ↗"); a.href = JEU+"?cours="+id; a.target = "_blank"; a.rel = "noopener";
+    boite.replaceChildren(a);
+  });
+  return zone;
+}
+
 function fin(z){
   const loin = document.getElementById("plus-loin"); if(loin) loin.hidden = false;
   if(DECLARATIF) z.append(txt("div","numero","Étape finale · après les "+BLOCS.length+" étapes"));
   z.append(txt("h2",null,FIN.titre), txt("p",null,FIN.texte));
   if(typeof FIN.diplome==="function"){ try { const d = FIN.diplome({ email:emailMoteur, classe:classeMoteur, valeurs:lisPartage() }); if(d) z.append(d); } catch(e){} }   // au choix de la fiche : un élément de plus sous le titre
   if(typeof GRILLE!=="undefined") z.append(grilleMoi());
+  // Déclaratif : comme la phrase de la fin, la grille attend que toutes les étapes soient terminées.
+  const jeu = FIN.motsCroises && (!DECLARATIF || premierManque()>=BLOCS.length) && encartMotsCroises(); if(jeu) z.append(jeu);
   z.append(encartRevisions());
   // Déclaratif : la phrase de la fin attend que toutes les étapes soient terminées (on vient ici librement).
   const phrase = FIN.citation && (!DECLARATIF || premierManque()>=BLOCS.length) && citation(FIN.citation); if(phrase) z.append(phrase);

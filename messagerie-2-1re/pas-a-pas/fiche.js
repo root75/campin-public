@@ -173,6 +173,9 @@ const FIN = {
   titre:'Bravo : tu sais lire une pièce jointe, répondre et transférer',
   bulle:'Parcours terminé !',
   texte:'Ton professeur a reçu ta réponse (cotée sur 5) et ton transfert en copie (coté sur 3).',
+  // La grille de la version complète (cours messagerie-2) : trois de ses mots viennent du fichier à modifier, que cette
+  // version ne fait pas. Voulu pour une classe de 2e qui a commencé par la version complète ; à revoir avant une 1re.
+  motsCroises:'messagerie-2',   // la grille s'ouvre toute seule à l'écran de fin (mots-croises/grilles.json)
   citation:{texte:'Verba volant, scripta manent.', auteur:'Proverbe latin', source:'« Les paroles s’envolent, les écrits restent. »', lien:'Un mail envoyé reste : on le relit avant de cliquer sur Envoyer.'},
   plus:'Ajoute ton voisin à tes contacts, ton carnet d’adresses : dans Courrier, colonne d’icônes tout à gauche, icône Contacts ▸ Nouveau contact ▸ Prénom, Nom de famille, Adresse e-mail professionnelle ▸ Enregistrer. Si ton professeur te le propose, deviens aidant : va voir un camarade qui a sonné la cloche 🔔, explique avec des mots, ne touche pas sa souris.'
 };
