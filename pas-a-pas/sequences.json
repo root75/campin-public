@@ -1916,5 +1916,313 @@
     ]
    }
   ]
+ },
+ "labo-07-revision": {
+  "titre": "Labo 07 — Révision avant l’interro, en cours commun",
+  "objectif": "Ouvrir le cours par le déroulé du jour, revoir ensemble les douze questions de la feuille de révision, une à la fois, puis passer à l’interro. Les trois lignes d’« Aujourd’hui » se réécrivent avant chaque cours.",
+  "ecransSurPostes": true,
+  "competences": [
+   "S3M4.1 « Différencier système d’exploitation et machine »",
+   "S3M4.4 « Utiliser l’interface du système d’exploitation et les périphériques »"
+  ],
+  "preparation": [
+   "Tableau professeur → Cours : Labo 07 — Révision avant l’interro. Ouvrir pour une classe… → la classe, puis Lancer le cours collectif.",
+   "Pour chaque question : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui explique son choix, puis Montrer la bonne réponse.",
+   "Les douze questions sont celles de la feuille de révision, dans le même ordre, avec les mêmes réponses a, b, c, d : chacun corrige sa feuille.",
+   "Un poste bloqué n’arrête pas la classe : l’élève suit au tableau et répond sur sa feuille.",
+   "Dernier écran : faire ranger les feuilles, puis lancer l’interro (INTERRO.md)."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui, en trois temps",
+     "8 h 10 · On révise ensemble : douze questions, une à la fois.",
+     "8 h 50 · Tu ranges ta feuille et tu fermes tes onglets.",
+     "9 h 00 · Interro : tu travailles seul, en silence."
+    ]
+   },
+   {
+    "type": "ecran",
+    "titre": "Comment on révise",
+    "min": 2,
+    "methode": "Chacun sa feuille, un élève tiré au sort explique",
+    "lignes": [
+     "Prends ta feuille de révision et un stylo.",
+     "Tu votes seul sur ton poste. Rien n’est coté.",
+     "Un élève tiré au sort explique son choix, la classe valide.",
+     "Tu gardes ta feuille : tu la corriges toi-même."
+    ],
+    "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand. Suivant ouvre la première question."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 1 — Windows",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Sur notre PC scolaire, Windows est…",
+    "choix": [
+     "une application",
+     "le système d’exploitation",
+     "un fichier",
+     "un périphérique"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 1,
+      "explication": "Windows est le système d’exploitation : il gère les ressources et permet d’utiliser la machine, ses périphériques et ses applications."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Cite une application de ce PC. Quelle différence avec Windows ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 2 — Les applications",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Bloc-notes et la Calculatrice sont…",
+    "choix": [
+     "des systèmes d’exploitation",
+     "du matériel",
+     "des applications",
+     "des dossiers"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 2,
+      "explication": "Une application est un logiciel utilisé pour une tâche : Bloc-notes pour écrire, la Calculatrice pour calculer."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et le clavier, dans quelle famille le ranges-tu ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 3 — Le clavier",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Le clavier est un périphérique…",
+    "choix": [
+     "d’entrée : il transmet ma saisie",
+     "de sortie : il affiche le résultat",
+     "de stockage : il garde les fichiers",
+     "qui remplace le système"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 0,
+      "explication": "Le clavier transmet ma saisie : c’est une entrée. L’écran affiche le résultat : c’est une sortie."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et la souris ? Et l’écran ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 4 — Fermer une application",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Je ferme Bloc-notes après avoir enregistré mon texte. Mon fichier…",
+    "choix": [
+     "devient un nuage bleu",
+     "reste dans son dossier",
+     "est supprimé",
+     "part dans la corbeille"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 1,
+      "explication": "Fermer une application ne supprime pas ses fichiers enregistrés. Seuls les changements non enregistrés peuvent être perdus."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et si le texte n’avait pas été enregistré ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 5 — Rien ne s’écrit",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Je tape, mais rien ne s’écrit dans Bloc-notes, resté visible. Première hypothèse :",
+    "choix": [
+     "le clavier est cassé",
+     "le fichier est supprimé",
+     "Bloc-notes n’est pas la fenêtre active",
+     "Windows est arrêté"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 2,
+      "explication": "La fenêtre active reçoit les actions du clavier. Le test : cliquer dans la zone de texte de Bloc-notes, puis taper « test »."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel test simple vérifie cette hypothèse ? Pourquoi ne pas conclure tout de suite que le clavier est cassé ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 6 — La fenêtre réduite",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Une fenêtre réduite…",
+    "choix": [
+     "est supprimée",
+     "est masquée, pas fermée",
+     "est envoyée dans OneDrive",
+     "est fermée sans enregistrer"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 1,
+      "explication": "Réduire une fenêtre la masque sans la fermer : l’application reste ouverte."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Comment le vérifier sans rien fermer ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 7 — Retrouver une fenêtre",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Pour retrouver une fenêtre réduite :",
+    "choix": [
+     "son icône dans la barre des tâches, ou Alt + Tab",
+     "Ctrl + Alt + Delete",
+     "redémarrer le PC",
+     "Terminer la tâche"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 0,
+      "explication": "Je retrouve une fenêtre réduite par son icône dans la barre des tâches, ou avec Alt + Tab."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Montre le geste au tableau. Que risque-t-on avec Terminer la tâche ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 8 — Le nuage bleu",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Dans OneDrive, un fichier porte un nuage bleu. Sans Internet…",
+    "choix": [
+     "il est en cours de synchronisation",
+     "je peux l’ouvrir, il est téléchargé",
+     "je ne peux pas l’ouvrir sur ce PC",
+     "il est supprimé"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 2,
+      "explication": "Nuage bleu : le contenu est uniquement en ligne. Une connexion est nécessaire pour le télécharger."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Le fichier se voit dans l’Explorateur : est-il pour autant sur ce PC ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 9 — La coche verte",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Une coche verte sur fond blanc veut dire que le contenu est…",
+    "choix": [
+     "uniquement en ligne",
+     "téléchargé, disponible sans Internet",
+     "en erreur de synchronisation",
+     "dans la corbeille"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 1,
+      "explication": "Coche verte sur fond blanc : le contenu est téléchargé et disponible sur ce PC, y compris sans Internet."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel indice regardes-tu avant de partir sans connexion ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 10 — Le chemin",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Dans l’Explorateur, où lire l’emplacement complet d’un fichier ?",
+    "choix": [
+     "dans le Gestionnaire des tâches",
+     "dans le menu ⊞ Démarrer",
+     "dans la barre d’adresse (Ctrl + L)",
+     "dans la barre des tâches"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 2,
+      "explication": "Le chemin indique l’emplacement du fichier. Il se lit dans la barre d’adresse de l’Explorateur de fichiers."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « À quoi sert de relever le chemin, en plus du nom ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 11 — L’écran noir",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "L’écran est noir. Que puis-je conclure ?",
+    "choix": [
+     "rien encore : le moniteur est peut-être éteint",
+     "le fichier est perdu",
+     "Windows est effacé",
+     "le PC est arrêté"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 0,
+      "explication": "Un écran noir ne prouve pas que le PC est arrêté : le moniteur peut être éteint alors que la machine fonctionne encore."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel indice chercher avant de conclure ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "vote",
+    "titre": "Question 12 — La démarche",
+    "min": 3,
+    "methode": "Voter seul sur son poste, un élève tiré au sort explique, puis corriger ensemble",
+    "question": "Dans l’ordre, la démarche de dépannage :",
+    "choix": [
+     "test, conclusion, hypothèse, observer",
+     "conclusion, puis test",
+     "observer, hypothèse, test réversible, preuve, conclusion",
+     "Terminer la tâche d’abord"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 2,
+      "explication": "Observer, formuler une hypothèse, choisir un test réversible, relever une preuve, expliquer la conclusion. Terminer la tâche reste un dernier recours."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Pourquoi un test réversible ? Que fait-on si le test ne confirme pas l’hypothèse ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+   },
+   {
+    "type": "ecran",
+    "titre": "Place à l’interro",
+    "min": 2,
+    "methode": "Collectif, en silence",
+    "lignes": [
+     "Range ta feuille de révision dans ton sac.",
+     "Ferme tous tes onglets.",
+     "L’interro s’ouvre sur ton poste : attends, ne touche à rien.",
+     "Tu travailles seul, en silence."
+    ],
+    "repere": "Lancer l’interro sur les postes (INTERRO.md). Le cours collectif peut rester ouvert : l’interro prend tout l’écran."
+   }
+  ]
  }
 }

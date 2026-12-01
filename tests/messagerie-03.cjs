@@ -113,7 +113,7 @@ assertB.match(pageB,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assertB.match(p
 console.log('OK messagerie-3 : '+vues+' vues, chacune titrée par son but.');}
 
 // Le cours collectif « un bloc à la fois » (Vincent, 01/12/2026) : un écran, puis un atelier par bloc de la fiche,
-// qui pose le cadenas après ce bloc, puis la fin. Et le fichier des conducteurs reste sous le seuil du cache serveur.
+// qui pose le cadenas après ce bloc, puis la fin. Et le conducteur reste sous le seuil du cache serveur.
 {const fsC=require('node:fs'),assertC=require('node:assert/strict'),brut=fsC.readFileSync(__dirname+'/../pas-a-pas/sequences.json','utf8');
 const C=JSON.parse(brut)['messagerie-3'],FC=require('../messagerie-3/pas-a-pas/fiche.js');
 assertC.ok(C&&Array.isArray(C.preparation)&&C.objectif,'conducteur messagerie-3');
@@ -124,5 +124,6 @@ ateliers.forEach((m,i)=>{assertC.deepEqual(m.blocs,[i+1,i+1],'atelier '+(i+1)+' 
   assertC.equal(m.titre,'Bloc '+(i+1)+' — '+FC.BLOCS[i].titre,'le titre du bloc est celui de la fiche');
   assertC.ok(m.lignes.length===1&&m.lignes[0].length<=80&&m.repere&&m.questions.length>=1&&m.min>0,'atelier '+(i+1)+' : une phrase projetée, une question, un repère');});
 assertC.ok(!/\b(Maj|Échap|Suppr|Entrée)\b/.test(JSON.stringify(C)),'noms des touches en anglais');
-assertC.ok(brut.length<90000,'pas-a-pas/sequences.json : '+brut.length+' caractères, le serveur ne garde en cache que sous 90 000');
+// Le serveur garde en cache le conducteur d'UN cours, plus le fichier entier (Code.gs, sequence_) : c'est lui qui reste sous 90 000.
+assertC.ok(JSON.stringify(C).length<90000,'conducteur messagerie-3 : '+JSON.stringify(C).length+' caractères, le serveur ne garde en cache que sous 90 000');
 console.log('OK messagerie-3 : cours collectif, '+ateliers.length+' blocs ouverts un par un ; sequences.json '+brut.length+' caractères.');}

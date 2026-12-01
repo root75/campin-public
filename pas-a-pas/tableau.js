@@ -1009,8 +1009,9 @@ function tri(m, r){
 }
 
 /* Vote : le nombre de votants pendant le vote, les barres après la clôture, la bonne réponse ensuite. */
-function situationVote(texte, numero){
-  if(!$("cours").value.startsWith("python-")) return txt("p","moyen",numero+". "+texte);
+/* Une seule situation : pas de numéro. Sans texte (un quiz : la question suffit), rien n'est affiché. */
+function situationVote(texte, numero, seule){
+  if(!$("cours").value.startsWith("python-")){ const p = txt("p","moyen",(seule ? "" : numero+". ")+(texte || "")); p.hidden = !texte; return p; }
   const zone = txt("div","situation");
   const pre = txt("pre","programme-projete");
   pre.append(txt("code",null,texte));
@@ -1023,12 +1024,12 @@ function vote(m, r, phase){
   if(phase === "ouvert"){
     z.style.textAlign = "center";
     z.append(txt("div","compteur", r ? r.repondants : "…"), txt("p","moyen", (r && r.repondants === 1 ? "élève a" : "élèves ont") + " voté. Vote sur ton poste."));
-    m.situations.forEach((s,k)=>z.append(situationVote(s.texte,k+1)));
+    m.situations.forEach((s,k)=>z.append(situationVote(s.texte,k+1,m.situations.length===1)));
     return z;
   }
   m.situations.forEach((s,k)=>{
-    const d = txt("div","situation"); d.append(situationVote(s.texte,k+1));
-    const c = (r && r.votes[k]) || [], tot = m.choix.reduce((a,_,j)=>a+(c[j]||0), 0), b = txt("div","barres");
+    const d = txt("div","situation"); d.append(situationVote(s.texte,k+1,m.situations.length===1));
+    const c = (r && r.votes[k]) || [], tot = m.choix.reduce((a,_,j)=>a+(c[j]||0), 0), b = txt("div","barres"+(m.choix.some(ch=>ch.length>30) ? " longs" : ""));
     m.choix.forEach((ch,j)=>{
       const v = c[j] || 0, bon = phase === "corrige" && s.bonne === j;
       const l = txt("div","vb"+(bon ? " bonne" : "")), w = txt("div"), g = txt("div","jauge");

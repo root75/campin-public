@@ -163,6 +163,8 @@ tr.fini td{color:var(--doux)}
 .situation .moyen{font-weight:700;font-size:clamp(1.2rem,2.7vw,2.5rem)}
 .barres{display:grid;gap:4px}
 .vb{display:grid;grid-template-columns:minmax(8rem,14rem) 1fr 7rem;gap:14px;align-items:center;font-size:clamp(1.1rem,2vw,1.8rem)}
+/* Des réponses longues (un quiz : une phrase par réponse) : la colonne du texte s'élargit, pour tenir sur l'écran projeté. */
+.barres.longs .vb{grid-template-columns:minmax(14rem,55%) 1fr 7rem;font-size:clamp(1rem,1.6vw,1.45rem)}
 .vb .jauge{height:clamp(14px,2.4vh,30px);border-radius:6px;background:var(--encre-bouton);opacity:.8;min-width:3px}
 .vb.bonne{font-weight:700;color:var(--juste)}
 .vb.bonne .jauge{background:var(--juste);opacity:1}

@@ -139,7 +139,7 @@
         if(c.votes && m.situations && m.choix) m.situations.forEach((s, k) => {
           const d = el("div", "sq-vote"), l = c.votes[k] || [], tot = m.choix.reduce((a, _, j) => a + (l[j] || 0), 0);
           if(o.cours.startsWith("python-")){ const pre = el("pre", "sq-programme"); pre.append(el("code", null, s)); d.append(el("p", null, "Programme " + (k+1)), pre); }
-          else d.append(el("p", null, (k+1) + ". " + s));
+          else if(s) d.append(el("p", null, (m.situations.length > 1 ? (k+1) + ". " : "") + s));   // une seule situation : pas de numéro ; sans texte, la question suffit
           m.choix.forEach((t, j) => {
             const v = l[j] || 0, ligne = el("div", "sq-vb" + (m.bonnes && m.bonnes[k] === j ? " bonne" : "")), jauge = el("div", "sq-jauge"), i = el("i");
             i.style.width = (tot ? v / tot * 100 : 0) + "%"; jauge.append(i);
@@ -289,7 +289,7 @@
         if(o.cours.startsWith("python-")){
           const pre = el("pre", "sq-programme"); pre.append(el("code", null, s));
           d.append(el("p", null, "Programme " + (k+1)), pre, c);
-        } else d.append(el("p", null, (k+1) + ". " + s), c);
+        } else { if(s) d.append(el("p", null, (m.situations.length > 1 ? (k+1) + ". " : "") + s)); d.append(c); }
         m.choix.forEach((t, j) => {
           const b = el("button", "sq-btn vide" + (moi[k] === j ? " pris" : ""), t); b.type = "button"; b.disabled = !ouvert || !!moi.enCours;
           b.addEventListener("click", () => {   // un seul envoi à la fois ; le ✓ attend la réponse du serveur
