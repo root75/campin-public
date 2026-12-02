@@ -41,7 +41,7 @@ let p = lance({ email:'eleve@example.test', prenom:'Camille', classe:'2B', prof:
 assert.equal(p.$('non-connecte').hidden, true);
 assert.equal(p.$('bonjour').textContent, 'Bonjour Camille, ton cours t\'attend.', 'séance ouverte : le titre de la page le dit');
 assert.equal(p.$('porte-devoirs').href, 'https://classroom.google.com/w/ABC/t/all');
-assert.equal(p.$('devoirs-detail').textContent, 'Classroom, directement dans le cours de 2B');
+assert.equal(p.$('devoirs-detail').textContent, 'Ouvrir le Classroom de 2B ▸');
 assert.equal(p.$('maintenant').hidden, false); assert.equal(p.$('seance-lien').href, 'https://x/exec?cours=messagerie-2');
 assert.equal(p.$('lien-prof').hidden, true);
 assert.equal(p.ctx.document.documentElement.dataset.theme, 'light', 'Le stockage bloqué ne casse pas la page : clair par défaut');
@@ -125,6 +125,7 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
 {
   const q = lance({ email:'e@example.test', prenom:'A', classe:'2B', prof:false, mesCours:'https://x/exec', tableau:'', devoirs:'', cours:[], seance:null });
   assert.equal(q.$('porte-revise').href, 'https://root75.github.io/campin-public/revisions/?niveau=2');
+  assert.equal(q.$('toutes-revisions').href, 'https://root75.github.io/campin-public/revisions/?niveau=2');
 }
 // Mes devoirs : ce que le portail écrit à partir de la liste du serveur.
 {

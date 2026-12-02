@@ -64,7 +64,7 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
       assert.ok(b.scene.left >= b.titre.right, id + ' : le dessin est à droite du titre, sans le toucher');
       assert.ok(b.guirlande.bottom <= b.bandeau.top, id + ' : la guirlande ne descend pas sur le bandeau');
       assert.ok(b.dessin >= 5 && b.accroches >= 5, id + ' : la guirlande et le dessin sont tracés');
-      for (const sel of ['#theme', '#couleur-bouton', '#porte-cours', '#porte-devoirs', '[data-lanceur-applis] button']) assert.ok(await atteignable(page, sel), `${id} : ${sel} reste cliquable`);
+      for (const sel of ['#theme', '#couleur-bouton', '#porte-cours', '#porte-revise', '[data-lanceur-applis] button']) assert.ok(await atteignable(page, sel), `${id} : ${sel} reste cliquable`);
       if (tombe) assert.equal(await page.textContent('#deco-bouton'), id === 'fetes' ? '❄ Couper la neige' : '🎉 Couper les confettis');
       assert.deepEqual(page.erreurs, [], id);
       await capture(page, 'saison-' + id, { x: 0, y: 0, width: 1366, height: 330 });

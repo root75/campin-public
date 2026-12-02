@@ -39,12 +39,14 @@ function affiche(d){
   $("porte-cours").href = d.mesCours;
   if(d.devoirs){
     $("porte-devoirs").href = d.devoirs;
-    $("devoirs-detail").textContent = "Classroom, directement dans le cours de " + d.classe;
+    $("devoirs-detail").textContent = "Ouvrir le Classroom de " + d.classe + " ▸";
   }
   if(d.seance) montreSeance(d.seance, d);
   if(d.prof && d.tableau){ $("lien-prof").href = d.tableau; $("lien-prof").hidden = false; }
   const annee = /^[123]/.test(d.classe || "") ? d.classe[0] : "";
-  if(annee) $("porte-revise").href = SITE + "revisions/?niveau=" + annee;
+  // « Je révise », la seconde porte, et « Toutes les révisions », plus bas : l'année de la classe. (Une page servie
+  // depuis le cache du serveur peut ne pas encore avoir le second lien : d'où le contrôle.)
+  if(annee) for(const id of ["porte-revise", "toutes-revisions"]){ const a = $(id); if(a) a.href = SITE + "revisions/?niveau=" + annee; }
   mathsAnnee(annee);
   // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
   globalThis.PortailClasse = { annee, cours: Array.isArray(d.cours) ? d.cours : [], prof: !!d.prof };
