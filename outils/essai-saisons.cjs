@@ -4,6 +4,7 @@
      poste réglé pour réduire les animations.
    - « Le coin des enseignants » a la guirlande et le dessin, jamais rien qui tombe.
    - « 🎨 Couleur » ouvre six pastilles ; la couleur choisie change les boutons, tient au rechargement, en clair et en sombre.
+   - « Plus tard cette année » montre les lignes de l'année de l'élève, et rien sur la page publique.
    node outils/essai-saisons.cjs [dossier des captures]   (demande Playwright ; les dates et les contrastes : tests/) */
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const racine = path.join(__dirname, '..'), captures = process.argv[2] || '';
@@ -148,6 +149,18 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
       await page.click('#couleur-bouton'); await page.click(`.couleur-choix[data-c=${c}]`);
       await capture(page, `couleur-${c}-${theme === 'dark' ? 'sombre' : 'clair'}`, { x: 0, y: 0, width: 1366, height: 460 }); await page.close();
     }
-    console.log('essai-saisons : cinq décos de saison, le coin des enseignants et la couleur au choix tiennent leurs promesses.');
+    // ----- « Plus tard cette année » : quelques lignes pour la classe de l'élève ; rien sur la page publique. -----
+    const annee = JSON.parse(fs.readFileSync(path.join(racine, 'portail/annee.json'), 'utf8')).annees;
+    for (const classe of ['1B', '2F', '3F']) {
+      page = await ouvre({ jour: JOURS.fetes, classe });
+      await page.waitForSelector('#cette-annee:not([hidden])');
+      assert.deepEqual(await page.locator('#cette-annee-liste li span:last-child').allTextContents(), annee[classe[0]].map(x => x.quoi), classe);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (captures) await page.locator('#cette-annee').screenshot({ path: path.join(captures, 'plus-tard-' + classe + '.png') });
+      assert.deepEqual(page.erreurs, []); await page.close();
+    }
+    page = await ouvre({ jour: JOURS.fetes });
+    assert.equal(await page.isVisible('#cette-annee'), false, 'page publique : pas de « Plus tard cette année »'); await page.close();
+    console.log('essai-saisons : cinq décos de saison, le coin des enseignants, la couleur au choix et « Plus tard cette année » tiennent leurs promesses.');
   } finally { await nav.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

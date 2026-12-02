@@ -157,6 +157,9 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .maths-choix button.non{opacity:.45;text-decoration:line-through;cursor:default}
 .maths-jouer{margin-top:10px;border-color:var(--accent);color:var(--accent);font-weight:700}
 .maths-exo .maths-retour{color:var(--texte)}.maths-exo .bouton{display:inline-block;margin-top:12px;font-size:17px;padding:10px 16px}
+.plus-tard ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.plus-tard li{display:grid;grid-template-columns:1.6em 1fr;gap:0 8px;color:var(--texte);font-size:17px;line-height:1.35}
+.plus-tard .signe{text-align:center}
 .meteo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .meteo b{font:800 40px/1 var(--titre);font-variant-numeric:tabular-nums}
 
@@ -261,6 +264,13 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   </section>
 
   <section class="bas">
+    <!-- Plus tard cette année (Vincent, 02/12/2026) : ce que la classe fera encore, en quelques mots (portail/annee.json,
+         par année). Connecté seulement : la page publique et le professeur ne le voient pas. -->
+    <div class="panneau plus-tard" id="cette-annee" hidden aria-labelledby="cette-annee-h">
+      <h2 id="cette-annee-h">🔭 Plus tard cette année</h2>
+      <p>Tu pourras :</p>
+      <ul id="cette-annee-liste"></ul>
+    </div>
     <div class="panneau" id="meteo" hidden>
       <h2>Météo à Tournai</h2>
       <div class="meteo"><b id="meteo-temp"></b><span id="meteo-ciel"></span></div>
@@ -301,6 +311,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
 <script src="https://root75.github.io/campin-public/portail/activite.js"></script>
 <script src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
+<!-- Plus tard cette année : ce que la classe fera encore, en quelques mots (portail/annee.js, portail/annee.json). -->
+<script src="https://root75.github.io/campin-public/portail/annee.js"></script>
 <!-- La couleur du portail, au choix de l'élève : « 🎨 Couleur », à côté de « Mode sombre » (portail/couleur.js). -->
 <script src="https://root75.github.io/campin-public/portail/couleur.js"></script>
 <!-- Les décos de saison : chacune s'allume et s'éteint seule à ses dates (portail/saisons.js). -->
