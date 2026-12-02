@@ -1,6 +1,24 @@
 {
- "maj": "2026-12-01",
+ "maj": "2026-12-02",
  "actus": [
+  {
+   "titre": "Le feu a ravagé l’hôtel de ville de Namur",
+   "lien": "https://www.lejde.be/belgique/2026/12/02/le-feu-a-ravage-lhotel-de-ville-de-namur-47940/",
+   "source": "Le JDE",
+   "date": "2026-12-02"
+  },
+  {
+   "titre": "Quel est le rôle d’un député européen?",
+   "lien": "https://www.lejde.be/monde/2026/12/02/quel-est-le-role-dun-depute-europeen-47332/",
+   "source": "Le JDE",
+   "date": "2026-12-02"
+  },
+  {
+   "titre": "Dans la cabine d’un interprète, au Parlement européen (vidéo)",
+   "lien": "https://www.lejde.be/monde/2026/12/02/dans-la-cabine-dun-interprete-au-parlement-europeen-video-47325/",
+   "source": "Le JDE",
+   "date": "2026-12-02"
+  },
   {
    "titre": "Ran Ran, la nouvelle femelle panda géant de Pairi Daiza, est bien arrivée (vidéo)",
    "lien": "https://www.lejde.be/belgique/2026/11/30/ran-ran-la-nouvelle-femelle-panda-geant-de-pairi-daiza-est-bien-arrivee-video-47931/",
@@ -42,24 +60,6 @@
    "lien": "https://www.lejde.be/belgique/2026/11/23/si-tu-avais-une-baguette-magique-47885/",
    "source": "Le JDE",
    "date": "2026-11-23"
-  },
-  {
-   "titre": "Dans le secrétariat de saint Nicolas (vidéo)",
-   "lien": "https://www.lejde.be/uncategorized/2026/11/19/dans-le-secretariat-de-saint-nicolas-video-47788/",
-   "source": "Le JDE",
-   "date": "2026-11-19"
-  },
-  {
-   "titre": "Sortie de GTA VI: pourquoi le jeu vidéo est-il déconseillé aux moins de 18 ans?",
-   "lien": "https://www.lejde.be/monde/2026/11/19/sortie-de-gta-vi-pourquoi-le-jeu-video-est-il-deconseille-aux-moins-de-18-ans-47784/",
-   "source": "Le JDE",
-   "date": "2026-11-19"
-  },
-  {
-   "titre": "Deux performances belges sur la Route du Rhum",
-   "lien": "https://www.lejde.be/monde/2026/11/18/deux-performances-belges-sur-la-route-du-rhum-47759/",
-   "source": "Le JDE",
-   "date": "2026-11-18"
   },
   {
    "titre": "Comment le jeu vidéo \"Absolum\" a-t-il été créé ?",
