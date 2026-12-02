@@ -17,6 +17,17 @@ assert.match(html, /id="bandeau-extension" hidden/);
 // Le lanceur d'applis (assets/lanceur.js) : sa place dans le bandeau, et le script par son adresse absolue.
 assert.match(html, /<header class="bandeau">[\s\S]*<div data-lanceur-applis><\/div>[\s\S]*<\/header>/);
 assert.match(html, /<script src="https:\/\/root75\.github\.io\/campin-public\/assets\/lanceur\.js"><\/script>/);
+// Mes manuels numériques (02/12/2026) : sur la page, pas dans le menu des applis. Deux liens seuls vers les plateformes,
+// en https, sans paramètre ni identifiant, chacun avec son icône servie par le site.
+{ const bloc = html.slice(html.indexOf('<section class="manuels"'), html.indexOf('<section class="bas">'));
+  const cartes = [...bloc.matchAll(/<a class="manuel" target="_top" href="([^"]+)"><img src="https:\/\/root75\.github\.io\/campin-public\/assets\/applis\/([^"]+)" alt="" width="48" height="48"><b>([^<]+)<\/b><span>([^<]+)<\/span><\/a>/g)];
+  assert.deepEqual(cartes.map(c => c[3]), ['Pelckmans Portail', 'Plantyn (Scoodle)']);
+  for (const [, url, ico] of cartes) {
+    assert.match(url, /^https:\/\/(www\.pelckmansportail\.be|apps\.plantyn\.com)\/[a-z/]*$/, `${url} : l'adresse de la plateforme, sans paramètre`);
+    assert.ok(fs.existsSync(require.resolve('../assets/applis/' + ico)), `${ico} est dans assets/applis/`);
+  }
+  assert.match(bloc, /<h2 id="manuels-h">📚 Mes manuels numériques<\/h2>/);
+  assert.doesNotMatch(fs.readFileSync(require.resolve('../assets/lanceur.js'), 'utf8'), /pelckmans|plantyn/i, 'les manuels sont sur la page, pas dans le lanceur'); }
 
 function noeud(id){ return { id, hidden: /^(compte|maintenant|meteo|lien-prof|devoirs|annonces|date-nommer|devoirs-plie)$/.test(id), textContent:'', href:'', children:[],
   addEventListener(){}, replaceChildren(...e){ this.children = e; } }; }
