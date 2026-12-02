@@ -14,9 +14,9 @@
       ]
     },
     {
-      "titre": "Outils didactiques",
+      "titre": "Au tableau (TBI)",
       "liens": [
-        { "nom": "Excalidraw", "adresse": "https://excalidraw.com/", "quoi": "Un tableau blanc en ligne, pour dessiner un schéma à main levée · sans compte", "signe": "✏️" },
+        { "nom": "Excalidraw", "adresse": "https://excalidraw.com/", "quoi": "Un tableau blanc en ligne, pour écrire et dessiner au doigt ou au stylet · sans compte", "signe": "✏️" },
         { "nom": "GeoGebra", "adresse": "https://www.geogebra.org/", "quoi": "Géométrie, graphiques et calculatrice, pour les maths et les sciences", "signe": "📐" },
         { "nom": "Simulations de sciences", "adresse": "https://phet.colorado.edu/fr/", "quoi": "PhET : circuits, forces, chimie… à manipuler au tableau, en français", "signe": "🧪" }
       ]

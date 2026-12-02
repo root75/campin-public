@@ -17,9 +17,10 @@ assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|document\.write/, 'le cont
 assert.match(html, /<script src="enseignants\.js"><\/script>/);
 assert.match(html, /id="panne" hidden>[\s\S]*arcampin\.be\/secondaire/, 'sans liens.json, la page renvoie au site de l\'école');
 
-// Les trois blocs décidés le 28/11/2026, et « Outils didactiques » demandé par Vincent le 02/12/2026, dans cet ordre.
+// Les trois blocs décidés le 28/11/2026, et « Au tableau (TBI) » demandé par Vincent le 02/12/2026 (les outils didactiques
+// regroupés pour le tableau interactif : « beaucoup de classes ont un TBI »), dans cet ordre.
 // Un bloc à contenu réservé n'a pas sa place sur une page publique.
-assert.deepEqual(donnees.blocs.map(b => b.titre), ['Mes outils', 'Outils didactiques', 'Documents de référence', 'Vie de l\'école']);
+assert.deepEqual(donnees.blocs.map(b => b.titre), ['Mes outils', 'Au tableau (TBI)', 'Documents de référence', 'Vie de l\'école']);
 const vus = new Set();
 let total = 0;
 for (const b of donnees.blocs) {
@@ -42,7 +43,7 @@ for (const a of ['https://v4.duplidoc.be/login', 'https://www.office.com/login?e
 assert.ok(![...vus].some(a => /wp-admin/.test(a)), 'pas de bouton vers l\'administration du site de l\'école');
 const site = donnees.blocs.flatMap(b => b.liens).filter(l => l.adresse === 'https://arcampin.be/secondaire/');
 assert.equal(site.length, 1, 'un lien, et un seul, vers l\'accueil du site de l\'école'); assert.equal(site[0].nom, 'Site de l\'école');
-// Les outils didactiques gardés par Vincent le 02/12/2026 : son tableau blanc, GeoGebra, les simulations PhET. Mon Espace aussi.
+// Les outils pour le tableau gardés par Vincent le 02/12/2026 : son tableau blanc, GeoGebra, les simulations PhET. Mon Espace aussi.
 for (const a of ['https://excalidraw.com/', 'https://www.geogebra.org/', 'https://phet.colorado.edu/fr/', 'https://monespace.fw-b.be/'])
   assert.ok(vus.has(a), `${a} est là`);
 // Les enseignants rangent leurs fichiers dans OneDrive, pas dans Google Drive (Vincent, 28/11/2026).
