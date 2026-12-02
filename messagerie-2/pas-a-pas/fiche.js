@@ -71,7 +71,7 @@ const COTE_TR = grilleMail('Ton transfert est coté sur 3', [
   ['Objet', 'C’est un <b>transfert</b> (bouton Transférer) : l’objet commence par <b>TR:</b>.'],
   ['Pièce jointe', 'La <b>fiche</b> part avec le message : sa carte est sous l’objet.'],
   ['Destinataires', 'Ton <b>voisin</b> est dans <b>À</b>, ton <b>professeur</b> dans <b>Cc</b>, deux adresses en <b>@arcampin.be</b>.']]);
-const REEL = '<p class="reel"><span>À partir d’ici, <b>tout est réel</b> : tu travailles dans Outlook. Garde deux onglets : cette fiche et Courrier.</span> <a class="btn vide" href="https://outlook.cloud.microsoft/mail/" target="_blank" rel="noopener">Ouvrir Courrier ↗</a></p>';
+const REEL = '<p class="reel"><span>À partir d’ici, <b>tout est réel</b> : tu travailles dans Outlook. Garde deux onglets : cette fiche et Courrier.</span> <a class="btn vide" data-a-cote href="https://outlook.cloud.microsoft/mail/" target="_blank" rel="noopener">Ouvrir Courrier ↗</a></p><details class="cote"><summary>🪟 Mettre le cours et Courrier côte à côte</summary><ol class="etapes"><li>Clique sur l’onglet de <b>ce cours</b>, en haut de Chrome.</li><li><span class="droit">🖱️ clic <b>DROIT</b></span> sur l’onglet de <b>Courrier</b> ▸ <b>Ajouter l’onglet à une nouvelle vue fractionnée</b>.</li><li>Le cours et Courrier s’affichent côte à côte, dans la même fenêtre. Clique dans Courrier pour y travailler.</li></ol></details>';
 
 const BLOCS = [
  {partie:'A — Je m’entraîne, rien n’est envoyé', titre:'Repérer le mail piège', min:5,

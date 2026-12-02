@@ -170,3 +170,11 @@ ateliers.forEach((m,i)=>{const n=i+4;assertC.equal(m.type,'atelier');assertC.dee
 assertC.ok(!/\b(Maj|Échap|Suppr|Entrée)\b/.test(JSON.stringify(C)),'noms des touches en anglais');
 assertC.ok(JSON.stringify(C).length<90000,'conducteur messagerie-2 sous le seuil du cache serveur');
 console.log('OK messagerie-2 : cours collectif, blocs 1 à 3 libres puis '+ateliers.length+' blocs ouverts un par un ('+JSON.stringify(C).length+' caractères).');}
+/* Courrier à droite du cours (Vincent, 02/12/2026) : comme Rat de ville et Messagerie 03, l'extension ouvre Courrier en
+   vue fractionnée, tout seul au premier chargement ; au travail, le lien passe dans « Ça coince ? » (.aide-outils). */
+{const assertA=require('assert'),fsA=require('fs');const H=fsA.readFileSync(__dirname+'/../messagerie-2/pas-a-pas/index.html','utf8');
+assertA.ok(/<div class="actions"[^>]*><a [^>]*href="https:\/\/outlook\.cloud\.microsoft\/mail\/"[^>]*data-a-cote data-auto/.test(H),'Courrier en haut, data-a-cote data-auto');
+assertA.ok(/id="coince"[\s\S]*<div class="aide-outils">/.test(H),'« Ça coince ? » reçoit le lien au travail');
+const J=fsA.readFileSync(__dirname+'/../messagerie-2/pas-a-pas/fiche.js','utf8');
+assertA.ok(/data-a-cote href="https:\/\/outlook/.test(J)&&/nouvelle vue fractionnée/.test(J),'bloc 3 : bouton côte à côte et geste manuel');
+console.log('OK messagerie-2 : Courrier à droite du cours.');}

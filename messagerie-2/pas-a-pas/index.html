@@ -61,6 +61,8 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
     <p class="bulle" id="bulle">Aujourd’hui : une pièce jointe à ouvrir sans risque, à compléter et à renvoyer.</p>
   </div></header>
   <p class="qui" id="qui"></p>
+  <!-- Avec l’extension « Campin — cours », Courrier s’ouvre à droite du cours, tout seul au premier chargement (data-auto), puis d’un clic. Sans elle, le lien ouvre un onglet. Au travail, le lien passe dans « Ça coince ? ». -->
+  <div class="actions" style="margin:0 0 14px"><a class="btn plein" href="https://outlook.cloud.microsoft/mail/" target="campin-travail" rel="noopener" data-a-cote data-auto>✉️ Ouvrir Courrier à côté du cours ↗</a></div>
 
   <section class="humeur" id="humeur" hidden aria-label="Humeur du jour"></section>
 
@@ -71,6 +73,7 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
   <details class="coince" id="coince">
     <summary>Ça coince ?</summary>
     <ul id="coince-liste"></ul>
+    <div class="aide-outils"></div>
     <p class="protocole">Toujours bloqué ? Relis le bloc → demande au voisin (il explique, il ne touche pas ta souris) → sonne la cloche 🔔, en haut à droite, et continue ce qui reste possible.</p>
   </details>
 
