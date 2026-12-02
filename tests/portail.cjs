@@ -24,7 +24,7 @@ function lance(reponse, { suivi = true, devoirs, annonces } = {}){
   const els = new Map(), ajoutes = [];
   const $ = id => { if(!els.has(id)) els.set(id, noeud(id)); return els.get(id); };
   const pont = { withSuccessHandler(f){ this.f = f; return this; }, withFailureHandler(){ return this; }, portail(){ this.f(reponse); } };
-  if(devoirs !== undefined) pont.mesDevoirs = function(){ this.f({ liste: devoirs }); };
+  if(devoirs !== undefined) pont.mesDevoirs = function(apercu){ ctx.devoirsDemandes = apercu; this.f({ liste: devoirs }); };
   if(annonces !== undefined) pont.mesAnnonces = function(){ this.f({ liste: annonces }); };
   const ctx = { document:{ documentElement:{ dataset:{} }, getElementById:$, addEventListener(){}, createElement:t=>({ tag:t, textContent:'', enfants:[], append(...e){ this.enfants.push(...e); } }), head:{ append:s=>ajoutes.push(s) } },
     location:{ protocol:'https:', search:'', replace(u){ ctx.parti = u; } }, localStorage:{ getItem(){ throw Error('bloqué'); }, setItem(){} } };
@@ -179,6 +179,17 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
   q = lance(d, { devoirs:null }); assert.notEqual(q.$('devoirs').hidden, false, 'Sans service Classroom, pas de panneau');
   q = lance(d); assert.notEqual(q.$('devoirs').hidden, false, 'Ancien serveur sans mesDevoirs : pas d\'erreur, pas de panneau');
   q = lance({ ...d, prof:true }, { devoirs:[] }); assert.notEqual(q.$('devoirs').hidden, false);
+  // « Voir en tant que » : le professeur voit les devoirs publiés du cours de la classe ; le serveur reçoit la classe.
+  q = lance({ ...d, prof:true, apercu:'3F', classes:[] }, { devoirs:[
+    { titre:'Sondage', lien:'https://classroom.google.com/c/x/a/7', echeance:Date.now() + 86400000, etat:'a-rendre' },
+    { titre:'Ancien devoir', lien:'https://classroom.google.com/c/x/a/8', echeance:Date.now() - 7 * 86400000, etat:'passe' }] });
+  assert.equal(q.$('devoirs').hidden, false); assert.equal(q.ctx.devoirsDemandes, '3F');
+  assert.equal(q.$('devoirs-liste').children.length, 2);
+  assert.ok(JSON.stringify(q.$('devoirs-liste').children).includes('Passé'), 'Échéance passée, sans remise : « Passé », ni en retard ni rendu');
+  q = lance(d, { devoirs:[] }); assert.equal(q.ctx.devoirsDemandes, '', 'Un élève ne demande aucun aperçu');
+  { const { devoirsA } = q.ctx.PortailEssai, t = Date.UTC(2026, 10, 23, 9, 0);
+    const p = devoirsA([{ titre:'Ancien', lien:'', echeance:t - 3 * 86400000, etat:'passe' }], t)[0];
+    assert.equal(p.mot, 'Passé'); assert.equal(p.classe, 'passe'); assert.equal(p.quand, "c'était pour le vendredi 20 novembre"); assert.equal(p.cote, ''); }
 }
 // Les annonces du flux : ce que le portail écrit, et quand le panneau s'ouvre.
 {
