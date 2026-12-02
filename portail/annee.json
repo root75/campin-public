@@ -1,0 +1,23 @@
+{
+  "note": "« Plus tard cette année » sur le portail : ce que la classe fera encore, en quelques mots, par année (1, 2, 3). Une ligne = une chose à venir, écrite à l'infinitif, sans date ; quand c'est fait, on retire la ligne. Cinq lignes au plus par année. Rien qui ne soit décidé (campin-pedagogique, memoire/).",
+  "annees": {
+    "1": [
+      { "signe": "✉️", "quoi": "envoyer ton premier mail, y répondre et y joindre un fichier" },
+      { "signe": "💬", "quoi": "comprendre ce que l'autre ressent derrière son écran" },
+      { "signe": "🗂️", "quoi": "ranger tes fichiers dans Drive, les retrouver et les partager sans risque" },
+      { "signe": "🤖", "quoi": "découvrir comment marche une intelligence artificielle" },
+      { "signe": "🧩", "quoi": "commencer à coder : donner des ordres à l'ordinateur, pas à pas" }
+    ],
+    "2": [
+      { "signe": "✉️", "quoi": "envoyer un mail à plusieurs personnes, avec une pièce jointe" },
+      { "signe": "📄", "quoi": "mettre en page un document complet : tableau, image, liste à puces" },
+      { "signe": "🔎", "quoi": "chercher sur Internet et vérifier si une information est vraie" },
+      { "signe": "🖥️", "quoi": "brancher un ordinateur toi-même et savoir à quoi sert chaque câble" }
+    ],
+    "3": [
+      { "signe": "🐍", "quoi": "aller plus loin en Python" },
+      { "signe": "🗺️", "quoi": "dessiner la carte de ton niveau dans un tableur, puis y jouer" },
+      { "signe": "🌐", "quoi": "créer tes premières pages web en HTML" }
+    ]
+  }
+}
