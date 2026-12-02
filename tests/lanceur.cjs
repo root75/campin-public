@@ -22,18 +22,6 @@ const ecole = js.match(/const ECOLE = \[([\s\S]*?)\n\];/)[1].split('\n').filter(
 assert.equal(ecole.length, 1);
 assert.match(ecole[0], /^\s*\["École en ligne", "http:\/\/arcampin\.ecoleenligne\.be\/", ICO \+ "ecole-en-ligne\.svg", "[^"]*autre identifiant"\]/);
 assert.ok(fs.existsSync(path.join(racine, 'assets/applis/ecole-en-ligne.svg')));
-// Sous l'école, les manuels numériques (02/12/2026) : des liens seuls vers les plateformes, en https, sans identifiant
-// ni paramètre dans l'adresse, chacun avec son icône ; le titre de la carte et la note sur le mot de passe sont là.
-const manuels = js.match(/const MANUELS = \[([\s\S]*?)\n\];/)[1].split('\n').filter(l => l.trim().startsWith('['));
-assert.deepEqual(manuels.map(l => l.match(/\["([^"]+)"/)[1]), ['Pelckmans Portail', 'Plantyn (Scoodle)']);
-for (const l of manuels) {
-  const [, url, ico, detail] = l.match(/\["[^"]+", "([^"]+)", ICO \+ "([^"]+)", "([^"]+)"\]/);
-  assert.match(url, /^https:\/\/(www\.pelckmansportail\.be|apps\.plantyn\.com)\/[a-z/]*$/, `${url} : l'adresse de la plateforme, sans paramètre`);
-  assert.doesNotMatch(url + detail, /@|\?|code|mot de passe/i, `${url} : ni adresse d'élève, ni code, ni mot de passe`);
-  assert.ok(fs.existsSync(path.join(racine, 'assets/applis', ico)), `${ico} est dans assets/applis/`);
-}
-assert.match(js, /<p class="applis-manuels-titre" id="applis-manuels-titre">Mes manuels numériques<\/p>/);
-assert.match(js, /\$\{MANUELS\.map\(ligne\)\.join\(""\)\}/, 'les manuels sont affichés dans le panneau');
 // Le haut du portail ne répète plus le lanceur : deux portes, plus de rangée d'outils. Depuis le 02/12/2026 ce sont
 // « Mes cours » et « Je révise » (Vincent) ; « Mes devoirs » est la liste juste en dessous, avec son lien vers Classroom.
 { const html = fs.readFileSync(path.join(racine, 'portail/index.html'), 'utf8'), haut = html.slice(html.indexOf('<nav class="portes"'), html.indexOf('id="annonces"'));
@@ -41,4 +29,4 @@ assert.match(js, /\$\{MANUELS\.map\(ligne\)\.join\(""\)\}/, 'les manuels sont af
   assert.match(html, /<h2 id="devoirs-titre">Mes devoirs et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https:\/\/classroom\.google\.com\/">/, 'le lien vers Classroom est dans le titre de la liste des devoirs');
   assert.doesNotMatch(haut, /Drive|Docs|Outlook|ecoleenligne/); }
 assert.match(js, /target="_top"/, "les liens sortent de l'iframe Apps Script");
-console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365, École en ligne et ${manuels.length} manuels numériques.`);
+console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365 et École en ligne.`);

@@ -38,15 +38,6 @@ const MICROSOFT = [
 const ECOLE = [
   ["École en ligne", "http://arcampin.ecoleenligne.be/", ICO + "ecole-en-ligne.svg", "bulletin, journal de classe · autre identifiant"]
 ];
-// Les manuels numériques (Vincent, 02/12/2026) : les deux plateformes des fiches « J'active mon manuel numérique Pelckmans »
-// et « Je crée mon compte Plantyn (Scoodle) ». Des liens seuls, aucun identifiant : le compte est celui que l'élève a créé
-// avec son adresse de l'école, et c'est son profil Chrome qui garde le mot de passe. Plantyn s'ouvre droit sur la page de
-// connexion de Scoodle (apps.plantyn.com/se/), sans l'écran « Éducation primaire / Vers scoodle » où l'on se trompe.
-// Icônes dessinées pour le site. Un autre manuel = une ligne de plus.
-const MANUELS = [
-  ["Pelckmans Portail", "https://www.pelckmansportail.be/", ICO + "manuel-pelckmans.svg", "bouton « avec Pelckmans »"],
-  ["Plantyn (Scoodle)", "https://apps.plantyn.com/se/", ICO + "manuel-plantyn.svg", "mon manuel de maths"]
-];
 
 const css = `
 .applis{--g-fond:#e9eef6;--g-carte:#fff;--g-texte:#1f1f1f;--g-survol:#e8ebee;position:relative;flex:none;z-index:40}
@@ -74,13 +65,6 @@ const css = `
 .applis-ecole a:hover,.applis-ecole a:focus-visible{background:var(--g-survol)}
 .applis-ecole img{width:40px;height:40px;flex:none}
 .applis-ecole small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
-.applis-manuels{margin-top:8px;padding-top:10px;border-radius:20px;background:var(--g-carte);color:var(--g-texte);font:400 12.5px/1.3 "Google Sans",Roboto,Arial,sans-serif}
-.applis-manuels p{margin:0;padding:0 16px}
-.applis-manuels .applis-manuels-titre{font-weight:700;font-size:13px}
-.applis-manuels .applis-ecole{margin:0;background:transparent;padding:2px 6px 0}
-.applis-manuels .applis-ecole a{padding:5px 10px}
-.applis-manuels .applis-ecole img{width:32px;height:32px}
-.applis-manuels .applis-manuels-note{padding-bottom:10px;opacity:.75}
 .applis-grille img.chouette{border-radius:50%;background:#fff;padding:2px}
 @media print{.applis{display:none}}`;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -97,10 +81,7 @@ boite.innerHTML = `<button class="applis-bouton" id="applis" type="button" aria-
 <svg viewBox="0 0 24 24" aria-hidden="true">${points}</svg></button>
 <div class="applis-panneau" id="applis-panneau" hidden><ul class="applis-grille">${APPLIS.map(tuile).join("")}</ul>
 <ul class="applis-grille microsoft" aria-label="Microsoft 365">${MICROSOFT.map(tuile).join("")}</ul>
-<ul class="applis-ecole" aria-label="L'école">${ECOLE.map(ligne).join("")}</ul>
-<div class="applis-manuels"><p class="applis-manuels-titre" id="applis-manuels-titre">Mes manuels numériques</p>
-<ul class="applis-ecole" aria-labelledby="applis-manuels-titre">${MANUELS.map(ligne).join("")}</ul>
-<p class="applis-manuels-note">Mon profil Chrome remplit le mot de passe.</p></div></div>`;
+<ul class="applis-ecole" aria-label="L'école">${ECOLE.map(ligne).join("")}</ul></div>`;
 (ici || document.body).appendChild(boite);
 
 /* Sur une page de cours, la cloche 🔔 tient déjà le coin : le lanceur se range à sa gauche, centré sur elle. */
@@ -115,7 +96,6 @@ range(); addEventListener("resize", range); addEventListener("load", range);
 const b = boite.querySelector("#applis"), pan = boite.querySelector("#applis-panneau");
 // Sur un écran étroit, le panneau se décale pour ne jamais sortir par la gauche.
 const ouvre = o => { pan.hidden = !o; b.setAttribute("aria-expanded", String(o)); if (!o) return;
-  pan.style.maxHeight = Math.max(200, innerHeight - pan.getBoundingClientRect().top - 8) + "px"; // jamais sous le bas de la fenêtre : il défile
   pan.style.right = ""; const g = pan.getBoundingClientRect().left; if (g < 12) pan.style.right = (parseFloat(getComputedStyle(pan).right) - (12 - g)) + "px";
   pan.querySelector("a").focus(); };
 b.addEventListener("click", e => { e.stopPropagation(); ouvre(pan.hidden); });

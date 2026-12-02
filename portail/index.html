@@ -82,6 +82,18 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .porte b{font:600 21px/1.15 var(--titre);align-self:end}
 .porte span:not(.rond){color:var(--doux);font-size:15px;align-self:start}
 .titre-lien{font:400 15px var(--corps);color:var(--accent);margin-left:10px;white-space:nowrap}
+/* Mes manuels numériques (Vincent, 02/12/2026) : des cartes sur la page, comme « Le coin des enseignants », pas dans le
+   menu des applis. Des liens seuls : le compte est celui que l'élève a créé, son profil Chrome garde le mot de passe. */
+.manuels h2{font:600 18px var(--titre);margin:0 0 8px;color:var(--ok)}
+.manuels-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.manuel{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:0 14px;height:100%;text-decoration:none;color:var(--texte);
+  background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:13px 16px;min-width:0;
+  transition:transform .15s,border-color .15s}
+.manuel:hover{border-color:var(--accent);transform:translateY(-2px)}
+.manuel img{grid-row:1 / span 2;width:48px;height:48px}
+.manuel b{font:600 19px/1.2 var(--titre);align-self:end}
+.manuel span{color:var(--doux);font-size:15px;align-self:start}
+.manuels-note{margin:8px 0 0;color:var(--doux);font-size:15px}
 
 .mes-devoirs h2,.mes-revisions h2,.jeu-tete h2{font:600 18px var(--titre);margin:0 0 8px;color:var(--ok)}
 .revisions-liste{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
@@ -173,7 +185,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   .date{text-align:left;flex:1 1 100%;order:3}
   /* Sur un écran étroit, la grille à 9 points reste à côté du logo, en haut à droite, comme chez Google. */
   .marque{flex:1 1 0;min-width:0}#theme{order:4}}
-@media (prefers-reduced-motion:reduce){.porte{transition:none}.porte:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.porte,.manuel{transition:none}.porte:hover,.manuel:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -263,6 +275,18 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   <section class="panneau du-jour" id="du-jour" hidden aria-labelledby="du-jour-h">
     <h2 id="du-jour-h"></h2>
     <div id="du-jour-zone"></div>
+  </section>
+
+  <!-- Mes manuels numériques (Vincent, 02/12/2026) : les deux plateformes des fiches « J'active mon manuel numérique
+       Pelckmans » et « Je crée mon compte Plantyn (Scoodle) ». Plantyn s'ouvre droit sur la connexion de Scoodle
+       (apps.plantyn.com/se/), sans l'écran « Éducation primaire / Vers scoodle ». Un autre manuel = un <li> de plus. -->
+  <section class="manuels" id="manuels" aria-labelledby="manuels-h">
+    <h2 id="manuels-h">📚 Mes manuels numériques</h2>
+    <ul class="manuels-liste">
+      <li><a class="manuel" target="_top" href="https://www.pelckmansportail.be/"><img src="https://root75.github.io/campin-public/assets/applis/manuel-pelckmans.svg" alt="" width="48" height="48"><b>Pelckmans Portail</b><span>bouton « avec Pelckmans »</span></a></li>
+      <li><a class="manuel" target="_top" href="https://apps.plantyn.com/se/"><img src="https://root75.github.io/campin-public/assets/applis/manuel-plantyn.svg" alt="" width="48" height="48"><b>Plantyn (Scoodle)</b><span>mon manuel de maths</span></a></li>
+    </ul>
+    <p class="manuels-note">Mon profil Chrome remplit le mot de passe : je n'en tape aucun.</p>
   </section>
 
   <section class="bas">
