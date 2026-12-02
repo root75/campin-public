@@ -1,5 +1,5 @@
 {
-  "note": "« Un coup de pouce en maths », la tuile du portail (portail/portail.js). Elle mène l'élève droit au cours de Khan Academy de son année, pour s'entraîner à son rythme en plus de son cours de maths. « cours » : les cours de Khan Academy, des liens seulement (adresses données par le professeur). « annees » : les cours montrés à chaque année, dans l'ordre ; une classe dont le nom commence par 1, 2 ou 3 a son année. Sans classe connue (page publique, professeur), tous les cours sont proposés. « encouragements » : une phrase tirée au hasard à chaque visite. « exercices » : par année, un petit échauffement par chapitre du cours de Khan Academy (titres et adresses des chapitres relevés dans le cours), joué dans la tuile ; les questions sont écrites pour le site, aucun énoncé de Khan Academy n'est recopié. Chaque question a un indice et trois variantes ; « reponse » est le texte exact d'un des choix ; « suite » est le chapitre de Khan Academy où continuer. « verif » (un calcul) ou « vrai » (une condition sur x, le choix essayé) sert au test tests/portail-maths.cjs, qui recalcule chaque réponse. Le chapitre est tiré au sort à chaque visite, et l'élève peut en demander un autre. Rien n'est coté ni enregistré. Changer un lien ou une phrase = changer une ligne ici.",
+  "note": "« Un coup de pouce en maths », la tuile du portail (portail/portail.js). Elle mène l'élève droit au cours de Khan Academy de son année, pour s'entraîner à son rythme en plus de son cours de maths. « cours » : les cours de Khan Academy, des liens seulement (adresses données par le professeur). « annees » : les cours montrés à chaque année, dans l'ordre ; une classe dont le nom commence par 1, 2 ou 3 a son année. Sans classe connue (page publique, professeur), tous les cours sont proposés. « encouragements » : une phrase tirée au hasard à chaque visite. « exercices » : par année, un petit échauffement par chapitre du cours de Khan Academy (titres et adresses des chapitres relevés dans le cours), joué dans la tuile ; les questions sont écrites pour le site, aucun énoncé de Khan Academy n'est recopié. Chaque question a un indice et trois variantes ; « reponse » est le texte exact d'un des choix ; « suite » est le chapitre de Khan Academy où continuer. « verif » (un calcul) ou « vrai » (une condition sur x, le choix essayé) sert au test tests/portail-maths.cjs, qui recalcule chaque réponse. Le chapitre est tiré au sort à chaque visite, et l'élève peut en demander un autre. « rejoindre » : par classe de l'école, le code de la classe créée par le professeur chez Khan Academy (tableau de bord enseignant) ; la tuile propose alors à l'élève de la rejoindre, ce qui crée son compte avec Google sans adresse d'un parent. Une classe absente : pas de lien. Rien n'est coté ni enregistré. Changer un lien ou une phrase = changer une ligne ici.",
   "cours": {
     "1": {
       "titre": "1re année secondaire",
@@ -17,6 +17,9 @@
       "titre": "Révisions pour le CE1D",
       "url": "https://fr.khanacademy.org/math/revisions-ce1dv2"
     }
+  },
+  "rejoindre": {
+    "3F": "GPSM3QYH"
   },
   "annees": {
     "1": [

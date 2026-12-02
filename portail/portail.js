@@ -47,7 +47,7 @@ function affiche(d){
   // « Je révise », la seconde porte, et « Toutes les révisions », plus bas : l'année de la classe. (Une page servie
   // depuis le cache du serveur peut ne pas encore avoir le second lien : d'où le contrôle.)
   if(annee) for(const id of ["porte-revise", "toutes-revisions"]){ const a = $(id); if(a) a.href = SITE + "revisions/?niveau=" + annee; }
-  mathsAnnee(annee);
+  mathsAnnee(annee, d.prof || d.apercu ? "" : d.classe);
   // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
   globalThis.PortailClasse = { annee, cours: Array.isArray(d.cours) ? d.cours : [], prof: !!d.prof };
   try { document.dispatchEvent(new CustomEvent("portail-classe")); } catch(e) {}
@@ -563,6 +563,15 @@ chargeDefi(new Date());
    un indice si ça coince, l'explication quand c'est trouvé, puis ce chapitre chez Khan Academy.
    Ni score ni trace : rien n'est compté, rien n'est gardé. */
 const MATHS = SITE + "portail/maths.json", KHAN = "https://fr.khanacademy.org/math/";
+/* Rejoindre sa classe sur Khan Academy (Vincent, 02/12/2026) : « rejoindre » du fichier donne, par classe de l'école,
+   le code de la classe créée par le professeur chez Khan Academy. L'élève y crée son compte avec « Continuer avec
+   Google », sans adresse d'un parent (l'inscription ordinaire en demande une). Une classe sans code : pas de lien. */
+const KHAN_REJOINDRE = "https://www.khanacademy.org/join/";
+/** L'adresse pour rejoindre la classe de Khan Academy de cette classe de l'école ("" : aucune, ou un code mal écrit). */
+function rejoindrePour(t, classe){
+  const code = t && t.rejoindre && classe && Object.prototype.hasOwnProperty.call(t.rejoindre, classe) ? t.rejoindre[classe] : "";
+  return typeof code === "string" && /^[A-Z0-9]{6,12}$/.test(code) ? KHAN_REJOINDRE + code : "";
+}
 function anneeDe(classe){ return /^[123]/.test(classe || "") ? classe[0] : ""; }
 /** Du fichier, ce qui est sûr : des cours de Khan Academy seulement (jamais une autre adresse). */
 function mathsLues(t){
@@ -571,7 +580,7 @@ function mathsLues(t){
   if(!Object.keys(cours).length) return null;
   const exercices = {};
   Object.keys(t.exercices || {}).forEach(a => { const l = (Array.isArray(t.exercices[a]) ? t.exercices[a] : []).filter(echauffementValide); if(l.length) exercices[a] = l; });
-  return { cours, annees: t.annees || {}, exercices, encouragements: Array.isArray(t.encouragements) ? t.encouragements.filter(x => typeof x === "string") : [] };
+  return { cours, annees: t.annees || {}, rejoindre: t.rejoindre || {}, exercices, encouragements: Array.isArray(t.encouragements) ? t.encouragements.filter(x => typeof x === "string") : [] };
 }
 /** Un échauffement qui tient debout : un titre, une suite chez Khan Academy, des questions dont chaque variante a sa réponse parmi ses choix. */
 function echauffementValide(e){
@@ -621,7 +630,7 @@ function echauffement(exo, cree, autre){
 }
 
 // Servie par Apps Script, la tuile attend de savoir la classe de l'élève ; publique, elle s'affiche tout de suite.
-let MATHS_T = null, MATHS_ANNEE = "", MATHS_PRET = !SUIVI;
+let MATHS_T = null, MATHS_ANNEE = "", MATHS_CLASSE = "", MATHS_PRET = !SUIVI;
 function peintMaths(){
   if(!MATHS_T || !MATHS_PRET || !$("maths")) return;
   const t = MATHS_T, zone = $("maths-zone"), miens = coursPour(t, MATHS_ANNEE), autres = Object.keys(t.cours).filter(c => !miens.includes(c));
@@ -635,6 +644,11 @@ function peintMaths(){
     b.addEventListener("click", () => p.replaceWith(liste(autres, "")));
     p.append(b); suite.push(p);
   }
+  const rejoindre = rejoindrePour(t, MATHS_CLASSE);
+  if(rejoindre){
+    const p = cree("p", "maths-liens"), a = cree("a", null, "Rejoindre la classe " + MATHS_CLASSE + " sur Khan Academy ↗"); a.href = rejoindre; a.target = "_blank"; a.rel = "noopener";
+    p.append("Première fois ? ", a, " puis « Continuer avec Google », avec ton compte de l'école."); suite.push(p);
+  }
   const plusieurs = (t.exercices[MATHS_ANNEE] || []).length > 1;
   const boite = e => echauffement(e, cree, plusieurs ? courant => boite(echauffementPour(t, MATHS_ANNEE, Math.random, courant)) : null);
   const exo = echauffementPour(t, MATHS_ANNEE);
@@ -644,7 +658,7 @@ function peintMaths(){
   $("maths").hidden = false;
 }
 /** La classe est connue (ou ne le sera pas) : la tuile peut s'afficher pour cette année. */
-function mathsAnnee(annee){ MATHS_ANNEE = annee || ""; MATHS_PRET = true; peintMaths(); }
+function mathsAnnee(annee, classe){ MATHS_ANNEE = annee || ""; MATHS_CLASSE = classe || ""; MATHS_PRET = true; peintMaths(); }
 function chargeMaths(){
   if(typeof fetch !== "function") return;
   fetch(MATHS).then(r => r.ok ? r.json() : Promise.reject()).then(t => { MATHS_T = mathsLues(t); peintMaths(); }).catch(() => {});
@@ -722,5 +736,5 @@ if(typeof fetch === "function"){
   }).catch(() => {});
 }
 globalThis.PortailEssai = { nouvelles, quandNouvelle, ciel, conseil, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
-  anneeDe, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
+  anneeDe, rejoindrePour, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
 })();
