@@ -7,7 +7,7 @@
         { "nom": "École en ligne", "adresse": "http://arcampin.ecoleenligne.be/", "quoi": "Présences, journal de classe · autre identifiant", "ico": "ecole-en-ligne.svg" },
         { "nom": "Outlook", "adresse": "https://outlook.cloud.microsoft/mail/", "quoi": "Le courrier de l'école", "ico": "outlook.svg" },
         { "nom": "OneDrive", "adresse": "https://arcampinbe-my.sharepoint.com/", "quoi": "Les fichiers du compte de l'école", "ico": "onedrive.svg" },
-        { "nom": "Cours partagés par classe", "adresse": "https://arcampinbe.sharepoint.com/sites/professeurs/Documents%20partages/General", "quoi": "Les dossiers de cours communs, un par classe, dans l'équipe Professeurs · compte de l'école", "signe": "📁" },
+        { "nom": "Cours partagés par classe", "adresse": "https://arcampinbe.sharepoint.com/sites/professeurs/Documents%20partages/General", "quoi": "Les dossiers de cours communs, un par classe · équipe Professeurs", "signe": "📁" },
         { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, Teams", "ico": "word.svg" },
         { "nom": "Classroom", "adresse": "https://classroom.google.com/", "quoi": "Les cours et les devoirs en ligne", "ico": "classroom.png" },
         { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" },

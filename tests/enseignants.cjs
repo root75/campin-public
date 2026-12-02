@@ -50,5 +50,9 @@ for (const a of ['https://excalidraw.com/', 'https://ladigitale.dev/digiscreen/'
 // Les enseignants rangent leurs fichiers dans OneDrive, pas dans Google Drive (Vincent, 28/11/2026).
 assert.ok(vus.has('https://arcampinbe-my.sharepoint.com/'), 'OneDrive de l\'école');
 assert.ok(![...vus].some(a => /drive\.google\.com/.test(a)), 'pas de Google Drive');
+// Les cours partagés entre collègues vivent dans les fichiers de l'équipe Teams « Professeurs », à quatre clics de OneDrive :
+// un lien direct vers le dossier General, où chaque classe a son dossier (choix de Vincent, 02/12/2026). Sans connexion à
+// l'école, l'adresse renvoie à la page de connexion Microsoft : elle peut figurer sur cette page publique.
+assert.ok(vus.has('https://arcampinbe.sharepoint.com/sites/professeurs/Documents%20partages/General'), 'les cours partagés par classe');
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'logo-campin.png')));
 console.log(`Le coin des enseignants : ${donnees.blocs.length} blocs, ${total} liens, aucun serveur, aucune adresse de personne.`);
