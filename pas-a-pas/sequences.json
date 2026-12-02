@@ -326,9 +326,30 @@
  },
  "messagerie-2": {
   "rappel": "https://root75.github.io/campin-public/messagerie-2/rappel/",
-  "titre": "Messagerie 02 — Ouvrir sans risque, répondre, transférer",
-  "objectif": "Poser la règle de la pièce jointe (qui l’envoie, quel fichier) avant le travail dans Outlook. Collectif court, environ 10 min : Messagerie 01 a montré que le collectif déborde (44 min avant le travail autonome). Répondre, Répondre à tous, Transférer et Joindre sont travaillés aux blocs 2 et 7.",
+  "titre": "Messagerie 02 — Ensemble, un bloc à la fois",
+  "objectif": "Faire Messagerie 02 avec toute la classe : le déroulé du jour, la règle et le vote, puis les blocs 1 à 3 libres (chacun se met à jour), et les blocs 4 à 11 un par un : le professeur ouvre un bloc, on le lit ensemble, chacun le fait dans Outlook, on corrige, puis il ouvre le suivant. Pour une classe qui se disperse, qui lit peu seule, ou qui reprend la leçon en ordre dispersé. Environ 80 min.",
+  "ecransSurPostes": true,
+  "preparation": [
+   "Le message « Ta fiche à compléter » (fiche jointe) est arrivé chez chaque élève : sinon, l’envoyer avant le cours (voir plus bas).",
+   "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
+   "Passer au moment suivant ouvre le bloc suivant sur les postes. Attendre que « Où est la classe » montre presque tout le monde sur le bloc en cours.",
+   "Un élève déjà plus loin garde ses blocs : il aide son voisin de table, il explique, il ne touche pas la souris.",
+   "Règle et vote déjà faits par la classe ? Dans le panneau du conducteur, clic sur « Blocs 1 à 3 » : on y va directement."
+  ],
   "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui",
+    "min": 2,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui, on finit Messagerie 02 ensemble",
+     "13 h 25 · La règle, puis je me remets à jour : blocs 1 à 3.",
+     "13 h 45 · Blocs 4 à 11, tous ensemble, un bloc à la fois.",
+     "14 h 50 · Je me situe, puis les mots croisés.",
+     "Et après : Messagerie 03, le spam, Cc ou Cci, la nétiquette, pour écrire sans se faire piéger."
+    ]
+   },
    {
     "type": "ecran",
     "titre": "La règle de la leçon",
@@ -382,14 +403,104 @@
     ]
    },
    {
+    "type": "atelier",
+    "titre": "Blocs 1 à 3 — Je me remets à jour",
+    "min": 10,
+    "methode": "Chacun à son rythme, les plus avancés aident leur voisin",
+    "lignes": ["Blocs 1 à 3 pas finis ? Termine-les. Déjà plus loin ? Aide ton voisin."],
+    "blocs": [1, 3],
+    "questions": ["Avant d’ouvrir la fiche : qui l’envoie, et quel fichier est-ce ?"],
+    "repere": "Attendre que presque tous aient fini le bloc 3 (« Où est la classe »). Très en retard : ✓ Valider jusqu’au bloc 2 au plus ; le bloc 3 se fait dans Outlook."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 4 — Ouvrir la fiche dans Word",
+    "min": 5,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Carte du fichier ▸ ▾ ▸ Modifier dans le navigateur. Une seule fois !"],
+    "blocs": [4, 4],
+    "questions": ["Clique sur le petit nuage : dans quel dossier Word a-t-il rangé ta fiche ?"],
+    "repere": "Réponse : Attachments (ou Pièces jointes). Fiche déjà ouverte au cours d’avant : portail ▸ Applications ▸ OneDrive ▸ Mes fichiers ▸ Attachments ▸ Ma fiche a completer ; un deuxième « Modifier » crée une copie « … 1 » sans ses réponses."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 5 — Compléter la fiche",
+    "min": 10,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Une phrase par case : majuscule au début, point à la fin."],
+    "blocs": [5, 5],
+    "questions": ["Lis-nous une de tes réponses : est-ce une phrase complète ?"],
+    "repere": "🎲 Tirer deux élèves qui lisent une réponse ; la classe valide la majuscule et le point. Word enregistre seul : rien à enregistrer."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 6 — Répondre à ton professeur",
+    "min": 3,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["↩ Répondre (touche R), pas Répondre à tous. N’écris rien encore."],
+    "blocs": [6, 6],
+    "questions": ["Après Répondre, qu’est-ce qui est déjà rempli ?"],
+    "repere": "La ligne À (le professeur) et l’objet « RE: Ta fiche à compléter ». Réponse commencée au cours d’avant : à gauche, Brouillons ▸ « RE: Ta fiche à compléter » : on continue dans celle-là."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 7 — Joindre ta fiche complétée",
+    "min": 7,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Onglet Message ▸ 📎 ▸ OneDrive ▸ coche ta fiche ▸ ▾ ▸ Joindre."],
+    "blocs": [7, 7],
+    "questions": ["Pourquoi Joindre, et pas Partager le lien ?"],
+    "repere": "Joindre : le fichier part dans le message. Partager le lien : un lien vers ton OneDrive. Piège : « Suggestions de fichiers » propose la fiche vide du message. Pas dans Récents : Fichiers ▸ Attachments."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 8 — Écrire ta réponse",
+    "min": 10,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Écris dans la fiche, Vérifier, 📋 Copier, puis Ctrl + V dans Outlook."],
+    "blocs": [8, 8],
+    "questions": ["Que contient une bonne réponse, de la première à la dernière ligne ?"],
+    "repere": "Bonjour Monsieur (ou Madame), la fiche en pièce jointe, une phrase sur ta réponse préférée, la formule de fin, prénom nom et classe. Cotée sur 5 : la grille est sous la consigne."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 9 — Envoyer et vérifier",
+    "min": 5,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Relis, Envoyer, puis Éléments envoyés : vois-tu le trombone 📎 ?"],
+    "blocs": [9, 9],
+    "questions": ["Où vérifier qu’un message est bien parti ? Et s’il n’y est pas ?"],
+    "repere": "Éléments envoyés. Pas là : Brouillons, il n’est pas parti ; l’ouvrir, puis Envoyer. Parti sans la fiche : le « Ça coince ? » du bloc."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 10 — Transférer au voisin, professeur en Cc",
+    "min": 8,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Boîte de réception ▸ le message ▸ ↪ Transférer. À : ton voisin. Cc : ton professeur."],
+    "blocs": [10, 10],
+    "questions": ["Qui reçoit ce transfert ? Et qui le voit en copie ?"],
+    "repere": "Le voisin de table, personne ne se déplace. L’objet commence par « TR: » et la fiche part toute seule. Coté sur 3."
+   },
+   {
+    "type": "atelier",
+    "titre": "Bloc 11 — Ajouter mon voisin à mes contacts",
+    "min": 5,
+    "methode": "Collectif — on lit ensemble, chacun fait, on corrige",
+    "lignes": ["Icône Contacts ▸ Nouveau contact ▸ prénom, nom, adresse ▸ Enregistrer."],
+    "blocs": [11, 11],
+    "questions": ["À quoi sert un contact enregistré ?"],
+    "repere": "À retrouver une adresse sans la retaper, et sans se tromper d’une lettre."
+   },
+   {
     "type": "fin",
-    "titre": "Bascule",
-    "min": 2,
-    "methode": "Travail autonome",
+    "titre": "Bilan",
+    "min": 5,
+    "methode": "Chacun pour soi, puis rangement",
     "lignes": [
-     "À TOI D’AGIR — commence par ton humeur du jour.",
-     "Étapes 1 et 2 dans la fiche, puis tout se passe dans Courrier.",
-     "Bloqué ? Relis, demande au voisin, puis sonne la cloche 🔔."
+     "Écran de fin : situe-toi sur les quatre questions.",
+     "Ensuite, les mots croisés, ouverts sur ton poste.",
+     "Fin de l’heure : touche Windows ▸ ton nom ▸ Se déconnecter."
     ]
    }
   ]

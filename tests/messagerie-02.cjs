@@ -149,3 +149,24 @@ assert.equal(FM.FIN.motsCroises,'messagerie-2');assert.ok(grilles[FM.FIN.motsCro
 assert.match(moteur,/FIN\.motsCroises && \(!DECLARATIF \|\| premierManque\(\)>=BLOCS\.length\) && encartMotsCroises\(\)/);assert.match(moteur,/MotsCroises\.monte\(boite, id, g\[id\]\)/);
 assert.match(pageM,/pas-a-pas\/blocs\.js\?v=[^"]*grille-20261201/);assert.match(pageM,/messagerie-2\/pas-a-pas\/fiche\.js\?v=[^"]*grille-20261201/);
 console.log('OK messagerie-2 : les mots croisés s’ouvrent à l’écran de fin.');}
+
+// Le cours collectif « un bloc à la fois » (Vincent, 02/12/2026, pour une classe qui reprend la leçon en ordre
+// dispersé) : « Aujourd'hui » sur les postes, la règle et le vote, les blocs 1 à 3 libres, puis un atelier par bloc
+// de 4 à 11, qui pose le cadenas après ce bloc, puis la fin. Le conducteur reste sous le seuil du cache serveur.
+{const fsC=require('node:fs'),assertC=require('node:assert/strict'),brut=fsC.readFileSync(__dirname+'/../pas-a-pas/sequences.json','utf8');
+const C=JSON.parse(brut)['messagerie-2'],FC=require('../messagerie-2/pas-a-pas/fiche.js'),M=C.moments;
+assertC.ok(C.ecransSurPostes===true&&Array.isArray(C.preparation)&&C.objectif,'conducteur messagerie-2 : écrans sur les postes, préparation en liste');
+assertC.equal(M[0].type,'ecran');assertC.equal(M[0].titre,'Aujourd’hui');
+assertC.ok(M[0].lignes.slice(1,4).every(l=>/^\d{1,2} h \d{2} · /.test(l)),'trois lignes avec leur heure');
+assertC.ok(/^Et après : /.test(M[0].lignes[4]),'« Et après » : la séquence suivante');
+assertC.ok(!/\{h/.test(JSON.stringify(C)),'pas de {h} dans un cours aux écrans sur les postes');
+assertC.deepEqual(M.slice(1,3).map(m=>m.type),['ecran','vote'],'la règle et le vote, gardés');
+assertC.deepEqual(M[3].blocs,[1,3],'blocs 1 à 3 libres : chacun se met à jour');
+const ateliers=M.slice(4,-1);assertC.equal(M[M.length-1].type,'fin');
+assertC.equal(ateliers.length,FC.BLOCS.length-3,'un atelier par bloc, de 4 à '+FC.BLOCS.length);
+ateliers.forEach((m,i)=>{const n=i+4;assertC.equal(m.type,'atelier');assertC.deepEqual(m.blocs,[n,n],'atelier '+n+' : un seul bloc ouvert de plus');
+  assertC.equal(m.titre,'Bloc '+n+' — '+FC.BLOCS[n-1].titre,'le titre du bloc est celui de la fiche');
+  assertC.ok(m.lignes.length===1&&m.lignes[0].length<=90&&m.repere&&m.questions.length>=1&&m.min===FC.BLOCS[n-1].min,'atelier '+n+' : une phrase projetée, une question, un repère, la durée de la fiche');});
+assertC.ok(!/\b(Maj|Échap|Suppr|Entrée)\b/.test(JSON.stringify(C)),'noms des touches en anglais');
+assertC.ok(JSON.stringify(C).length<90000,'conducteur messagerie-2 sous le seuil du cache serveur');
+console.log('OK messagerie-2 : cours collectif, blocs 1 à 3 libres puis '+ateliers.length+' blocs ouverts un par un ('+JSON.stringify(C).length+' caractères).');}
