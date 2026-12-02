@@ -302,6 +302,10 @@ Modèle : [`messagerie/pas-a-pas/fiche.js`](../messagerie/pas-a-pas/fiche.js) ; 
   niveaux l'un sous l'autre : l'élève clique sur la phrase qui décrit son travail (pas de tableau, trop large pour la page).
   Dans `legende`, `<ul class="couleurs">` et `<span class="couleur bleu|vert|jaune|orange">Bleu</span>` donnent une pastille de couleur par ligne. `FIN.titre` est son titre,
   `FIN.bouton` le libellé du bouton qui y mène ; `FIN.plus` et `FIN.lien` sont facultatifs.
+  **Les points, facultatifs** (02/12/2026, Rat de ville) : `points:{ A:4, B:3, C:2, D:1 }` dans un critère. Chaque niveau
+  montre alors ses points à droite, le titre de la carte dit « sur 4 », et une ligne sous les cartes additionne les
+  points des lettres « Moi » (« 3 + 4 + 2 + 3 = 12 sur 20 ») ; `GRILLE.total` = la phrase écrite sous ce total. Rien de
+  plus n'est envoyé au serveur : seules les lettres sont gardées. Sans `points`, la grille est celle d'avant.
 - **Sous une case** : `{ geste, sous:'<img …>' }` (un extrait, une aide repliée) ; `{ geste, trous:{ titre, intro, bravo,
   variantes:[{ texte, mots, pieges }] } }` = un texte à trous d'entraînement, corrigé dans la page, jamais enregistré.
 - **La case de l'accord** : `{ geste, accord:true }` (20/11/2026, Rat de ville). L'élève ne la coche pas : le bouton
