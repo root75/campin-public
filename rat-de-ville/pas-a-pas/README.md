@@ -1,5 +1,12 @@
 # Suivi du formatif « Le rat de ville »
 
+**02/12/2026 — les points sous les couleurs (Vincent).** Parents et élèves lisaient mal les lettres et la couleur
+seules. La grille garde ses lettres et ses couleurs ; chaque niveau porte son équivalent en points (`points` de chaque
+critère de `GRILLE_CRITERES`) : critères ★ sur 6 (A 6, B 4, C 2, D 1), les deux autres sur 4 (A 4, B 3, C 2, D 1),
+total sur 20. Quatre A font 20, quatre B 14, quatre C 8, quatre D 4. Sous les cartes, le total des lettres « Moi ».
+La couleur ne suit pas la somme (un critère ★ à C reste jaune) : c'est écrit sous la légende. Vaut pour ce formatif,
+pas pour le Bilan. Aucune clé de case ne change.
+
 **27/11/2026 — six étapes, nouvel identifiant `rat-de-ville-6` (Vincent).** Trop d'étapes, trop de choses en haut et
 en bas : recopier + structurer, titre + polices, bloc-notes + Mes gestes, vérifier + remettre deviennent chacune une
 étape (fusion au chargement, en fin de `fiche.js` : les parties restent écrites séparément). Les cases changent de

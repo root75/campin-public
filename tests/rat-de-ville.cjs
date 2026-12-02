@@ -55,6 +55,18 @@ assert.ok(!/el\("(table|select)"\)|overflow/.test(gm),'grille « Moi » : ni tab
 assert.ok(!/colonne/.test(FIN.texte)&&!actions.some(([,t])=>/colonne « Moi »/.test(t)),'la fiche ne parle plus de colonnes');
 // Légende : chaque couleur du bulletin est une pastille de sa couleur (Vincent, 17/11/2026).
 ['bleu','vert','jaune','orange'].forEach(c=>{assert.ok(GRILLE.legende.includes('class="couleur '+c+'"'),'légende : pastille '+c);assert.ok(gm.includes('.grille-moi .'+c+'{background:'),'moteur : couleur '+c);});
+// Les points sous les couleurs (Vincent, 02/12/2026) : parents et élèves lisaient mal les lettres et la couleur seules.
+// Critères ★ sur 6, les deux autres sur 4, total sur 20 ; les profils unis redonnent la table du formatif (20, 14, 8, 4).
+{
+  const P=GRILLE.criteres.map(c=>c.points),somme=l=>P.reduce((s,p)=>s+p[l],0);
+  assert.deepEqual(P,[{A:4,B:3,C:2,D:1},{A:6,B:4,C:2,D:1},{A:6,B:4,C:2,D:1},{A:4,B:3,C:2,D:1}],'barème 4 / 6 / 6 / 4');
+  assert.deepEqual(['A','B','C','D'].map(somme),[20,14,8,4],'quatre A = 20, quatre B = 14, quatre C = 8, quatre D = 4');
+  GRILLE.criteres.forEach(c=>assert.equal(c.points.A,c.inc?6:4,c.n+' : un critère ★ pèse 6, un autre 4'));
+  assert.match(GRILLE.intro,/★ sont sur 6, les deux autres sur 4, le total sur 20/);assert.match(GRILLE.total,/mon professeur/);
+  assert.match(GRILLE.legende,/tant que l’un des deux reste à C, je ne dépasse pas le jaune/,'la couleur ne suit pas la somme : c’est dit');
+  assert.ok(gm.includes('ligne.dataset.points')&&gm.includes('"total-moi"')&&gm.includes('" · sur "'),'moteur : points par niveau, « sur N » au titre, total « Moi »');
+  assert.match(page,/pas-a-pas\/blocs\.js\?v=[^"]*points-20261202/);assert.match(page,/rat-de-ville\/pas-a-pas\/fiche\.js\?v=[^"]*points-20261202/);
+}
 // Étape 10 : un bouton vers « Travaux et devoirs » de la classe, en plus du chemin par les menus (Vincent, 24/11/2026 :
 // la gaufre n'est pas toujours visible). Le moteur remplace l'adresse par celle du cours Classroom de la classe.
 {

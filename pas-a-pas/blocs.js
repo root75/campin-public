@@ -1726,6 +1726,11 @@ function grilleMoi(){
       +".grille-moi .niveau input{margin:.35em 0 0;width:1.1em;height:1.1em;accent-color:var(--encre-bouton)}"
       +".grille-moi .lettre{font-weight:700;text-align:center;border-radius:6px;background:var(--papier);border:1px solid var(--trait)}"
       +".grille-moi .niveau:has(input:checked) .lettre{background:var(--encre-bouton);border-color:var(--encre-bouton);color:var(--carte)}"
+      // Les points (facultatifs, « points » d'un critère) : à droite de chaque niveau, puis le total « Moi » sous les cartes.
+      +".grille-moi .avec-points .niveau{grid-template-columns:auto 2rem 1fr auto}.grille-moi .pts{font-weight:700;white-space:nowrap;color:var(--doux)}"
+      +".grille-moi .niveau:has(input:checked) .pts{color:inherit}"
+      +".grille-moi .total-moi{margin:0;padding:10px 14px;border:2px solid var(--encre-bouton);border-radius:10px;background:var(--carte);font-weight:700}"
+      +".grille-moi .total-moi small{display:block;font-weight:400;color:var(--doux);font-size:.9em}"
       // Légende des couleurs du bulletin : <ul class="couleurs"> et <span class="couleur bleu|vert|jaune|orange">. Texte foncé ou blanc selon le fond, pour rester lisible.
       +".grille-moi .couleurs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.grille-moi .couleurs li{display:grid;grid-template-columns:5.5rem 1fr;gap:10px;align-items:start}"
       +".grille-moi .couleur{font-weight:700;text-align:center;border-radius:6px;padding:1px 8px}"
@@ -1733,26 +1738,42 @@ function grilleMoi(){
     document.head.append(st);
   }
   const G = GRILLE, lettres = Object.keys(G.niveaux), d = el("div","grille-moi");
+  /* « points » d'un critère (facultatif) : { A:4, B:3, C:2, D:1 }. Chaque niveau montre alors ses points, le titre de
+     la carte dit « sur 4 », et une ligne sous les cartes additionne les points des lettres « Moi ». */
+  const aPoints = G.criteres.some(c=>c.points), surDe = c=>Math.max(...Object.values(c.points));
+  const mots = n=>n+(n>1 ? " points" : " point"), total = el("p","total-moi");
+  const ditTotal = ()=>{
+    const pts = G.criteres.map((c,i)=>c.points && etat.moi[i+1] ? c.points[etat.moi[i+1]] : null);
+    const sur = G.criteres.reduce((s,c)=>s+(c.points ? surDe(c) : 0),0);
+    total.replaceChildren(pts.every(p=>p!==null)
+      ? "Mes points « Moi » : "+pts.join(" + ")+" = "+pts.reduce((a,b)=>a+b,0)+" sur "+sur
+      : "Mes points « Moi » : je choisis une lettre par critère pour voir mon total sur "+sur+".");
+    if(G.total) total.append(txt("small",null,G.total));
+  };
   if(G.intro) d.append(el("div",null,G.intro));
   G.criteres.forEach((c,i)=>{
     const carte = el("fieldset"), titre = el("legend"), etatMoi = txt("span","etat","");
+    if(c.points) carte.className = "avec-points";
     const dit = ()=>{ etatMoi.textContent = etat.moi[i+1] ? " · Moi : "+etat.moi[i+1] : " · à choisir"; };
-    titre.append(c.n+(c.inc ? " ★" : ""), etatMoi); dit();
+    titre.append(c.n+(c.inc ? " ★" : "")+(c.points ? " · sur "+surDe(c) : ""), etatMoi); dit();
     carte.append(titre, txt("p","regarde",c.regarde));
     lettres.forEach(k=>{
       const ligne = el("label","niveau"), rond = el("input"), phrase = el("span");
       rond.type = "radio"; rond.name = "moi-"+(i+1); rond.value = k; rond.dataset.critere = i+1;
       rond.checked = etat.moi[i+1]===k;
       rond.addEventListener("change",()=>{
-        etat.moi[i+1] = k; dit();
+        etat.moi[i+1] = k; dit(); if(aPoints) ditTotal();
         ecrit(etat); declare({ etape:0, type:"moi", reponse:(i+1)+":"+k });
       });
       if(G.niveaux[k]) phrase.append(txt("b",null,G.niveaux[k]), " — ");
       phrase.append(c[k]);
-      ligne.append(rond, txt("span","lettre",k), phrase); carte.append(ligne);
+      ligne.append(rond, txt("span","lettre",k), phrase);
+      if(c.points){ ligne.dataset.points = c.points[k]; ligne.append(txt("span","pts",mots(c.points[k]))); }
+      carte.append(ligne);
     });
     d.append(carte);
   });
+  if(aPoints){ ditTotal(); d.append(total); }
   if(G.legende) d.append(el("div",null,G.legende));
   return d;
 }

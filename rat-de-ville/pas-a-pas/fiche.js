@@ -595,6 +595,7 @@ const GRILLE_CRITERES = [
  {
   "n": "1. Choix de l'outil et des fonctions",
   "inc": false,
+  "points": { "A": 4, "B": 3, "C": 2, "D": 1 },
   "regarde": "Chaque mise en forme est faite avec la bonne fonction : alignements avec le bouton (aucun espace tapé), gras, italique, souligné, vraie liste à puces, vraie liste numérotée, une seule ligne vide entre les strophes.",
   "A": "Tout est fait avec la bonne fonction, sans exception.",
   "B": "Une seule mise en forme faite « à la main ».",
@@ -604,6 +605,7 @@ const GRILLE_CRITERES = [
  {
   "n": "2. Qualité de la production",
   "inc": true,
+  "points": { "A": 6, "B": 4, "C": 2, "D": 1 },
   "regarde": "Document nommé « AAAAMMJJ Le rat de ville – Prénom Nom ». Fable complète et exacte, une majuscule à chaque vers, 7 strophes séparées. Titre centré, gras, en majuscules ; texte centré ; auteur à droite, italique, souligné. La bonne police et la bonne taille pour chaque strophe (EB Garamond ou Garamond : les deux sont justes).",
   "A": "Tout est conforme et la copie est sans faute.",
   "B": "Conforme, avec au plus deux écarts légers (1 à 3 fautes, une taille, une strophe).",
@@ -613,6 +615,7 @@ const GRILLE_CRITERES = [
  {
   "n": "3. Démarche de création",
   "inc": true,
+  "points": { "A": 6, "B": 4, "C": 2, "D": 1 },
   "regarde": "La liste numérotée « Mes gestes » : les gestes de mise en forme, dans l'ordre où je les ai faits, chacun avec le bouton, le menu ou le raccourci utilisé. Le document correspond à ce que j'annonce.",
   "A": "Au moins six gestes, dans l'ordre, chacun avec son bouton ou menu, tous visibles dans le document.",
   "B": "Cinq gestes dans un ordre cohérent ; le bouton n'est pas toujours nommé.",
@@ -622,6 +625,7 @@ const GRILLE_CRITERES = [
  {
   "n": "4. Communication et justification",
   "inc": false,
+  "points": { "A": 4, "B": 3, "C": 2, "D": 1 },
   "regarde": "La phrase qui répond à : « Comment je change la police d'une seule strophe sans toucher aux autres ? », avec les mots du cours (sélectionner, police, taille).",
   "A": "Démarche juste et précise : je sélectionne seulement la strophe, puis je choisis la police et la taille.",
   "B": "Démarche juste, dite simplement.",
@@ -630,14 +634,19 @@ const GRILLE_CRITERES = [
  }
 ];
 
-/* La grille d'auto-évaluation « Moi », écran final du moteur. */
+/* La grille d'auto-évaluation « Moi », écran final du moteur.
+   Les points (Vincent, 02/12/2026) : parents et élèves lisaient mal les lettres et la couleur seules. Chaque lettre a
+   son équivalent en points, critères ★ sur 6, les deux autres sur 4, total sur 20. Les couleurs ne changent pas.
+   Quatre A = 20, quatre B = 14, quatre C = 8, quatre D = 4. Vaut pour ce formatif, pas pour le Bilan. */
 const GRILLE = {
   intro: '<p>Grille WBE « Création de contenus », la même que pour le Bilan. Attendu : « produire, éditer et enrichir un contenu numérique en choisissant un outil adapté à son intention, en mettant en forme un document […] ». ★ = critère incontournable. « Moi » = ma lettre avant la correction.</p>'
-    + '<p>Coté en formatif : mes quatre lettres et ma couleur me disent quoi travailler avant le Bilan. Le suivi ne calcule aucune cote.</p>',
+    + '<p>Coté en formatif : mes quatre lettres et ma couleur me disent quoi travailler avant le Bilan. Chaque lettre vaut des points : les critères ★ sont sur 6, les deux autres sur 4, le total sur 20.</p>',
   niveaux: { A: 'dépasse', B: 'atteint', C: 'proche', D: 'loin' },
   criteres: GRILLE_CRITERES,
+  total: 'Ce sont mes points « Moi ». La cote, c’est mon professeur qui la met, avec la même grille et les mêmes points.',
   legende: '<ul class="couleurs"><li><span class="couleur bleu">Bleu</span> attendu dépassé : A au critère 2 ou 3, et au moins B partout ailleurs.</li><li><span class="couleur vert">Vert</span> attendu atteint : B aux critères 2 et 3, et au moins C aux critères 1 et 4.</li>'
     + '<li><span class="couleur jaune">Jaune</span> presque atteint : un des critères ★ reste à C.</li><li><span class="couleur orange">Orange</span> pas encore atteint : les critères ★ ne sont pas atteints.</li></ul>'
+    + '<p>La couleur regarde d’abord les deux critères ★ : tant que l’un des deux reste à C, je ne dépasse pas le jaune, même avec beaucoup de points.</p>'
 };
 const FIN = {
   titre: 'Je m’évalue',
