@@ -14,6 +14,14 @@
       ]
     },
     {
+      "titre": "Outils didactiques",
+      "liens": [
+        { "nom": "Excalidraw", "adresse": "https://excalidraw.com/", "quoi": "Un tableau blanc en ligne, pour dessiner un schéma à main levée · sans compte", "signe": "✏️" },
+        { "nom": "GeoGebra", "adresse": "https://www.geogebra.org/", "quoi": "Géométrie, graphiques et calculatrice, pour les maths et les sciences", "signe": "📐" },
+        { "nom": "Simulations de sciences", "adresse": "https://phet.colorado.edu/fr/", "quoi": "PhET : circuits, forces, chimie… à manipuler au tableau, en français", "signe": "🧪" }
+      ]
+    },
+    {
       "titre": "Documents de référence",
       "liens": [
         { "nom": "Règlement d'ordre intérieur", "adresse": "https://arcampin.be/secondaire/wp-content/uploads/2026/07/1697_ARR_CAMPIN_ROI_2026.pdf", "quoi": "Le ROI 2026, en PDF", "signe": "📘" },
