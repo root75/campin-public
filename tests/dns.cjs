@@ -42,4 +42,13 @@ hotes.forEach((h) => {
   const v = verdict(h);
   assert.equal(v.bloque, false, `« Je m'occupe » propose ${h}, que la liste des labos bloque (ligne ${v.regle && v.regle.ligne} : ${v.regle && v.regle.texte}). Retirer la carte, ou ajouter @@||${h}^$important à dns/blocklist.txt.`);
 });
+// Les manuels numériques du portail (portail/index.html) et les hôtes de leur page de connexion, relevés dans Chromium
+// le 02/12/2026 : la liste ne doit en fermer aucun (mesuré aussi sur le serveur des labos ce jour-là).
+const portail = fs.readFileSync(path.join(racine, 'portail/index.html'), 'utf8');
+const manuels = [...portail.matchAll(/<a class="manuel"[^>]*href="https:\/\/([^/"]+)/g)].map((m) => m[1]);
+assert.equal(manuels.length, 2, 'portail : manuels numériques introuvables');
+[...manuels, 'api.pelckmansportaal.be', 'id.pelckmans.be', 'id-api.pelckmans.be', 'www.scoodle.be', 'www.identityserver.be'].forEach((h) => {
+  const v = verdict(h);
+  assert.equal(v.bloque, false, `Le portail mène à ${h}, que la liste des labos bloque (ligne ${v.regle && v.regle.ligne} : ${v.regle && v.regle.texte}).`);
+});
 console.log(`OK dns : ${regles.length} règles lues, ${hotes.length} sites de « Je m'occupe » que la liste laisse passer.`);

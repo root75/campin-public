@@ -29,7 +29,7 @@ addEventListener("error", e => {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le rat de ville — suivi du formatif</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=EB+Garamond&display=swap">
 <link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/fiche.css?v=ordre-20261126-recul-20261127-humeur-20261127-leger-20261127-doc-20261127-but-20261130">
 <link rel="stylesheet" href="https://root75.github.io/campin-public/assets/navigation.css">
 <link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/python-missions.css?v=communs-20261112">
@@ -93,6 +93,53 @@ kbd{font:inherit;font-weight:700;border:1px solid var(--trait);border-bottom-wid
 .modele-fin-liste ol{padding-left:2em;margin:0 0 .7em}.modele-fin-liste p{margin:0}
 .phrase-a-reporter{padding:10px 14px;border-left:4px solid var(--vert);background:var(--carte)}
 #bloc .faire label[hidden]{display:none}
+/* L'exemple du résultat attendu, sous les gestes d'une vue (ATTENDUS de fiche.js, Vincent, 02/12/2026). Une petite page
+   toujours claire, comme le vrai Docs ; .neuf = ce qui vient de changer. Rien n'y est sélectionnable : on ne recopie pas d'ici. */
+.attendu-vue{margin:14px 0 4px;max-width:25rem;display:grid;gap:6px}
+.attendu-vue figcaption{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--encre-bouton)}
+.attendu-vue .at-legende{margin:0;font-size:.92rem;line-height:1.4;color:var(--doux)}
+.at-cadre{background:#e9edf1;border:1px solid #c9d3db;border-radius:8px;padding:8px;color:#1f1f1f;font:12.5px/1.45 Arial,Helvetica,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
+.at-cadre p{margin:0}.at-cadre small{font-size:10px;font-style:italic;font-weight:400;color:#5f6b75;white-space:nowrap;text-decoration:none}
+.at-page{background:#fff;padding:10px 18px;box-shadow:0 1px 3px #0002}
+.at-page p{min-height:1.45em}
+.at-page .neuf,.at-cadre .at-message{background:#fdf1c7;box-shadow:inset 4px 0 0 #e3a922}
+.at-page .neuf{margin:0 -18px;padding:0 18px}
+.at-page .centre{text-align:center}.at-page .droite{text-align:right}.at-page .gras{font-weight:700}.at-page .ital{font-style:italic}.at-page .soul{text-decoration:underline}
+.at-page .garamond{font-family:"EB Garamond",Garamond,Georgia,serif}.at-page .calibri{font-family:Calibri,Carlito,sans-serif}.at-page .black{font-family:"Arial Black",Arial,sans-serif;font-weight:900}
+.at-page .t14{font-size:1.27em}.at-page .t12{font-size:1.09em}.at-page .t10{font-size:.91em}.at-page .t8{font-size:.73em}
+.at-page .maj::first-letter{color:#c0392b;font-weight:700}
+.at-page .at-b{display:flex;align-items:center;gap:8px}.at-page .at-b.centre{justify-content:center}.at-page .at-b.droite{justify-content:flex-end}
+.at-page .at-b i,.at-cadre .at-b i,.at-barre{display:block;flex:none;height:.5em;border-radius:3px;background:#b4bec7}
+.at-barre{display:inline-block;vertical-align:middle}.at-page .num .at-barre{flex:0 1 auto}
+.at-page .at-vide{display:flex;align-items:center}
+.at-page .at-coupe{text-align:center;color:#9aa5ae;min-height:0;line-height:1.1}
+.at-curseur{display:inline-block;width:1.5px;height:1.15em;background:#1f1f1f;vertical-align:text-bottom}
+.at-page .puce{padding-left:2.4em;position:relative}.at-page .puce::before{content:"●";position:absolute;left:1.1em;font-size:.6em;line-height:2.4}
+.at-page .puce.neuf{padding-left:calc(2.4em + 18px)}.at-page .puce.neuf::before{left:calc(1.1em + 18px)}
+.at-page .num{padding-left:2.4em;position:relative;display:flex;align-items:center;gap:8px}.at-page .num::before{content:attr(data-n) ".";position:absolute;left:1em}
+.at-page .num.neuf{padding-left:calc(2.4em + 18px)}.at-page .num.neuf::before{left:calc(1em + 18px)}
+.at-page.serre{padding:8px 18px}.at-page.serre p{min-height:0;height:8px}.at-page.serre .at-b i{height:3px}.at-page.serre small{font-size:8.5px;line-height:8px}
+.at-page.serre .at-vide.neuf{background:#fdf1c7;box-shadow:none}
+.at-saut{text-align:center;font-size:10px;color:#5f6b75;line-height:1.8}
+.at-docs{display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;margin-bottom:6px;border-radius:4px}
+.at-logo{flex:none;width:13px;height:17px;border-radius:2px;background:#4285f4}
+.at-nom{font-size:13px;padding:1px 6px;border-radius:4px}.at-nom.neuf,.at-etat.neuf,.at-fichier.neuf{background:#fdf1c7;outline:2px solid #e3a922}
+.at-cote{display:grid;grid-template-columns:1fr 1fr;gap:4px}.at-cote>div{background:#fff;padding:6px 8px 10px;min-width:0;display:grid;gap:6px;align-content:start}
+.at-cote .at-onglet{font-size:10px;background:#dfe7ee;border-radius:6px 6px 0 0;padding:2px 8px;margin:-6px -8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-cote .at-page{box-shadow:0 0 0 1px #c9d3db;padding:6px 10px}
+.at-classroom{background:#fff;padding:10px 12px;display:grid;grid-template-columns:1fr minmax(0,12.5rem);gap:12px;align-items:start}
+.at-classroom>div{display:grid;gap:6px;min-width:0}.at-devoir{font-weight:700;font-size:13px}
+.at-vos-devoirs{border:1px solid #c9d3db;border-radius:8px;padding:8px;box-shadow:0 1px 3px #0002}
+.at-etat{float:right;font-size:11px;color:#1e8e3e;font-weight:700;padding:0 4px;border-radius:4px}
+.at-fichier{border:1px solid #c9d3db;border-radius:6px;padding:3px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-bouton{text-align:center;border:1px solid #c9d3db;border-radius:4px;padding:3px 6px;color:#1a73e8;font-weight:700;font-size:11.5px}.at-bouton.plein{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.at-cadre .at-message{background:#fff;padding:8px 12px;font-size:13px;font-weight:700;box-shadow:inset 4px 0 0 #2f8f5b}
+.at-copie{display:block;background-color:#fff;background-size:200% auto;background-repeat:no-repeat;box-shadow:0 1px 3px #0002}
+.at-copie.p1{aspect-ratio:945/1070;background-position:0 30.7%}.at-copie.p2{aspect-ratio:945/620;background-position:100% 19.7%}
+@media(max-width:520px){.at-classroom{grid-template-columns:1fr}}
+/* Avec un texte à trous, l'exemple vient après lui : on complète la phrase ici, puis on l'écrit dans Docs. */
+#bloc ol.etapes>li:has(>.trous-bloc){display:flex;flex-direction:column}
+#bloc ol.etapes>li:has(>.trous-bloc)>.sous-case:has(.attendu-vue){order:1}
 </style>
 </head>
 <body>
@@ -156,11 +203,11 @@ kbd{font:inherit;font-weight:700;border:1px solid var(--trait);border-bottom-wid
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=sous-cases-20261112"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=classroom-20261113"></script>
 <script src="https://root75.github.io/campin-public/rat-de-ville/pas-a-pas/demos.js?v=lignes-vides2-20261118"></script>
-<script src="https://root75.github.io/campin-public/rat-de-ville/pas-a-pas/fiche.js?v=buts-20261130-points-20261202"></script>
+<script src="https://root75.github.io/campin-public/rat-de-ville/pas-a-pas/fiche.js?v=attendus-20261202-points-20261202"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/campin-extension.js?v=auto-20261120-titre"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
 <script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
-<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=accord-pose2-20261124-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127-humeur-20261127-leger-20261127-doc-20261127-but-20261130-points-20261202"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=accord-pose2-20261124-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127-humeur-20261127-leger-20261127-doc-20261127-but-20261130-retour-20261202-points-20261202"></script>
 </body>
 </html>
