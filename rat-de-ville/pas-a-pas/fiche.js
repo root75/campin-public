@@ -637,7 +637,7 @@ const GRILLE_CRITERES = [
 /* La grille d'auto-évaluation « Moi », écran final du moteur.
    Les points (Vincent, 02/12/2026) : parents et élèves lisaient mal les lettres et la couleur seules. Chaque lettre a
    son équivalent en points, critères ★ sur 6, les deux autres sur 4, total sur 20. Les couleurs ne changent pas.
-   Quatre A = 20, quatre B = 14, quatre C = 8, quatre D = 4. Vaut pour ce formatif, pas pour le Bilan. */
+   Quatre A = 20, quatre B = 14, quatre C = 8, quatre D = 4. Le Bilan se cote avec le même barème. */
 const GRILLE = {
   intro: '<p>Grille WBE « Création de contenus », la même que pour le Bilan. Attendu : « produire, éditer et enrichir un contenu numérique en choisissant un outil adapté à son intention, en mettant en forme un document […] ». ★ = critère incontournable. « Moi » = ma lettre avant la correction.</p>'
     + '<p>Coté en formatif : mes quatre lettres et ma couleur me disent quoi travailler avant le Bilan. Chaque lettre vaut des points : les critères ★ sont sur 6, les deux autres sur 4, le total sur 20.</p>',
