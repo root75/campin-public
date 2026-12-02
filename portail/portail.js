@@ -646,7 +646,7 @@ function peintMaths(){
   }
   const rejoindre = rejoindrePour(t, MATHS_CLASSE);
   if(rejoindre){
-    const p = cree("p", "maths-liens"), a = cree("a", null, "Rejoindre la classe " + MATHS_CLASSE + " sur Khan Academy ↗"); a.href = rejoindre; a.target = "_blank"; a.rel = "noopener";
+    const p = cree("p", "maths-liens"), a = cree("a", "maths-rejoindre", "Rejoindre la classe " + MATHS_CLASSE + " sur Khan Academy ↗"); a.href = rejoindre; a.target = "_blank"; a.rel = "noopener";
     p.append("Première fois ? ", a, " puis « Continuer avec Google », avec ton compte de l'école."); suite.push(p);
   }
   const plusieurs = (t.exercices[MATHS_ANNEE] || []).length > 1;
