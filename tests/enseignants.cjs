@@ -33,9 +33,14 @@ for (const b of donnees.blocs) {
     if (l.ico) assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'applis', l.ico)), `${l.ico} est dans assets/applis/`);
   }
 }
-// Les trois portes de l'ancien « Coin des enseignants » du site de l'école y sont, pour qu'il puisse être retiré.
-for (const a of ['https://arcampin.be/secondaire/wp-admin/', 'https://v4.duplidoc.be/login', 'https://www.office.com/login?es=Click&ru=%2F'])
+// Deux des trois portes de l'ancien « Coin des enseignants » du site de l'école y sont. La troisième, l'administration
+// du site (« Publier une actualité »), est retirée : « ça fait un peu bizarre » (Vincent, 02/12/2026). Un lien simple
+// vers le site de l'école reste, lui, toujours là.
+for (const a of ['https://v4.duplidoc.be/login', 'https://www.office.com/login?es=Click&ru=%2F'])
   assert.ok(vus.has(a), `${a} est repris`);
+assert.ok(![...vus].some(a => /wp-admin/.test(a)), 'pas de bouton vers l\'administration du site de l\'école');
+const site = donnees.blocs.flatMap(b => b.liens).filter(l => l.adresse === 'https://arcampin.be/secondaire/');
+assert.equal(site.length, 1, 'un lien, et un seul, vers l\'accueil du site de l\'école'); assert.equal(site[0].nom, 'Site de l\'école');
 // Les enseignants rangent leurs fichiers dans OneDrive, pas dans Google Drive (Vincent, 28/11/2026).
 assert.ok(vus.has('https://arcampinbe-my.sharepoint.com/'), 'OneDrive de l\'école');
 assert.ok(![...vus].some(a => /drive\.google\.com/.test(a)), 'pas de Google Drive');

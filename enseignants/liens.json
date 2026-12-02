@@ -9,8 +9,7 @@
         { "nom": "OneDrive", "adresse": "https://arcampinbe-my.sharepoint.com/", "quoi": "Les fichiers du compte de l'école", "ico": "onedrive.svg" },
         { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, Teams", "ico": "word.svg" },
         { "nom": "Classroom", "adresse": "https://classroom.google.com/", "quoi": "Les cours et les devoirs en ligne", "ico": "classroom.png" },
-        { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" },
-        { "nom": "Site de l'école", "adresse": "https://arcampin.be/secondaire/wp-admin/", "quoi": "Publier une actualité · pour ceux qui ont un accès", "signe": "✏️" }
+        { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" }
       ]
     },
     {
@@ -27,8 +26,8 @@
     {
       "titre": "Vie de l'école",
       "liens": [
+        { "nom": "Site de l'école", "adresse": "https://arcampin.be/secondaire/", "quoi": "Les actualités et toutes les pages de l'école", "signe": "🏫" },
         { "nom": "Menu du restaurant", "adresse": "https://arcampin.be/secondaire/menu", "quoi": "Le menu de la période et les tarifs", "signe": "🍽️" },
-        { "nom": "Actualités", "adresse": "https://arcampin.be/secondaire/", "quoi": "Les dernières nouvelles du site de l'école", "signe": "📰" },
         { "nom": "Le journal de l'Athénée", "adresse": "https://arcampin.be/secondaire/the-owl-news", "quoi": "The Owl News", "signe": "🦉" },
         { "nom": "Le coin DYS", "adresse": "https://dyscampin.wixsite.com/le-coin-dys-campin", "quoi": "Aides pour les élèves à besoins spécifiques", "signe": "🧩" },
         { "nom": "Contact", "adresse": "https://arcampin.be/secondaire/contact", "quoi": "Secrétariat du secondaire : 069 22 26 66", "signe": "☎️" },
