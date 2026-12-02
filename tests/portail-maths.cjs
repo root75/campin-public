@@ -131,3 +131,10 @@ assert.ok(!P.echauffementValide({ ...bon, suite: 'https://exemple.be/math/x' }))
 assert.ok(!P.echauffementValide({ ...bon, questions: [{ variantes: [{ q: '2² = ?', choix: ['3', '5'], reponse: '4' }] }] }));
 assert.equal(P.mathsLues({ ...t, exercices: { '3': [{ ...bon, suite: 'https://exemple.be/' }] } }).exercices['3'], undefined);
 console.log('Coup de pouce en maths : ' + Object.keys(t.cours).length + ' cours de Khan Academy, une année ▸ ses cours ; ' + Object.values(t.exercices).flat().length + ' échauffements, ' + (lus.verif + lus.vrai + lus.puissance) + ' réponses recalculées.');
+
+// Rejoindre sa classe sur Khan Academy : des codes bien écrits, pour des classes de l'école ; une classe sans code, pas de lien.
+for (const [classe, code] of Object.entries(t.rejoindre)) { assert.match(classe, /^[1-7][A-Z]{1,3}$/, classe); assert.match(code, /^[A-Z0-9]{6,12}$/, classe); }
+assert.equal(new Set(Object.values(t.rejoindre)).size, Object.keys(t.rejoindre).length, 'un code de classe en double');
+assert.equal(P.rejoindrePour(lu, '3F'), 'https://www.khanacademy.org/join/' + t.rejoindre['3F']);
+assert.equal(P.rejoindrePour(lu, 'TEST'), ''); assert.equal(P.rejoindrePour(lu, ''), ''); assert.equal(P.rejoindrePour(null, '3F'), '');
+assert.equal(P.rejoindrePour(lu, 'constructor'), ''); assert.equal(P.rejoindrePour({ rejoindre: { '3F': 'x/../y' } }, '3F'), '', 'un code mal écrit ne fait pas de lien');

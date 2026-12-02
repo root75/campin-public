@@ -39,14 +39,18 @@ const t = JSON.parse(fs.readFileSync(path.join(racine, 'portail/maths.json'), 'u
       const page = await ouvre(classe);
       assert.match(await texte(page), new RegExp('^' + titre));
       assert.deepEqual(await liens(page, 'a.bouton'), url(...miens), classe);
-      assert.deepEqual(await liens(page, 'a'), url(...miens), classe + ' : rien d’autre au départ');
+      assert.deepEqual(await liens(page, 'a:not(.maths-rejoindre)'), url(...miens), classe + ' : rien d’autre au départ');
+      // Rejoindre sa classe chez Khan Academy : seulement pour une classe qui a son code (« rejoindre » du fichier).
+      const code = t.rejoindre[classe];
+      assert.deepEqual(await liens(page, 'a.maths-rejoindre'), code ? ['https://www.khanacademy.org/join/' + code] : [], classe + ' : rejoindre sa classe');
+      if (code) assert.ok((await texte(page)).includes('Rejoindre la classe ' + classe + ' sur Khan Academy'));
       assert.ok(await page.locator('#maths-zone a').evaluateAll(l => l.every(a => a.target === '_blank' && a.rel === 'noopener')));
       // Ni question, ni score, ni niveau : un lien direct et un encouragement.
       assert.doesNotMatch(await texte(page), /score|niveau|faux|point/i);
       const lu = await texte(page);
       assert.ok(lu.includes('en plus de ton cours de maths') && t.encouragements.some(m => lu.includes(m)), 'une phrase d’encouragement');
       await page.getByRole('button', { name: 'Voir les autres cours' }).click();
-      assert.deepEqual((await liens(page, 'a')).sort(), Object.values(t.cours).map(c => c.url).sort(), classe + ' : tous les cours après le clic');
+      assert.deepEqual((await liens(page, 'a:not(.maths-rejoindre)')).sort(), Object.values(t.cours).map(c => c.url).sort(), classe + ' : tous les cours après le clic');
       assert.deepEqual(await liens(page, 'a.bouton'), url(...miens));
       await page.close();
     };
