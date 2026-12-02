@@ -1,6 +1,7 @@
 (() => {
 /* La couleur du portail, au choix de l'élève (Vincent, 02/12/2026) : un bouton « 🎨 Couleur » à côté de « Mode sombre »
-   ouvre six pastilles ; celle qu'il choisit colore les boutons, les liens et les titres de son portail.
+   ouvre six pastilles ; celle qu'il choisit colore le titre, les ronds des portes, les boutons, les liens et les
+   titres de rubrique de son portail.
    - Le choix reste dans son navigateur (profil Chrome), jamais sur le serveur : `localStorage`, `portail-couleur`.
    - Chaque couleur a sa version claire et sa version sombre, toutes deux lisibles : tests/couleur.cjs calcule les
      contrastes (texte sur fond, texte sur bouton) et refuse une couleur sous 4,5 pour 1.
@@ -24,6 +25,12 @@ const racine = document.documentElement, autres = COULEURS.slice(1);
 const STYLE = autres.map(c => `:root[data-couleur=${c.id}]{--accent:${c.clair};--sur-accent:#ffffff}`
     + `:root[data-theme=dark][data-couleur=${c.id}]{--accent:${c.sombre};--sur-accent:${c.sur}}`).join("")
   + COULEURS.map(c => `.couleur-choix[data-c=${c.id}]{background:${c.clair}}:root[data-theme=dark] .couleur-choix[data-c=${c.id}]{background:${c.sombre}}`).join("")
+  // Une couleur choisie doit se voir tout de suite, dès le haut de la page (Vincent, 02/12/2026 : « le choix des couleurs ne
+  // fonctionne pas » ; mesuré : sur le portail d'un élève, seuls deux contours d'icône et de petits liens changeaient avant
+  // de défiler). Le titre, « Mon portail », les titres de rubrique et les ronds des deux portes prennent donc la couleur.
+  // Sans choix (les couleurs de l'école), la page reste telle quelle.
+  + ":root[data-couleur] .page h1,:root[data-couleur] .page h2,:root[data-couleur] .marque b{color:var(--accent)}"
+  + ":root[data-couleur] .porte .rond{background:var(--accent);border-color:var(--accent)}:root[data-couleur] .porte .rond svg{stroke:var(--sur-accent)}"
   // Les pastilles s'ouvrent sous le bouton, par-dessus la page : le bandeau ne bouge pas, la grille à 9 points reste à sa place.
   + "#couleur{position:relative;display:inline-flex}"
   + "#couleurs{position:absolute;top:calc(100% + 8px);right:0;z-index:6;display:flex;gap:8px;padding:10px 12px;border-radius:14px;"
