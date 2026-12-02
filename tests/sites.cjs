@@ -14,6 +14,12 @@ assert.equal(d.version, 1);
 assert.deepEqual(Object.keys(d).sort(), ['bonus', 'cours', 'toujours', 'version']);
 liste(d.toujours, 'toujours'); liste(d.bonus, 'bonus');
 ['root75.github.io', 'script.google.com', 'accounts.google.com'].forEach((x) => assert.ok(d.toujours.includes(x), 'toujours doit garder ' + x));
+// École en ligne reste ouvert pendant tous les cours (Vincent, 02/12/2026). Le lanceur ouvre arcampin.ecoleenligne.be, qui
+// renvoie vers www3.ecoleenligne.be : c'est le domaine entier qu'il faut, l'extension laisse passer ses sous-domaines.
+assert.ok(d.toujours.includes('ecoleenligne.be'), 'toujours doit garder ecoleenligne.be (École en ligne, ouvert à tous les cours)');
+const lanceur = fs.readFileSync(path.join(racine, 'assets/lanceur.js'), 'utf8');
+const eel = (lanceur.match(/"École en ligne",\s*"https?:\/\/([^/"]+)/) || [])[1];
+assert.ok(eel && (eel === 'ecoleenligne.be' || eel.endsWith('.ecoleenligne.be')), 'le lanceur ouvre École en ligne ailleurs que sur ecoleenligne.be : ' + eel);
 Object.keys(d.cours).forEach((k) => { assert.ok(cours.includes(k), `cours inconnu du catalogue : ${k}`); liste(d.cours[k], 'cours.' + k); });
 // Chaque site proposé par « Je m'occupe » doit être dans les bonus, sinon la récompense mène à une page fermée.
 const html = fs.readFileSync(path.join(racine, 'je-m-occupe/index.html'), 'utf8');
