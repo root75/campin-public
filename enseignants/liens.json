@@ -9,7 +9,17 @@
         { "nom": "OneDrive", "adresse": "https://arcampinbe-my.sharepoint.com/", "quoi": "Les fichiers du compte de l'école", "ico": "onedrive.svg" },
         { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, Teams", "ico": "word.svg" },
         { "nom": "Classroom", "adresse": "https://classroom.google.com/", "quoi": "Les cours et les devoirs en ligne", "ico": "classroom.png" },
-        { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" }
+        { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" },
+        { "nom": "Mon Espace", "adresse": "https://monespace.fw-b.be/", "quoi": "Fiches de paie et démarches à la Fédération Wallonie-Bruxelles", "signe": "🏛️" }
+      ]
+    },
+    {
+      "titre": "Au tableau (TBI)",
+      "liens": [
+        { "nom": "Excalidraw", "adresse": "https://excalidraw.com/", "quoi": "Un tableau blanc en ligne, pour écrire et dessiner au doigt ou au stylet · sans compte", "signe": "✏️" },
+        { "nom": "Digiscreen", "adresse": "https://ladigitale.dev/digiscreen/", "quoi": "L'écran de classe à projeter : minuteur, tirage au sort, consigne · sans compte", "signe": "⏱️" },
+        { "nom": "GeoGebra", "adresse": "https://www.geogebra.org/", "quoi": "Géométrie, graphiques et calculatrice, pour les maths et les sciences", "signe": "📐" },
+        { "nom": "Simulations de sciences", "adresse": "https://phet.colorado.edu/fr/", "quoi": "PhET : circuits, forces, chimie… à manipuler au tableau, en français", "signe": "🧪" }
       ]
     },
     {
