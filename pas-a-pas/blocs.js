@@ -487,7 +487,7 @@ const gestesHtml = l => !l ? "" : '<ol class="etapes">'+l.map(g=>{const [t,a,s,b
 /* Un geste à la fois : les cases et leurs aides restent les mêmes, seul leur affichage change.
    La vue complète est toujours accessible ; aucune validation supplémentaire ni appel au serveur. */
 let tousLesGestes = false;
-function rythmeGestes(z){
+function rythmeGestes(z, navEtape){
   const liste = z.querySelector(".faire > ol.etapes, .fais ol.etapes");
   if(!liste || liste.children.length<2) return;
   liste.classList.add("gestes-progressifs");
@@ -513,7 +513,14 @@ function rythmeGestes(z){
   const recul = el("div","recul-gestes");
   const avant = txt("button","btn vide","← Geste précédent"); avant.type = "button";
   const apres = txt("button","btn vide","Geste suivant →"); apres.type = "button";
-  recul.append(avant, apres);
+  /* Un seul bouton de retour (Vincent, 02/12/2026 : les élèves confondaient « ← Geste précédent », en haut, et
+     « ← Étape précédente », en bas ; « étape devient geste jusqu'à l'étape »). En écran léger, les deux boutons des
+     gestes prennent la place des boutons d'étape, en bas : tant qu'un geste précède, on lit « ← Geste précédent » ;
+     au premier geste de l'étape, le même emplacement redevient « ← Étape précédente ». Idem à droite pendant une
+     relecture : « Geste suivant → », puis « Étape suivante → ». */
+  const enBas = LEGER && navEtape && navEtape.avant;
+  if(enBas){ navEtape.avant.before(avant); navEtape.avant.parentNode.append(apres); if(navEtape.suite) navEtape.avant.parentNode.append(navEtape.suite); }
+  else recul.append(avant, apres);
   if(LEGER) outils.append(statut, piste, recul);
   else { actions.append(avant, apres, vue, aide); outils.append(statut, piste, actions); }
   liste.before(outils);
@@ -586,6 +593,7 @@ function rythmeGestes(z){
     if(relue!==null) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case.";
     avant.hidden = tousLesGestes || garderTout || courant<0 || vue_<=0;
     apres.hidden = relue===null;
+    if(enBas){ navEtape.avant.hidden = !avant.hidden; if(navEtape.suite) navEtape.suite.hidden = !apres.hidden; }
     vue.textContent = tousLesGestes ? (consignes ? "Une consigne à la fois" : "Un geste à la fois") : (consignes ? "Voir toutes les consignes" : "Voir tous les gestes");
     vue.setAttribute("aria-pressed",String(tousLesGestes));
     lignes.forEach((li,k)=>{
@@ -1046,11 +1054,12 @@ function affiche(){
   const avant = txt("button","btn vide",groupe || DECLARATIF ? "← Étape précédente" : "← Bloc précédent"); avant.type="button"; avant.disabled = ici===0;
   avant.addEventListener("click",()=>{ ici--; affiche(); });
   nav.append(avant, el("span","espace"));
-  if(fait || (APERCU && ici+1<BLOCS.length)){ const s=txt("button","btn plein",suite()); s.type="button"; s.addEventListener("click",()=>{ici++;affiche();if(DECLARATIF)scrollTo(0,0);}); nav.append(s); }
+  let boutonSuite = null;
+  if(fait || (APERCU && ici+1<BLOCS.length)){ const s=txt("button","btn plein",suite()); s.type="button"; s.addEventListener("click",()=>{ici++;affiche();if(DECLARATIF)scrollTo(0,0);}); nav.append(s); boutonSuite = s; }
   demosSousCases(z, Object.assign({}, B.demos, avecReprise ? REPRISE.demos : null));
   // Avec l'encadré « Je reprends », aucune animation de case ne s'ouvre seule : pas deux animations à la fois.
   if(avecReprise) z.querySelectorAll(".faire details.demo-case[open]").forEach(d=>{ d.open = false; });
-  rythmeGestes(z);
+  rythmeGestes(z, { avant, suite:boutonSuite });
   z.append(nav);
   basEtape(z);
   if(typeof B.arrive==="function"){ try { B.arrive(apiBloc(z)); } catch(e){} }   // au choix du bloc : brancher un jeu, demander une donnée au serveur

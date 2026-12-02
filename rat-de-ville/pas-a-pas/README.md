@@ -17,6 +17,16 @@ Les clés de suivi du quiz (`quiz:rat-de-ville-formatif`) ne changent pas.
 > relire les anciennes lignes du Journal. Retirés avec l'ancien moteur : la jauge « missions », le bouton
 > « Affichage compact », « Voir toutes les aides ». **La suite de ce fichier décrit l'ancien moteur : historique.**
 
+**02/12/2026 — l'exemple du résultat attendu sous chaque vue, et un seul bouton de retour (Vincent).** « Il faudrait un
+exemple du résultat attendu en dessous de chaque étape (voir la première page) » : sous les gestes de chacune des 45 vues,
+une petite page blanche montre le document tel qu'il doit être une fois la vue faite, et ce qui vient de changer y est
+surligné en jaune. Table `ATTENDUS`, en fin de `fiche.js` (mêmes clés que `BUTS`) ; styles `.attendu-vue` et `.at-…` dans
+`index.html`. Pendant la copie (étape 2), des barres grises, jamais le texte ; les réponses de l'élève (choses du repas,
+phrases de « Mes gestes ») restent des barres ; rien n'est sélectionnable. Aux vues 6.6 et 6.10, c'est `attendu.png`,
+recadrée sur la page 1 puis la page 2. Aucune case ne change : ni Journal, ni `cours.json`, ni Code.gs.
+Le même jour, dans le moteur : « ← Geste précédent » et « ← Étape précédente » se confondaient ; il ne reste qu'un bouton,
+en bas à gauche, qui recule geste par geste puis passe à l'étape précédente (`pas-a-pas/MOTEUR.md`, « Un seul bouton de retour »).
+
 **30/11/2026 — le but en titre de chaque vue (Vincent).** « Mets le titre centré, en gras et en majuscules », « Passe
 à la page suivante pour ton bloc-notes » : chaque vue s'ouvre sur ce qu'on obtient, puis les gestes disent comment.
 45 buts dans la table `BUTS`, en fin de `fiche.js` (clé = « étape.rang » de la première case de la vue) ; le moteur les

@@ -141,6 +141,13 @@ est déjà titré par son titre et son « veux », un but de plus le répéterai
 Envoyer ») ne se titre pas non plus : on regroupe d'abord les gestes d'un même but dans une vue (`ensembles`).
 Messagerie 01 (étapes 9 à 12) et Messagerie 03 (étapes 2, 3, 6, 7, 9) sont regroupées ainsi depuis le 01/12/2026 :
 11 et 13 vues, chacune avec son but.
+**Un seul bouton de retour** (Vincent, 02/12/2026 : les élèves confondaient « ← Geste précédent », en haut, et
+« ← Étape précédente », en bas ; « étape devient geste jusqu'à l'étape »). En écran léger, il n'y a plus qu'une rangée
+de boutons, sous les gestes. À gauche : « ← Geste précédent » tant qu'un geste (une vue) précède dans l'étape ; au
+premier geste, le même emplacement redevient « ← Étape précédente ». À droite, pendant une relecture : « Geste
+suivant → » ramène au geste en cours, puis « Étape suivante → » reprend sa place. Hors écran léger, rien ne change.
+**L'exemple du résultat attendu** n'est pas un champ du moteur : c'est du HTML dans `sous`, sous la dernière case de
+la vue (Rat de ville, table `ATTENDUS` en fin de `fiche.js`, styles `.attendu-vue` dans son `index.html`).
 Un texte à trous peut porter `effacer:'<p>…</p>'` : une fois réussi, ce HTML remplace la phrase, pour que l'élève
 écrive ensuite avec ses mots au lieu de recopier (Rat de ville, étape 8, les deux cases sur une vue).
 
