@@ -126,6 +126,10 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
     await page.click('.couleur-choix[data-c=vert]');
     assert.equal(await accent(page), '#17694c'); assert.equal(await fondBouton(page), 'rgb(23, 105, 76)');
     assert.equal(await page.getAttribute('.couleur-choix[data-c=vert]', 'aria-pressed'), 'true');
+    // La couleur se voit dès le haut de la page, sans défiler : le titre, « Mon portail » et les ronds des deux portes.
+    const haute = p => p.evaluate(() => { const c = (s, q = 'color') => getComputedStyle(document.querySelector(s))[q];
+      return [c('.page h1'), c('.marque b'), c('.porte .rond', 'backgroundColor'), c('.porte .rond svg', 'stroke')]; });
+    assert.deepEqual(await haute(page), ['rgb(23, 105, 76)', 'rgb(23, 105, 76)', 'rgb(23, 105, 76)', 'rgb(255, 255, 255)'], 'la couleur choisie se voit en haut de la page');
     await capture(page, 'couleur-vert-clair', { x: 0, y: 0, width: 1366, height: 330 });
     await recharge(page);
     assert.equal(await accent(page), '#17694c', 'la couleur choisie tient au rechargement');
@@ -137,6 +141,7 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
     await page.click('#couleur-bouton'); await page.click('h1'); assert.equal(await page.isVisible('#couleurs'), false, 'un clic ailleurs referme les pastilles');
     await page.click('#couleur-bouton'); await page.click('.couleur-choix[data-c=ecole]');
     assert.equal(await accent(page), '#ffbe2e', 'retour aux couleurs de l\'école'); assert.equal(await page.evaluate(() => 'couleur' in document.documentElement.dataset), false);
+    assert.deepEqual((await haute(page)).slice(0, 3), ['rgb(241, 245, 252)', 'rgb(241, 245, 252)', 'rgb(21, 36, 69)'], 'les couleurs de l\'école : le haut de la page redevient celui d\'origine');
     assert.deepEqual(page.erreurs, []); await page.close();
     // Sur un téléphone, pastilles ouvertes, en pleine saison : rien ne déborde, tout reste cliquable.
     page = await ouvre({ jour: JOURS.fetes, classe: '2B', largeur: 390, hauteur: 780 });
