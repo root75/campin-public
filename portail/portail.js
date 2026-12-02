@@ -52,11 +52,12 @@ function affiche(d){
   mesRevisions(d.cours);
   // La date sous la forme AAAAMMJJ : seulement pour une classe qui suit un cours où l'on crée et nomme un document.
   if(Array.isArray(d.cours) && d.cours.some(c => NOMMER.includes(c))) $("date-nommer").hidden = false;
-  if(!d.prof && d.devoirs && SUIVI){
+  if((!d.prof || d.apercu) && d.devoirs && SUIVI){
     // Un serveur pas encore republié ne connaît pas mesDevoirs : la porte « Mes devoirs » suffit alors.
+    // En « Voir en tant que », le professeur reçoit les devoirs publiés du cours de la classe, sans remise de personne.
     try {
       const appel = google.script.run.withSuccessHandler(r => montreDevoirs(r && r.liste)).withFailureHandler(() => {});
-      if(typeof appel.mesDevoirs === "function") appel.mesDevoirs();
+      if(typeof appel.mesDevoirs === "function") appel.mesDevoirs(d.apercu || "");
     } catch(e) {}
     // Les dernières annonces du flux du cours ; même prudence pour un serveur qui ne connaît pas mesAnnonces.
     try {
@@ -174,7 +175,9 @@ function chatPortail(d){
 }
 
 /* ----- Mes devoirs : la liste lue par le serveur dans le cours Classroom de la classe. ----- */
-const MOTS_DEVOIR = { "retard": "En retard", "a-rendre": "À rendre", "rendu": "Rendu", "corrige": "Corrigé" };
+/* "passe" ne vient que dans un aperçu (professeur en « Voir en tant que », compte d'essai basculé dans une classe) :
+   un devoir publié dont l'échéance est passée, sans remise de personne. Ni en retard, ni rendu. */
+const MOTS_DEVOIR = { "retard": "En retard", "a-rendre": "À rendre", "rendu": "Rendu", "corrige": "Corrigé", "passe": "Passé" };
 /** Une cote comme on l'écrit en classe : « 7,5 / 10 ». Rend "" si ce n'est pas une cote sur un total. */
 function cote(note, sur){
   const n = Number(note), t = Number(sur);
