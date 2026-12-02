@@ -44,7 +44,8 @@ assert.ok(![...vus].some(a => /wp-admin/.test(a)), 'pas de bouton vers l\'admini
 const site = donnees.blocs.flatMap(b => b.liens).filter(l => l.adresse === 'https://arcampin.be/secondaire/');
 assert.equal(site.length, 1, 'un lien, et un seul, vers l\'accueil du site de l\'école'); assert.equal(site[0].nom, 'Site de l\'école');
 // Les outils pour le tableau gardés par Vincent le 02/12/2026 : son tableau blanc, GeoGebra, les simulations PhET. Mon Espace aussi.
-for (const a of ['https://excalidraw.com/', 'https://www.geogebra.org/', 'https://phet.colorado.edu/fr/', 'https://monespace.fw-b.be/'])
+// L'écran de classe : Digiscreen, libre et sans compte, choisi par Vincent plutôt que Classroomscreen (02/12/2026).
+for (const a of ['https://excalidraw.com/', 'https://ladigitale.dev/digiscreen/', 'https://www.geogebra.org/', 'https://phet.colorado.edu/fr/', 'https://monespace.fw-b.be/'])
   assert.ok(vus.has(a), `${a} est là`);
 // Les enseignants rangent leurs fichiers dans OneDrive, pas dans Google Drive (Vincent, 28/11/2026).
 assert.ok(vus.has('https://arcampinbe-my.sharepoint.com/'), 'OneDrive de l\'école');
