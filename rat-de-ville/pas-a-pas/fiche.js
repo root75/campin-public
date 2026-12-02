@@ -771,3 +771,109 @@ Object.keys(BUTS).forEach(cle => {
 BLOCS.forEach((B, i) => {
   B.coince = [].concat(i === 1 ? AIDES_FRAPPE : [], i >= 2 && i <= 5 ? AIDES_FORME : [], i === 5 ? AIDES_REMISE : [], [AIDE_RETROUVER]);
 });
+
+/* L'exemple du résultat attendu, sous les gestes de chaque vue (Vincent, 02/12/2026 : « un exemple du résultat attendu
+   en dessous de chaque étape », comme la miniature de la première page). Une petite page blanche montre le document tel
+   qu'il doit être une fois la vue faite ; ce qui vient de changer est surligné en jaune. Clé = « étape.rang » de la
+   PREMIÈRE case de la vue, comme BUTS ; l'exemple se pose sous la DERNIÈRE case de la vue, donc sous tous ses gestes.
+   Le texte de la fable n'y est jamais donné à recopier : pendant la copie (étape 2), des barres grises ; ensuite,
+   quelques vers, non sélectionnables. Les réponses de l'élève (choses du repas, phrases de « Mes gestes ») restent des
+   barres. Styles : .attendu-vue et .at-… dans index.html. tests/rat-de-ville.cjs refuse une vue sans exemple. */
+const ATTENDUS = (() => {
+  const TITRE = 'Le rat de ville et le rat des champs', AUTEUR = 'Jean de La Fontaine', NOM = '20261104 Le rat de ville – Prénom Nom';
+  const VERS = [
+    ['Autrefois le Rat de ville', 'Invita le Rat des champs,', 'D’une façon fort civile,', 'À des reliefs d’ortolans.'],
+    ['Sur un tapis de Turquie', 'Le couvert se trouva mis.', 'Je laisse à penser la vie', 'Que firent ces deux amis.'],
+    ['Le régal fut fort honnête,', 'Rien ne manquait au festin ;', 'Mais quelqu’un troubla la fête', 'Pendant qu’ils étaient en train.'],
+    ['À la porte de la salle', 'Ils entendirent du bruit :', 'Le Rat de ville détale ;', 'Son camarade le suit.'],
+    ['Le bruit cesse, on se retire :', 'Rats en campagne aussitôt ;', 'Et le citadin de dire :', '"Achevons tout notre rôt."'],
+    ['— C’est assez, dit le rustique ;', 'Demain vous viendrez chez moi.', 'Ce n’est pas que je me pique', 'De tous vos festins de roi ;'],
+    ['Mais rien ne vient m’interrompre :', 'Je mange tout à loisir.', 'Adieu donc ; fi du plaisir', 'Que la crainte peut corrompre.']
+  ];
+  /* Police et taille de chaque strophe : la classe de la maquette, puis les mots de la légende. */
+  const POLICES = [['garamond t14', 'EB Garamond, taille 14'], ['garamond t14', 'EB Garamond, taille 14'], ['t12', 'Arial, taille 12'], ['t12', 'Arial, taille 12'],
+    ['calibri t10', 'Calibri, taille 10'], ['black t8', 'Arial Black, taille 8'], ['black t8', 'Arial Black, taille 8']];
+  const LARGEURS = [46, 43, 39, 44];
+  const p = (t, c) => '<p' + (c ? ' class="' + c + '"' : '') + '>' + t + '</p>';
+  const mot = t => t ? '<small>' + t + '</small>' : '';
+  const barre = (l, c, note) => '<p class="at-b' + (c ? ' ' + c : '') + '"><i style="width:' + l + '%"></i>' + mot(note) + '</p>';
+  const vide = (c, note) => '<p class="at-vide' + (c ? ' ' + c : '') + '">' + mot(note) + '</p>';
+  const COUPE = '<p class="at-coupe" aria-hidden="true">⋮</p>', CURSEUR = '<p><span class="at-curseur"></span></p>';
+  const page = (lignes, c) => '<div class="at-page' + (c ? ' ' + c : '') + '">' + lignes.join('') + '</div>';
+  const fig = (corps, legende) => '<figure class="attendu-vue"><figcaption>Résultat attendu</figcaption><div class="at-cadre">' + corps + '</div><p class="at-legende">' + legende + '</p></figure>';
+  /* Une strophe en barres (n de 1 à 7), une strophe en vers (de… à), et le document entier en barres. */
+  const strB = (n, c, note) => LARGEURS.map((l, k) => barre(l - (n % 3) * 2, c, k === 0 ? note || 'strophe ' + n : ''));
+  const str = (n, c, de = 0, a = 4) => VERS[n - 1].slice(de, a).map(v => p(v, c));
+  const entier = (c, neuf) => page([barre(58, c), vide(neuf, neuf ? 'ligne vide' : '')]
+    .concat(...VERS.map((_, k) => LARGEURS.map(l => barre(l - ((k + 1) % 3) * 2, c)).concat(vide(neuf))), barre(30, c ? 'droite' : '')), 'serre');
+  const docs = (nom, lignes) => '<div class="at-docs"><span class="at-logo"></span><span class="at-nom neuf">' + nom + '</span></div>' + page(lignes);
+  const devoir = (etat, etatNeuf, fichier, fichierNeuf, boutons) => '<div class="at-classroom"><div><p class="at-devoir">03 EVAL Formatif Le rat de ville</p>' + barre(70) + barre(55) + '</div>'
+    + '<div class="at-vos-devoirs"><p><b>Vos devoirs</b> <span class="at-etat' + (etatNeuf ? ' neuf' : '') + '">' + etat + '</span></p>'
+    + (fichier ? '<p class="at-fichier' + (fichierNeuf ? ' neuf' : '') + '">' + NOM + '</p>' : '')
+    + boutons.map((b, k) => '<p class="at-bouton' + (k === boutons.length - 1 ? ' plein' : '') + '">' + b + '</p>').join('') + '</div></div>';
+  const copie = (cote, alt) => '<a class="at-copie ' + cote + '" href="' + BASE + 'attendu.png" target="_blank" rel="noopener" role="img" aria-label="' + alt + '" style="background-image:url(' + BASE + 'attendu.png)"></a>';
+  const PUCES = [p('le tapis', 'puce'), barre(24, 'puce', 'ta 2e chose'), barre(30, 'puce', 'ta 3e chose')];
+  const num = (n, contenu, c) => '<p class="num' + (c ? ' ' + c : '') + '" data-n="' + n + '">' + contenu + '</p>';
+  const ligne = (l, note) => '<i class="at-barre" style="width:' + l + '%"></i>' + mot(note);
+  const titreFait = p(TITRE.toUpperCase(), 'centre gras');
+
+  const A = {};
+  A['1.1'] = fig(docs('Document sans titre', [CURSEUR, vide(), vide()]), 'Un document vide s’ouvre. En haut à gauche : « Document sans titre ».');
+  A['1.2'] = fig(docs(NOM, [CURSEUR, vide(), vide()]), 'Le nom a remplacé « Document sans titre » : la date, Le rat de ville, ton prénom et ton nom.');
+  A['1.3'] = fig('<div class="at-cote"><div><p class="at-onglet">Le rat de ville</p>' + barre(70) + barre(50) + barre(60) + '</div><div><p class="at-onglet">' + NOM + '</p>' + page([CURSEUR, vide()]) + '</div></div>',
+    'Le cours à gauche, ton document à droite, dans la même fenêtre.');
+
+  A['2.1'] = fig(page([barre(58, 'neuf', 'le titre'), vide('neuf', 'une ligne vide'), CURSEUR]), 'Le titre sur la première ligne, une ligne vide, puis le curseur qui attend le premier vers.');
+  VERS.forEach((_, k) => {
+    const n = k + 1, haut = n === 1 ? [barre(58, '', 'le titre')] : [COUPE].concat(strB(n - 1));
+    A['2.' + (n + 1)] = fig(page(haut.concat(vide(), strB(n, 'neuf'), vide('neuf', 'une ligne vide'), CURSEUR)),
+      'La strophe ' + n + ' : quatre vers, un par ligne, sous ' + (n === 1 ? 'le titre' : 'la strophe ' + (n - 1)) + '. Puis une ligne vide.');
+  });
+  A['2.9'] = fig(page([COUPE].concat(strB(7), vide(), p(AUTEUR, 'neuf'))), 'L’auteur est sur la dernière ligne, après une ligne vide. Il reste à gauche pour l’instant.');
+  A['2.10'] = fig(page(str(1, 'maj').concat(vide(), str(2, 'maj', 0, 2), COUPE)), 'Chaque vers commence par une majuscule : A, I, D, À…');
+  A['2.11'] = fig(entier('', 'neuf'), 'Une seule ligne vide après le titre, entre deux strophes et avant l’auteur. 7 strophes de 4 vers.');
+  A['2.12'] = fig(entier(''), 'Ton texte complet : le titre, 7 strophes, l’auteur. C’est lui que le professeur regarde.');
+
+  A['3.1'] = fig(page([p(TITRE.toUpperCase(), 'centre gras neuf'), vide()].concat(str(1, '', 0, 3), COUPE)), 'Le titre est au milieu de la ligne, en gras et en MAJUSCULES. Les strophes n’ont pas encore bougé.');
+  A['3.4'] = fig(page([titreFait, vide()].concat(str(1, 'centre neuf'), vide('neuf'), str(2, 'centre neuf', 0, 2), COUPE)), 'Les 7 strophes sont au milieu de la page, comme le titre.');
+  A['3.5'] = fig(page([COUPE].concat(str(7, 'centre', 2), vide(), p(AUTEUR, 'droite ital soul neuf'))), 'L’auteur est contre le bord droit, en italique et souligné.');
+  VERS.forEach((_, k) => {
+    const n = k + 1, c = 'centre ' + POLICES[k][0];
+    const haut = n === 1 ? [titreFait] : [COUPE].concat(str(n - 1, 'centre ' + POLICES[k - 1][0], 2));
+    const bas = n === 7 ? [p(AUTEUR, 'droite ital soul')] : str(n + 1, 'centre', 0, 2).concat(COUPE);
+    A['3.' + (n + 7)] = fig(page(haut.concat(vide(), str(n, c + ' neuf'), vide(), bas)),
+      'La strophe ' + n + ' est en ' + POLICES[k][1] + (n > 1 && POLICES[k][1] === POLICES[k - 1][1] ? ', comme la strophe ' + (n - 1) : '') + '. '
+      + (n === 7 ? 'Chaque strophe a maintenant sa police et sa taille.' : 'La strophe ' + (n + 1) + ', en dessous, n’a pas encore changé.'));
+  });
+
+  const finPage1 = page([COUPE, p(AUTEUR, 'droite ital soul'), vide()]);
+  A['4.1'] = fig(finPage1 + '<p class="at-saut">page 2</p>' + page([p('Mon bloc-notes', 'neuf'), vide(), vide()]), 'La fable finit la page 1. « Mon bloc-notes » est en haut de la page 2.');
+  A['4.2'] = fig(page([p('Mon bloc-notes'), p('le tapis', 'neuf'), barre(24, 'neuf', 'ta 2e chose'), barre(30, 'neuf', 'ta 3e chose')]), 'Trois choses du repas, une par ligne. Pas encore de puces.');
+  A['4.3'] = fig(page([p('Mon bloc-notes')].concat(PUCES.map(l => l.replace('class="', 'class="neuf ')))), 'Un rond noir devant chacune des trois lignes. Le titre n’en a pas.');
+  A['4.5'] = fig(page([p('Mon bloc-notes')].concat(PUCES, p('Mes gestes', 'neuf'), num(1, '<span class="at-curseur"></span>', 'neuf'))), '« Mes gestes » sur sa ligne, puis le numéro 1, qui attend ta première phrase.');
+  [58, 62, 74, 60, 56, 70].forEach((l, k, L) => {
+    const n = k + 1;
+    A['4.' + (n + 6)] = fig(page([COUPE, p('Mes gestes')].concat(L.slice(0, k).map((x, i) => num(i + 1, ligne(x))), num(n, ligne(l, 'ta phrase'), 'neuf'), n < 6 ? num(n + 1, '<span class="at-curseur"></span>') : [])),
+      'Ta phrase complétée est à la ligne ' + n + ' de la liste. ' + (n < 6 ? 'Le numéro ' + (n + 1) + ' attend la suivante.' : 'La liste va de 1 à 6.'));
+  });
+
+  A['5.1'] = fig(page([COUPE, num(5, ligne(56)), num(6, ligne(70)), vide(), p('Pour changer une seule strophe, je ' + ligne(30), 'neuf')]),
+    'Sous la liste, une ligne sans numéro : ta phrase, avec tes mots.');
+
+  A['6.1'] = fig(docs(NOM, [barre(58, 'centre'), vide()].concat(LARGEURS.map(l => barre(l, 'centre')))), 'Plus aucun mot souligné en rouge. En haut à gauche, le nom complet du document.');
+  A['6.3'] = fig(entier('centre'), 'Le titre, 7 strophes de 4 vers séparées par une ligne vide, puis l’auteur. Une majuscule au début de chaque vers.');
+  A['6.6'] = fig(copie('p1', 'La page 1 d’un document terminé : la fable mise en forme'), 'Titre centré, gras, en MAJUSCULES. Strophes centrées, chacune avec sa police et sa taille. Auteur à droite, en italique, souligné.');
+  A['6.10'] = fig(copie('p2', 'La page 2 d’un document terminé : le bloc-notes, Mes gestes et la phrase'), 'Une liste à puces, « Mes gestes » numérotés de 1 à 6, puis la phrase.');
+  A['6.11'] = fig('<p class="at-message">Cases 2 à 10 : ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓</p>', 'Ton voisin a comparé ton document aux cases 2 à 10 : il ne trouve plus d’écart.');
+  A['6.12'] = fig('<p class="at-message">✅ Le professeur a donné son accord : tu peux rendre.</p>', 'Ce message s’affiche et la case se coche toute seule.');
+  A['6.13'] = fig(devoir('Attribué', false, false, false, ['+ Ajouter ou créer', 'Marquer comme terminé']), 'Le devoir est ouvert. À droite, le cadre « Vos devoirs » dit « Attribué ».');
+  A['6.14'] = fig(devoir('Attribué', false, true, true, ['+ Ajouter ou créer', 'Rendre le devoir']), 'Ton document est dans « Vos devoirs ». Le bouton bleu dit maintenant « Rendre le devoir ».');
+  A['6.17'] = fig(devoir('Remis', true, true, false, ['Annuler l’envoi']), '« Vos devoirs » dit « Remis » : c’est rendu.');
+  return A;
+})();
+Object.keys(ATTENDUS).forEach(cle => {
+  const [etape, rang] = cle.split('.').map(Number), B = BLOCS[etape - 1], G = B.gestes;
+  const vue = (B.ensembles || []).find(e => e[0] === rang) || [rang], k = vue[vue.length - 1] - 1;
+  if (typeof G[k] === 'string') G[k] = { geste: G[k] };
+  G[k].sous = (G[k].sous || '') + ATTENDUS[cle];
+});

@@ -125,8 +125,45 @@ BLOCS.forEach((b,i)=>(b.ensembles||[]).forEach(e=>{if(e.length>1)assert.ok(!e.so
   const moteur=fs.readFileSync(__dirname+'/../pas-a-pas/blocs.js','utf8'),style=fs.readFileSync(__dirname+'/../pas-a-pas/fiche.css','utf8');
   assert.ok(/'<li>'\+\(b\?'<p class="but-geste">'\+b\+'<\/p>':''\)\+'<label>/.test(moteur),'le moteur écrit le but au-dessus de la case');
   assert.ok(/\.but-geste\{/.test(style),'fiche.css : le style du but');
-  assert.match(page,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assert.match(page,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assert.match(page,/rat-de-ville\/pas-a-pas\/fiche\.js\?v=buts-20261130/);
+  assert.match(page,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assert.match(page,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assert.match(page,/rat-de-ville\/pas-a-pas\/fiche\.js\?v=attendus-20261202/);
   // L'accord du texte renvoie à l'étape qui suit dans les six étapes (« étape 4 » datait des dix étapes).
   assert.ok(!/étape 4/.test(JSON.stringify(BLOCS[1].gestes)),'étape 2 : la mise en forme est l’étape 3');
   console.log('OK Rat de ville : '+buts+' vues, chacune avec son but en titre.');
+}
+// L'exemple du résultat attendu sous les gestes de chaque vue (Vincent, 02/12/2026 : « un exemple du résultat attendu en
+// dessous de chaque étape »). Un par vue, sous sa dernière case ; il ne donne ni la fable à recopier pendant la copie,
+// ni les réponses de l'élève (choses du repas, phrases de « Mes gestes »).
+{
+  const {ATTENDUS,BUTS}=new Function(fiche+';return {ATTENDUS,BUTS};')();
+  assert.deepEqual(Object.keys(ATTENDUS).sort(),Object.keys(BUTS).sort(),'un exemple attendu par vue, aux mêmes clés que BUTS');
+  let exemples=0;
+  BLOCS.forEach((b,i)=>{
+    const dernieres=new Set(b.gestes.map((_,k)=>k+1));
+    (b.ensembles||[]).forEach(e=>e.slice(0,-1).forEach(n=>dernieres.delete(n)));
+    b.gestes.forEach((g,k)=>{
+      const n=((g&&g.sous||'').match(/<figure class="attendu-vue">/g)||[]).length,ou='étape '+(i+1)+', case '+(k+1);
+      assert.equal(n,dernieres.has(k+1)?1:0,ou+' : un exemple attendu sous la dernière case de la vue, et là seulement');
+      exemples+=n;
+    });
+  });
+  assert.equal(exemples,45,'un exemple attendu par vue');
+  Object.entries(ATTENDUS).forEach(([cle,h])=>{
+    assert.match(h,/<figcaption>Résultat attendu<\/figcaption><div class="at-cadre">.+<\/div><p class="at-legende">[^<]{20,}<\/p><\/figure>$/,cle+' : un cadre et une légende');
+    assert.ok(!/(^|[.:] )(Je|J’)\b|\b(je|j’|mon|ma|mes)\b/.test(h.match(/at-legende">([^<]+)/)[1].replace(/« [^»]+ »/g,'')),cle+' : la légende décrit le document, sans « je »');
+  });
+  const copie=Object.entries(ATTENDUS).filter(([c])=>/^2\.[1-9]$/.test(c)).map(([,h])=>h).join('');
+  assert.ok(!/ortolans|Turquie|festin|rustique/.test(copie),'étape 2 : pendant la copie, l’exemple ne donne pas le texte de la fable');
+  const listes=Object.entries(ATTENDUS).filter(([c])=>/^[45]\./.test(c)).map(([,h])=>h).join('');
+  assert.ok(!/couvert|festins|cliqué|sélectionné/.test(listes),'étapes 4 et 5 : l’exemple ne donne pas les réponses');
+  assert.ok(/\.at-cadre\{[^}]*user-select:none/.test(page)&&/\.attendu-vue\{/.test(page),'index.html : le style de l’exemple, non sélectionnable');
+  assert.ok(/family=EB\+Garamond/.test(page),'index.html charge EB Garamond, pour montrer la police attendue');
+  console.log('OK Rat de ville : '+exemples+' vues, chacune avec son exemple du résultat attendu.');
+}
+// Un seul bouton de retour (Vincent, 02/12/2026 : « ← Geste précédent » et « ← Étape précédente » se confondaient).
+// En écran léger, les boutons des gestes prennent la place des boutons d'étape, et les masquent tant qu'ils servent.
+{
+  const moteur=fs.readFileSync(__dirname+'/../pas-a-pas/blocs.js','utf8');
+  assert.ok(/function rythmeGestes\(z, navEtape\)/.test(moteur)&&/rythmeGestes\(z, \{ avant, suite:boutonSuite \}\)/.test(moteur),'le moteur passe les boutons d’étape aux gestes');
+  assert.ok(/navEtape\.avant\.hidden = !avant\.hidden;/.test(moteur)&&/navEtape\.suite\.hidden = !apres\.hidden;/.test(moteur),'un seul bouton visible de chaque côté');
+  assert.match(page,/pas-a-pas\/blocs\.js\?v=[^"]*retour-20261202/);
 }
