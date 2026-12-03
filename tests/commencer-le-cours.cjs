@@ -21,4 +21,9 @@ assert.match(eleve,/suite\(m && m\.suite\);/,'la fiche lit « suite » dans mome
 assert.match(eleve,/a\.target = "_top";/,'le lien sort du cadre Apps Script');
 assert.match(eleve,/\.sq-suite\{position:fixed;inset:0;z-index:60;/,'le voile couvre l’ancienne fiche');
 assert.match(eleve,/\.sq-lien\{position:fixed;left:12px;bottom:12px;z-index:61;/,'« Ouvrir un lien » passe devant le voile (Vincent : priorité au lien)');
+// Vincent, 03/12/2026 : 2F seule démarrée, la 2E restée dans « Voir aussi » apparaissait au chat, au lien et au tirage.
+assert.match(bout('async function demarrer','function bandeauAvant'),/classesVues = classes\.slice\(1\);/,'Démarrer remplace « Voir aussi » par les classes choisies');
+assert.match(bout('function classesDevant','const modesValides'),/const enc = classesEnCours\(\);\n\s+return enc\.length \? enc :/,'pendant une séance : les classes dont la séance tourne');
+assert.match(bout('function dessineBlocSeance','const signature'),/classesDevant\(\)\.filter\(c=>CL\.classes\[c\]\)/,'chat, lien, cadenas : les classes devant moi');
+assert.match(js,/const classesTirage = \(\) => classesDevant\(\);/,'le tirage aussi');
 console.log('Bandeau de séance, passer à une autre leçon : vérifié.');

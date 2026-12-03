@@ -32,7 +32,7 @@ const t=bout(js,'/* ===== Tirage au sort','/* ===== Mes cours');
 assert.match(t,/\$\("quoi"\)\.append\(b\("tirer-eleve", "🎲 Tirer un élève"/,'dans l’en-tête du tableau');
 assert.match(t,/\$\("seq-suiv"\)\.before\(b\("seq-tirer"/,'dans la barre de la projection');
 assert.match(t,/\(document\.fullscreenElement \|\| document\.body\)\.append\(z\)/,'visible aussi en plein écran');
-assert.match(t,/choisie\(\)\.classe, \.\.\.autresSeances\(\)\.map/,'les classes affichées : la séance choisie et « Voir aussi »');
+assert.match(t,/const classesTirage = \(\) => classesDevant\(\);/,'les classes devant le professeur : celles dont la séance tourne, sinon la séance choisie et « Voir aussi » (03/12/2026)');
 assert.match(t,/prenoms\(eleves\)/,'le prénom, avec l’initiale du nom pour deux élèves du même prénom');
 assert.match(t,/prefers-reduced-motion/,'pas de roulement si le poste demande moins d’animations');
 assert.match(t,/"Absent"/);assert.match(t,/"Fermer"/);assert.match(t,/e\.key === "Escape"/);
