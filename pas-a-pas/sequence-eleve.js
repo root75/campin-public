@@ -63,8 +63,12 @@
 #seq .sq-sous{font-weight:700;color:var(--doux)}#seq .sq-questions{margin:0;padding-left:1.2em;display:grid;gap:4px}
 #seq .sq-situation{margin:0;font-size:1.15rem;white-space:pre-line;text-align:left}#seq .sq-texte label{text-align:left;font-weight:700;margin-bottom:-6px}#seq .sq-texte input{text-align:left}
 #seq .sq-paires{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}#seq .sq-paires dt{font-weight:700}#seq .sq-paires dd{margin:0}
-.sq-lien{position:fixed;left:12px;bottom:12px;z-index:41;display:grid;gap:2px;max-width:min(17rem,calc(100vw - 24px));padding:8px 14px;border:2px solid var(--fromage,#e3a922);border-radius:12px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none;line-height:1.25}
-.sq-lien small{font-size:.85rem;color:var(--doux,#5b6873)}.sq-lien b{overflow-wrap:anywhere}.sq-lien:hover b,.sq-lien:focus b{text-decoration:underline}`;
+.sq-lien{position:fixed;left:12px;bottom:12px;z-index:61;display:grid;gap:2px;max-width:min(17rem,calc(100vw - 24px));padding:8px 14px;border:2px solid var(--fromage,#e3a922);border-radius:12px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none;line-height:1.25}
+.sq-lien small{font-size:.85rem;color:var(--doux,#5b6873)}.sq-lien b{overflow-wrap:anywhere}.sq-lien:hover b,.sq-lien:focus b{text-decoration:underline}
+.sq-suite{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(31,42,51,.72)}
+.sq-suite>div{display:grid;gap:12px;justify-items:center;text-align:center;max-width:32rem;padding:24px 28px;border:3px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sq-suite b{font-size:1.3rem}.sq-suite p{margin:0;color:var(--doux,#5b6873)}
+.sq-suite a{font-weight:700;font-size:1.15rem;padding:10px 20px;border-radius:12px;background:var(--fromage,#e3a922);color:#1f2a33;text-decoration:none}.sq-suite a:hover,.sq-suite a:focus{text-decoration:underline}`;
 
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
 
@@ -141,9 +145,29 @@
       extension("bonjour").then(() => setTimeout(() => extension("ouvrir-a-cote", l.url), 2500));
     }
 
+    /* « ▶ Passer à… » du tableau (Vincent, 03/12/2026 : « tous les élèves ont la dernière leçon en cours en même temps ;
+       les autres, ils le refont après chez eux ou pendant les temps libres ») : le professeur a ouvert une autre leçon
+       pendant l'heure, la séance de celle-ci est fermée. La fiche se couvre et mène à la nouvelle leçon. Un clic reste
+       nécessaire : le cadre Apps Script ne laisse changer la page qu'après un geste de l'élève. Ce qu'il a fait ici est
+       gardé. Le voile tombe seul quand la nouvelle leçon n'est plus en cours (3 h sans activité, ou terminée). */
+    let carteSuite = null, suiteAffichee = "";
+    function suite(x){
+      const bon = x && typeof x.url === "string" && /^https:\/\//.test(x.url) && x.titre;
+      if(!bon){ if(carteSuite){ carteSuite.remove(); carteSuite = null; suiteAffichee = ""; } return; }
+      if(suiteAffichee === x.url) return;
+      suiteAffichee = x.url;
+      if(carteSuite) carteSuite.remove();
+      carteSuite = el("div", "sq-suite"); carteSuite.setAttribute("role", "alertdialog"); carteSuite.setAttribute("aria-modal", "true");
+      const boite = el("div"), a = el("a", null, "Aller à " + x.titre + " ▸"); a.href = x.url; a.target = "_top";
+      boite.append(el("b", null, "Ton professeur passe à " + x.titre + "."),
+        el("p", null, "Ce que tu as fait ici est gardé : tu pourras finir cette leçon chez toi ou pendant un temps libre."), a);
+      carteSuite.append(boite); document.body.append(carteSuite);
+      setTimeout(() => { try { a.focus(); } catch(e) {} }, 0);
+    }
     function recoit(m){
       courant = m;
       lien(m && m.lien);
+      suite(m && m.suite);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);
       if(o.plafond) o.plafond(m && m.plafond);   // la classe s'arrête après un bloc

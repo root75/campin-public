@@ -110,7 +110,25 @@ tr.fini td{color:var(--doux)}
 .cl-devoirs-table tr:first-child th:not(:first-child){min-width:8.5rem;max-width:8.5rem}.cl-devoirs-table tr:first-child th b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.25}.cl-devoirs-table th .maj{display:block;font-weight:400;white-space:nowrap;font-size:.8rem}
 .cl-devoirs-table th{text-transform:none;letter-spacing:0;font-size:inherit;color:inherit}.cl-devoirs-table td.remise{white-space:nowrap}.cl-devoirs-table td.retard{font-weight:700;color:var(--faux)}
 .cl-devoirs-table td.a-rendre,.cl-devoirs-table td.absent{color:var(--doux)}.cl-devoirs-table td.corrige{font-weight:700}
-.cl-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}.cl-lien-champ{flex:1 1 12rem;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--trait,#ccd);border-radius:8px;background:var(--carte,#fff);color:var(--encre,#1f2a33)}.cl-lien .mode-actif{overflow-wrap:anywhere}
+.cl-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}.go-classes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.go-classe{font:inherit;font-weight:700;font-size:1.05rem;padding:7px 16px;border-radius:22px;border:2px solid var(--encre-bouton);background:transparent;color:var(--encre-bouton);cursor:pointer}.go-classe[aria-pressed=true]{background:var(--encre-bouton);color:var(--carte)}.go-classe.petite{font-size:.95rem;padding:4px 12px}
+/* Bandeau de séance (Vincent, 03/12/2026) : une seule ligne, les classes devant moi, la leçon, le cadenas, Démarrer. */
+.bandeau{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;background:var(--carte);border:2px solid var(--trait);border-radius:14px;padding:10px 16px;margin:0 0 10px}
+.bandeau.cours{align-items:center;border-color:var(--juste);background:var(--juste-pale)}
+.bandeau .bd-lab{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);margin-bottom:4px}
+.bandeau .bd-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bandeau select{font:inherit;font-weight:700;padding:6px 8px;border:2px solid var(--trait);border-radius:9px;background:var(--carte);color:var(--encre);max-width:100%}
+.bandeau .bd-note{display:block;font-size:.85rem;color:var(--doux);margin-top:3px}
+.bd-seg{display:inline-flex;border:2px solid var(--encre-bouton);border-radius:10px;overflow:hidden}
+.bd-seg button{font:inherit;font-weight:700;border:0;padding:6px 12px;background:transparent;color:var(--encre-bouton);cursor:pointer}
+.bd-seg button[aria-pressed=true]{background:var(--encre-bouton);color:var(--carte)}
+.bandeau .bd-go{margin-left:auto;font-size:1.1rem;padding:10px 20px}
+.bandeau .bd-etat{font-size:1.2rem;font-weight:700;color:var(--juste)}
+.bandeau .bd-outils{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.bandeau .bd-passer{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--juste);padding-top:10px}
+#bande #case-mode{display:none!important}   /* le cadenas vit dans le bandeau ; la carte de classe garde le sien */
+.autre-seance{margin:0 0 10px;font-size:.92rem}.autre-seance>summary{cursor:pointer;color:var(--encre-bouton);width:max-content;max-width:100%}
+.autre-seance[open]{border:1px solid var(--trait);border-radius:12px;padding:8px 12px;background:var(--carte)}.autre-seance .reglages{margin-top:8px}
+.cl-lien-champ{flex:1 1 12rem;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--trait,#ccd);border-radius:8px;background:var(--carte,#fff);color:var(--encre,#1f2a33)}.cl-lien .mode-actif{overflow-wrap:anywhere}
 .cl-mode select{padding:4px 6px;max-width:100%}.cl-mode .cl-mode-quoi{flex:1 1 9rem;min-width:0}
 .cl-etiquette{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);flex-basis:100%}
 .cl-chat-fil{flex-basis:100%;min-width:0}.chat-seance,.chat-seance-classe{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.chat-seance[hidden]{display:none}.chat-seance .mode-actif{font-weight:700}.mot-eleve,.mot-prof{display:block;margin:4px 0;font-weight:700;overflow-wrap:anywhere}.mot-prof{font-weight:400;color:var(--doux)}.cl-mode .mode-actif{font-weight:700}.cl-mode-cours{flex:1 1 9rem;min-width:0}
@@ -266,18 +284,21 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
         <details id="gestion-menu"><summary>Gestion des parcours</summary><div class="contenu-menu"><p class="astuce">Les reprises conservent les anciennes tentatives.</p><div id="gestion-actions"></div><p class="astuce" id="gestion-attente" hidden>Les commandes de reprise attendent la confirmation du serveur.</p></div></details>
       </div></details>
     </nav>
+    <!-- Le bandeau de séance (Vincent, 03/12/2026 : « juste un bandeau avec les classes devant moi, le mode cours, le cours
+         qui suit, et ça démarre la séance ») : rempli par tableau.js. Les anciens menus restent dessous, repliés. -->
+    <div class="bandeau" id="bandeau" aria-label="Séance"></div>
+    <details class="autre-seance" id="autre-seance"><summary>Revoir une autre leçon ou une ancienne séance…</summary>
     <div class="reglages" id="quoi">
-      <select id="cours" aria-label="Cours"></select>
+      <select id="cours" aria-label="Leçon"></select>
       <select id="seance" aria-label="Séance"></select>
-      <a class="btn vide" id="voir-cours" target="_blank" rel="noopener" hidden>👁 Voir le cours</a>
+      <a class="btn vide" id="voir-cours" target="_blank" rel="noopener" hidden>👁 Voir la leçon</a>
     </div>
+    <div class="reglages"><span class="etat" id="etat-seance"></span>
+      <button class="btn vide" type="button" id="nouvelle" title="Reprend la séance de la classe (même avancement des élèves) ou la crée la première fois ; « Recommencer à zéro » est là">Ouvrir pour une classe…</button>
+      <button class="btn vide" type="button" id="terminer" hidden>Terminer la séance</button>
+      <button class="btn vide" type="button" id="reprendre-seance" hidden>Rouvrir la séance</button>
+    </div></details>
     <div class="bande" id="bande">
-      <div class="case" id="case-seance"><span class="cl-etiquette">Séance</span><span class="etat" id="etat-seance"></span>
-        <div class="ligne">
-          <button class="btn" type="button" id="nouvelle" title="Reprend la séance de la classe (même avancement des élèves) ou la crée la première fois">Ouvrir pour une classe…</button>
-          <button class="btn vide" type="button" id="terminer" hidden>Terminer la séance</button>
-          <button class="btn" type="button" id="reprendre-seance" hidden>Rouvrir la séance</button>
-        </div></div>
       <div class="case" id="case-mode" hidden><span class="cl-etiquette">Mode cours</span><div class="cl-actions" id="bloc-seance-modes"></div></div>
       <div class="case" id="case-chat" hidden><span class="cl-etiquette">Chat de la classe</span><span class="chat-seance" id="chat-seance" hidden></span><div class="cl-actions" id="bloc-seance-chats"></div></div>
       <div class="case" id="case-lien" hidden><span class="cl-etiquette">Ouvrir un lien</span><div class="cl-actions" id="bloc-seance-liens"></div></div>
@@ -360,6 +381,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
     <button class="btn vide" type="button" id="seq-tableau" title="Retour au tableau de bord : la séquence continue">Tableau</button>
   </div>
 </section>
+
 
 <dialog id="dlg">
   <form method="dialog" id="dlg-form">

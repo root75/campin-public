@@ -615,9 +615,10 @@ function etatTerminer(){
   const etat=$("etat-seance");if(!etat)return;
   const ouverte=enCours(s,i),classes=dernieresDonnees&&dernieresDonnees._classes?dernieresDonnees._classes.join(" + "):s.classe;
   etat.textContent=ouverte?"▶ "+classes+" en cours":s.debut?s.classe+" · séance terminée":"Aucune séance pour ce cours";
-  etat.classList.toggle("calme",!ouverte);$("case-seance").classList.toggle("actif",ouverte);
+  etat.classList.toggle("calme",!ouverte);
   $("nouvelle").textContent=ouverte?"Ouvrir pour une autre classe…":"Ouvrir pour une classe…";
-  $("nouvelle").classList.toggle("vide",ouverte);$("reprendre-seance").classList.add("vide");
+  $("nouvelle").classList.add("vide");$("reprendre-seance").classList.add("vide");
+  dessineBandeau();
 }
 $("seance").addEventListener("change", ()=>{etatTerminer();chargeSequence();});
 $("terminer").addEventListener("click", ()=>{
@@ -641,7 +642,16 @@ $("dlg").addEventListener("close", async()=>{
   if(!choix.length){erreur(Error("Coche au moins une classe."));return;}
   const zero=quoi==="zero", qui=choix.join(" et ");
   if(zero&&!confirm("Recommencer à zéro pour "+qui+" ? Les élèves repartent du bloc 1. Rien n'est effacé : l'ancienne séance reste dans la liste."))return;
-  /* La première classe cochée est la séance affichée ; les autres s'ajoutent à « Voir aussi ». */
+  /* Le chat de la classe s'ouvre avec la séance, sauf case décochée (une évaluation, par exemple). */
+  const sansChat=!!$("dlg-chat")&&!$("dlg-chat").checked;
+  /* Le cadenas : nombre d'heures de cours choisi, 0 pour aucun. Ligne cachée (serveur antérieur) : rien n'est envoyé. */
+  const cadenas=$("dlg-cadenas-ligne")&&!$("dlg-cadenas-ligne").hidden?Number($("dlg-cadenas").value):null;
+  ouvrirPour(cours,choix,{zero,sansChat,cadenas,bouton:$("nouvelle")});
+});
+/* Ouvrir (reprendre) la séance de ce cours pour ces classes : le dialogue « Ouvrir pour une classe… » et « ▶ Commencer
+   le cours » passent par ici. La première classe est la séance affichée ; les autres s'ajoutent à « Voir aussi ». */
+async function ouvrirPour(cours,choix,{zero=false,sansChat=false,cadenas=null,bouton=null}={}){
+  const qui=choix.join(" et ");
   const affiche=liste=>{
     if(choix.length>1){classesVues=classesVues.filter(c=>!choix.includes(c)).concat(choix.slice(1));
       try{localStorage.setItem("tableau:classes-vues",JSON.stringify(classesVues));}catch(e){}contexteAffiche="";}
@@ -656,21 +666,175 @@ $("dlg").addEventListener("close", async()=>{
       const t=Date.now()-n;l=[{classe:c,debut:t,fin:null,derniere:true},...l.map(x=>x.classe===c&&x.derniere?Object.assign({},x,{derniere:false,fin:t}):x)];});
     affiche(l);return;
   }
-  const b=$("nouvelle");b.disabled=true;
+  if(bouton)bouton.disabled=true;
   try{
     let l;
-    /* Le chat de la classe s'ouvre avec la séance, sauf case décochée (une évaluation, par exemple). */
-    const sansChat=!!$("dlg-chat")&&!$("dlg-chat").checked;
-    /* Le cadenas : nombre d'heures de cours choisi, 0 pour aucun. Ligne cachée (serveur antérieur) : rien n'est envoyé. */
-    const cadenas=$("dlg-cadenas-ligne")&&!$("dlg-cadenas-ligne").hidden?Number($("dlg-cadenas").value):null;
     if(zero)for(const c of choix)l=await serveur("nouvelleSeance",cours,c,sansChat,cadenas);
     else l=await serveur("ouvrirSeances",cours,choix,sansChat,cadenas);
     affiche(l);
     chargeClasses();   // le cadenas vient d'être posé : la case « Mode cours » l'affiche
   }catch(e){
     erreur(/ouvrirSeances/.test(String(e&&e.message||e))?Error("le serveur Apps Script n'est pas à jour : redéploie Code.gs (branche main), puis recharge le tableau."):e);
-  }finally{b.disabled=false;}
-});
+  }finally{if(bouton)bouton.disabled=false;}
+}
+
+/* ===== Bandeau de séance (Vincent, 03/12/2026) =====
+   « Juste un bandeau avec les classes devant moi, le mode cours, le cours qui suit, et ça démarre la séance. »
+   Vocabulaire de Vincent : le cours = l'heure avec la classe ; la leçon = le contenu (Messagerie 02) ; la séance = la
+   leçon donnée à cette classe, qui garde l'avancement.
+   Avant : les classes en pastilles (plusieurs à la fois, 2E et 2F sont parfois ensemble), la leçon proposée (la
+   dernière de la première classe, CL.derniers), Cadenas ou Libre, ▶ Démarrer (même chemin qu'« Ouvrir pour une
+   classe » : ouvrirPour → ouvrirSeances, qui reprend où la classe en était).
+   Pendant : « ▶ 2E + 2F · Messagerie 02 », le cadenas (🔒 jusqu'à… / Libre, pour toutes les classes), « Passer à… »
+   (la leçon suivante dans la même heure : l'ancienne se ferme, ses fiches encore ouvertes se couvrent et envoient
+   vers la nouvelle — Vincent : « la dernière leçon activée est en priorité ») et « Terminer ».
+   Les anciens menus (leçon, séance, « Ouvrir pour une classe… » et « Recommencer à zéro ») restent dans « Revoir une
+   autre leçon ou une ancienne séance… ». Redessiné seulement quand quelque chose change : un menu ouvert ne se ferme pas. */
+const BD = { classes:[], cours:"", quand:0, libre:false, passer:false, vers:"", suivi:false };
+let signatureBandeau = null;
+const nomsClasses = () => Object.keys(CL?.classes||{}).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
+const titreCours = k => TITRES_COURS[k] || ((CL?.cours||[]).find(c=>c.cle===k)||{}).titre || k;
+const court = k => String(titreCours(k)).split(" — ")[0];
+const heureCourte2 = t => new Date(t).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
+/* Les leçons ouvertes pour TOUTES les classes cochées, dans l'ordre de la première. */
+const coursCommuns = l => l.length ? (CL?.classes?.[l[0]]||[]).filter(k=>l.every(c=>(CL.classes[c]||[]).includes(k))) : [];
+/* true : la leçon a ses sites (cadenas possible) ; false : pas de cadenas ; null : serveur trop ancien pour le dire. */
+const aSesSites = k => Array.isArray(CL?.listes) ? CL.listes.includes(k) : null;
+function leconProposee(l){
+  const communs = coursCommuns(l), d = l.length ? CL?.derniers?.[l[0]] : null;
+  if(d && communs.includes(d.cours)) return { cours:d.cours, quand:Number(d.quand)||0 };
+  return { cours: communs.length ? communs[communs.length-1] : "", quand:0 };
+}
+/* Les classes dont la séance de la leçon affichée tourne : celle choisie, plus celles de « Voir aussi ». */
+function classesEnCours(){
+  const i = Number($("seance").value), s = SEANCES[i] || {};
+  if(!enCours(s, i)) return [];
+  return [s.classe].concat(autresSeances().filter(x=>{ const k = SEANCES.indexOf(x); return k >= 0 && enCours(x, k); }).map(x=>x.classe))
+    .filter((c, k, l)=>c && l.indexOf(c) === k);
+}
+const modesValides = l => l.map(c=>CL?.modes?.[c]).filter(m=>m && Number(m.jusqua) > Date.now());
+const bouton = (t, cls, fn, titre) => { const b = txt("button", "btn" + (cls ? " " + cls : ""), t); b.type = "button"; if(titre) b.title = titre; b.addEventListener("click", fn); return b; };
+const etiquette = (t, ...enfants) => { const d = txt("div"); d.append(txt("span", "bd-lab", t), ...enfants); return d; };
+function segment(choix, actif, libelle){
+  const s = txt("span", "bd-seg"); s.setAttribute("role", "group"); s.setAttribute("aria-label", libelle);
+  choix.forEach(([t, fn], k)=>{ const b = txt("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(k === actif)); b.addEventListener("click", ()=>{ if(k !== actif) fn(); }); s.append(b); });
+  return s;
+}
+/* Démo : le serveur fictif retient ce qu'un vrai serveur retiendrait (dernière leçon, cadenas). */
+function demoApres(cours, classes, cadenas){
+  if(SUIVI) return;
+  const d = DEMO_CL.d, t = Date.now();
+  classes.forEach(c=>{ d.derniers[c] = { cours, quand:t, active:true };
+    if(cadenas) d.modes[c] = { debut:t, jusqua:t + 40 * 60000, cours, seance:true }; else if(cadenas === 0 && d.modes[c] && d.modes[c].cours !== cours) delete d.modes[c]; });
+  dessineClasses(d);
+}
+async function demarrer(cours, classes, cadenas, b){
+  if([...$("cours").options].some(o=>o.value===cours) && $("cours").value !== cours){ $("cours").value = cours; majVoirCours(); chargeRessourcesProf(); }
+  BD.passer = false; signatureBandeau = null;
+  await ouvrirPour(cours, classes.slice(), { cadenas, bouton:b });
+  demoApres(cours, classes, cadenas);
+}
+function bandeauAvant(z){
+  const noms = nomsClasses(), l = BD.classes.filter(c=>noms.includes(c)), communs = coursCommuns(l);
+  if(BD.cours && !communs.includes(BD.cours)) Object.assign(BD, leconProposee(l));
+  const chips = txt("div", "bd-grp");
+  chips.append(...noms.map(c=>{ const b = txt("button", "go-classe", c); b.type = "button"; b.setAttribute("aria-pressed", String(l.includes(c)));
+    b.addEventListener("click", ()=>{ BD.classes = l.includes(c) ? l.filter(x=>x!==c) : l.concat(c); Object.assign(BD, leconProposee(BD.classes)); dessineBandeau(true); });
+    return b; }));
+  if(!noms.length) chips.append(txt("span", "bd-note", "Aucune classe : onglet « Cours et classes »."));
+  z.append(etiquette("Classes devant moi", chips));
+  if(!l.length){ z.append(txt("span", "bd-note", "Touche la classe devant toi (deux si elles sont ensemble).")); return; }
+  if(!communs.length){ z.append(etiquette("Leçon", txt("span", "bd-note", "Aucune leçon ouverte " + (l.length > 1 ? "à la fois pour " + l.join(" + ") : "pour la " + l[0]) + " : onglet « Cours et classes »."))); return; }
+  const sel = txt("select"); sel.setAttribute("aria-label", "Leçon");
+  sel.replaceChildren(...communs.map(k=>{ const o = txt("option", null, titreCours(k)); o.value = k; return o; })); sel.value = BD.cours;
+  sel.addEventListener("change", ()=>{ BD.cours = sel.value; BD.quand = 0; dessineBandeau(true); });
+  const note = txt("span", "bd-note", BD.quand ? "reprend où la classe en était · dernière fois le " + new Date(BD.quand).toLocaleDateString("fr-BE",{day:"2-digit",month:"2-digit"}) : "reprend où la classe en était");
+  const lecon = etiquette("Leçon", sel, note); z.append(lecon);
+  const sites = aSesSites(BD.cours);
+  if(sites === true) z.append(etiquette("Postes", segment([["🔒 Cadenas", ()=>{ BD.libre = false; dessineBandeau(true); }], ["Libre", ()=>{ BD.libre = true; dessineBandeau(true); }]], BD.libre ? 1 : 0, "Cadenas des postes")));
+  else if(sites === false) z.append(etiquette("Postes", txt("span", "bd-note", "pas de cadenas pour cette leçon (sites non listés)")));
+  const ailleurs = l.map(c=>CL?.derniers?.[c]).find(d=>d && d.active === true && d.cours !== BD.cours);
+  const go = bouton(ailleurs ? "▶ Passer à " + court(BD.cours) : "▶ Démarrer", "bd-go", ()=>{
+    demarrer(BD.cours, l, sites === null ? null : (BD.libre || !sites) ? 0 : 1, go); });
+  go.id = "bd-demarrer";
+  if(ailleurs) note.textContent = court(ailleurs.cours) + " tourne : elle se ferme (avancement gardé), ses fiches ouvertes envoient vers " + court(BD.cours);
+  z.append(go);
+}
+function bandeauEnCours(z, enc, cours){
+  z.append(txt("span", "bd-etat", "▶ " + enc.join(" + ") + " · " + court(cours)));
+  const modes = modesValides(enc), sites = aSesSites(cours);
+  if(CL && CL.modes){
+    const cadenas = modes.filter(m=>m.cours === cours || !m.cours);
+    if(cadenas.length){
+      const fin = Math.min(...cadenas.map(m=>Number(m.jusqua)));
+      z.append(segment([["🔒 jusqu'à " + heureCourte2(fin), ()=>{}], ["Libre", ()=>{
+        Promise.all(enc.map(c=>serveurCl("arreterModeCours", c))).then(r=>dessineClasses(r[r.length-1]), erreur); }]], 0, "Cadenas des postes"));
+    } else if(sites === true){
+      z.append(segment([["🔒 Cadenas", ()=>{
+        Promise.all(enc.map(c=>serveurCl("cadenasSonnerie", c, cours).catch(e=>/cadenasSonnerie/.test(String(e && e.message || e)) ? serveurCl("modeCours", c, cours, 50) : Promise.reject(e))))
+          .then(r=>dessineClasses(r[r.length-1]), erreur); }], ["Libre", ()=>{}]], 1, "Cadenas des postes"));
+    } else if(sites === false) z.append(txt("span", "bd-note", "pas de cadenas pour cette leçon"));
+  }
+  const autres = coursCommuns(enc).filter(k=>k !== cours);
+  if(autres.length){
+    const p = bouton("Passer à…", BD.passer ? "" : "vide", ()=>{ BD.passer = !BD.passer; dessineBandeau(true); }, "Une autre leçon dans la même heure : celle-ci se ferme, son avancement reste");
+    p.setAttribute("aria-expanded", String(BD.passer)); z.append(p);
+  }
+  z.append(bouton("Terminer", "vide", ()=>terminerTout(enc, cours), "Les élèves ne sont plus envoyés sur cette leçon ; le cadenas se lève. Rien n'est effacé."));
+  const outils = txt("span", "bd-outils"), voir = $("voir-cours");
+  if(voir && !voir.hidden && voir.href){ const a = txt("a", "btn vide", "👁 Voir la leçon"); a.href = voir.href; a.target = "_blank"; a.rel = "noopener"; outils.append(a); }
+  outils.append(bouton("🎲 Tirer un élève", "vide", ()=>ouvreTirage(), "Un élève de la classe affichée, au hasard, en grand"));
+  z.append(outils);
+  if(BD.passer && autres.length){
+    const toutes = coursCommuns(enc), k = toutes.indexOf(cours);
+    if(!autres.includes(BD.vers)) BD.vers = autres.includes(toutes[k+1]) ? toutes[k+1] : autres[0];
+    const ligne = txt("div", "bd-passer"), sel = txt("select"); sel.setAttribute("aria-label", "Leçon suivante");
+    sel.replaceChildren(...autres.map(x=>{ const o = txt("option", null, titreCours(x)); o.value = x; return o; })); sel.value = BD.vers;
+    const go = bouton("▶ Passer à " + court(BD.vers), "", ()=>{
+      const garde = modes.length > 0, s2 = aSesSites(BD.vers);
+      demarrer(BD.vers, enc, s2 === null ? null : (garde && s2) ? 1 : 0, go); });
+    sel.addEventListener("change", ()=>{ BD.vers = sel.value; go.textContent = "▶ Passer à " + court(BD.vers); });
+    ligne.append(txt("span", null, "→"), sel, go, txt("span", "bd-note", court(cours) + " se ferme, son avancement reste ; les fiches encore ouvertes envoient les élèves vers la nouvelle leçon."));
+    z.append(ligne);
+  }
+}
+async function terminerTout(enc, cours){
+  if(!confirm("Terminer la séance " + enc.join(" + ") + " · " + court(cours) + " ? Les élèves ne seront plus envoyés sur cette leçon. Rien n'est effacé.")) return;
+  const seances = enc.map(c=>SEANCES.find((x, k)=>x.classe === c && derniere(x, k))).filter(s=>s && s.debut);
+  if(!SUIVI){
+    remplitSeances(SEANCES.map(x=>seances.includes(x) ? Object.assign({}, x, { active:false }) : x), choisie().debut);
+    enc.forEach(c=>{ const d = DEMO_CL.d.derniers[c]; if(d) d.active = false; delete DEMO_CL.d.modes[c]; }); dessineClasses(DEMO_CL.d); return;
+  }
+  try{
+    let l = null;
+    for(const s of seances) l = await new Promise((ok, ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko).terminerSeance(cours, s.debut));
+    if(l) remplitSeances(l, choisie().debut);
+    chargeClasses();
+  }catch(e){ erreur(e); }
+}
+/* À l'ouverture du tableau : si une leçon tourne pour une classe, le bandeau la montre (la leçon du menu la suit). */
+function bandeauSuitLaSeance(){
+  if(BD.suivi || !CL || !CL.derniers) return;
+  BD.suivi = true;
+  if(classesEnCours().length) return;
+  const actives = Object.entries(CL.derniers).filter(([, d])=>d && d.active === true).sort((a, b)=>b[1].quand - a[1].quand);
+  if(!actives.length) return;
+  const cours = actives[0][1].cours, memes = actives.filter(([, d])=>d.cours === cours).map(([c])=>c);
+  classesVues = [...new Set(classesVues.concat(memes))];
+  try { localStorage.setItem("tableau:classes-vues", JSON.stringify(classesVues)); } catch(e){}
+  if($("cours").value !== cours && [...$("cours").options].some(o=>o.value===cours)){ $("cours").value = cours; majVoirCours(); chargeRessourcesProf(); chargeSeances(); }
+  else { contexteAffiche = ""; caseAutresClasses(); charge(); }
+}
+function dessineBandeau(force){
+  const z = $("bandeau"); if(!z) return;
+  const enc = classesEnCours(), cours = $("cours").value;
+  const sig = JSON.stringify([enc, cours, BD, CL && [CL.classes, CL.listes, CL.derniers, modesValides(enc.length ? enc : BD.classes).map(m=>[m.cours, m.jusqua])], $("voir-cours") && $("voir-cours").href]);
+  if(!force && sig === signatureBandeau) return;
+  signatureBandeau = sig;
+  z.replaceChildren(); z.classList.toggle("cours", enc.length > 0);
+  if(!CL){ z.append(txt("span", "bd-note", "Chargement des classes…")); return; }
+  if(enc.length) bandeauEnCours(z, enc, cours); else bandeauAvant(z);
+}
 
 /* ===== Mode séquence =====
    Le contenu vient de sequences.json (le serveur le lit ; l'aperçu le charge à côté de cette page).
@@ -1172,8 +1336,9 @@ let CL = null;
 const DEMO_CL = {
   fil: [],
   d: { cours:[],
-       classes:{ "1C":["messagerie-1"], "2B":["messagerie-1"], "2E":["messagerie-1"], "3F":["python-1"] },
-       modes:{}, listes:["messagerie-1"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
+       classes:{ "1C":["messagerie-1"], "2B":["messagerie-1","messagerie-2"], "2E":["messagerie-1","messagerie-2"], "3F":["python-1"] },
+       modes:{}, listes:["messagerie-1","messagerie-2"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
+       derniers:{ "2B":{ cours:"messagerie-1", quand:Date.now() - 7 * 86400000, active:false }, "2E":{ cours:"messagerie-1", quand:Date.now() - 20 * 60000, active:true }, "3F":{ cours:"python-1", quand:Date.now() - 2 * 86400000, active:false } },
        eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();
@@ -1190,6 +1355,7 @@ const DEMO_CL = {
   activerCours(c, k, oui){ const l = this.d.classes[c].filter(x=>x!==k); if(oui) l.push(k); this.d.classes[c] = l; return this.d; },
   modeCours(c, k, min){ this.d.modes[c] = { debut: Date.now(), jusqua: Date.now() + min * 60000, cours: k }; return this.d; },
   arreterModeCours(c){ delete this.d.modes[c]; return this.d; },
+  cadenasSonnerie(c, k){ this.d.modes[c] = { debut: Date.now(), jusqua: Date.now() + 40 * 60000, cours: k, seance: true }; return this.d; },
   chatOuvrir(c, min){ this.d.chats[c] = { debut: Date.now(), jusqua: Date.now() + min * 60000, muets: [] }; this.fil = []; return this.d.chats; },
   chatFermer(c){ delete this.d.chats[c]; return this.d.chats; },
   ouvrirLien(c, u){ if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(String(u).trim())) throw new Error("Colle une adresse complète qui commence par https://");
@@ -1401,6 +1567,7 @@ function dessineBlocSeance(){
   const liens = $("bloc-seance-liens");
   if(liens){ $("case-lien").hidden = !liens.childNodes.length; $("case-lien").classList.toggle("actif", !!liens.querySelector(".actif")); }
   $("case-chat").classList.toggle("actif", !!chats.querySelector(".actif") || !!$("chat-seance").querySelector(".mode-actif"));
+  dessineBandeau();
 }
 /* Les devoirs Classroom de la classe : qui a rendu quoi. Le tableau se projette parfois devant la classe : les
    points sont cachés tant que la case « Montrer les points » n'est pas cochée, et elle repart décochée à chaque
@@ -1601,6 +1768,7 @@ function dessineClasses(d){
   $("panneau-classes").hidden = false;
   signatureBloc = null;   // les cartes viennent de reprendre le fil du chat : le bloc de la vue cours le récupère
   dessineBlocSeance();
+  bandeauSuitLaSeance();
   $("eleves-statut").textContent="Liste à jour. Les changements de classe sont enregistrés après confirmation du serveur.";
 }
 /* « Je m'occupe » : une case 🎁 à côté du nom. Cochée = la récompense est ouverte une heure pour cet élève.
