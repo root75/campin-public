@@ -1829,5 +1829,132 @@
     "repere": "Lancer l’interro sur les postes (INTERRO.md). Le cours collectif peut rester ouvert : l’interro prend tout l’écran."
    }
   ]
+ },
+ "labo-08": {
+  "ecransSurPostes": true,
+  "titre": "Labo 08 — Construis ton niveau",
+  "objectif": "Une tâche à la fois : la carte d’un niveau de jeu de plateforme dessinée dans le tableur (mission 1, puis un rapport d’une page), la carte devenue une image de 480 × 360 et jouée dans TurboWarp avec un squelette fourni (mission 2, remise), le tournoi de niveaux entre élèves (mission 3), puis une modification faite seul sur son propre niveau (mission 4, preuve individuelle). Aucun code n’est coté : le moteur du jeu est fourni.",
+  "competences": [
+   "S3M3.3 « Appliquer l’emploi des unités informatiques à des situations concrètes. »",
+   "S3M6.4 « Maîtriser des invariants fonctionnels de logiciels. »",
+   "S3M11.1 « Adapter une image à son domaine d’utilisation. »",
+   "Le tableur sert d’outil de dessin : S3M6.7 (feuille de calcul) est de 4e, rien n’est coté à son titre."
+  ],
+  "preparation": [
+   "Deux devoirs Classroom, préparés par le professeur : « Labo 08 — Mon niveau » /10 (rapport Docs + fichier .sb3) et « Labo 08 — Preuve » /10 (le .sb3 modifié). Textes dans la fiche prof, consigne-classroom.md.",
+   "Avant le premier bloc : ouvrir labo-08/squelette-niveau.sb3 dans TurboWarp sur un poste élève et jouer le niveau exemple jusqu’au « Gagné ! ».",
+   "Vérifier sur un poste élève les chemins à l’écran : Sheets (Redimensionner, Mise en forme conditionnelle, Affichage ▸ Afficher ▸ Quadrillage), Paint (Rogner, Redimensionner ▸ Pixels), TurboWarp (Fichier ▸ Importer depuis votre ordinateur, Enregistrer sous..., Importer un arrière-plan).",
+   "Le tournoi : après la remise du premier devoir, lancer le script de redistribution (fiche prof) ; publier dans Classroom le lien du dossier « Labo 08 — Niveaux », en lecture.",
+   "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
+   "Projection : uniquement Lancer la séquence. Ne jamais projeter le Journal ni un avis d’élève nominatif."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui — La carte du niveau",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui : tu dessines la carte d’un jeu de plateforme, dans le tableur.",
+     "13 h 25 · Une grille de 48 × 36 cases de 10 pixels, et trois couleurs qui se mettent toutes seules.",
+     "14 h 15 · Tu dessines ton niveau, puis une page de rapport avec sa capture.",
+     "Et après : ta carte devient le décor d’un vrai jeu dans TurboWarp, puis la classe joue à vos niveaux."
+    ]
+   },
+   {
+    "type": "atelier",
+    "titre": "Mission 1 — La carte du niveau",
+    "min": 80,
+    "methode": "Individuel, un geste montré au début de chaque étape difficile",
+    "lignes": [
+     "Grille, cases de 10 pixels, chiffres en blanc, trois règles de couleur.",
+     "Dessine ton niveau : départ libre, sol, trous, plateformes, lave, arrivée.",
+     "Une page Docs : la capture et trois phrases, jointe au devoir sans le rendre."
+    ],
+    "blocs": [
+     1,
+     6
+    ],
+    "repere": "Gestes à montrer, deux minutes chacun, écrans éteints : la sélection A ▸ Shift + clic AV et Redimensionner (étape 2), puis la mise en forme conditionnelle (étape 4). Le reste se fait seul, avec le « Ça coince ? »."
+   },
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui — Le jeu et le tournoi",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui : ta carte devient un jeu, puis tu joues aux niveaux de la classe.",
+     "13 h 25 · L’image de ta carte à 480 × 360, ton héros, et la remise.",
+     "14 h 15 · Le tournoi : trois niveaux, trois avis. Puis tu modifies ton niveau, seul.",
+     "Et après : des pages web, pour présenter ton jeu."
+    ]
+   },
+   {
+    "type": "atelier",
+    "titre": "Mission 2 — Le jeu",
+    "min": 50,
+    "methode": "Individuel",
+    "lignes": [
+     "Joue d’abord au niveau exemple.",
+     "Capture, Paint, Redimensionner à 480 × 360, PNG : ta carte devient le décor.",
+     "Dessine ton héros, enregistre, rends le devoir « Labo 08 — Mon niveau »."
+    ],
+    "blocs": [
+     7,
+     10
+    ],
+    "repere": "Geste à montrer : Paint ▸ Rogner puis Redimensionner, proportions décochées (étape 8). Pourquoi 480 × 360 : montrer une fois une image à une autre taille, posée à moitié dans un coin de la scène."
+   },
+   {
+    "type": "ecran",
+    "titre": "Le tournoi — les règles",
+    "min": 3,
+    "methode": "Consigne projetée",
+    "lignes": [
+     "Les niveaux sont numérotés, sans nom : personne ne sait qui a fait quoi.",
+     "Tu joues les trois numéros qui suivent ton numéro de poste, cinq minutes au plus chacun.",
+     "Ton avis : ce qui marche, puis où c’est trop dur. Utile, sans moquerie.",
+     "Tu restes à ta place : tout se joue sur ton poste."
+    ],
+    "repere": "Le dossier « Labo 08 — Niveaux » est prêt et son lien publié dans Classroom avant d’afficher cet écran."
+   },
+   {
+    "type": "atelier",
+    "titre": "Mission 3 — Le tournoi",
+    "min": 25,
+    "methode": "Individuel, vérification entre pairs par l’avis écrit",
+    "lignes": [
+     "Trois niveaux, trois avis dans le site."
+    ],
+    "blocs": [
+     11,
+     11
+    ]
+   },
+   {
+    "type": "atelier",
+    "titre": "Mission 4 — Seul sur mon niveau",
+    "min": 20,
+    "methode": "Preuve individuelle : le voisin explique, il ne touche pas la souris",
+    "lignes": [
+     "Un trou de 3 cases, une plateforme de 5 cases, une case de lave de plus.",
+     "Refais l’image, rejoue, rends le devoir « Labo 08 — Preuve »."
+    ],
+    "blocs": [
+     12,
+     12
+    ]
+   },
+   {
+    "type": "fin",
+    "titre": "Je me situe",
+    "min": 3,
+    "methode": "Auto-évaluation sur chaque poste",
+    "lignes": [
+     "Trois questions, une phrase à choisir pour chacune.",
+     "Puis les mots croisés du Labo 08."
+    ]
+   }
+  ]
  }
 }

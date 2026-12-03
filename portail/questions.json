@@ -939,6 +939,93 @@
      "e": "L’essai au bord montre si le signe est le bon."
     }
    ]
+  },
+  "labo-08": {
+   "titre": "Labo 08 — Construis ton niveau",
+   "niveau": "3",
+   "revision": "revisions/je-revise/?cours=labo-08",
+   "questions": [
+    {
+     "q": "Une grille de 48 colonnes de 10 pixels fait…",
+     "c": [
+      "480 pixels de large",
+      "48 pixels de large",
+      "4 800 pixels de large",
+      "58 pixels de large"
+     ],
+     "p": [
+      null,
+      "48, c’est le nombre de cases, pas de pixels.",
+      "On multiplie par 10, pas par 100.",
+      "On multiplie, on n’additionne pas."
+     ],
+     "e": "48 cases de 10 px = 480 px."
+    },
+    {
+     "q": "À quoi sert la mise en forme conditionnelle ?",
+     "c": [
+      "À colorier une case selon ce qu’elle contient.",
+      "À calculer une somme.",
+      "À trier les lignes.",
+      "À imprimer la feuille."
+     ],
+     "p": [
+      null,
+      "Une somme se calcule avec une formule.",
+      "Trier, c’est le menu Données.",
+      "Imprimer, c’est Fichier ▸ Imprimer."
+     ],
+     "e": "La mise en forme conditionnelle change le style d’une case selon son contenu."
+    },
+    {
+     "q": "Ta capture fait 487 × 366 pixels. Que fais-tu avant de l’importer ?",
+     "c": [
+      "Je la redimensionne à 480 × 360, proportions décochées.",
+      "Rien, c’est presque pareil.",
+      "Je l’enregistre en JPG.",
+      "Je la recadre à 480 × 366."
+     ],
+     "p": [
+      null,
+      "TurboWarp la placerait à moitié taille, dans un coin.",
+      "Le JPG brouille les couleurs du sol.",
+      "La hauteur doit aussi faire 360."
+     ],
+     "e": "Une image de décor fait exactement 480 × 360."
+    },
+    {
+     "q": "Pourquoi enregistrer la carte en PNG plutôt qu’en JPG ?",
+     "c": [
+      "Le PNG garde les couleurs exactes.",
+      "Le PNG est toujours plus léger.",
+      "TurboWarp refuse le JPG.",
+      "Le PNG est plus grand à l’écran."
+     ],
+     "p": [
+      null,
+      "Pas toujours : pour une image pleine de nuances, le JPG est plus léger.",
+      "TurboWarp accepte le JPG, mais il brouillerait le noir du sol.",
+      "La taille à l’écran dépend des pixels, pas du format."
+     ],
+     "e": "PNG : couleurs exactes, sans brouillage."
+    },
+    {
+     "q": "Quel fichier contient le décor, le héros et le moteur du jeu ?",
+     "c": [
+      "Le fichier .sb3",
+      "Le fichier .png",
+      "La feuille Sheets",
+      "Le rapport Docs"
+     ],
+     "p": [
+      null,
+      "Le .png, c’est seulement l’image de la carte.",
+      "Sheets ne contient que la carte, en chiffres.",
+      "Le rapport présente la carte, il ne joue pas."
+     ],
+     "e": "Le .sb3 est le projet TurboWarp entier."
+    }
+   ]
   }
  }
 }
