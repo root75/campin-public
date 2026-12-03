@@ -31,6 +31,12 @@
 .mc-btn.mc-vide{background:transparent;color:var(--mc-bouton)}
 .mc-btn:focus-visible,.mc a:focus-visible,.mc-indices button:focus-visible{outline:3px solid var(--mc-actif);outline-offset:3px}
 .mc-etat{font-weight:700;min-height:1.5em}
+.mc-etoiles{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-etoiles-nombre{font-size:1.4rem;letter-spacing:2px;line-height:1}
+.mc-etoiles small{font-size:.9rem;opacity:.8}
+.mc-etoiles-pleines{color:#e0a100}
+.mc-etoiles-vides{color:var(--mc-bouton);opacity:.45}
+.mc-btn[hidden]{display:none}
 .mc-etat.mc-fini{color:var(--mc-juste)}
 .mc-indices{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));background:var(--mc-carte);border:1px solid var(--mc-trait);border-radius:14px;padding:16px}
 .mc-indices ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
