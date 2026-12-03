@@ -328,6 +328,7 @@ const BLOCS = [
   "min": 10,
   "veux": "Le squelette du jeu ouvert dans TurboWarp, et le niveau exemple gagné.",
   "gestes": [
+   "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>Mon jeu</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dedans.",
    "Clic sur <a href=\"https://louviaux.com/campin-public/labo-08/squelette-niveau.sb3\" download><b>le squelette du jeu</b></a> : il arrive dans Téléchargements.",
    "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.",
    "Clic sur le <b>drapeau vert</b>, au-dessus de la scène.",
@@ -335,6 +336,7 @@ const BLOCS = [
    "Va jusqu’au <b>vert</b> : le héros dit « Gagné ! »."
   ],
   "coince": [
+   "Windows dit que « Mon jeu » existe déjà : c’est ton dossier, garde-le et ouvre-le.",
    "Les flèches ne font rien : clique d’abord une fois sur la scène, puis rejoue.",
    "TurboWarp n’est pas dans le menu Démarrer : change de poste avec l’accord du professeur, ou sonne la cloche 🔔.",
    "Je ne retrouve pas le fichier : regarde dans Téléchargements, il s’appelle squelette-niveau.sb3.",
@@ -405,7 +407,7 @@ const BLOCS = [
    "Menu Démarrer ▸ <b>Paint</b> ▸ <b>Ctrl + V</b> ▸ tout de suite, bouton <b>Rogner</b> (groupe Image) : la page a la taille de ta capture.",
    "Lis la <b>taille</b> de ta capture, en bas de Paint (par exemple 487 × 366px) : elle n’est presque jamais juste.",
    "Bouton <b>Redimensionner</b> (groupe Image) ▸ <b>Pixels</b> ▸ décoche <b>Conserver les proportions</b> ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
-   "Menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>."
+   "Menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>Mon jeu</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>."
   ],
   "coince": [
    "Paint garde une grande page blanche autour de ma capture : Ctrl + Z, puis recolle et clique Rogner tant que la capture est encore sélectionnée.",
@@ -437,7 +439,7 @@ const BLOCS = [
   "min": 10,
   "veux": "Ta carte en arrière-plan de TurboWarp, et le héros qui marche sur ton sol.",
   "gestes": [
-   "TurboWarp, en bas à droite : survole le bouton rond de la <b>Scène</b> ▸ <b>Importer un arrière-plan</b> ▸ Documents ▸ <b>niveau.png</b> ▸ <b>Ouvrir</b>.",
+   "TurboWarp, en bas à droite : survole le bouton rond de la <b>Scène</b> ▸ <b>Importer un arrière-plan</b> ▸ Documents ▸ Mon jeu ▸ <b>niveau.png</b> ▸ <b>Ouvrir</b>.",
    "Onglet <b>Arrière-plans</b>, en haut à gauche : sous ta carte, lis sa <b>taille</b>. Il faut 480 x 360.",
    "<b>Drapeau vert</b> : le héros apparaît en haut à gauche et tombe sur <b>ton sol</b>.",
    "Joue jusqu’à l’<b>arrivée</b>. Trop dur ? Corrige dans Sheets, puis refais l’image et importe-la de nouveau."
@@ -512,8 +514,8 @@ const BLOCS = [
    "Clic sur le lutin <b>Héros</b>, sous la scène ▸ onglet <b>Costumes</b>.",
    "Dessine ton héros avec le <b>pinceau</b> et le <b>rectangle</b>, sans sortir du rectangle bleu : plus grand, il resterait coincé.",
    "Drapeau vert : rejoue ton niveau avec ton <b>héros</b>.",
-   "Menu <b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ Documents ▸ nom <b>AAAAMMJJ Mon niveau – Prénom Nom</b> ▸ <b>Enregistrer</b>.",
-   "Classroom ▸ le devoir du Labo 08 ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ <b>Parcourir</b> ▸ Documents ▸ ton fichier .sb3 ▸ <b>Importer</b>.",
+   "Menu <b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ Documents ▸ <b>Mon jeu</b> ▸ nom <b>AAAAMMJJ Mon niveau – Prénom Nom</b> ▸ <b>Enregistrer</b>.",
+   "Classroom ▸ le devoir du Labo 08 ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ <b>Parcourir</b> ▸ Documents ▸ Mon jeu ▸ ton fichier .sb3 ▸ <b>Importer</b>.",
    "Ton rapport et ton jeu sont joints : <b>Rendre le devoir</b> ▸ <b>Rendre le devoir</b>."
   ],
   "coince": [
@@ -638,14 +640,14 @@ const BLOCS = [
   "veux": "Ton niveau changé de trois façons, rejoué, et rendu dans le devoir « Labo 08 — Preuve ».",
   "gestes": [
    "Dans ta feuille Sheets, ajoute : un <b>trou de 3 cases</b> de large, une <b>plateforme de 5 cases</b>, une case de <b>lave</b> de plus.",
-   "Refais l’<b>image</b> : capture, Paint, Rogner, Redimensionner à 480 × 360, Enregistrer sous <b>niveau-modifie</b> en PNG.",
+   "Refais l’<b>image</b> : capture, Paint, Rogner, Redimensionner à 480 × 360, Enregistrer dans Documents ▸ Mon jeu, sous <b>niveau-modifie</b>, en PNG.",
    "TurboWarp : ouvre <b>ton</b> jeu ▸ <b>Importer un arrière-plan</b> ▸ niveau-modifie.png ▸ rejoue jusqu’à l’<b>arrivée</b>.",
-   "<b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ <b>AAAAMMJJ Mon niveau modifié – Prénom Nom</b>.",
+   "<b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ Documents ▸ Mon jeu ▸ <b>AAAAMMJJ Mon niveau modifié – Prénom Nom</b>.",
    "Classroom ▸ le devoir <b>Labo 08 — Preuve</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ ton fichier ▸ <b>Rendre le devoir</b>."
   ],
   "coince": [
    "C’est une preuve individuelle : ton voisin peut t’expliquer, mais il ne touche pas ta souris ni ton clavier.",
-   "Je ne retrouve pas mon jeu : il est dans Documents, au nom que tu lui as donné.",
+   "Je ne retrouve pas mon jeu : il est dans Documents ▸ Mon jeu, au nom que tu lui as donné.",
    "Mon niveau n’est plus gagnable : déplace la plateforme, puis refais l’image."
   ],
   "q": {
