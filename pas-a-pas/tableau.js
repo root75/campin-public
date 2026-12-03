@@ -154,6 +154,14 @@ const erreur = err => {let note=$("erreur-tableau");if(!note){note=txt("p");note
    commandes de séance. Un clic sur la pastille N ouvre les blocs 1 à N ; les suivants portent un
    cadenas sur les postes, sans rechargement. Passer à un autre moment de la séquence rouvre tout. */
 const MESSAGES_PLAFOND = ["On attend la correction ensemble.", "On reprend en séquence collective."];
+/* Le plafond que les postes reçoivent vraiment (Code.gs, plafond_) : ton blocage s'il y en a un, sinon l'atelier du
+   cours collectif en cours. Vincent, 03/12/2026, en classe : « les blocs s'ouvrent tout le temps » — le tableau
+   affichait « Tous les blocs sont ouverts » dès que le collectif changeait de moment (piloter() lève le blocage à la
+   main), alors que les fiches restaient plafonnées par l'atelier. */
+function blocAtelier(){
+  const e = !SEQ.apercu && SEQ.etat ? SEQ.etat.eleve : null;
+  return e && e.type === "atelier" && Array.isArray(e.blocs) ? Number(e.blocs[1]) || 0 : 0;
+}
 let clePlafond = "";
 function dessinePlafond(){
   let z = $("plafond-seance");
@@ -176,10 +184,11 @@ function dessinePlafond(){
   const i = Number($("seance").value), s = SEANCES[i] || {}, cours = $("cours").value;
   z.hidden = !SUIVI || !enCours(s,i);
   if(z.hidden) return;
-  const n = NB_BLOCS[cours] || 1, cle = [cours, s.debut, s.plafond||0, s.messagePlafond||"", n].join("|");
+  const atelier = s.plafond ? 0 : blocAtelier(), plafond = s.plafond || atelier;
+  const n = NB_BLOCS[cours] || 1, cle = [cours, s.debut, s.plafond||0, atelier, s.messagePlafond||"", n].join("|");
   if(cle === clePlafond) return;          // ne pas défaire ce que le professeur est en train de choisir
   clePlafond = cle;
-  const dernier = s.plafond && s.plafond<n ? s.plafond : n;
+  const dernier = plafond && plafond<n ? plafond : n;
   $("plafond-blocs").replaceChildren(...Array.from({length:n},(_,k)=>{
     const ouvert = k<dernier, b = txt("button","btn "+(ouvert ? "plein" : "vide"),(ouvert ? "" : "🔒 ")+(k+1)); b.type = "button"; b.dataset.bloc = k+1;
     b.style.cssText = "min-width:2.6rem;padding:4px 8px"; b.title = "Ouvrir les blocs 1 à "+(k+1)+(k+1<n ? ", fermer les suivants" : "");
@@ -188,8 +197,10 @@ function dessinePlafond(){
   $("plafond-message").value = s.messagePlafond || MESSAGES_PLAFOND[0];
   $("plafond-choix").value = MESSAGES_PLAFOND.includes($("plafond-message").value) ? $("plafond-message").value : "";
   $("plafond-message").hidden = !!$("plafond-choix").value;
-  $("plafond-tout").hidden = dernier===n; $("plafond-tout").disabled = false;
-  $("plafond-etat").textContent = dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts ; les suivants portent un cadenas sur les postes." : "Tous les blocs sont ouverts. Clique sur un numéro pour fermer les blocs suivants (l’atelier d’une séquence le fait aussi).";
+  $("plafond-tout").hidden = dernier===n || !!atelier; $("plafond-tout").disabled = false;   // pendant un atelier, seul un numéro plus loin ouvre davantage
+  $("plafond-etat").textContent = atelier && dernier<n ? "🔒 Le cours collectif ouvre les blocs 1 à "+dernier+" ; les suivants portent un cadenas sur les postes. Un numéro plus loin les ouvre à la main, jusqu’au prochain moment."
+    : dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts ; les suivants portent un cadenas sur les postes."
+    : "Tous les blocs sont ouverts. Clique sur un numéro pour fermer les blocs suivants (l’atelier d’une séquence le fait aussi).";
 }
 /* Les cloches en attente se voient partout : titre de l'onglet (le tableau peut être derrière une autre fenêtre)
    et bandeau de la projection. Un nombre seulement, jamais de nom : la projection est vue par toute la classe. */
@@ -899,6 +910,7 @@ const lancement = () => SEQ.etat ? SEQ.etat.lance : 0;
 /* L'état dans l'en-tête du tableau : lancer, reprendre, arrêter. */
 function dessineEtatSeq(){
   const z = $("seq-etat"); z.replaceChildren();
+  dessinePlafond();   // le plafond affiché suit le moment du cours collectif
   dessineConducteur();
   if($("case-collectif")) $("case-collectif").hidden = !SEQ.contenu;
   if(!SEQ.contenu){ z.hidden = true; return; }

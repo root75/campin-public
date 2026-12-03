@@ -1,0 +1,944 @@
+{
+ "note": "Écrit par outils/questions-du-jour.cjs depuis les quiz « je révise » : ne pas modifier à la main, relancer la commande. Le premier choix est le bon.",
+ "cours": {
+  "rat-de-ville-6": {
+   "titre": "Le rat de ville",
+   "niveau": "1",
+   "revision": "rat-de-ville/",
+   "questions": [
+    {
+     "q": "Je veux pousser le nom de l'auteur tout à droite. Que fais-je ?",
+     "c": [
+      "Je sélectionne l'auteur, puis je clique sur le bouton ≡ ▾ et sur « Aligner à droite ».",
+      "J'appuie sur la barre d'espace jusqu'au bord de la page.",
+      "J'appuie plusieurs fois sur la touche Tab.",
+      "Je mets l'auteur en gras."
+     ],
+     "p": [
+      null,
+      "Ça semble juste à l'écran, mais dès que la police ou la taille change, l'auteur se décale.",
+      "Tab avance par sauts : l'auteur ne sera pas collé au bord de la page.",
+      "Le gras rend les lettres plus épaisses. Il ne les déplace pas."
+     ],
+     "e": "L'alignement est un réglage du paragraphe : il reste juste même si on change la police ou la taille."
+    },
+    {
+     "q": "Je veux mettre seulement la 3e strophe en Calibri 10. Que fais-je en premier ?",
+     "c": [
+      "Je sélectionne la 3e strophe, du premier mot au dernier.",
+      "Je choisis Calibri tout de suite dans le menu « Arial ▾ ».",
+      "J'appuie sur Ctrl + A.",
+      "Je clique à la fin du document."
+     ],
+     "p": [
+      null,
+      "Sans sélection, Docs ne sait pas quelle strophe tu veux changer.",
+      "Ctrl + A sélectionne tout le document : toutes les strophes changeraient.",
+      "Un clic place le curseur. Il ne sélectionne rien."
+     ],
+     "e": "Règle d'or : d'abord je sélectionne, ensuite je clique sur le bouton."
+    },
+    {
+     "q": "L'auteur doit être en italique et souligné. Sur quels boutons je clique ?",
+     "c": [
+      "I puis U",
+      "B puis U",
+      "B puis I",
+      "I seulement"
+     ],
+     "p": [
+      null,
+      "B, c'est le gras. Il manque l'italique.",
+      "B, c'est le gras. Il manque le souligné.",
+      "Il manque le souligné : le bouton U."
+     ],
+     "e": "Tant que l'auteur reste sélectionné, tu peux cliquer sur I et sur U dans n'importe quel ordre."
+    },
+    {
+     "q": "Dans le bloc-notes, je veux les 3 choses du festin en liste à puces. Comment faire ?",
+     "c": [
+      "Je clique sur le bouton « Liste à puces » de la barre d'outils.",
+      "Je clique sur le bouton « Liste numérotée ».",
+      "J'écris les trois choses sur une seule ligne, séparées par des virgules.",
+      "Je centre les trois lignes."
+     ],
+     "p": [
+      null,
+      "Les numéros, c'est quand l'ordre compte : c'est pour ta liste « Mes gestes ».",
+      "Ce n'est pas une liste : il faut une ligne par chose, avec une puce devant.",
+      "Centrer change la place des lignes. Ça n'ajoute pas de puces."
+     ],
+     "e": "Puces quand l'ordre ne compte pas (le festin). Numéros quand il compte (mes gestes, étape par étape)."
+    },
+    {
+     "q": "Tu remets ton travail le 15 mars 2030. Quel est le bon nom ?",
+     "c": [
+      "20300315 Le rat de ville – Léa Dupont",
+      "15032030 Le rat de ville – Léa Dupont",
+      "2030 03 15 Le rat de ville",
+      "Document sans titre"
+     ],
+     "p": [
+      null,
+      "La date est à l'envers : on écrit l'année d'abord, puis le mois, puis le jour.",
+      "Pas d'espace dans la date, et il manque ton prénom et ton nom.",
+      "C'est le nom que Docs donne tout seul. Il faut le changer."
+     ],
+     "e": "Année, mois, jour : les fichiers se rangent tout seuls dans l'ordre des dates."
+    }
+   ]
+  },
+  "messagerie-1": {
+   "titre": "Mon premier message",
+   "niveau": "2",
+   "revision": "messagerie/",
+   "questions": [
+    {
+     "q": "Je veux envoyer un message à mon professeur. Où est-ce que je tape son adresse ?",
+     "c": [
+      "Dans la ligne « À ».",
+      "Dans « Ajouter un objet ».",
+      "Dans la ligne « Cci ».",
+      "Dans la grande zone blanche du texte."
+     ],
+     "p": [
+      null,
+      "L'objet, c'est le titre du message : de quoi il parle. Ce n'est pas une adresse.",
+      "Cci, c'est une copie cachée. Ton professeur doit être le destinataire, dans la ligne À.",
+      "Dans le texte, Outlook ne lit pas l'adresse : il ne saura pas à qui envoyer."
+     ],
+     "e": "La ligne À, c'est l'enveloppe : sans adresse, le message n'arrive nulle part."
+    },
+    {
+     "q": "Léa écrit son premier message. Quel est le bon objet ?",
+     "c": [
+      "Mon premier message - Léa",
+      "Bonjour Monsieur",
+      "Rien : elle laisse l'objet vide.",
+      "salut"
+     ],
+     "p": [
+      null,
+      "« Bonjour Monsieur », c'est le début du texte, pas l'objet.",
+      "Sans objet, le professeur ne sait pas de quoi parle le message avant de l'ouvrir.",
+      "Ce n'est pas l'objet demandé, et un objet dit de quoi parle le message."
+     ],
+     "e": "L'objet, c'est ce qu'on lit dans la liste avant d'ouvrir : il doit dire de quoi il s'agit."
+    },
+    {
+     "q": "J'ai cliqué sur Envoyer. Où est-ce que je vérifie que mon message est bien parti ?",
+     "c": [
+      "Dans Éléments envoyés.",
+      "Dans Boîte de réception.",
+      "Dans Brouillons.",
+      "Dans Courrier indésirable."
+     ],
+     "p": [
+      null,
+      "La boîte de réception contient les messages que tu REÇOIS.",
+      "Brouillons, ce sont les messages pas encore partis. S'il y est, il n'est pas envoyé.",
+      "Le courrier indésirable, c'est la publicité et les messages douteux."
+     ],
+     "e": "Éléments envoyés, c'est le double de chaque message parti. S'il y est, ton professeur l'a reçu."
+    },
+    {
+     "q": "J'ai fermé mon message par erreur, sans l'envoyer. Où est-ce que je le retrouve ?",
+     "c": [
+      "Dans Brouillons.",
+      "Dans Éléments supprimés.",
+      "Dans Éléments envoyés.",
+      "Nulle part : il est perdu."
+     ],
+     "p": [
+      null,
+      "Tu ne l'as pas jeté : il attend que tu le finisses.",
+      "Il n'est pas parti : il ne peut pas être dans les envoyés.",
+      "Outlook le garde tout seul : il n'est pas perdu."
+     ],
+     "e": "Brouillons = commencé, pas envoyé. Je clique dessus pour continuer, puis Envoyer."
+    },
+    {
+     "q": "Je veux que le message s'ouvre en dessous de la liste, pas à droite. Quel chemin ?",
+     "c": [
+      "Afficher ▸ Disposition ▸ Volet de lecture ▸ Afficher en bas",
+      "Accueil ▸ Nouveau message",
+      "Fichier ▸ Volet de lecture ▸ Afficher en bas",
+      "Aide ▸ Disposition ▸ Afficher en bas"
+     ],
+     "p": [
+      null,
+      "Ça ouvre un nouveau message. Ça ne change pas la vue.",
+      "Les réglages de la vue sont dans l'onglet Afficher, pas Fichier.",
+      "L'onglet Aide sert à chercher de l'aide, pas à régler la vue."
+     ],
+     "e": "Onglet Afficher : tout ce qui change la vue. Le réglage reste pour les prochaines fois."
+    },
+    {
+     "q": "Un mot de mon message est souligné en rouge. Que fais-je ?",
+     "c": [
+      "Clic droit dessus ▸ Orthographe ▸ je choisis le bon mot.",
+      "Je l'envoie tel quel : ce n'est pas grave.",
+      "Je supprime tout le message.",
+      "Clic gauche dessus, deux fois."
+     ],
+     "p": [
+      null,
+      "Le rouge signale une faute probable : je la corrige avant d'envoyer.",
+      "Inutile : je corrige seulement le mot souligné.",
+      "Le clic gauche place le curseur ; c'est le clic DROIT qui ouvre les propositions."
+     ],
+     "e": "Clic DROIT sur le mot souligné ▸ Orthographe : Outlook propose le bon mot, je clique dessus."
+    }
+   ]
+  },
+  "messagerie-2": {
+   "titre": "Je réponds, je joins, je transfère",
+   "niveau": "2",
+   "revision": "messagerie-2/",
+   "questions": [
+    {
+     "q": "Un message d'une adresse inconnue contient « URGENT-gagne-un-telephone.zip ». Que fais-je ?",
+     "c": [
+      "Je ne l'ouvre pas, et je le montre à mon professeur.",
+      "Je l'ouvre pour voir ce que c'est.",
+      "Je le transfère à mes amis pour qu'ils le voient.",
+      "Je réponds pour demander qui l'envoie."
+     ],
+     "p": [
+      null,
+      "Un fichier inattendu, d'un inconnu, en .zip : il peut contenir un virus.",
+      "Tu enverrais le danger à tes amis.",
+      "Répondre montre que ton adresse fonctionne : tu recevras encore plus de messages pièges."
+     ],
+     "e": "Inconnu + fichier inattendu (.zip, .exe) = je n'ouvre pas. Je regarde toujours qui et quoi avant d'ouvrir."
+    },
+    {
+     "q": "Je veux ouvrir la fiche reçue en pièce jointe pour la compléter. Que fais-je ?",
+     "c": [
+      "Flèche ▾ de la carte du fichier ▸ Modifier dans le navigateur.",
+      "Je clique sur Transférer.",
+      "Je clique sur Répondre.",
+      "Je clique sur Nouveau message."
+     ],
+     "p": [
+      null,
+      "Transférer envoie le message à quelqu'un d'autre. Ça n'ouvre pas la fiche.",
+      "Répondre ouvre une réponse, pas la fiche.",
+      "Un nouveau message est vide : ta fiche n'y est pas."
+     ],
+     "e": "« Modifier dans le navigateur » ouvre la fiche dans Word en ligne et la range dans OneDrive › Attachments (ou Pièces jointes)."
+    },
+    {
+     "q": "Mon professeur a écrit à toute la classe. Je veux lui répondre, à lui seul. Quel bouton ?",
+     "c": [
+      "Répondre",
+      "Répondre à tous",
+      "Transférer",
+      "Nouveau message, avec toute la classe dans À"
+     ],
+     "p": [
+      null,
+      "Toute la classe recevrait ta réponse.",
+      "Transférer, c'est faire suivre le message à quelqu'un d'autre.",
+      "Toute la classe recevrait ton message."
+     ],
+     "e": "Répondre : seul l'expéditeur reçoit ta réponse. C'est le bon choix presque toujours."
+    },
+    {
+     "q": "Je veux faire suivre à mon voisin le message de mon professeur, avec sa pièce jointe. Quel bouton ?",
+     "c": [
+      "Transférer",
+      "Répondre",
+      "Répondre à tous",
+      "Je recopie tout dans un nouveau message."
+     ],
+     "p": [
+      null,
+      "Répondre renvoie le message à ton professeur, pas à ton voisin.",
+      "Tous ceux qui ont reçu le message recevraient ta réponse, mais pas ton voisin.",
+      "C'est long, et la pièce jointe ne suivrait pas."
+     ],
+     "e": "Transférer : l'objet commence par « TR: » et la pièce jointe part avec le message."
+    },
+    {
+     "q": "Ma réponse doit emporter ma fiche complétée. Où est le bouton ?",
+     "c": [
+      "Onglet Message ▸ le trombone Joindre un fichier.",
+      "Onglet Accueil ▸ Nouveau message.",
+      "Onglet Afficher ▸ Disposition.",
+      "Le bouton Envoyer."
+     ],
+     "p": [
+      null,
+      "Ça ouvre un nouveau message vide, sans ta fiche.",
+      "Afficher change la vue, pas le contenu du message.",
+      "Si tu envoies sans joindre, ta fiche ne part pas."
+     ],
+     "e": "Joindre un fichier ▸ OneDrive ▸ ta fiche ▸ Joindre : sa carte apparaît sous l'objet."
+    },
+    {
+     "q": "Je veux retrouver l'adresse de mon voisin sans la retaper chaque fois. Que fais-je ?",
+     "c": [
+      "Je l'ajoute à mes contacts : Contacts ▸ Nouveau contact ▸ Enregistrer.",
+      "Je la recopie sur une feuille.",
+      "Je lui demande de m'écrire chaque fois en premier.",
+      "Je l'ajoute dans Brouillons."
+     ],
+     "p": [
+      null,
+      "Une feuille se perd ; Outlook garde tes contacts pour toi.",
+      "Pas pratique : avec un contact, tu tapes son nom et Outlook trouve l'adresse.",
+      "Brouillons garde des messages pas envoyés, pas des adresses."
+     ],
+     "e": "Un contact enregistré : je tape son nom dans la ligne À, Outlook trouve son adresse."
+    }
+   ]
+  },
+  "messagerie-3": {
+   "titre": "Bien communiquer en ligne",
+   "niveau": "2",
+   "revision": "messagerie-3/",
+   "questions": [
+    {
+     "q": "Je veux envoyer mon devoir à mon professeur. Quel outil ?",
+     "c": [
+      "Un courriel, avec Outlook.",
+      "Un message WhatsApp.",
+      "Un message Snapchat.",
+      "Un commentaire sous une vidéo."
+     ],
+     "p": [
+      null,
+      "On n'écrit pas à un professeur sur une messagerie instantanée.",
+      "Snapchat sert aux amis, et les messages disparaissent.",
+      "Un commentaire est public : tout le monde le lit."
+     ],
+     "e": "Un professeur, l'école, un document : le courriel."
+    },
+    {
+     "q": "Comment reconnais-tu un message non lu dans Outlook ?",
+     "c": [
+      "Il est en gras, avec une barre bleue à gauche.",
+      "Il est barré.",
+      "Il est en italique.",
+      "Il est dans Brouillons."
+     ],
+     "p": [
+      null,
+      "Barré, il ne l'est jamais dans la liste.",
+      "L'italique ne marque pas un message non lu.",
+      "Brouillons garde les messages que j'écris, pas ceux que je reçois."
+     ],
+     "e": "Non lu : gras et barre bleue. Lu : écriture normale."
+    },
+    {
+     "q": "Un message te demande ton mot de passe pour « vérifier ton compte ». Que fais-tu ?",
+     "c": [
+      "Je ne clique pas, je le signale et je le montre à mon professeur.",
+      "Je donne mon mot de passe.",
+      "Je clique sur le lien pour voir.",
+      "Je le transfère à mes amis."
+     ],
+     "p": [
+      null,
+      "Personne de sérieux ne demande ton mot de passe par message.",
+      "Le lien mène à une fausse page qui vole ce que tu tapes.",
+      "Tu enverrais le piège à tes amis."
+     ],
+     "e": "Hameçonnage : je ne clique pas, je signale, je préviens."
+    },
+    {
+     "q": "Tu écris à 30 parents qui ne se connaissent pas. Où mets-tu leurs adresses ?",
+     "c": [
+      "Dans Cci.",
+      "Dans Cc.",
+      "Dans À.",
+      "Dans l'objet."
+     ],
+     "p": [
+      null,
+      "En Cc, chacun verrait les 29 autres adresses.",
+      "En À, chacun verrait toutes les adresses.",
+      "L'objet dit de quoi parle le message, pas à qui."
+     ],
+     "e": "Beaucoup de destinataires : mon adresse dans À, les autres dans Cci."
+    },
+    {
+     "q": "Tu vas aux toilettes pendant le cours. Que fais-tu de ton poste ?",
+     "c": [
+      "Ctrl + Alt + Delete ▸ Verrouiller.",
+      "Touche Windows ▸ mon nom ▸ Se déconnecter.",
+      "Je laisse tout ouvert.",
+      "J'éteins l'ordinateur."
+     ],
+     "p": [
+      null,
+      "Se déconnecter ferme ton travail : pour une pause, verrouiller suffit.",
+      "Quelques minutes suffisent pour qu'un autre utilise ton compte.",
+      "Éteindre ferme tout ton travail."
+     ],
+     "e": "Une pause : je verrouille. Mon travail reste ouvert, mon compte est protégé."
+    }
+   ]
+  },
+  "python-1": {
+   "titre": "Python 01 — Premiers pas",
+   "niveau": "3",
+   "revision": "python-je-revise/",
+   "questions": [
+    {
+     "q": "Que va afficher ce programme ?",
+     "c": [
+      "2",
+      "3",
+      "vies",
+      "Une erreur"
+     ],
+     "code": "vies = 3\nvies = vies - 1\nprint(vies)",
+     "p": [
+      null,
+      "La 2e ligne calcule 3 − 1 et range le résultat dans vies : la boîte ne contient plus 3.",
+      "Sans guillemets, print affiche ce qu'il y a dans la boîte, pas son nom.",
+      "Les trois lignes sont bien écrites : pas d'erreur ici."
+     ],
+     "e": "vies vaut 3, puis 3 − 1 = 2, et print affiche 2. À droite je calcule, à gauche je range."
+    },
+    {
+     "q": "Dans le logigramme, on lit  vies ← 3.  Comment l'écrit-on en Python ?",
+     "c": [
+      "vies = 3",
+      "3 = vies",
+      "vies ← 3",
+      "print(vies = 3)"
+     ],
+     "p": [
+      null,
+      "La boîte est toujours à gauche du signe = : Python refuse 3 = vies.",
+      "La flèche n'existe pas en Python : elle s'écrit avec le signe =.",
+      "print affiche, il ne range rien dans une boîte."
+     ],
+     "e": "La flèche ← devient = : on range la valeur de droite dans la boîte de gauche."
+    },
+    {
+     "q": "Je veux afficher exactement : Hello world!  Quelle ligne est juste ?",
+     "c": [
+      "print(\"Hello world!\")",
+      "print(Hello world!)",
+      "print(\"hello world\")",
+      "Print(\"Hello world!\")"
+     ],
+     "p": [
+      null,
+      "Sans guillemets, Python cherche des variables qui s'appelleraient Hello et world : erreur.",
+      "Le texte doit être exact : il manque la majuscule et le point d'exclamation.",
+      "Print avec une majuscule n'existe pas : Python ne connaît que print."
+     ],
+     "e": "Guillemets pour un texte, lettre pour lettre ; print tout en minuscules."
+    },
+    {
+     "q": "Que se passe-t-il quand on exécute ce programme ?",
+     "c": [
+      "Une erreur : Python ne connaît pas vies.",
+      "Il affiche 3.",
+      "Il affiche Vies.",
+      "Il affiche vies."
+     ],
+     "code": "Vies = 3\nprint(vies)",
+     "p": [
+      null,
+      "Pour Python, Vies et vies sont deux noms différents : la boîte vies n'a jamais été créée.",
+      "Il n'y a pas de guillemets : print ne cherche pas à afficher un mot.",
+      "Il n'y a pas de guillemets : print ne cherche pas à afficher un mot."
+     ],
+     "e": "Python distingue majuscules et minuscules. Le message NameError dit quel nom il ne connaît pas."
+    },
+    {
+     "q": "C'est « x factor » : que va afficher ce programme ?",
+     "c": [
+      "15",
+      "5",
+      "20",
+      "10"
+     ],
+     "code": "x = 10\nx = x + x\nx = x - 5\nprint(x)",
+     "p": [
+      null,
+      "Tu as fait 10 − 5, mais la 2e ligne a déjà changé x : il valait 20.",
+      "Tu t'es arrêté à la 2e ligne : la 3e enlève encore 5.",
+      "Chaque ligne change x : il ne garde pas sa première valeur."
+     ],
+     "e": "10, puis 10 + 10 = 20, puis 20 − 5 = 15. On lit de haut en bas, une ligne à la fois."
+    }
+   ]
+  },
+  "python-2": {
+   "titre": "Python 02 — Lire et corriger les erreurs",
+   "niveau": "3",
+   "revision": "python-02-je-revise/",
+   "questions": [
+    {
+     "q": "Que se passe-t-il quand on exécute ce programme ?",
+     "c": [
+      "Une SyntaxError : l'écriture est cassée.",
+      "Il affiche 6.",
+      "Une NameError : un nom inconnu.",
+      "Pas de ligne rouge, mais un résultat faux."
+     ],
+     "code": "print(1 + 2 + 3 +)",
+     "p": [
+      null,
+      "Python ne devine pas : le dernier + n'a rien à additionner, il s'arrête.",
+      "Tous les noms sont connus : print et des nombres. C'est l'écriture qui cloche.",
+      "Quand l'écriture est cassée, le programme ne démarre même pas : il y a une ligne rouge."
+     ],
+     "e": "Le + collé à la parenthèse n'a rien après lui : SyntaxError. On enlève ce seul caractère, et il affiche 6."
+    },
+    {
+     "q": "Python affiche NameError. Comment réparer la 1re ligne ?",
+     "c": [
+      "nom = \"Léa\"",
+      "nom = Léa()",
+      "Nom = Léa",
+      "nom = léa"
+     ],
+     "code": "nom = Léa\nprint(\"Bonjour\", nom)",
+     "p": [
+      null,
+      "Les parenthèses ne changent rien : Léa reste un nom que Python ne connaît pas.",
+      "Léa est toujours sans guillemets, et print cherche nom, en minuscules : deux erreurs au lieu d'une.",
+      "léa sans guillemets est toujours un nom de variable inconnu."
+     ],
+     "e": "Un texte s'écrit entre guillemets. Sans eux, Python cherche une variable Léa, qui n'existe pas : NameError."
+    },
+    {
+     "q": "Le score doit valoir 15 : 10 points, plus un bonus de 5. Quelle ligne est fautive ?",
+     "c": [
+      "La 3e : il faut score + bonus.",
+      "La 1re : il faut score = 15.",
+      "La 4e : il faut print(bonus).",
+      "Aucune : sinon, il y aurait une ligne rouge."
+     ],
+     "code": "score = 10\nbonus = 5\nscore = score - bonus\nprint(score)",
+     "p": [
+      null,
+      "Le score de départ est bien 10 : c'est le calcul qui enlève le bonus au lieu de l'ajouter.",
+      "print(score) affiche la bonne boîte : le problème est juste avant.",
+      "Une erreur de logique n'affiche jamais de ligne rouge : le programme tourne, mais il calcule faux."
+     ],
+     "e": "10 − 5 = 5 : le signe − enlève le bonus. C'est une erreur de logique : pas de ligne rouge, un résultat faux."
+    },
+    {
+     "q": "Un pull à 30 € est soldé à −20 %. Quelle ligne calcule son nouveau prix ?",
+     "c": [
+      "prix = prix * 0.8",
+      "prix = prix * 0.2",
+      "prix = prix * 0,8",
+      "prix = prix - 20"
+     ],
+     "p": [
+      null,
+      "prix * 0.2, c'est 20 % du prix : 6 €. Ce qu'on garde après les soldes, c'est 80 %.",
+      "Avec une virgule, Python voit deux nombres : un nombre à virgule s'écrit avec un POINT.",
+      "30 − 20 = 10 € : tu enlèves 20 euros, pas 20 %."
+     ],
+     "e": "On garde 80 % du prix : 0.8, avec un point. 30 * 0.8 donne 24.0 : avec un nombre à virgule, le résultat est à virgule."
+    },
+    {
+     "q": "Que va afficher ce programme ?",
+     "c": [
+      "3",
+      "2",
+      "# vies = vies - 1",
+      "Une erreur"
+     ],
+     "code": "vies = 3\n# vies = vies - 1\nprint(vies)",
+     "p": [
+      null,
+      "La 2e ligne commence par # : c'est un commentaire, Python ne l'exécute pas.",
+      "Python n'affiche jamais un commentaire, même s'il contient du code.",
+      "Un commentaire n'est jamais une erreur : Python l'ignore."
+     ],
+     "e": "Le # devant vies = vies - 1 désactive la ligne : vies vaut toujours 3."
+    }
+   ]
+  },
+  "python-3": {
+   "titre": "Python 03 — Texte, nombre et input()",
+   "niveau": "3",
+   "revision": "python-03-je-revise/",
+   "questions": [
+    {
+     "q": "Que va afficher ce programme ?",
+     "c": [
+      "34",
+      "7",
+      "a + b",
+      "Une erreur"
+     ],
+     "code": "a = \"3\"\nb = \"4\"\nprint(a + b)",
+     "p": [
+      null,
+      "Les guillemets en font des textes : + les colle, il ne calcule pas.",
+      "Sans guillemets autour de a + b, print affiche le résultat, pas la formule.",
+      "Coller deux textes est permis : pas d'erreur."
+     ],
+     "e": "Deux textes : + les colle. Pour 7 : a = 3 sans guillemets, ou int(a) + int(b)."
+    },
+    {
+     "q": "Que va afficher ce programme ?",
+     "c": [
+      "hahaha",
+      "ha3",
+      "ha ha ha",
+      "Une erreur TypeError"
+     ],
+     "code": "print(\"ha\" * 3)",
+     "p": [
+      null,
+      "* ne colle pas le nombre : il recopie le texte.",
+      "Python n'ajoute pas d'espace entre les copies.",
+      "Texte × nombre est permis ; c'est texte + nombre qui est refusé."
+     ],
+     "e": "Le texte ha recopié 3 fois, collé : hahaha."
+    },
+    {
+     "q": "Que se passe-t-il ?",
+     "c": [
+      "Une erreur TypeError : un texte + un nombre.",
+      "Il affiche Vies : 3",
+      "Il affiche Vies : vies",
+      "Il affiche 3"
+     ],
+     "code": "vies = 3\nprint(\"Vies : \" + vies)",
+     "p": [
+      null,
+      "Python refuse d'additionner un texte et un nombre, même pour afficher.",
+      "vies n'est pas entre guillemets : c'est le nombre 3, et le + bloque.",
+      "Le texte s'arrête au guillemet ; le problème est le + avec un nombre."
+     ],
+     "e": "Texte + nombre → TypeError. La réparation : print(\"Vies :\", vies) — la virgule affiche les deux, séparés d'un espace."
+    },
+    {
+     "q": "On exécute, on tape 3 puis Enter. Qu'affiche la dernière ligne ?",
+     "c": [
+      "3333333333",
+      "30",
+      "Une erreur TypeError",
+      "nombre * 10"
+     ],
+     "code": "nombre = input(\"Un nombre ? \")\nprint(nombre * 10)",
+     "p": [
+      null,
+      "input( ) rend TOUJOURS un texte : \"3\", pas 3. Un texte × 10 est recopié 10 fois.",
+      "Texte × nombre est permis (pense à \"ha\" * 3).",
+      "Sans guillemets, print affiche le résultat du calcul, pas la formule."
+     ],
+     "e": "input( ) rend le texte \"3\", recopié 10 fois. Avec int(input(…)), on obtient 30."
+    },
+    {
+     "q": "Quelle ligne lit un nombre de pièces qu'on peut ensuite multiplier ?",
+     "c": [
+      "pieces = int(input(\"Combien ? \"))",
+      "pieces = input(\"Combien ? \")",
+      "pieces = int(\"Combien ? \")",
+      "int(pieces) = input(\"Combien ? \")"
+     ],
+     "p": [
+      null,
+      "Sans int( ), pieces contient un texte : × 10 le recopierait.",
+      "int( ) essaierait de transformer la question elle-même en nombre : ValueError.",
+      "La boîte est toujours seule à gauche du = ."
+     ],
+     "e": "input( ) lit le texte, int( ) le transforme en nombre, = le range dans pieces."
+    },
+    {
+     "q": "Que va afficher ce programme ?",
+     "c": [
+      "1.5 2 3.0",
+      "1.5 2 3",
+      "1.5 2.0 3.0",
+      "Une erreur TypeError"
+     ],
+     "code": "x = 1.5\ny = 2\nz = x * y\nprint(x, y, z)",
+     "p": [
+      null,
+      "x est un nombre à virgule : le résultat de x * y en est un aussi, affiché avec .0.",
+      "y n'a pas changé : il vaut toujours 2, un entier.",
+      "Entier et nombre à virgule se mélangent sans problème : seuls texte et nombre ne se mélangent pas."
+     ],
+     "e": "Un entier × un nombre à virgule donne un nombre à virgule : 3.0. (QCM « Flottant », leçon 4 de Cercles informatiques.)"
+    }
+   ]
+  },
+  "python-bugs": {
+   "titre": "Python — La chasse aux bugs",
+   "niveau": "3",
+   "revision": "revisions/je-revise/?cours=python-bugs",
+   "questions": [
+    {
+     "q": "Python affiche SyntaxError. Que cherches-tu d’abord ?",
+     "c": [
+      "Un signe qui manque : guillemet, parenthèse ou virgule.",
+      "Un nom mal écrit.",
+      "Un calcul faux.",
+      "Une ligne au mauvais endroit."
+     ],
+     "p": [
+      null,
+      "Un nom mal écrit donne une NameError.",
+      "Un calcul faux ne donne aucun message.",
+      "Des lignes dans le mauvais ordre ne donnent pas de SyntaxError."
+     ],
+     "e": "SyntaxError : un signe manque. Python n’a même pas commencé à exécuter le programme."
+    },
+    {
+     "q": "score = score + bonnus donne une NameError. Pourquoi ?",
+     "c": [
+      "Python ne connaît pas le nom bonnus : il est mal écrit.",
+      "On ne peut pas additionner deux nombres.",
+      "Il manque une parenthèse.",
+      "score est un texte."
+     ],
+     "p": [
+      null,
+      "Additionner deux nombres est permis.",
+      "Une parenthèse oubliée donne une SyntaxError.",
+      "Un texte pris pour un nombre donne une TypeError."
+     ],
+     "e": "NameError : un nom que Python ne connaît pas, souvent une faute de frappe ou une majuscule en trop."
+    },
+    {
+     "q": "pieces = input(\"Combien de pièces ? \"), puis score = pieces + 5. Quel message s’affiche ?",
+     "c": [
+      "TypeError",
+      "NameError",
+      "SyntaxError",
+      "Aucun message"
+     ],
+     "p": [
+      null,
+      "Tous les noms sont bien écrits.",
+      "Aucun signe ne manque.",
+      "Un texte + un nombre : Python s’arrête."
+     ],
+     "e": "input( ) rend un texte : texte + nombre arrête le programme. Il faut int(input( ))."
+    },
+    {
+     "q": "On tape 7. pieces = input( ), puis print(pieces * 3) affiche…",
+     "c": [
+      "777",
+      "21",
+      "Une ligne rouge",
+      "7 * 3"
+     ],
+     "p": [
+      null,
+      "21, ce serait avec int(input( )).",
+      "Un texte × 3 est permis : aucun message.",
+      "print affiche le résultat, pas le calcul."
+     ],
+     "e": "Le texte \"7\" répété 3 fois : 777. Aucun message rouge : c’est un bug silencieux."
+    },
+    {
+     "q": "Un programme s’exécute sans ligne rouge, mais le résultat est faux. C’est un bug…",
+     "c": [
+      "silencieux",
+      "qui crie",
+      "de frappe",
+      "impossible"
+     ],
+     "p": [
+      null,
+      "Un bug qui crie arrête le programme avec une ligne rouge.",
+      "Une faute de frappe dans un nom donne une NameError.",
+      "Si le résultat est faux, il y a bien un bug."
+     ],
+     "e": "Un bug silencieux se trouve en comparant ce qui s’affiche avec ce qui est attendu."
+    },
+    {
+     "q": "vies = 5, degats = 2, puis vies = vies + degats. Le joueur vient d’être touché : que faut-il corriger ?",
+     "c": [
+      "Le signe : vies = vies - degats.",
+      "Le nom vies.",
+      "Ajouter int( ).",
+      "Rien, 7 est juste."
+     ],
+     "p": [
+      null,
+      "Les noms sont bien écrits : aucun message rouge.",
+      "5 et 2 sont déjà des nombres.",
+      "Touché, il doit perdre des vies : 3, pas 7."
+     ],
+     "e": "Mauvais calcul : aucun message, mais 7 au lieu de 3."
+    },
+    {
+     "q": "Pourquoi changer une seule chose à la fois ?",
+     "c": [
+      "Pour savoir quelle correction a réparé le bug.",
+      "Pour aller plus vite.",
+      "Parce que Python l’exige.",
+      "Pour éviter les messages rouges."
+     ],
+     "p": [
+      null,
+      "Ce n’est pas plus rapide, mais c’est plus sûr.",
+      "Python accepte plusieurs changements.",
+      "Un message rouge aide : il dit où chercher."
+     ],
+     "e": "Une chose à la fois, puis j’exécute : je sais ce qui a marché."
+    },
+    {
+     "q": "Les mêmes lignes, dans un autre ordre, donnent…",
+     "c": [
+      "un autre programme, qui peut afficher autre chose.",
+      "exactement le même résultat.",
+      "toujours une SyntaxError.",
+      "un programme plus rapide."
+     ],
+     "p": [
+      null,
+      "Python exécute de haut en bas : l’ordre change le résultat.",
+      "L’ordre ne fait manquer aucun signe.",
+      "La vitesse ne change pas."
+     ],
+     "e": "L’ordre des lignes fait partie du programme."
+    }
+   ]
+  },
+  "python-4": {
+   "titre": "Python 04 — Si… alors, sinon",
+   "niveau": "3",
+   "revision": "revisions/je-revise/?cours=python-4",
+   "questions": [
+    {
+     "q": "print(5 > 3) affiche…",
+     "c": [
+      "True",
+      "False",
+      "5 > 3",
+      "Une erreur"
+     ],
+     "p": [
+      null,
+      "5 est bien plus grand que 3.",
+      "print affiche la valeur de la comparaison.",
+      "Comparer deux nombres est permis."
+     ],
+     "e": "Une comparaison vaut True ou False."
+    },
+    {
+     "q": "score vaut 50. La condition score > 50 est…",
+     "c": [
+      "fausse : 50 n’est pas plus grand que 50.",
+      "vraie : 50 atteint le seuil.",
+      "une erreur.",
+      "vraie une fois sur deux."
+     ],
+     "p": [
+      null,
+      "Atteindre le seuil suffit avec >=, pas avec >.",
+      "La comparaison est permise.",
+      "La même comparaison donne toujours la même valeur."
+     ],
+     "e": "50 > 50 est faux, 50 >= 50 est vrai."
+    },
+    {
+     "q": "Quel signe compare deux valeurs pour savoir si elles sont égales ?",
+     "c": [
+      "==",
+      "=",
+      "=>",
+      "><"
+     ],
+     "p": [
+      null,
+      "Un seul = range une valeur dans une variable.",
+      "=> n’existe pas en Python.",
+      "Ce signe n’existe pas en Python."
+     ],
+     "e": "== compare, = range une valeur."
+    },
+    {
+     "q": "Que manque-t-il à cette ligne : if vies == 0",
+     "c": [
+      "Les deux-points, à la fin.",
+      "Une parenthèse.",
+      "Un guillemet.",
+      "Rien."
+     ],
+     "p": [
+      null,
+      "Un if n’a pas besoin de parenthèses.",
+      "Il n’y a pas de texte dans cette ligne.",
+      "Sans les deux-points, Python s’arrête : SyntaxError."
+     ],
+     "e": "if, la condition, les deux-points, puis la ligne décalée."
+    },
+    {
+     "q": "Sous un if, quelle ligne ne s’exécute que si la condition est vraie ?",
+     "c": [
+      "La ligne décalée vers la droite.",
+      "La ligne juste au-dessus du if.",
+      "Toutes les lignes du programme.",
+      "La dernière ligne du programme."
+     ],
+     "p": [
+      null,
+      "Elle s’exécute avant le if, toujours.",
+      "Les lignes non décalées s’exécutent toujours.",
+      "Si elle n’est pas décalée, elle s’exécute toujours."
+     ],
+     "e": "Le décalage dit à Python ce qui dépend de la condition."
+    },
+    {
+     "q": "À quoi sert else ?",
+     "c": [
+      "À dire quoi faire quand la condition est fausse.",
+      "À répéter le if.",
+      "À arrêter le programme.",
+      "À comparer deux nombres."
+     ],
+     "p": [
+      null,
+      "else ne répète rien.",
+      "Le programme continue après le else.",
+      "Comparer, c’est le rôle de >, >= et ==."
+     ],
+     "e": "if pour une route, else pour tout le reste."
+    },
+    {
+     "q": "pieces vaut 7 et score = pieces * 10. Puis : if score > 50, alors score = score + 100. Que vaut score ?",
+     "c": [
+      "170",
+      "70",
+      "100",
+      "50"
+     ],
+     "p": [
+      null,
+      "70 > 50 est vrai : le bonus s’ajoute.",
+      "Le bonus s’ajoute au score, il ne le remplace pas.",
+      "50 est le seuil, pas le score."
+     ],
+     "e": "70 > 50 est vrai : 70 + 100 = 170."
+    },
+    {
+     "q": "Pour vérifier un if avec score > 50, quel essai est le plus utile ?",
+     "c": [
+      "Pile sur le seuil : un score de 50.",
+      "Un très grand score.",
+      "Un score de 0.",
+      "N’importe lequel."
+     ],
+     "p": [
+      null,
+      "Un grand score passe avec > comme avec >=.",
+      "0 échoue avec > comme avec >=.",
+      "Seul l’essai au bord distingue > de >=."
+     ],
+     "e": "L’essai au bord montre si le signe est le bon."
+    }
+   ]
+  }
+ }
+}

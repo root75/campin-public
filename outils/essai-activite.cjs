@@ -1,4 +1,5 @@
-/* L'activité du jour du portail, jouée dans Chromium : un jour « Deux minutes de clavier », le lendemain « Le mot du jour ».
+/* L'activité du jour du portail, jouée dans Chromium : « Deux minutes de clavier », le lendemain « Le mot du jour », le
+   surlendemain « Une question d'avant » (03/12/2026).
    Une 2e tape une phrase de son cours (une faute, corrigée), le chrono finit, le bilan s'affiche ; une 3e retrouve le mot
    du jour ; la page publique a aussi son activité ; le professeur peut voir l'autre.
    node outils/essai-activite.cjs [dossier des captures]   (demande Playwright ; les calculs : tests/activite.cjs) */
@@ -6,7 +7,9 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 const racine = path.join(__dirname, '..'), captures = process.argv[2] || '';
 const clavier = JSON.parse(fs.readFileSync(path.join(racine, 'portail/clavier.json'), 'utf8'));
 const grilles = JSON.parse(fs.readFileSync(path.join(racine, 'mots-croises/grilles.json'), 'utf8')).grilles;
-const SAMEDI = new Date(2026, 10, 28, 10), DIMANCHE = new Date(2026, 10, 29, 10);   // rang 89 ▸ mot, rang 90 ▸ clavier
+const SAMEDI = new Date(2026, 10, 27, 10), DIMANCHE = new Date(2026, 10, 29, 10);   // rang 88 ▸ mot, rang 90 ▸ clavier
+const QUESTION = new Date(2026, 10, 28, 10);   // rang 89 ▸ une question d'avant
+const questions = JSON.parse(fs.readFileSync(path.join(racine, 'portail/questions.json'), 'utf8')).cours;
 
 (async () => {
   const { chromium } = require('playwright');
@@ -78,7 +81,7 @@ const SAMEDI = new Date(2026, 10, 28, 10), DIMANCHE = new Date(2026, 10, 29, 10)
 
     // ----- Samedi : le mot du jour, pour une 3e sans cours ouvert (les mots de son année).
     const q = await ouvre({ jour: SAMEDI, classe: '3F' });
-    assert.match(await q.locator('#du-jour-h').innerText(), /Le mot du jour[\s\S]*Demain : deux minutes de clavier/);
+    assert.match(await q.locator('#du-jour-h').innerText(), /Le mot du jour[\s\S]*Demain : une question d'avant/);
     const indice = (await q.locator('.dj-indice').innerText()).trim();
     const mot = Object.values(grilles).filter(x => x.niveau === 3).flatMap(x => x.mots).find(m => m.indice === indice);
     assert.ok(mot, 'une définition des cours de 3e : ' + indice);
@@ -100,18 +103,38 @@ const SAMEDI = new Date(2026, 10, 28, 10), DIMANCHE = new Date(2026, 10, 29, 10)
     await r.getByRole('button', { name: 'Voir le mot' }).click();
     assert.match(await r.locator('.dj-retour').innerText(), /Le mot était/); await r.close();
 
+    // ----- Une question d'avant, pour une 2e qui a fait Messagerie 01 et 02 : une de leurs questions ; un mauvais choix
+    //       montre le pourquoi, la bonne réponse, l'explication et « Revoir ce cours ».
+    const qa = await ouvre({ jour: QUESTION, classe: '2F', cours: ['messagerie-1', 'messagerie-2'] });
+    assert.match(await qa.locator('#du-jour-h').innerText(), /Une question d'avant[\s\S]*Demain : deux minutes de clavier/);
+    const enonce = (await qa.locator('.dj-question').innerText()).trim();
+    const laQ = ['messagerie-1', 'messagerie-2'].flatMap(id => questions[id].questions.map(x => Object.assign({ id }, x))).find(x => x.q === enonce);
+    assert.ok(laQ, 'une question de Messagerie 01 ou 02 : ' + enonce);
+    const choix = await qa.locator('.dj-choix button').allInnerTexts();
+    assert.equal(choix.length, laQ.c.length);
+    const mauvais = choix.findIndex(t => !t.includes(laQ.c[0]));
+    await photo(qa, 'activite-question');
+    await qa.locator('.dj-choix button').nth(mauvais).click();
+    const dit = await qa.locator('.dj-retour').innerText();
+    assert.match(dit, /Pas tout à fait/); assert.ok(dit.includes(laQ.c[0]), 'la bonne réponse est donnée');
+    if (laQ.e) assert.ok(dit.includes(laQ.e), 'l\'explication suit');
+    assert.equal(await qa.locator('.dj-choix button:not([disabled])').count(), 0, 'une seule réponse');
+    assert.ok((await qa.locator('.dj-retour a').getAttribute('href')).startsWith('https://root75.github.io/campin-public/messagerie'));
+    await photo(qa, 'activite-question-reponse');
+    assert.deepEqual(qa.erreurs, []); await qa.close();
+
     // ----- La page publique a aussi son activité (toutes les années) ; le professeur peut voir l'autre.
     const pub = await ouvre({ jour: DIMANCHE });
     assert.ok(Object.values(clavier.phrases).flat().includes(await pub.locator('.dj-cible').innerText())); await pub.close();
     const prof = await ouvre({ jour: DIMANCHE, prof: true });
-    await prof.getByRole('button', { name: /Voir l'autre activité/ }).click(); await prof.clock.runFor(200);
+    await prof.getByRole('button', { name: /Voir l'activité suivante/ }).click(); await prof.clock.runFor(200);
     await prof.waitForSelector('.dj-indice');
     assert.match(await prof.locator('#du-jour-h').innerText(), /Le mot du jour[\s\S]*Aujourd'hui : deux minutes de clavier/);
     assert.deepEqual(prof.erreurs, []); await prof.close();
     const eleve = await ouvre({ jour: DIMANCHE, classe: '2F' });
-    assert.equal(await eleve.getByRole('button', { name: /Voir l'autre activité/ }).count(), 0, "l'élève attend demain"); await eleve.close();
+    assert.equal(await eleve.getByRole('button', { name: /Voir l'activité suivante/ }).count(), 0, "l'élève attend demain"); await eleve.close();
 
     if (captures) { const s = await ouvre({ jour: DIMANCHE, classe: '3F', theme: 'dark' }); await s.locator('.dj-champ').click(); await s.keyboard.type((await s.locator('.dj-cible').innerText()).slice(0, 7)); await photo(s, 'activite-clavier-3e-sombre'); await s.close(); }
-    console.log('Activité du jour : clavier (faute, phrase suivante, chrono, bilan, record), mot du jour (indice, réponse, liens), page publique et professeur.');
+    console.log('Activité du jour : clavier (faute, phrase suivante, chrono, bilan, record), mot du jour (indice, réponse, liens), question d\'avant (pourquoi, bonne réponse, explication), page publique et professeur.');
   } finally { await nav.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

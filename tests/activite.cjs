@@ -4,12 +4,13 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const racine = path.join(__dirname, '..');
 const ctx = vm.createContext({ globalThis: null }); ctx.globalThis = ctx;
 vm.runInContext(fs.readFileSync(path.join(racine, 'portail/activite.js'), 'utf8'), ctx);   // sans page : seuls les calculs sont chargés
-const { rangJour, activiteDuJour, melange, normalise, phrasesPour, motsPour, motDu, compare, bilan } = ctx.ActiviteEssai;
+const { rangJour, activiteDuJour, suivante, melange, normalise, phrasesPour, motsPour, motDu, questionsPour, questionDu, compare, bilan } = ctx.ActiviteEssai;
 const liste = l => Array.from(l);
 
-// Un jour sur deux, week-end compris ; le rang compte les jours depuis le lundi 31/08/2026.
+// Clavier, mot, question d'avant (03/12/2026), week-end compris ; le rang compte les jours depuis le lundi 31/08/2026.
 assert.equal(rangJour(new Date(2026, 7, 31)), 0); assert.equal(rangJour(new Date(2026, 10, 28)), 89);
-assert.deepEqual([0, 1, 2, 3, 89, 90].map(activiteDuJour), ['clavier', 'mot', 'clavier', 'mot', 'mot', 'clavier']);
+assert.deepEqual([0, 1, 2, 3, 89, 90, -1].map(activiteDuJour), ['clavier', 'mot', 'question', 'clavier', 'question', 'clavier', 'question']);
+assert.deepEqual(['clavier', 'mot', 'question'].map(suivante), ['mot', 'question', 'clavier']);
 assert.notEqual(activiteDuJour(rangJour(new Date(2026, 10, 28))), activiteDuJour(rangJour(new Date(2026, 10, 29))), 'samedi et dimanche diffèrent');
 
 // Le mélange : toujours le même pour une graine, différent d'un jour à l'autre, sans rien perdre.
@@ -45,8 +46,8 @@ assert.ok(liste(motsPour(g, '', null)).length > annee.length, 'sans classe : tou
 assert.ok(liste(motsPour(g, '1', ['cours-inconnu'])).every(m => m.niveau === '1'));
 assert.deepEqual(liste(motsPour(null, '1', [])), []);
 // D'un jour « mot » au suivant, le mot change, et tout le monde a le même ; la liste entière y passe avant de recommencer.
-const suite = Array.from({ length: annee.length }, (x, i) => motDu(annee, 1 + 2 * i).mot);
-assert.equal(new Set(suite).size, annee.length); assert.equal(motDu(annee, 1).mot, motDu(annee, 1 + 2 * annee.length).mot);
+const suite = Array.from({ length: annee.length }, (x, i) => motDu(annee, 1 + 3 * i).mot);
+assert.equal(new Set(suite).size, annee.length); assert.equal(motDu(annee, 1).mot, motDu(annee, 1 + 3 * annee.length).mot);
 assert.equal(motDu([], 3), null);
 for (const m of liste(motsPour(g, '', null))) { assert.ok(m.indice && m.titre && normalise(m.mot).length >= 3); assert.ok(!normalise(m.indice).includes(normalise(m.mot)) || m.mot.length <= 4, `« ${m.mot} » n'est pas dans sa définition`); }
 
@@ -60,8 +61,31 @@ assert.equal(compare('print("Vies :", vies)', 'print("Vies :", vies)').fini, tru
 assert.deepEqual({ ...bilan(240, 260, 13, 120) }, { justes: 240, parMinute: 120, precision: 95 });
 assert.deepEqual({ ...bilan(0, 0, 0, 120) }, { justes: 0, parMinute: 0, precision: 0 });
 
+// Une question d'avant : portail/questions.json est à jour des quiz « je révise » (outils/questions-du-jour.cjs --controle).
+const { execFileSync } = require('node:child_process');
+execFileSync(process.execPath, [path.join(racine, 'outils/questions-du-jour.cjs'), '--controle'], { stdio: 'pipe' });
+const qj = JSON.parse(fs.readFileSync(path.join(racine, 'portail/questions.json'), 'utf8'));
+assert.ok(Object.keys(qj.cours).length >= 8, 'les quiz des cours y sont');
+for (const [id, c] of Object.entries(qj.cours)) for (const q of c.questions) {
+  assert.ok(q.q && q.c.length >= 2 && q.c.every(Boolean), id + ' : question complète');
+  assert.ok(!q.p || q.p.length === q.c.length, id + ' : un « pourquoi non » par choix');
+}
+// Celles des cours de la classe, sinon de son année, sinon toutes ; une de plus à chaque jour « question », la même pour tous.
+const q2 = liste(questionsPour(qj, '2', ['messagerie-1', 'messagerie-2']));
+assert.ok(q2.length >= 10 && q2.every(q => ['messagerie-1', 'messagerie-2'].includes(q.cours)));
+assert.ok(liste(questionsPour(qj, '3', [])).every(q => q.niveau === '3'));
+assert.ok(liste(questionsPour(qj, '3', ['python-1'])).every(q => q.niveau === '3'), 'en 3e : des questions de 3e');
+assert.ok(liste(questionsPour(qj, '', null)).length > q2.length); assert.deepEqual(liste(questionsPour(null, '1', [])), []);
+const tours = Array.from({ length: q2.length }, (x, i) => questionDu(q2, 2 + 3 * i).q);
+assert.equal(new Set(tours).size, q2.length, 'toutes les questions passent avant de revenir'); assert.equal(questionDu([], 2), null);
+for (const q of liste(questionsPour(qj, '', null))) assert.ok(q.titre && q.revision, q.q + ' : son cours, pour « Revoir ce cours »');
+const act = fs.readFileSync(path.join(racine, 'portail/activite.js'), 'utf8');
+assert.match(act, /question: "🔁 Une question d'avant"/);
+assert.match(act, /\{ clavier, mot: motDuJour, question: questionDuJour \}\[quoi\]/);
+assert.doesNotMatch(act.slice(act.indexOf('function questionDuJour'), act.indexOf('/* ----- Laquelle')), /innerHTML/, 'rien n\'est lu comme du HTML');
+
 // La page : le panneau existe, reste caché tant que le script ne l'a pas rempli, et le script est chargé par son adresse absolue.
 const html = fs.readFileSync(path.join(racine, 'portail/index.html'), 'utf8');
 assert.match(html, /<section class="panneau du-jour" id="du-jour" hidden aria-labelledby="du-jour-h">/);
 assert.ok(html.includes('<script src="https://root75.github.io/campin-public/portail/activite.js"></script>'));
-console.log(`Activité du jour : clavier et mot en alternance ; ${Object.values(t.phrases).flat().length} phrases, ${liste(motsPour(g, '', null)).length} mots.`);
+console.log(`Activité du jour : clavier, mot et question d'avant en alternance ; ${liste(questionsPour(qj, '', null)).length} questions, ${Object.values(t.phrases).flat().length} phrases, ${liste(motsPour(g, '', null)).length} mots.`);
