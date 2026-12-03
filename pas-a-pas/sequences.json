@@ -743,6 +743,307 @@
    }
   ]
  },
+ "messagerie-3-jeu": {
+  "titre": "Messagerie 03 — Clic ou piège ?",
+  "objectif": "Le contenu de Messagerie 03 en jeu, pour une classe qui bute sur les manipulations dans le navigateur : la classe juge des messages et des situations, chacun vote seul sur son poste, un élève tiré au sort justifie, puis la bonne réponse s’affiche. Un seul passage dans Outlook : le message en copie cachée, au camarade tiré au sort par le site et au voisin de table, qui vérifie. Environ 55 min : à la sonnerie, on reprend au même moment.",
+  "ecransSurPostes": true,
+  "preparation": [
+   "Tableau professeur → Cours : Messagerie 03 — Clic ou piège ?. Ouvrir pour une classe… → la classe, puis Lancer le cours collectif.",
+   "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
+   "Pour chaque manche : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui justifie son choix, puis Montrer la bonne réponse.",
+   "Le message en copie cachée : chacun écrit au camarade tiré au sort par le site et à son voisin de table. C’est le voisin qui vérifie : personne ne se déplace.",
+   "Un poste bloqué n’arrête pas la classe : l’élève suit au tableau et répond à voix haute s’il est tiré."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui",
+    "min": 2,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui, on joue : Clic ou piège ?",
+     "14 h 15 · On juge des messages : chacun vote, un élève tiré au sort explique.",
+     "14 h 35 · Un vrai message en copie cachée, dans Outlook.",
+     "14 h 55 · Je me situe, puis les mots croisés.",
+     "Et après : une courte évaluation sur Messagerie 03, pour montrer que tu sais déjouer les pièges."
+    ]
+   },
+   {
+    "type": "ecran",
+    "titre": "Les règles du jeu",
+    "min": 2,
+    "methode": "Consigne projetée",
+    "lignes": [
+     "Un message s’affiche : tu choisis seul, sur ton poste.",
+     "Tu peux changer d’avis tant que le vote est ouvert.",
+     "Le site tire un nom : cet élève explique son choix.",
+     "Rien n’est coté : on apprend à repérer les pièges."
+    ],
+    "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand. Suivant ouvre la première manche."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 1 — Courriel ou chat ?",
+    "min": 4,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Pour chaque situation : un courriel ou un chat (messagerie instantanée) ?",
+    "choix": [
+     "📧 Un courriel",
+     "💬 Un chat"
+    ],
+    "situations": [
+     {
+      "texte": "Tu poses une question sur le devoir de sciences à ton professeur.",
+      "bonne": 0,
+      "explication": "Un professeur, une question sérieuse : un courriel, avec un objet, une salutation et ta signature."
+     },
+     {
+      "texte": "Tu préviens un copain que tu arrives cinq minutes en retard au foot.",
+      "bonne": 1,
+      "explication": "Un ami, un message rapide : la messagerie instantanée."
+     },
+     {
+      "texte": "Tu demandes une attestation au secrétariat de l’école.",
+      "bonne": 0,
+      "explication": "L’école : un courriel, poli et signé."
+     },
+     {
+      "texte": "Tu proposes à ton groupe d’amis d’aller au parc cet après-midi.",
+      "bonne": 1,
+      "explication": "Un groupe d’amis, une réponse rapide : un chat de groupe."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. « À qui tu écris ? C’est ça qui décide. » Puis Montrer la bonne réponse."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 2 — Clic ou piège ?",
+    "min": 5,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Ce message arrive dans ta boîte. Qu’est-ce que c’est ?",
+    "choix": [
+     "✅ Un vrai message",
+     "🗑️ Un spam",
+     "🎣 De l’hameçonnage"
+    ],
+    "situations": [
+     {
+      "texte": "Secrétariat Campin <secretariat@arcampin.be> — « Horaire de la semaine »",
+      "bonne": 0,
+      "explication": "L’adresse finit par @arcampin.be, l’objet est attendu : un vrai message de l’école."
+     },
+     {
+      "texte": "Méga Promo <gagnant@mega-promo.biz> — « Une console gratuite pour toi !!! »",
+      "bonne": 1,
+      "explication": "Une publicité envoyée à des milliers de personnes : un spam. Je le signale, je n’ouvre rien."
+     },
+     {
+      "texte": "Microsoft Sécurité <securite@micros0ft-compte.com> — « Ton compte sera bloqué ce soir : tape ton mot de passe ici »",
+      "bonne": 2,
+      "explication": "micros0ft, avec un zéro, et il veut ton mot de passe, vite : c’est de l’hameçonnage."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. Faire lire l’adresse lettre par lettre. Spam : de la publicité pour tout le monde. Hameçonnage : il veut ton mot de passe ou ton argent. Puis Montrer la bonne réponse."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 3 — Encore plus fort",
+    "min": 5,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Ce message arrive dans ta boîte. Qu’est-ce que c’est ?",
+    "choix": [
+     "✅ Un vrai message",
+     "🗑️ Un spam",
+     "🎣 De l’hameçonnage"
+    ],
+    "situations": [
+     {
+      "texte": "Colis Express <suivi@colis-livraison24.info> — « Ton colis est bloqué : paie 1,99 € pour le recevoir »",
+      "bonne": 2,
+      "explication": "Tu n’attends pas de colis, et on te demande de payer en ligne : hameçonnage. Je ne clique pas."
+     },
+     {
+      "texte": "Bibliothèque de l’école <bibliotheque@arcampin.be> — « Le livre que tu as réservé est arrivé »",
+      "bonne": 0,
+      "explication": "L’adresse de l’école, un livre que tu as réservé : un vrai message."
+     },
+     {
+      "texte": "Instagram <securite@lnstagram-aide.com> — « Quelqu’un a essayé d’entrer dans ton compte : confirme ton mot de passe »",
+      "bonne": 2,
+      "explication": "lnstagram commence par un L minuscule, pas par un i. Et un vrai service ne demande jamais ton mot de passe par message."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. Le piège le plus fort : l’adresse qui ressemble. « Et si on a déjà cliqué et tapé son mot de passe ? » On prévient tout de suite son professeur, et on change son mot de passe. Puis Montrer la bonne réponse."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 4 — Que fais-tu de ce message ?",
+    "min": 4,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Clic DROIT sur le message, dans Outlook. Quelle ligne du menu choisis-tu ?",
+    "choix": [
+     "Marquer comme non lu",
+     "Signaler du courrier indésirable",
+     "Signaler un hameçonnage"
+    ],
+    "situations": [
+     {
+      "texte": "Tu as lu le message de ton professeur, mais tu veux t’en souvenir demain.",
+      "bonne": 0,
+      "explication": "Il repasse en gras, avec une barre bleue à gauche : demain, tu le verras tout de suite."
+     },
+     {
+      "texte": "Une publicité pour une console gratuite.",
+      "bonne": 1,
+      "explication": "Un spam : il part dans le dossier Courrier indésirable."
+     },
+     {
+      "texte": "Un message « Microsoft » qui demande ton mot de passe.",
+      "bonne": 2,
+      "explication": "Un piège qui veut voler ton compte : Signaler un hameçonnage."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. Ces trois lignes sont celles du vrai menu du clic DROIT dans Outlook. Rappeler : un message non lu est en gras, avec une barre bleue à gauche. Puis Montrer la bonne réponse."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 5 — À, Cc ou Cci ?",
+    "min": 4,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Sur quelle ligne mets-tu l’adresse ?",
+    "choix": [
+     "À",
+     "Cc",
+     "Cci"
+    ],
+    "situations": [
+     {
+      "texte": "Tu réponds à la question de ta professeure de français : son adresse…",
+      "bonne": 0,
+      "explication": "C’est à elle que tu écris : la ligne À."
+     },
+     {
+      "texte": "Tu écris à ton professeur, et ton éducateur doit être au courant : l’adresse de l’éducateur…",
+      "bonne": 1,
+      "explication": "Cc, la copie : il reçoit le message, et tout le monde voit qu’il l’a reçu."
+     },
+     {
+      "texte": "Ton club écrit à 40 parents qui ne se connaissent pas : leurs adresses…",
+      "bonne": 2,
+      "explication": "Cci, la copie cachée : chacun reçoit le message, personne ne voit les adresses des autres."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. À et Cc : tout le monde voit l’adresse. Cci : personne d’autre. Puis Montrer la bonne réponse, et annoncer la suite : on le fait pour de vrai."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi : un vrai message en copie cachée",
+    "min": 15,
+    "methode": "Sur son poste, avec son voisin de table",
+    "lignes": [
+     "Ton adresse dans À.",
+     "En Cci : le camarade tiré au sort par le site, et ton voisin de table.",
+     "Ton voisin vérifie : voit-il l’autre adresse ?"
+    ],
+    "blocs": [
+     1,
+     2
+    ],
+    "questions": [
+     "Ton voisin voit-il l’adresse du camarade tiré au sort ? Pourquoi ?"
+    ],
+    "repere": "Pas d’Outlook au tableau : l’animation « 👀 Regarde comment faire » du bloc montre où est Cci (au bout de la ligne À, à droite). Passer voir les postes : objet « Essai de copie cachée ». Avant Suivant : « Où est la classe »."
+   },
+   {
+    "type": "ecran",
+    "titre": "Tous ensemble : je verrouille",
+    "min": 2,
+    "methode": "Geste collectif, au signal",
+    "lignes": [
+     "Au signal : Ctrl + Alt + Delete ▸ Verrouiller.",
+     "Ton écran se verrouille : rien n’est perdu.",
+     "Appuie sur une touche, tape ton mot de passe, puis Enter.",
+     "Une pause : je verrouille. La fin de l’heure : je me déconnecte."
+    ],
+    "repere": "Compter 3, 2, 1 : toute la classe verrouille en même temps. Attendre que tout le monde soit revenu avant Suivant."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 6 — Poli ou pas ?",
+    "min": 4,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Ce message respecte-t-il la nétiquette, les règles de politesse d’internet ?",
+    "choix": [
+     "👍 Ça va",
+     "✏️ À corriger"
+    ],
+    "situations": [
+     {
+      "texte": "À ton professeur : « MERCI ENCORE 😂😂😂 »",
+      "bonne": 1,
+      "explication": "Les majuscules crient, et les émoticônes sont pour les amis. « Merci, » puis ta signature."
+     },
+     {
+      "texte": "À ta professeure : « Bonjour Madame, voici mon travail en pièce jointe. Merci, Léa Martin, 2e »",
+      "bonne": 0,
+      "explication": "Salutation, message, formule, signature : tout y est."
+     },
+     {
+      "texte": "À tes amis, dans le chat : « On se voit au parc ? 🙂 »",
+      "bonne": 0,
+      "explication": "Entre amis, dans un chat, l’émoticône va très bien."
+     },
+     {
+      "texte": "Tu transfères à toute la classe le message d’un copain, pour qu’on rie de lui.",
+      "bonne": 1,
+      "explication": "Jamais : on ne transfère pas le message de quelqu’un sans son accord, et jamais pour se moquer."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. Le mot à retenir : la nétiquette. Puis Montrer la bonne réponse."
+   },
+   {
+    "type": "vote",
+    "titre": "Manche 7 — Je quitte l’ordinateur",
+    "min": 4,
+    "methode": "Voter seul sur son poste, un élève tiré au sort justifie, puis corriger ensemble",
+    "question": "Que fais-tu avant de partir ?",
+    "choix": [
+     "🔒 Je verrouille",
+     "🚪 Je me déconnecte de Windows",
+     "👋 Je me déconnecte de mon compte"
+    ],
+    "situations": [
+     {
+      "texte": "En classe, tu te lèves cinq minutes pour aller chercher une feuille.",
+      "bonne": 0,
+      "explication": "Une pause : Ctrl + Alt + Delete ▸ Verrouiller."
+     },
+     {
+      "texte": "C’est la fin de l’heure, tu quittes la classe.",
+      "bonne": 1,
+      "explication": "Touche Windows ▸ ton nom, en bas à gauche du menu ▸ Se déconnecter."
+     },
+     {
+      "texte": "À la bibliothèque, tu as lu tes courriels sur un ordinateur qui n’est pas à toi.",
+      "bonne": 2,
+      "explication": "Fermer l’onglet ne suffit pas : le rond de ton compte ▸ Se déconnecter, puis tu fermes Chrome."
+     }
+    ],
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. À l’école, dans son profil Chrome, on ne se déconnecte pas d’Outlook : seulement de Windows, en fin d’heure. Puis Montrer la bonne réponse."
+   },
+   {
+    "type": "fin",
+    "titre": "Bilan",
+    "min": 5,
+    "methode": "Chacun pour soi, puis rangement",
+    "lignes": [
+     "Écran de fin : situe-toi sur les quatre questions.",
+     "Ensuite, les mots croisés, ouverts sur ton poste.",
+     "Fin de l’heure : touche Windows ▸ ton nom ▸ Se déconnecter."
+    ]
+   }
+  ]
+ },
  "python-1": {
   "titre": "Python 01 — Du logigramme au code",
   "objectif": "Traduire le logigramme « Les vies », prédire son résultat et enregistrer un programme Python.",
