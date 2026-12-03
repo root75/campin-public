@@ -464,8 +464,12 @@
       });
     }
 
-    const demande = () => google.script.run.withSuccessHandler(recoit).withFailureHandler(() => {}).moment(o.cours);
+    /* Onglet caché (Classroom ouvert à côté, fenêtre réduite, poste laissé sur un autre onglet) : pas d'appel au serveur.
+       Au retour sur l'onglet, une lecture tout de suite : rien n'est perdu (lien, journal, moment), seulement différé.
+       Audit du 03/12/2026 : 24 postes × un appel toutes les 5 s = 288 appels par minute, même onglet caché. */
+    const demande = () => { if(document.hidden) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(() => {}).moment(o.cours); };
     demande(); setInterval(demande, RYTHME);
+    if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden) demande(); });
   }
 
   window.PasAPasSequence = { suivre };
