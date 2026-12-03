@@ -93,12 +93,26 @@ const Rituel = (() => {
     return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));
   }
   const classes = () => typeof classesEnCours === "function" ? classesEnCours() : [];
+  /* Le jour dont on lit le journal (Vincent, 03/12/2026, 20 h 40 : « pourquoi la ligne d'aujourd'hui et pas celle du
+     cours ? ») : le prochain cours de la classe d'après l'horaire, aujourd'hui tant que son cours du jour n'est pas
+     fini ; la veille au soir, on voit donc déjà le journal du lendemain. Classe hors horaire : aujourd'hui. */
+  function jourDuCours(classe, t){
+    const b = bruxelles(t);
+    const finJour = Math.max(-1, ...HORAIRE.filter(h => h.jour === b.jour && h.classe === classe).map(h => enMinutes(PERIODES[h.a][1])));
+    if(b.minute < finJour) return b.date;
+    const p = prochainCours(classe, t);
+    return p ? new Date(p.t).toISOString().slice(0, 10) : b.date;
+  }
   function litJournal(force){
-    const l = classes(), cle = l.join("+");
+    const l = classes(), t = Date.now(), jours = {};
+    l.forEach(c => { const j = jourDuCours(c, t); (jours[j] = jours[j] || []).push(c); });
+    const cle = Object.keys(jours).map(j => j + ":" + jours[j].join("+")).join("|");
     // Relu au changement de classe, après une retouche, et chaque minute (une ligne préparée pendant le cours).
     if(!l.length || (!force && cle === ETAT.lu && Date.now() - ETAT.luA < 60000)) return;
     ETAT.lu = cle; ETAT.luA = Date.now();
-    serveurJ("journalDeClasse", l).then(j => { ETAT.journal = j || {}; dessine(); }).catch(()=>{ ETAT.lu = ""; });
+    Promise.all(Object.keys(jours).map(j => serveurJ("journalDeClasse", jours[j], j)))
+      .then(r => { ETAT.journal = Object.assign({}, ...r.map(x => x || {})); ETAT.jours = {}; Object.keys(jours).forEach(j => jours[j].forEach(c => { ETAT.jours[c] = j; })); dessine(); })
+      .catch(()=>{ ETAT.lu = ""; });
   }
   /* Les lignes à afficher : une par classe devant le professeur (deux classes ensemble peuvent avoir deux journaux). */
   function lignes(){
@@ -161,7 +175,7 @@ const Rituel = (() => {
       chrono.classList.toggle("proche", reste > 0 && reste <= 3);
       chrono.title = (f.bloc ? "Bloc de deux heures : " : "Heure seule : ") + f.minutes + " dernières minutes pour le journal puis les mots croisés" + (f.horaire ? "" : " (classe hors de l'horaire : fin de la période en cours)");
     } else chrono.textContent = "⏱ hors des heures de cours";
-    const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + x.texte.replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour aujourd'hui");
+    const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + x.texte.replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour le prochain cours");
     const ed = txt("button", "btn vide", "✎ Journal"); ed.type = "button"; ed.title = "Écrire ou retoucher le journal de classe du jour";
     ed.addEventListener("click", editer);
     // Un seul bouton (Vincent, 03/12/2026, 20 h) : le journal en grand au tableau ET sur les postes, puis les mots croisés.
@@ -184,7 +198,7 @@ const Rituel = (() => {
     ok.addEventListener("click", () => {
       ok.disabled = true;
       Promise.all(champs.map(([c, a]) => ((ETAT.journal[c] || {}).texte || "") === a.value.trim() ? null
-        : serveurJ("noterJournalDeClasse", c, a.value.trim(), (ETAT.journal[c] || {}).pour || "")))
+        : serveurJ("noterJournalDeClasse", c, a.value.trim(), (ETAT.journal[c] || {}).pour || "", (ETAT.jours || {})[c] || jourDuCours(c, Date.now()))))
         .then(() => { edition = false; litJournal(true); }, e => { ok.disabled = false; (typeof erreur === "function" ? erreur : console.error)(e); });
     });
     b.replaceChildren(...champs.map(([, a]) => a), ok, non);
@@ -299,6 +313,6 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
+  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
 })();
 if(typeof module !== "undefined") module.exports = Rituel;
