@@ -62,7 +62,9 @@
 #seq .sq-copie h3{margin:0;font-size:1.3rem}#seq .sq-copie p{margin:0}
 #seq .sq-sous{font-weight:700;color:var(--doux)}#seq .sq-questions{margin:0;padding-left:1.2em;display:grid;gap:4px}
 #seq .sq-situation{margin:0;font-size:1.15rem;white-space:pre-line;text-align:left}#seq .sq-texte label{text-align:left;font-weight:700;margin-bottom:-6px}#seq .sq-texte input{text-align:left}
-#seq .sq-paires{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}#seq .sq-paires dt{font-weight:700}#seq .sq-paires dd{margin:0}`;
+#seq .sq-paires{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}#seq .sq-paires dt{font-weight:700}#seq .sq-paires dd{margin:0}
+.sq-lien{position:fixed;left:12px;bottom:12px;z-index:41;display:grid;gap:2px;max-width:min(17rem,calc(100vw - 24px));padding:8px 14px;border:2px solid var(--fromage,#e3a922);border-radius:12px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none;line-height:1.25}
+.sq-lien small{font-size:.85rem;color:var(--doux,#5b6873)}.sq-lien b{overflow-wrap:anywhere}.sq-lien:hover b,.sq-lien:focus b{text-decoration:underline}`;
 
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
 
@@ -93,8 +95,55 @@
       .then(r => { if(!r.ok) throw Error(); return r.json(); })
       .then(d => { contenus = d[o.cours] || null; cle = ""; }).catch(() => {});   // cle vide : redessiner au prochain appel
 
+    /* « Ouvrir un lien » du tableau (Vincent, 03/12/2026) : comme le bouton de Veyon, le professeur ouvre une adresse
+       sur les postes de la classe ; elle arrive ici avec moment() (m.lien : id, url, domaine). Avec l'extension, le
+       site s'ouvre une seule fois à côté du cours (le poste s'en souvient : un rechargement ne le rouvre pas) ; sous
+       cadenas, le serveur a ajouté son domaine aux sites permis, et l'extension relit ses sites avant d'ouvrir.
+       Tant que le lien court, une petite carte en bas à gauche le rouvre d'un clic (aussi sans extension, où un
+       onglet ne s'ouvre jamais sans clic). Lien fermé ou heure passée : la carte disparaît. */
+    const ouverts = new Set();
+    let carteLien = null, lienAffiche = "";
+    const extension = (action, url) => new Promise(ok => {
+      if(!document.documentElement.dataset.campinExtension) return ok({ ok: false });
+      const id = "lien-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const fin = setTimeout(() => { removeEventListener("message", ecoute); ok({ ok: false }); }, 3000);
+      function ecoute(ev){
+        if(ev.source !== window || !ev.data || ev.data.campin !== "reponse" || ev.data.id !== id) return;
+        clearTimeout(fin); removeEventListener("message", ecoute); ok(ev.data);
+      }
+      addEventListener("message", ecoute);
+      postMessage({ campin: "demande", id, action, url }, "*");
+    });
+    function lien(l){
+      if(!l || typeof l.url !== "string" || !/^https:\/\//.test(l.url) || !l.id){
+        if(carteLien){ carteLien.remove(); carteLien = null; lienAffiche = ""; }
+        return;
+      }
+      const id = String(l.id);
+      if(lienAffiche !== id){
+        lienAffiche = id;
+        if(carteLien) carteLien.remove();
+        // La carte est le lien lui-même : petite, en bas à gauche, hors de la zone de travail sur grand écran.
+        carteLien = el("a", "sq-lien"); carteLien.href = l.url; carteLien.target = "_blank"; carteLien.rel = "noopener";
+        carteLien.setAttribute("role", "status");
+        carteLien.addEventListener("click", ev => {
+          if(!document.documentElement.dataset.campinExtension) return;   // sans extension, le lien fait son travail
+          ev.preventDefault(); extension("ouvrir-a-cote", l.url);
+        });
+        carteLien.append(el("small", null, "Ouvert par ton professeur"), el("b", null, "🔗 " + (l.domaine || "Le site") + " ↗"));
+        document.body.append(carteLien);
+      }
+      if(ouverts.has(id)) return;
+      ouverts.add(id);
+      let vu = true;
+      try { vu = localStorage.getItem("campin-lien:" + id) === "1"; localStorage.setItem("campin-lien:" + id, "1"); } catch(e) { /* pas de mémoire : la carte suffit */ }
+      if(vu || !document.documentElement.dataset.campinExtension) return;
+      extension("bonjour").then(() => setTimeout(() => extension("ouvrir-a-cote", l.url), 2500));
+    }
+
     function recoit(m){
       courant = m;
+      lien(m && m.lien);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);
       if(o.plafond) o.plafond(m && m.plafond);   // la classe s'arrête après un bloc
