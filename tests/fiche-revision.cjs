@@ -9,7 +9,7 @@ assert.match(js, /q\.code \?/, 'une question avec du code (Python) imprime son c
 let pages = 0;
 const PIEDS = {
   'messagerie': 'Messagerie 01', 'messagerie-2': 'Messagerie 02', 'messagerie-3': 'Messagerie 03',
-  'python-je-revise': 'Python 01', 'python-02-je-revise': 'Python 02',
+  'python-je-revise': 'Python 01', 'python-02-je-revise': 'Python 02', 'python-03-je-revise': 'Python 03',
 };
 for (const [d, seq] of Object.entries(PIEDS)) {
   const page = fs.readFileSync(d + '/index.html', 'utf8');
@@ -26,3 +26,10 @@ console.log('OK : ' + pages + ' pages « je révise » portent la fiche de révi
 assert.match(js, /const sequence = pied\.split\(" — "\)\.pop\(\)\.trim\(\);/);
 assert.match(js, /propre\(nomme\(titre\.textContent\.trim\(\)\)\)/);
 console.log('OK : le titre de la fiche imprimée commence par le nom de la séquence.');
+// Le « Je révise » commun (revisions/je-revise/?cours=…) charge la fiche une fois revision.json lu (03/12/2026).
+const commun = fs.readFileSync('revisions/je-revise/je-revise.js', 'utf8');
+assert.match(commun, /window\.QUIZ = Q;/, 'le je révise commun expose QUIZ à la fiche');
+assert.match(commun, /s\.src = '\.\.\/\.\.\/assets\/fiche-revision\.js'/, 'le je révise commun charge la fiche');
+assert.match(commun, /fiche\(R, Q\);/);
+assert.match(js, /const h2 = t => el\("h2", null, \(\+\+partie\) \+ "\. " \+ t\);/, 'les parties se numérotent sans trou');
+console.log('OK : le « Je révise » commun porte aussi la fiche à imprimer.');
