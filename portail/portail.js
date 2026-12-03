@@ -423,6 +423,7 @@ function mesRevisions(cours){
     }));
     $("revisions").hidden = false;
     peintRevisions();
+    versMesRevisions();
     if(SUIVI){
       monProgres("").catch(() => {});
       // Une grille finie ici : assets/progres.js l'envoie par ce pont, et la carte se met à jour.
@@ -430,6 +431,24 @@ function mesRevisions(cours){
       if(document.addEventListener) document.addEventListener("campin-progres", peintRevisions);
     }
   }).catch(() => {});
+}
+
+/* « Mes révisions » (Vincent, 03/12/2026) : les liens des fiches et « Je révise » mènent ici, aux révisions des cours de
+   la classe, plutôt qu'à la page de toutes les révisions où l'élève devait chercher son année. Le lien arrive par
+   « #revisions » (page publique) ou « ?voir=revisions » (page connectée, lu par google.script.url). Sans révisions
+   pour la classe, la section reste cachée et « Je révise » garde la page de l'année. */
+let voirRevisions = location.hash === "#revisions";
+if(SUIVI && google.script.url && google.script.url.getLocation) google.script.url.getLocation(l => {
+  if(l && l.parameter && l.parameter.voir === "revisions"){ voirRevisions = true; versMesRevisions(); } });
+function descendRevisions(){ const z = $("revisions"); if(z && !z.hidden && z.scrollIntoView) z.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function versMesRevisions(){
+  const z = $("revisions"); if(!z || z.hidden) return;
+  const porte = $("porte-revise");
+  if(porte && !porte.dataset.mesRevisions){
+    porte.dataset.mesRevisions = "1";
+    porte.addEventListener("click", ev => { if($("revisions").hidden) return; ev.preventDefault(); descendRevisions(); });
+  }
+  if(voirRevisions){ voirRevisions = false; descendRevisions(); }
 }
 
 /* ----- Jouer dans le portail : la grille du cours s'ouvre sous « Mes révisions ». ----- */
@@ -694,7 +713,8 @@ if(SUIVI){
 } else if(location.protocol === "https:" && !/[?&]public\b/.test(location.search)){
   // « ?public » garde la page publique, pour la montrer sans être redirigé.
   // Sans compte de l'école, Google répond par sa page de connexion : le navigateur la refuse comme script, rien ne se passe.
-  window.campinConnecte = oui => { if(oui === true) location.replace(EXEC + "?vue=portail"); };
+  // « #revisions » (le lien « Mes révisions » des fiches, Vincent 03/12/2026) suit l'élève sur la page connectée.
+  window.campinConnecte = oui => { if(oui === true) location.replace(EXEC + "?vue=portail" + (location.hash === "#revisions" ? "&voir=revisions" : "")); };
   const s = document.createElement("script");
   s.src = EXEC + "?vue=connecte"; s.async = true; s.onerror = () => {};
   document.head.append(s);
