@@ -2,7 +2,12 @@
 /* Mots croisés — le jeu, qui se monte dans n'importe quelle page : MotsCroises.monte(boîte, idDuCours, grille).
    La page mots-croises/ s'en sert, et le portail aussi, pour jouer sans changer de page.
    grilles.json donne les mots de chaque cours, grille.js calcule leur place, jeu.css l'habille.
-   Ce que l'élève tape reste dans son navigateur (pour reprendre plus tard) : rien n'est envoyé nulle part. */
+   Ce que l'élève tape reste dans son navigateur (pour reprendre plus tard) : rien n'est envoyé nulle part.
+   « Donne-moi une lettre » (Vincent, 03/12/2026 : « quelques élèves l'utilisent trop vite ») : le bouton reste, pour ne
+   laisser personne bloqué, mais il n'apparaît qu'après deux essais faux sur le mot, et chaque lettre donnée coûte une
+   des trois étoiles de la grille. Un essai faux = le mot rempli en entier, vérifié et faux ; revérifier le même essai
+   ne compte pas deux fois. */
+const ETOILES = 3, ESSAIS_AVANT_LETTRE = 2;
 const SITE = 'https://root75.github.io/campin-public/';
 const el = (tag, cls, texte) => { const n = document.createElement(tag); if (cls) n.className = cls; if (texte != null) n.textContent = texte; return n; };
 const avec = (n, nom) => { n.dataset.mc = nom; return n; };
@@ -19,8 +24,9 @@ function squelette() {
   for (const [nom, cls, texte] of [['verifier', 'mc-btn', 'Vérifier ma grille'], ['lettre', 'mc-btn mc-vide', 'Donne-moi une lettre'], ['recommencer', 'mc-btn mc-vide', 'Recommencer']]) {
     const b = avec(el('button', cls, texte), nom); b.type = 'button'; actions.append(b);
   }
+  const etoiles = avec(el('p', 'mc-etoiles'), 'etoiles');
   const etat = avec(el('p', 'mc-etat'), 'etat'); etat.setAttribute('role', 'status');
-  cote.append(actif, cadre, actions, etat);
+  cote.append(actif, cadre, actions, etoiles, etat);
   const indices = el('section', 'mc-indices'); indices.setAttribute('aria-label', 'Les indices');
   for (const [nom, titre] of [['indices-h', 'Horizontalement →'], ['indices-v', 'Verticalement ↓']]) {
     const d = el('div'); d.append(el('h3', null, titre), avec(el('ol'), nom)); indices.append(d);
@@ -35,7 +41,7 @@ function squelette() {
   const bloque = ligne('Je suis bloqué·e.', 'Rouvre ');
   const lien = avec(el('a', null, 'le « je révise » du cours'), 'lien-revision'); lien.href = SITE + 'revisions/'; lien.target = '_top';
   bloque.append(lien, ', ou demande à ton voisin : il explique, il ne tape pas à ta place.');
-  ligne('Toujours bloqué·e.', 'Clique sur une case, puis sur « Donne-moi une lettre ».');
+  ligne('Toujours bloqué·e.', 'Remplis le mot et vérifie : après deux essais faux sur ce mot, le bouton « Donne-moi une lettre » apparaît. Chaque lettre donnée coûte une étoile.');
   coince.append(ul);
   f.append(jeu, coince);
   return f;
@@ -88,6 +94,7 @@ function monte(racine, id, g, options) {
   });
 
   let actif = 0, aides = 0, fini = false;
+  mots.forEach(m => { m.rates = 0; m.dernierRate = ''; });
   const memoire = 'mots-croises:' + id;
 
   function choisit(n) {
@@ -96,6 +103,19 @@ function monte(racine, id, g, options) {
     mots.forEach((m, i) => m.bouton.setAttribute('aria-current', i === n ? 'true' : 'false'));
     const m = mots[n], zoneIndice = $('indice-actif');
     zoneIndice.replaceChildren(m.numero + '. ' + m.indice, el('small', null, (m.sens === 'h' ? 'Horizontalement →' : 'Verticalement ↓') + ' · ' + m.mot.length + ' lettres'));
+    boutonLettre();
+  }
+  /** Le bouton n'apparaît que pour un mot déjà essayé deux fois sans succès, et pas encore juste. */
+  function boutonLettre() {
+    const m = mots[actif], b = $('lettre');
+    b.hidden = !(m && m.rates >= ESSAIS_AVANT_LETTRE && m.cases.some(c => c.champ.value !== c.lettre));
+  }
+  function dessineEtoiles() {
+    const reste = Math.max(0, ETOILES - aides), z = $('etoiles');
+    const nombre = el('span', 'mc-etoiles-nombre');
+    nombre.setAttribute('aria-label', reste + ' étoile' + (reste > 1 ? 's' : '') + ' sur ' + ETOILES);
+    nombre.append(el('span', 'mc-etoiles-pleines', '★'.repeat(reste)), el('span', 'mc-etoiles-vides', '☆'.repeat(ETOILES - reste)));
+    z.replaceChildren(nombre, el('small', null, 'Une lettre donnée coûte une étoile.'));
   }
   /** Le mot à suivre quand on arrive sur une case : celui en cours s'il y passe, sinon l'autre. */
   function motDe(c, bascule) {
@@ -112,7 +132,8 @@ function monte(racine, id, g, options) {
   }
   function garde() {
     try {
-      localStorage.setItem(memoire, JSON.stringify({ lettres: [...cases.entries()].map(([k, c]) => [k, c.champ.value, c.donnee]), aides }));
+      localStorage.setItem(memoire, JSON.stringify({ lettres: [...cases.entries()].map(([k, c]) => [k, c.champ.value, c.donnee]), aides,
+        rates: mots.map(m => [m.rates, m.dernierRate]) }));
     } catch (e) {}
   }
   function efface(c) { c.boite.classList.remove('mc-bon', 'mc-pas-bon'); }
@@ -157,31 +178,40 @@ function monte(racine, id, g, options) {
       if (v) pleines++; if (v === c.lettre) bonnes++;
     }
     mots.forEach(m => { m.verifie = true; }); trouves();
+    // Un essai faux par mot rempli en entier et faux, une seule fois pour un même essai.
+    mots.forEach(m => {
+      const essai = m.cases.map(c => c.champ.value).join('');
+      if (essai.length === m.mot.length && essai !== m.mot && essai !== m.dernierRate) { m.rates++; m.dernierRate = essai; }
+    });
+    boutonLettre(); garde();
     const total = cases.size, nbMots = mots.filter(m => m.li.classList.contains('mc-trouve')).length;
     const etat = $('etat');
     fini = bonnes === total;
     if (fini) { try { if (globalThis.Progres) Progres.marque('mots-croises:' + id, 'fait'); } catch (e) {} if (options.fini) options.fini(aides); }
     etat.classList.toggle('mc-fini', fini);
-    if (fini) etat.textContent = 'Bravo, grille terminée : ' + mots.length + ' mots sur ' + mots.length + (aides ? ', avec ' + aides + ' lettre' + (aides > 1 ? 's' : '') + ' donnée' + (aides > 1 ? 's' : '') + '.' : ', sans aucune lettre donnée.');
+    const reste = Math.max(0, ETOILES - aides);
+    if (fini) etat.textContent = 'Bravo, grille terminée : ' + mots.length + ' mots sur ' + mots.length + (aides ? ', avec ' + aides + ' lettre' + (aides > 1 ? 's' : '') + ' donnée' + (aides > 1 ? 's' : '') : ', sans aucune lettre donnée') + ' : ' + reste + ' étoile' + (reste > 1 ? 's' : '') + ' sur ' + ETOILES + '.';
     else if (!pleines) etat.textContent = 'La grille est vide : clique sur un indice et tape le mot.';
     else etat.textContent = nbMots + ' mot' + (nbMots > 1 ? 's' : '') + ' sur ' + mots.length + (pleines > bonnes ? '. Les cases en pointillés sont à revoir.' : '. Continue !');
   }
   $('verifier').addEventListener('click', verifie);
 
   $('lettre').addEventListener('click', () => {
-    // La case où l'on est si elle est vide ou fausse, sinon la première case à compléter du mot en cours.
-    const ici = [...cases.values()].find(c => c.champ === document.activeElement || c.dernierClic);
+    // Seulement dans le mot en cours, essayé deux fois : la case où l'on est si elle est vide ou fausse, sinon la première à compléter.
+    const m = mots[actif];
+    if (m.rates < ESSAIS_AVANT_LETTRE) return boutonLettre();
+    const ici = m.cases.find(c => c.champ === document.activeElement || c.dernierClic);
     const manque = c => c.champ.value !== c.lettre;
-    const c = (ici && manque(ici) && ici) || mots[actif].cases.find(manque) || [...cases.values()].find(manque);
-    if (!c) return;
-    c.champ.value = c.lettre; c.donnee = true; c.boite.classList.add('mc-donnee'); efface(c); aides++; garde();
-    const s = mots[actif].cases.find(manque); (s || c).champ.focus();
+    const c = (ici && manque(ici) && ici) || m.cases.find(manque);
+    if (!c) return boutonLettre();
+    c.champ.value = c.lettre; c.donnee = true; c.boite.classList.add('mc-donnee'); efface(c); aides++; garde(); dessineEtoiles();
+    const s = m.cases.find(manque); (s || c).champ.focus(); boutonLettre();
   });
 
   $('recommencer').addEventListener('click', () => {
     for (const c of cases.values()) { c.champ.value = ''; c.donnee = false; c.boite.classList.remove('mc-bon', 'mc-pas-bon', 'mc-donnee'); }
-    mots.forEach(m => { m.verifie = false; }); trouves();
-    aides = 0; fini = false; $('etat').textContent = ''; $('etat').classList.remove('mc-fini');
+    mots.forEach(m => { m.verifie = false; m.rates = 0; m.dernierRate = ''; }); trouves();
+    aides = 0; fini = false; dessineEtoiles(); $('etat').textContent = ''; $('etat').classList.remove('mc-fini');
     try { localStorage.removeItem(memoire); } catch (e) {}
     choisit(0); mots[0].cases[0].champ.focus();
   });
@@ -196,10 +226,11 @@ function monte(racine, id, g, options) {
         if (donnee && c.champ.value === c.lettre) { c.donnee = true; c.boite.classList.add('mc-donnee'); }
       }
       aides = Number(v.aides) || 0;
+      if (Array.isArray(v.rates)) v.rates.forEach((r, n) => { if (mots[n] && Array.isArray(r)) { mots[n].rates = Number(r[0]) || 0; mots[n].dernierRate = String(r[1] || ''); } });
     }
   } catch (e) {}
 
-  choisit(0);
+  dessineEtoiles(); choisit(0);
   try { if (globalThis.Progres) Progres.marque('mots-croises:' + id, 'commence'); } catch (e) {}
 }
 
