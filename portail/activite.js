@@ -1,21 +1,26 @@
 (() => {
 /* L'activité du jour du portail (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Le mot du
-   jour », et ainsi de suite, week-end compris.
+   jour », le surlendemain « Une question d'avant » (03/12/2026), et ainsi de suite, week-end compris.
    - Clavier : l'élève recopie des phrases de son cours pendant deux minutes (portail/clavier.json). La lenteur au clavier
      freine toutes les classes ; c'est aussi une occupation calme pour celui qui a fini.
    - Mot du jour : une définition, il retrouve le mot (les mots des mots croisés, mots-croises/grilles.json).
+   - Une question d'avant : une question du quiz « je révise » d'un cours déjà fait par la classe, à choix, avec
+     l'explication après la réponse (portail/questions.json, écrit par outils/questions-du-jour.cjs). Révision espacée.
    Rien n'est coté ni envoyé : seul le record de frappe reste dans ce navigateur.
    Le portail (portail.js) dit l'année et les cours de l'élève par l'évènement « portail-classe » ; sans lui (page
    publique), toutes les années sont proposées. Chargé par son adresse absolue, comme les autres scripts du portail. */
 const SITE = "https://root75.github.io/campin-public/";
-const CLAVIER = SITE + "portail/clavier.json", GRILLES = SITE + "mots-croises/grilles.json";
+const CLAVIER = SITE + "portail/clavier.json", GRILLES = SITE + "mots-croises/grilles.json", QUESTIONS = SITE + "portail/questions.json";
+const ORDRE = ["clavier", "mot", "question"];
 const DUREE = 120, ESSAIS_MOT = 3;
 
 /* ----- Ce qui se calcule sans page (vérifié par tests/activite.cjs). ----- */
 /** Le rang du jour : le nombre de jours depuis le lundi 31/08/2026, week-end compris. */
 function rangJour(d){ return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 7, 31)) / 864e5); }
-/** Un jour le clavier, le lendemain le mot du jour. */
-function activiteDuJour(rang){ return ((rang % 2) + 2) % 2 === 0 ? "clavier" : "mot"; }
+/** Le clavier, puis le mot du jour, puis une question d'avant, et on recommence. */
+function activiteDuJour(rang){ return ORDRE[((rang % 3) + 3) % 3]; }
+/** L'activité qui suit (celle de demain). */
+function suivante(quoi){ return ORDRE[(ORDRE.indexOf(quoi) + 1) % ORDRE.length]; }
 /** Un mélange toujours le même pour une même graine : tous les postes d'une classe voient la même chose le même jour. */
 function melange(liste, graine){
   const t = Array.isArray(liste) ? liste.slice() : [];
@@ -48,7 +53,21 @@ function motsPour(t, annee, cours){
   return annees.length ? annees : sans(tous);
 }
 /** Le mot d'un jour : la liste, mélangée une fois pour toutes, avance d'un mot à chaque jour « mot ». */
-function motDu(mots, rang){ const l = melange(mots, 7); return l.length ? l[((Math.floor(rang / 2) % l.length) + l.length) % l.length] : null; }
+function motDu(mots, rang){ const l = melange(mots, 7); return l.length ? l[((Math.floor(rang / 3) % l.length) + l.length) % l.length] : null; }
+/** Les questions possibles : celles des cours de la classe ; à défaut celles de son année ; à défaut toutes. */
+function questionsPour(t, annee, cours){
+  const par = t && t.cours && typeof t.cours === "object" ? t.cours : {};
+  const toutes = Object.keys(par).flatMap(id => (Array.isArray(par[id].questions) ? par[id].questions : [])
+    .filter(q => q && typeof q.q === "string" && q.q && Array.isArray(q.c) && q.c.length >= 2)
+    .map(q => Object.assign({}, q, { cours: id, titre: String(par[id].titre || ""), niveau: String(par[id].niveau || ""),
+      revision: typeof par[id].revision === "string" ? par[id].revision : "" })));
+  const duCours = toutes.filter(q => Array.isArray(cours) && cours.includes(q.cours));
+  if(duCours.length >= 5) return duCours;
+  const annees = toutes.filter(q => annee && q.niveau === String(annee));
+  return annees.length ? annees : toutes;
+}
+/** La question d'un jour : même principe que le mot, une question de plus à chaque jour « question ». */
+function questionDu(questions, rang){ const l = melange(questions, 11); return l.length ? l[((Math.floor(rang / 3) % l.length) + l.length) % l.length] : null; }
 /** Ce qui est tapé, comparé à la phrase : combien de caractères justes depuis le début, où est la première faute (-1 :
  *  aucune), et si la phrase est finie. L'apostrophe courbe et l'espace insécable valent leurs touches du clavier. */
 function compare(cible, tape){
@@ -62,7 +81,7 @@ function bilan(justes, frappes, fautes, secondes){
   const parMinute = secondes > 0 ? Math.round(justes * 60 / secondes) : 0;
   return { justes, parMinute, precision: frappes > 0 ? Math.max(0, Math.round(100 * (frappes - fautes) / frappes)) : 0 };
 }
-globalThis.ActiviteEssai = { rangJour, activiteDuJour, melange, normalise, phrasesPour, motsPour, motDu, compare, bilan };
+globalThis.ActiviteEssai = { rangJour, activiteDuJour, suivante, melange, normalise, phrasesPour, motsPour, motDu, questionsPour, questionDu, compare, bilan };
 
 /* ----- La page. ----- */
 if(typeof document === "undefined" || typeof fetch !== "function") return;
@@ -98,17 +117,26 @@ const css = `
 .dj-mot input{font:inherit;font-size:19px;flex:1 1 12rem;min-width:0;min-height:48px;padding:6px 14px;border-radius:10px;border:2px solid var(--trait);background:var(--fond2);color:var(--texte)}
 .dj-mot input:focus{border-color:var(--accent);outline:none}
 .du-jour .dj-retour{color:var(--texte)}.du-jour .dj-retour b{color:var(--ok)}
-.du-jour .dj-note{font-size:14px}`;
+.du-jour .dj-note{font-size:14px}
+.du-jour .dj-question{font:600 clamp(19px,2.2vw,24px)/1.35 var(--titre);color:var(--texte);margin:8px 0 0}
+.dj-code{font:400 17px/1.45 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;margin:10px 0 0;padding:10px 16px;border-radius:12px;background:var(--fond2);white-space:pre;overflow-x:auto}
+.dj-choix{display:grid;gap:8px;margin-top:12px}
+.dj-choix button{font:inherit;font-size:17px;text-align:left;min-height:48px;display:flex;gap:12px;align-items:center;padding:8px 14px;border-radius:10px;border:2px solid var(--trait);background:var(--fond2);color:var(--texte);cursor:pointer}
+.dj-choix button:hover:not(:disabled){border-color:var(--accent)}
+.dj-choix button:disabled{cursor:default}
+.dj-choix .lettre{font-weight:800;color:var(--doux);min-width:1.2em}
+.dj-choix .juste{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--fond2))}
+.dj-choix .faux{border-color:var(--alerte)}`;
 { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); }
 
 const cree = (balise, classe, texte) => { const e = document.createElement(balise); if(classe) e.className = classe; if(texte != null) e.textContent = texte; return e; };
-const NOMS = { clavier: "⌨️ Deux minutes de clavier", mot: "📖 Le mot du jour" };
+const NOMS = { clavier: "⌨️ Deux minutes de clavier", mot: "📖 Le mot du jour", question: "🔁 Une question d'avant" };
 let CLASSE = globalThis.PortailClasse || null, COMMENCE = false, MONTREE = "";
 const lis = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject());
 
 function entete(quoi, duJour){
-  const autre = quoi === "clavier" ? "mot" : "clavier";
-  titre.replaceChildren(cree("span", "", NOMS[quoi]), cree("span", "dj-demain", duJour ? "Demain : " + NOMS[autre].replace(/^\S+\s/, "").toLowerCase() : "Aujourd'hui : " + NOMS[autre].replace(/^\S+\s/, "").toLowerCase()));
+  const autre = duJour ? suivante(quoi) : DU_JOUR, nom = q => NOMS[q].replace(/^\S+\s/, "");
+  titre.replaceChildren(cree("span", "", NOMS[quoi]), cree("span", "dj-demain", (duJour ? "Demain : " : "Aujourd'hui : ") + nom(autre).charAt(0).toLowerCase() + nom(autre).slice(1)));
 }
 
 /* ----- Deux minutes de clavier. ----- */
@@ -214,18 +242,49 @@ function motDuJour(t, rang){
   return true;
 }
 
+/* ----- Une question d'avant. ----- */
+function questionDuJour(t, rang){
+  const q = questionDu(questionsPour(t, CLASSE ? CLASSE.annee : "", CLASSE ? CLASSE.cours : []), rang);
+  if(!q) return false;
+  const consigne = cree("p", "dj-consigne", "Une question d'un cours déjà fait" + (q.titre ? " (« " + q.titre + " »)" : "") + ". Rien n'est coté.");
+  const enonce = cree("p", "dj-question", q.q);
+  const morceaux = [consigne, enonce];
+  if(q.code) morceaux.push(cree("pre", "dj-code", q.code));
+  const choix = cree("div", "dj-choix"), retour = cree("div", "dj-retour"); retour.setAttribute("aria-live", "polite");
+  // Le même ordre pour toute la classe ce jour-là : on peut en parler ensemble.
+  const ordre = melange(q.c.map((x, k) => k), rang), boutons = [];
+  ordre.forEach((k, pos) => {
+    const b = cree("button"); b.type = "button"; b.append(cree("span", "lettre", "ABCDEFGH"[pos]), cree("span", "", q.c[k]));
+    b.addEventListener("click", () => {
+      COMMENCE = true; boutons.forEach(x => { x.disabled = true; });
+      boutons[ordre.indexOf(0)].classList.add("juste"); if(k !== 0) b.classList.add("faux");
+      const p = cree("p"); if(k === 0) p.append(cree("b", "", "✓ Juste !"));
+      else { p.append("Pas tout à fait. "); if(q.p && q.p[k]) p.append(q.p[k] + " "); p.append("La bonne réponse : ", cree("b", "", q.c[0]), "."); }
+      const suite = [p];
+      if(q.e) suite.push(cree("p", "", q.e));
+      const liens = cree("div", "dj-boutons");
+      if(q.revision){ const a = cree("a", "", "Revoir ce cours ▸"); a.href = SITE + q.revision; a.target = "_top"; liens.append(a); }
+      suite.push(liens);
+      retour.replaceChildren(...suite);
+    });
+    boutons.push(b); choix.append(b);
+  });
+  zone.replaceChildren(...morceaux, choix, retour);
+  return true;
+}
+
 /* ----- Laquelle aujourd'hui, et pour quelle classe. ----- */
 const RANG = rangJour(new Date()), DU_JOUR = activiteDuJour(RANG);
 function montre(quoi){
   MONTREE = quoi; COMMENCE = false;
-  return lis(quoi === "clavier" ? CLAVIER : GRILLES).then(t => {
+  return lis({ clavier: CLAVIER, mot: GRILLES, question: QUESTIONS }[quoi]).then(t => {
     if(MONTREE !== quoi) return;
-    if(!(quoi === "clavier" ? clavier(t, RANG) : motDuJour(t, RANG))) return;
+    if(!({ clavier, mot: motDuJour, question: questionDuJour }[quoi])(t, RANG)) return;
     entete(quoi, quoi === DU_JOUR);
-    // Le professeur peut regarder l'autre activité (les élèves, eux, la trouvent demain).
+    // Le professeur peut regarder les autres activités (les élèves, eux, les trouvent les jours suivants).
     if(CLASSE && CLASSE.prof){
-      const p = cree("p", "dj-note"), b = cree("button", "lien", "Voir l'autre activité (professeur)"); b.type = "button";
-      b.addEventListener("click", () => montre(quoi === "clavier" ? "mot" : "clavier")); p.append(b); zone.append(p);
+      const p = cree("p", "dj-note"), b = cree("button", "lien", "Voir l'activité suivante (professeur)"); b.type = "button";
+      b.addEventListener("click", () => montre(suivante(quoi))); p.append(b); zone.append(p);
     }
     boite.hidden = false;
   }).catch(() => {});

@@ -236,6 +236,8 @@ if (require.main === module) {
   if (erreurs.length) { console.error('La fiche n’est pas complète (' + erreurs.length + ') :\n' + erreurs.map(m => '- ' + m).join('\n')); process.exit(1); }
   if (args.includes('--controle')) { console.log('Fiche complète : ' + F.etapes.length + ' étapes, ' + F.etapes.reduce((t, e) => t + Number(e.min), 0) + ' minutes indicatives. Rien n’est écrit (--controle).'); process.exit(0); }
   try { const r = ecrit(F, racine, source);
+    // « Une question d'avant » du portail lit les quiz de tous les cours : portail/questions.json suit (dépôt principal seulement).
+    if (racine === path.resolve(__dirname, '..')) require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, 'questions-du-jour.cjs')], { stdio: 'inherit' });
     console.log('Cours « ' + F.id + ' » écrit : ' + F.etapes.length + ' étapes, ' + F.etapes.reduce((t, e) => t + Number(e.min), 0) + ' minutes indicatives.\n' + r.faits.map(f => '- ' + f).join('\n')
       + '\nEnsuite : node outils/verifier-cours.cjs ' + F.id + ' ; puis, une fois en ligne, tableau ▸ « Actualiser le catalogue » et cocher le cours pour la classe.');
   } catch (e) { console.error(e.message); process.exit(1); }
