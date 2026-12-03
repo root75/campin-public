@@ -484,6 +484,39 @@ function pause(z){
    titre dit ce qu'on obtient, les gestes numérotés en dessous disent comment. Du texte, sans étiquette « quoi / comment ». */
 const gestesHtml = l => !l ? "" : '<ol class="etapes">'+l.map(g=>{const [t,a,s,b]=typeof g==="string"?[g,"","",""]:[g.geste,g.attention,g.sous,g.but];
   return '<li>'+(b?'<p class="but-geste">'+b+'</p>':'')+'<label><input type="checkbox"><span>'+t+'</span></label>'+(a?'<p class="attention">'+a+'</p>':'')+(s?'<div class="sous-case">'+s+'</div>':'')+'</li>';}).join("")+'</ol>';
+/* « 🔊 Écouter la consigne » (idée 5 des améliorations, 03/12/2026) : la synthèse vocale du navigateur lit le but et le
+   geste affiché, pas les animations ni la question de preuve. Pour l'élève qui lit lentement ou décroche à la lecture.
+   Rien n'est envoyé ni gardé : Chrome lit avec une voix française du poste, ou sa voix en ligne. Sans synthèse vocale,
+   pas de bouton. Changer d'étape coupe la lecture. */
+const VOIX = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
+const ECOUTER = "🔊 Écouter la consigne";
+/** Ce qui se lit : le but de l'étape, puis, pour chaque geste visible, son but, son texte et son « attention ». */
+function texteAEcouter(z){
+  const vu = n => !!n && n.offsetParent !== null, morceaux = [];
+  const but = z.querySelector(":scope > .but"); if(vu(but)) morceaux.push(but.innerText);
+  const lignes = [...z.querySelectorAll(".faire ol.etapes > li")].filter(vu);
+  if(lignes.length) lignes.forEach(li=>[".but-geste", "label > span", ".attention"].forEach(sel=>{ const n = li.querySelector(sel); if(vu(n)) morceaux.push(n.innerText); }));
+  else { const f = z.querySelector(".faire"); if(vu(f)) morceaux.push(f.innerText); }
+  return morceaux.join(". ").replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/\s*[▸›→]\s*/g, ", puis ")
+    .replace(/\s*\n+\s*/g, ". ").replace(/\s+/g, " ").replace(/([.!?:])\s*\./g, "$1").replace(/^[.\s]+/, "").trim();
+}
+function boutonEcouter(z){
+  if(!VOIX) return;
+  const h = z.querySelector(":scope > h2"); if(!h || !z.querySelector(".faire")) return;
+  const b = txt("button", "btn vide ecouter", ECOUTER); b.type = "button";
+  b.style.cssText = "width:auto;justify-self:start;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:.95rem;padding:6px 14px;margin:0 0 10px";   // toutes les fiches, avec ou sans fiche.css
+  b.addEventListener("click", ()=>{
+    if(speechSynthesis.speaking){ speechSynthesis.cancel(); return; }
+    const t = texteAEcouter(z); if(!t) return;
+    const u = new SpeechSynthesisUtterance(t); u.lang = "fr-BE"; u.rate = 0.95;
+    const fr = speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));
+    u.voice = fr.find(v=>/^fr-BE/i.test(v.lang)) || fr.find(v=>/^fr-FR/i.test(v.lang)) || fr[0] || null;
+    u.onend = u.onerror = ()=>{ b.textContent = ECOUTER; };
+    b.textContent = "⏹ Arrêter la lecture";
+    speechSynthesis.speak(u);
+  });
+  h.after(b);
+}
 /* Un geste à la fois : les cases et leurs aides restent les mêmes, seul leur affichage change.
    La vue complète est toujours accessible ; aucune validation supplémentaire ni appel au serveur. */
 let tousLesGestes = false;
@@ -898,6 +931,7 @@ function affiche(){
   }
   partIci = null; barre(); if(MISSIONS) bulle(); apercuDirect();
   queueMicrotask(recocheCases);   // une fois le bloc construit, ses animations comprises
+  if(VOIX) speechSynthesis.cancel();
   const z = document.getElementById("bloc"); z.replaceChildren(); z.classList.remove("gestes-en-cours");
   if(CONSTATE){ if(finBloc) finBloc.abort(); finBloc = new AbortController(); }
   const liste = document.getElementById("coince-liste"); liste.replaceChildren();
@@ -1060,6 +1094,7 @@ function affiche(){
   // Avec l'encadré « Je reprends », aucune animation de case ne s'ouvre seule : pas deux animations à la fois.
   if(avecReprise) z.querySelectorAll(".faire details.demo-case[open]").forEach(d=>{ d.open = false; });
   rythmeGestes(z, { avant, suite:boutonSuite });
+  boutonEcouter(z);
   z.append(nav);
   basEtape(z);
   if(typeof B.arrive==="function"){ try { B.arrive(apiBloc(z)); } catch(e){} }   // au choix du bloc : brancher un jeu, demander une donnée au serveur
