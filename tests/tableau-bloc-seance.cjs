@@ -9,15 +9,20 @@ const rang=['id="onglet-seance"','id="gestion-classes-lien"','id="gestion-eleves
 assert.ok(rang.every((v,k)=>v>=0&&(!k||v>rang[k-1])),'Séance, Cours et classes, Élèves, puis ⚙ Plus');
 assert.doesNotMatch(tete,/target="_blank"[^>]*id="gestion-/,'les onglets ne s’ouvrent plus dans un nouvel onglet du navigateur');
 // La bande : une case par geste, dans l'ordre de la séance.
-const cases=['id="case-seance"','id="case-mode"','id="case-chat"','id="case-collectif"'].map(x=>tete.indexOf(x));
-assert.ok(cases.every((v,k)=>v>=0&&(!k||v>cases[k-1])),'séance, mode cours, chat, cours collectif');
-for(const id of ['commencer','nouvelle','terminer','reprendre-seance','etat-seance'])assert.ok(tete.indexOf('id="'+id+'"')>cases[0]&&tete.indexOf('id="'+id+'"')<cases[1],id+' dans la case Séance');
-assert.ok(tete.indexOf('id="chat-seance"')>cases[2]&&tete.indexOf('id="seq-etat"')>cases[3]);
+// Le bandeau de séance (Vincent, 03/12/2026) précède la bande ; les anciens menus sont repliés entre les deux.
+const bd=tete.indexOf('id="bandeau"'),autre=tete.indexOf('id="autre-seance"'),bande=tete.indexOf('id="bande"');
+assert.ok(bd>0&&autre>bd&&bande>autre,'bandeau, puis « Revoir une autre leçon… », puis la bande');
+for(const id of ['cours','seance','nouvelle','terminer','reprendre-seance','etat-seance'])assert.ok(tete.indexOf('id="'+id+'"')>autre&&tete.indexOf('id="'+id+'"')<bande,id+' replié dans « Revoir une autre leçon ou une ancienne séance »');
+assert.doesNotMatch(tete,/id="case-seance"|id="commencer"/,'plus de case Séance ni de bouton « Commencer le cours »');
+const cases=['id="case-mode"','id="case-chat"','id="case-collectif"'].map(x=>tete.indexOf(x));
+assert.ok(cases.every((v,k)=>v>=0&&(!k||v>cases[k-1])),'mode cours (caché : le cadenas vit dans le bandeau), chat, cours collectif');
+assert.match(html,/#bande #case-mode\{display:none!important\}/,'la case Mode cours ne s’affiche plus');
+assert.ok(tete.indexOf('id="chat-seance"')>cases[1]&&tete.indexOf('id="seq-etat"')>cases[2]);
 assert.doesNotMatch(tete,/id="tresor"|id="titre-classe"/,'le trésor a rejoint les compteurs, la classe n’est plus répétée dans le titre');
 // Un seul bouton plein : celui du geste attendu.
 const etat=bout('function etatTerminer','$("seance").addEventListener("change", ()=>{etatTerminer()');
-assert.match(etat,/\$\("nouvelle"\)\.classList\.add\("vide"\)/,'« Ouvrir pour une classe… » reste en second (bouton vide) : « ▶ Commencer le cours » est le geste attendu');
-assert.match(etat,/\$\("commencer"\)\.classList\.toggle\("vide",ouverte\)/,'séance en cours : « ▶ Commencer le cours » passe en bouton vide');
+assert.match(etat,/\$\("nouvelle"\)\.classList\.add\("vide"\)/,'« Ouvrir pour une classe… » reste en second (bouton vide)');
+assert.match(etat,/dessineBandeau\(\);/,'l’état de la séance redessine le bandeau');
 assert.match(bout('function dessineEtatSeq','function repeter'),/b\("Lancer le cours collectif", ouverte \? "" : "vide"/);
 // Mode cours et chat de la classe de la séance.
 const bloc=bout('function dessineBlocSeance','/* Les devoirs Classroom');
