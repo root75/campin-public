@@ -1946,7 +1946,9 @@ function montreOnglet(nom){
   if(CL){if(o.id)dessineClasses(CL);else dessineBlocSeance();}
   else if(o.id)chargeClasses();   // même si le catalogue ne répond pas
   if(nom==='eleves')chargeInterventions();
-  try{if(SUIVI&&google.script.history)google.script.history.replace(null,o.id?{onglet:nom}:{},'');}catch(e){}
+  /* « vue: prof » reste dans l'adresse : sans lui, un rafraîchissement (F5) rouvrait /exec, l'accueil élève, et pendant
+     une séance la fiche de la classe (Vincent, 03/12/2026). */
+  try{if(SUIVI&&google.script.history)google.script.history.replace(null,o.id?{vue:'prof',onglet:nom}:{vue:'prof'},'');}catch(e){}
 }
 function ouvreVueProf(parametres){
   const lien=o=>SUIVI?ADRESSE_TABLEAU+(o?'&onglet='+o:''):location.pathname+(o?'?onglet='+o:'');
