@@ -64,6 +64,13 @@
       "m365.cloud.microsoft",
       "arcampinbe-my.sharepoint.com"
     ],
+    "messagerie-3-imposteur": [
+      "outlook.cloud.microsoft",
+      "outlook.office.com",
+      "outlook.office365.com",
+      "m365.cloud.microsoft",
+      "arcampinbe-my.sharepoint.com"
+    ],
     "python-1": [
       "classroom.google.com"
     ],

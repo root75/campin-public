@@ -1044,6 +1044,107 @@
    }
   ]
  },
+ "messagerie-3-imposteur": {
+  "titre": "Messagerie 03 — L’imposteur",
+  "objectif": "Un vrai échange de messages entre élèves, au cours qui suit « Clic ou piège ? ». Le site tire le camarade à qui écrire et donne à chacun une carte secrète, honnête ou imposteur. Chacun écrit depuis son propre compte ; l’imposteur glisse deux indices d’un message piège. Le destinataire juge le message reçu, fiable ou piège, nomme l’indice, et le site lui dit s’il a vu juste. Environ 25 min.",
+  "ecransSurPostes": true,
+  "preparation": [
+   "Tableau professeur → Cours : Messagerie 03 — L’imposteur. Ouvrir pour une classe… → la classe, puis Lancer le cours collectif.",
+   "Réécrire les heures d’« Aujourd’hui » avant chaque cours.",
+   "Un élève par poste et par compte : personne n’écrit depuis le compte d’un autre.",
+   "Ne passer au moment « Fiable ou piège ? » que quand tout le monde a envoyé : bouton Tableau ▸ « Où est la classe ».",
+   "Un élève seul sans message (dernier arrivé) : lui en envoyer un depuis le compte professeur, honnête ou piégé, et le laisser juger à voix haute."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui",
+    "min": 1,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui : l’imposteur.",
+     "13 h 25 · Ta carte secrète, puis un vrai message à un camarade.",
+     "13 h 40 · Fiable ou piège ? Tu juges le message que tu as reçu.",
+     "13 h 45 · On démasque les imposteurs.",
+     "Et après : une courte évaluation sur Messagerie 03, pour montrer que tu sais déjouer les pièges."
+    ]
+   },
+   {
+    "type": "ecran",
+    "titre": "Les règles du jeu",
+    "min": 2,
+    "methode": "Consigne projetée",
+    "lignes": [
+     "Le site te donne une carte secrète : honnête ou imposteur.",
+     "Tu écris au camarade tiré au sort, depuis ton propre compte.",
+     "L’imposteur glisse deux indices de piège. Aucun vrai lien, aucun adulte imité.",
+     "Ne montre ta carte à personne. Ne réponds pas au message, et ne donne jamais ton mot de passe."
+    ],
+    "repere": "Lire les quatre règles à voix haute. Insister sur la dernière : même dans le jeu, personne n’envoie son mot de passe. Suivant ouvre le message."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi : ta carte et ton message",
+    "min": 10,
+    "methode": "Sur son poste, seul",
+    "lignes": [
+     "Retourne ta carte secrète, sans la montrer.",
+     "Écris au camarade tiré au sort : objet « Feuille de révision », le texte de ta carte.",
+     "Envoie."
+    ],
+    "blocs": [
+     1,
+     1
+    ],
+    "questions": [
+     "Qui n’a pas encore de camarade tiré au sort ?"
+    ],
+    "repere": "Passer voir les postes : objet « Feuille de révision », le camarade dans À. Avant Suivant : « Où est la classe », tout le monde a envoyé."
+   },
+   {
+    "type": "atelier",
+    "titre": "Fiable ou piège ?",
+    "min": 6,
+    "methode": "Sur son poste, seul",
+    "lignes": [
+     "Ouvre le message « Feuille de révision » que tu as reçu.",
+     "Cherche les indices : l’urgence, le mot de passe, un site inconnu, un cadeau trop beau.",
+     "Sur le site : Fiable ou Piège, puis l’indice."
+    ],
+    "blocs": [
+     2,
+     2
+    ],
+    "questions": [
+     "Qui a reçu un piège ? À quel indice l’as-tu reconnu ?"
+    ],
+    "repere": "Personne ne répond au message. Un élève sans message : regarder Courrier indésirable avec lui, ou lui en envoyer un."
+   },
+   {
+    "type": "ecran",
+    "titre": "On démasque les imposteurs",
+    "min": 4,
+    "methode": "Un élève tiré au sort raconte, la classe écoute",
+    "lignes": [
+     "Tu as reçu un piège ? Quel indice l’a trahi ?",
+     "Imposteurs, debout !",
+     "Le message venait d’un vrai compte de l’école.",
+     "À retenir : un compte piraté écrit aussi depuis une vraie adresse. Je juge ce que le message me demande."
+    ],
+    "repere": "🎲 (touche T) deux ou trois fois : l’élève tiré dit son verdict et l’indice. Puis « Imposteurs, debout ! » : compter. Finir sur la dernière ligne, lue ensemble."
+   },
+   {
+    "type": "fin",
+    "titre": "Bilan",
+    "min": 2,
+    "methode": "Chacun pour soi",
+    "lignes": [
+     "Écran de fin : situe-toi sur les deux questions.",
+     "Ensuite, les mots croisés, ouverts sur ton poste."
+    ]
+   }
+  ]
+ },
  "python-1": {
   "titre": "Python 01 — Du logigramme au code",
   "objectif": "Traduire le logigramme « Les vies », prédire son résultat et enregistrer un programme Python.",

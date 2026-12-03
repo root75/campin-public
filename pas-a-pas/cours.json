@@ -51,6 +51,14 @@
       "criteres": 4
     },
     {
+      "id": "messagerie-3-imposteur",
+      "titre": "Messagerie 03 — L’imposteur",
+      "chemin": "messagerie-3-imposteur/pas-a-pas/",
+      "etapes": 2,
+      "preuves": "messagerie-3-imposteur/pas-a-pas/preuves.json",
+      "criteres": 2
+    },
+    {
       "id": "python-1",
       "titre": "Python 01 — Premiers pas",
       "chemin": "python-1/pas-a-pas/",
