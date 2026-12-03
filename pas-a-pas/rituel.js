@@ -102,11 +102,10 @@ const Rituel = (() => {
   }
   /* Les lignes à afficher : une par classe devant le professeur (deux classes ensemble peuvent avoir deux journaux). */
   function lignes(){
-    const l = classes(), t = Date.now();
+    const l = classes();
     return l.map(c => {
       const j = ETAT.journal[c]; if(!j || !j.texte) return null;
-      const p = j.pour || (prochainCours(c, t) || {}).texte || "";
-      return { classe: c, texte: j.texte, pour: p };
+      return { classe: c, texte: j.texte, pour: j.pour || "" };
     }).filter(Boolean);
   }
   function blocJournal(grand){
@@ -114,7 +113,9 @@ const Rituel = (() => {
     const z = txt("div", "rituel-journal" + (grand ? " grand" : ""));
     const plusieurs = ls.length > 1;
     ls.forEach(x => {
-      const p = txt("p", "rituel-pour", "📓 Au journal de classe" + (plusieurs ? " · " + x.classe : "") + (x.pour ? ", pour " + x.pour : ""));
+      // Le même format que le post Classroom (Vincent, 03/12/2026) : « Journal de classe 3F », puis le texte tel quel,
+      // la date et l'heure du créneau sur la première ligne, « <cours> - Évaluation - <sujet> - <description> » dessous.
+      const p = txt("p", "rituel-pour", "📓 Journal de classe " + x.classe);
       const q = txt("p", "rituel-texte", x.texte);
       z.append(p, q);
     });
@@ -174,6 +175,7 @@ const Rituel = (() => {
     edition = true;
     const champs = l.map(c => {
       const a = txt("textarea"); a.value = (ETAT.journal[c] || {}).texte || ""; a.setAttribute("aria-label", "Journal de classe " + c);
+      a.placeholder = "Vendredi 11 décembre — H1\nInfo & Labo - Évaluation - Labo 07 - Étudier la feuille de révision.";
       a.placeholder = "Pour la prochaine fois, au journal : … (" + c + ")"; return [c, a];
     });
     const ok = txt("button", "btn", "Enregistrer"), non = txt("button", "btn vide", "Annuler"); ok.type = non.type = "button";
