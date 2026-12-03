@@ -617,7 +617,7 @@ function etatTerminer(){
   etat.textContent=ouverte?"▶ "+classes+" en cours":s.debut?s.classe+" · séance terminée":"Aucune séance pour ce cours";
   etat.classList.toggle("calme",!ouverte);$("case-seance").classList.toggle("actif",ouverte);
   $("nouvelle").textContent=ouverte?"Ouvrir pour une autre classe…":"Ouvrir pour une classe…";
-  $("nouvelle").classList.toggle("vide",ouverte);$("reprendre-seance").classList.add("vide");
+  $("nouvelle").classList.add("vide");if($("commencer"))$("commencer").classList.toggle("vide",ouverte);$("reprendre-seance").classList.add("vide");
 }
 $("seance").addEventListener("change", ()=>{etatTerminer();chargeSequence();});
 $("terminer").addEventListener("click", ()=>{
@@ -641,7 +641,16 @@ $("dlg").addEventListener("close", async()=>{
   if(!choix.length){erreur(Error("Coche au moins une classe."));return;}
   const zero=quoi==="zero", qui=choix.join(" et ");
   if(zero&&!confirm("Recommencer à zéro pour "+qui+" ? Les élèves repartent du bloc 1. Rien n'est effacé : l'ancienne séance reste dans la liste."))return;
-  /* La première classe cochée est la séance affichée ; les autres s'ajoutent à « Voir aussi ». */
+  /* Le chat de la classe s'ouvre avec la séance, sauf case décochée (une évaluation, par exemple). */
+  const sansChat=!!$("dlg-chat")&&!$("dlg-chat").checked;
+  /* Le cadenas : nombre d'heures de cours choisi, 0 pour aucun. Ligne cachée (serveur antérieur) : rien n'est envoyé. */
+  const cadenas=$("dlg-cadenas-ligne")&&!$("dlg-cadenas-ligne").hidden?Number($("dlg-cadenas").value):null;
+  ouvrirPour(cours,choix,{zero,sansChat,cadenas,bouton:$("nouvelle")});
+});
+/* Ouvrir (reprendre) la séance de ce cours pour ces classes : le dialogue « Ouvrir pour une classe… » et « ▶ Commencer
+   le cours » passent par ici. La première classe est la séance affichée ; les autres s'ajoutent à « Voir aussi ». */
+async function ouvrirPour(cours,choix,{zero=false,sansChat=false,cadenas=null,bouton=null}={}){
+  const qui=choix.join(" et ");
   const affiche=liste=>{
     if(choix.length>1){classesVues=classesVues.filter(c=>!choix.includes(c)).concat(choix.slice(1));
       try{localStorage.setItem("tableau:classes-vues",JSON.stringify(classesVues));}catch(e){}contexteAffiche="";}
@@ -656,20 +665,95 @@ $("dlg").addEventListener("close", async()=>{
       const t=Date.now()-n;l=[{classe:c,debut:t,fin:null,derniere:true},...l.map(x=>x.classe===c&&x.derniere?Object.assign({},x,{derniere:false,fin:t}):x)];});
     affiche(l);return;
   }
-  const b=$("nouvelle");b.disabled=true;
+  if(bouton)bouton.disabled=true;
   try{
     let l;
-    /* Le chat de la classe s'ouvre avec la séance, sauf case décochée (une évaluation, par exemple). */
-    const sansChat=!!$("dlg-chat")&&!$("dlg-chat").checked;
-    /* Le cadenas : nombre d'heures de cours choisi, 0 pour aucun. Ligne cachée (serveur antérieur) : rien n'est envoyé. */
-    const cadenas=$("dlg-cadenas-ligne")&&!$("dlg-cadenas-ligne").hidden?Number($("dlg-cadenas").value):null;
     if(zero)for(const c of choix)l=await serveur("nouvelleSeance",cours,c,sansChat,cadenas);
     else l=await serveur("ouvrirSeances",cours,choix,sansChat,cadenas);
     affiche(l);
     chargeClasses();   // le cadenas vient d'être posé : la case « Mode cours » l'affiche
   }catch(e){
     erreur(/ouvrirSeances/.test(String(e&&e.message||e))?Error("le serveur Apps Script n'est pas à jour : redéploie Code.gs (branche main), puis recharge le tableau."):e);
+  }finally{if(bouton)bouton.disabled=false;}
+}
+
+/* « ▶ Commencer le cours » (Vincent, 03/12/2026 : « en cours, je mets la classe qui est au cours actuellement, ensuite
+   le nom du cours qui suit ») : la classe d'abord, la leçon proposée. Vocabulaire de Vincent (03/12) : le cours =
+   l'heure avec la classe, la leçon = le contenu (Messagerie 02), la séance = la leçon donnée à cette classe. Les pastilles se cochent à plusieurs (Vincent : la
+   2E et la 2F sont parfois ensemble). Le cours proposé est celui de la séance la plus récente de la première classe
+   cochée (CL.derniers, serveur du 03/12), s'il est ouvert pour toutes ; à défaut, le dernier cours ouvert pour toutes
+   (onglet Cours et classes). Il reprend où chaque classe en était ; chat et cadenas jusqu'à la sonnerie posés d'office
+   (cadenas si le cours a ses sites). « Un autre cours… » et « sans cadenas » restent en petits liens. */
+const GO = { classes:[], cours:"", quand:0, en:"" };
+const nomsClasses = () => Object.keys(CL?.classes||{}).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
+const court = k => String(titreCours(k)).split(" — ")[0];
+const titreCours = k => TITRES_COURS[k] || ((CL?.cours||[]).find(c=>c.cle===k)||{}).titre || k;
+/* Les cours ouverts pour TOUTES les classes cochées, dans l'ordre d'ouverture de la première. */
+const coursCommuns = l => l.length ? (CL?.classes?.[l[0]]||[]).filter(k=>l.every(c=>(CL.classes[c]||[]).includes(k))) : [];
+/* Une leçon qui tourne déjà (séance active, serveur du 03/12) : c'est qu'on veut passer à une autre pendant l'heure.
+   On propose alors la suivante dans l'ordre de la classe (Vincent, 03/12 : « passer dans la même heure à la leçon
+   suivante »). Ouvrir l'autre ferme celle-ci côté serveur (activerSeance_), son avancement reste. */
+function coursPropose(l){
+  const communs=coursCommuns(l), d=l.length?CL?.derniers?.[l[0]]:null;
+  if(d&&communs.includes(d.cours)&&d.active===true){
+    const k=communs.indexOf(d.cours), apres=communs[k+1]||communs[k-1]||d.cours;
+    return {cours:apres,quand:0,en:d.cours};
+  }
+  if(d&&communs.includes(d.cours))return {cours:d.cours,quand:Number(d.quand)||0,en:""};
+  return communs.length?{cours:communs[communs.length-1],quand:0,en:""}:{cours:"",quand:0,en:""};
+}
+function dessineGo(){
+  const noms=nomsClasses();
+  $("go-classes").replaceChildren(...noms.map(c=>{
+    const b=txt("button","go-classe",c);b.type="button";b.setAttribute("aria-pressed",String(GO.classes.includes(c)));
+    b.addEventListener("click",()=>{
+      GO.classes=GO.classes.includes(c)?GO.classes.filter(x=>x!==c):GO.classes.concat(c);
+      Object.assign(GO,coursPropose(GO.classes));$("go-autre-ligne").hidden=true;dessineGo();
+    });
+    return b;}));
+  const l=GO.classes, ok=$("go-ok"), qui=l.join(" + ");
+  $("go-question").textContent=l.length?"Classe devant toi : "+qui+" (une 2e classe ensemble ? touche-la aussi)":"Quelle classe est devant toi ? (deux si elles sont ensemble)";
+  $("go-prop").hidden=$("go-liens").hidden=!l.length;
+  if(!l.length){ok.disabled=true;ok.textContent="▶ Commencer";return;}
+  const communs=coursCommuns(l);
+  if(!GO.cours){
+    $("go-sur").textContent=l.length>1?"Aucune leçon ouverte à la fois pour "+qui:"Aucune leçon ouverte pour la "+qui;
+    $("go-titre").textContent="Ouvre-le dans l'onglet « Cours et classes ».";$("go-quand").textContent="";
+    ok.disabled=true;ok.textContent="▶ Commencer";$("go-liens").hidden=true;return;
+  }
+  const passe=GO.en&&GO.en!==GO.cours;
+  $("go-sur").textContent=GO.en?"En cours : "+court(GO.en)+(passe?" · passer à":" · continuer"):"La leçon qui suit pour "+(l.length>1?qui:"la "+qui);
+  $("go-titre").textContent=titreCours(GO.cours);
+  $("go-quand").textContent=passe?court(GO.en)+" se ferme, son avancement reste ; une fiche encore ouverte se couvre et envoie l'élève vers "+court(GO.cours)
+    :GO.quand?"elle reprend où la classe en était · dernière séance le "+new Date(GO.quand).toLocaleDateString("fr-BE",{day:"2-digit",month:"2-digit"}):"elle reprend où la classe en était";
+  $("go-cours").replaceChildren(...communs.map(k=>{const o=txt("option",null,titreCours(k));o.value=k;return o;}));$("go-cours").value=GO.cours;
+  $("go-autre").hidden=communs.length<2;
+  const liste=Array.isArray(CL?.listes)?CL.listes.includes(GO.cours):null;
+  $("go-sans").closest("label").hidden=liste!==true;
+  const sans=$("go-sans").checked||liste===false;
+  ok.disabled=false;
+  ok.textContent=(passe?"▶ Passer à "+court(GO.cours):"▶ Commencer")+(l.length>1?" · "+qui:"")+(liste===null?"":sans?" · sans cadenas":" · 🔒 jusqu'à la sonnerie");
+}
+$("commencer").addEventListener("click",async()=>{
+  const b=$("commencer");b.disabled=true;
+  try{
+    if(!CL)await chargeClasses();
+    if(!nomsClasses().length){erreur(Error("La liste des classes est vide ou indisponible. Vérifie l'onglet Cours et classes."));return;}
+    Object.assign(GO,{classes:[],cours:"",quand:0,en:""});$("go-sans").checked=false;$("go-autre-ligne").hidden=true;
+    dessineGo();$("dlg-go").returnValue="";$("dlg-go").showModal();
+    const premier=$("go-classes").querySelector("button");if(premier)premier.focus();
   }finally{b.disabled=false;}
+});
+$("go-autre").addEventListener("click",()=>{$("go-autre-ligne").hidden=false;$("go-cours").focus();});
+$("go-cours").addEventListener("change",()=>{GO.cours=$("go-cours").value;GO.quand=0;dessineGo();$("go-autre-ligne").hidden=false;});
+$("go-sans").addEventListener("change",dessineGo);
+$("dlg-go").addEventListener("close",()=>{
+  if($("dlg-go").returnValue!=="ok"||!GO.classes.length||!GO.cours)return;
+  /* Le menu du haut suit le cours choisi : le tableau montre la séance qu'on vient d'ouvrir. */
+  if([...$("cours").options].some(o=>o.value===GO.cours)){$("cours").value=GO.cours;majVoirCours();chargeRessourcesProf();}
+  const liste=Array.isArray(CL?.listes)?CL.listes.includes(GO.cours):null;
+  const cadenas=liste===null?null:($("go-sans").checked||!liste)?0:1;
+  ouvrirPour(GO.cours,GO.classes.slice(),{cadenas,bouton:$("commencer")});
 });
 
 /* ===== Mode séquence =====
@@ -1172,8 +1256,9 @@ let CL = null;
 const DEMO_CL = {
   fil: [],
   d: { cours:[],
-       classes:{ "1C":["messagerie-1"], "2B":["messagerie-1"], "2E":["messagerie-1"], "3F":["python-1"] },
+       classes:{ "1C":["messagerie-1"], "2B":["messagerie-1","messagerie-2"], "2E":["messagerie-1","messagerie-2"], "3F":["python-1"] },
        modes:{}, listes:["messagerie-1"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
+       derniers:{ "2B":{ cours:"messagerie-1", quand:Date.now() - 7 * 86400000, active:false }, "2E":{ cours:"messagerie-1", quand:Date.now() - 20 * 60000, active:true }, "3F":{ cours:"python-1", quand:Date.now() - 2 * 86400000, active:false } },
        eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();

@@ -11,12 +11,13 @@ assert.doesNotMatch(tete,/target="_blank"[^>]*id="gestion-/,'les onglets ne s’
 // La bande : une case par geste, dans l'ordre de la séance.
 const cases=['id="case-seance"','id="case-mode"','id="case-chat"','id="case-collectif"'].map(x=>tete.indexOf(x));
 assert.ok(cases.every((v,k)=>v>=0&&(!k||v>cases[k-1])),'séance, mode cours, chat, cours collectif');
-for(const id of ['nouvelle','terminer','reprendre-seance','etat-seance'])assert.ok(tete.indexOf('id="'+id+'"')>cases[0]&&tete.indexOf('id="'+id+'"')<cases[1],id+' dans la case Séance');
+for(const id of ['commencer','nouvelle','terminer','reprendre-seance','etat-seance'])assert.ok(tete.indexOf('id="'+id+'"')>cases[0]&&tete.indexOf('id="'+id+'"')<cases[1],id+' dans la case Séance');
 assert.ok(tete.indexOf('id="chat-seance"')>cases[2]&&tete.indexOf('id="seq-etat"')>cases[3]);
 assert.doesNotMatch(tete,/id="tresor"|id="titre-classe"/,'le trésor a rejoint les compteurs, la classe n’est plus répétée dans le titre');
 // Un seul bouton plein : celui du geste attendu.
 const etat=bout('function etatTerminer','$("seance").addEventListener("change", ()=>{etatTerminer()');
-assert.match(etat,/\$\("nouvelle"\)\.classList\.toggle\("vide",ouverte\)/,'séance en cours : « Ouvrir pour une autre classe… » passe en bouton vide');
+assert.match(etat,/\$\("nouvelle"\)\.classList\.add\("vide"\)/,'« Ouvrir pour une classe… » reste en second (bouton vide) : « ▶ Commencer le cours » est le geste attendu');
+assert.match(etat,/\$\("commencer"\)\.classList\.toggle\("vide",ouverte\)/,'séance en cours : « ▶ Commencer le cours » passe en bouton vide');
 assert.match(bout('function dessineEtatSeq','function repeter'),/b\("Lancer le cours collectif", ouverte \? "" : "vide"/);
 // Mode cours et chat de la classe de la séance.
 const bloc=bout('function dessineBlocSeance','/* Les devoirs Classroom');

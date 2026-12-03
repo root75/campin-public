@@ -110,7 +110,9 @@ tr.fini td{color:var(--doux)}
 .cl-devoirs-table tr:first-child th:not(:first-child){min-width:8.5rem;max-width:8.5rem}.cl-devoirs-table tr:first-child th b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.25}.cl-devoirs-table th .maj{display:block;font-weight:400;white-space:nowrap;font-size:.8rem}
 .cl-devoirs-table th{text-transform:none;letter-spacing:0;font-size:inherit;color:inherit}.cl-devoirs-table td.remise{white-space:nowrap}.cl-devoirs-table td.retard{font-weight:700;color:var(--faux)}
 .cl-devoirs-table td.a-rendre,.cl-devoirs-table td.absent{color:var(--doux)}.cl-devoirs-table td.corrige{font-weight:700}
-.cl-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}.cl-lien-champ{flex:1 1 12rem;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--trait,#ccd);border-radius:8px;background:var(--carte,#fff);color:var(--encre,#1f2a33)}.cl-lien .mode-actif{overflow-wrap:anywhere}
+.cl-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}.go-classes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.go-classe{font:inherit;font-weight:700;font-size:1.05rem;padding:7px 16px;border-radius:22px;border:2px solid var(--encre-bouton);background:transparent;color:var(--encre-bouton);cursor:pointer}.go-classe[aria-pressed=true]{background:var(--encre-bouton);color:var(--carte)}.go-classe.petite{font-size:.95rem;padding:4px 12px}
+#dlg-go{max-width:min(34rem,calc(100vw - 32px))}.go-prop{display:grid;gap:3px;border:2px solid var(--fromage);background:var(--fromage-pale);border-radius:12px;padding:10px 14px;margin:0 0 12px}.go-prop b{font-size:1.1rem}.go-autre{display:flex;gap:6px;align-items:center;margin-top:6px}.go-autre select{font:inherit;min-width:0;flex:1}.go-deux{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.go-deux>span:last-child{display:flex;flex-wrap:wrap;gap:6px}.go-liens{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:.9rem}.go-lien{font:inherit;background:none;border:0;padding:0;color:var(--encre-bouton);text-decoration:underline;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.cl-lien-champ{flex:1 1 12rem;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--trait,#ccd);border-radius:8px;background:var(--carte,#fff);color:var(--encre,#1f2a33)}.cl-lien .mode-actif{overflow-wrap:anywhere}
 .cl-mode select{padding:4px 6px;max-width:100%}.cl-mode .cl-mode-quoi{flex:1 1 9rem;min-width:0}
 .cl-etiquette{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);flex-basis:100%}
 .cl-chat-fil{flex-basis:100%;min-width:0}.chat-seance,.chat-seance-classe{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.chat-seance[hidden]{display:none}.chat-seance .mode-actif{font-weight:700}.mot-eleve,.mot-prof{display:block;margin:4px 0;font-weight:700;overflow-wrap:anywhere}.mot-prof{font-weight:400;color:var(--doux)}.cl-mode .mode-actif{font-weight:700}.cl-mode-cours{flex:1 1 9rem;min-width:0}
@@ -274,7 +276,8 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
     <div class="bande" id="bande">
       <div class="case" id="case-seance"><span class="cl-etiquette">Séance</span><span class="etat" id="etat-seance"></span>
         <div class="ligne">
-          <button class="btn" type="button" id="nouvelle" title="Reprend la séance de la classe (même avancement des élèves) ou la crée la première fois">Ouvrir pour une classe…</button>
+          <button class="btn" type="button" id="commencer" title="Choisis la classe devant toi : sa leçon est proposée, elle reprend où la classe en était">▶ Commencer le cours</button>
+          <button class="btn vide" type="button" id="nouvelle" title="Reprend la séance de la classe (même avancement des élèves) ou la crée la première fois">Ouvrir pour une classe…</button>
           <button class="btn vide" type="button" id="terminer" hidden>Terminer la séance</button>
           <button class="btn" type="button" id="reprendre-seance" hidden>Rouvrir la séance</button>
         </div></div>
@@ -360,6 +363,22 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
     <button class="btn vide" type="button" id="seq-tableau" title="Retour au tableau de bord : la séquence continue">Tableau</button>
   </div>
 </section>
+
+<dialog id="dlg-go" aria-labelledby="go-h">
+  <form method="dialog" id="go-form">
+    <h2 id="go-h">▶ Commencer le cours</h2>
+    <p class="astuce" id="go-question">Quelle classe est devant toi ?</p>
+    <div class="go-classes" id="go-classes"></div>
+    <div class="go-prop" id="go-prop" hidden>
+      <span class="astuce" id="go-sur"></span>
+      <b id="go-titre"></b>
+      <span class="astuce" id="go-quand"></span>
+      <label class="go-autre" id="go-autre-ligne" hidden><span>Leçon :</span><select id="go-cours" aria-label="Autre leçon pour cette classe"></select></label>
+    </div>
+    <div class="reglages"><button class="btn" value="ok" id="go-ok" disabled>▶ Commencer</button><button class="btn vide" value="annuler" formnovalidate>Annuler</button></div>
+    <p class="go-liens" id="go-liens" hidden><button type="button" class="go-lien" id="go-autre">Une autre leçon…</button><label class="go-lien"><input type="checkbox" id="go-sans"> sans cadenas</label></p>
+  </form>
+</dialog>
 
 <dialog id="dlg">
   <form method="dialog" id="dlg-form">
