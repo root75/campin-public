@@ -164,7 +164,8 @@ const Rituel = (() => {
     const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + x.texte.replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour aujourd'hui");
     const ed = txt("button", "btn vide", "✎ Journal"); ed.type = "button"; ed.title = "Écrire ou retoucher le journal de classe du jour";
     ed.addEventListener("click", editer);
-    const fin = txt("button", "btn vide", "🏁 Fin du cours"); fin.type = "button"; fin.title = "Ouvrir maintenant le journal puis les mots croisés (sinon : automatique)";
+    // Un seul bouton (Vincent, 03/12/2026, 20 h) : le journal en grand au tableau ET sur les postes, puis les mots croisés.
+    const fin = txt("button", "btn vide", "📓 Journal de classe"); fin.type = "button"; fin.title = "Le journal en grand, au tableau et sur les postes des élèves, puis les mots croisés (sinon : automatique en fin de cours)";
     fin.addEventListener("click", () => ouvreFin());
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
@@ -176,7 +177,7 @@ const Rituel = (() => {
     const champs = l.map(c => {
       const a = txt("textarea"); a.value = (ETAT.journal[c] || {}).texte || ""; a.setAttribute("aria-label", "Journal de classe " + c);
       a.placeholder = "Vendredi 11 décembre — H1\nInfo & Labo - Évaluation - Labo 07 - Étudier la feuille de révision.";
-      a.placeholder = "Pour la prochaine fois, au journal : … (" + c + ")"; return [c, a];
+      return [c, a];
     });
     const ok = txt("button", "btn", "Enregistrer"), non = txt("button", "btn vide", "Annuler"); ok.type = non.type = "button";
     non.addEventListener("click", () => { edition = false; bande(); });
@@ -219,6 +220,9 @@ const Rituel = (() => {
     const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
     const btn = (t, cls, f, titre) => { const x = txt("button", "btn" + (cls ? " " + cls : ""), t); x.type = "button"; if(titre) x.title = titre; x.addEventListener("click", f); pied.append(x); return x; };
     if(ETAT.phase === "journal"){
+      // Premier affichage (bouton ou ouverture automatique) : le même journal part sur les postes de la classe.
+      // « ◀ Le journal » (phase donnée) ne le renvoie pas : les élèves qui ont cliqué « J'ai noté » ne le revoient pas.
+      if(!phase && !demo()) serveurJ("journalSurPostes", classes(), act ? BASE + act.chemin : "").catch(e => (typeof erreur === "function" ? erreur : console.error)(e));
       corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true),
         txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? act.titre.toLowerCase() + " de la leçon." : "tu reprends ton travail.")));
       if(grille) btn(act.titre + " ▶", "", () => ouvreFin("jeu"), "Passer à la révision (→)");
