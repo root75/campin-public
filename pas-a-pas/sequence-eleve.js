@@ -82,7 +82,16 @@
 .sq-suite{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(31,42,51,.72)}
 .sq-suite>div{display:grid;gap:12px;justify-items:center;text-align:center;max-width:32rem;padding:24px 28px;border:3px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .sq-suite b{font-size:1.3rem}.sq-suite p{margin:0;color:var(--doux,#5b6873)}
-.sq-suite a{font-weight:700;font-size:1.15rem;padding:10px 20px;border-radius:12px;background:var(--fromage,#e3a922);color:#1f2a33;text-decoration:none}.sq-suite a:hover,.sq-suite a:focus{text-decoration:underline}`;
+.sq-suite a{font-weight:700;font-size:1.15rem;padding:10px 20px;border-radius:12px;background:var(--fromage,#e3a922);color:#1f2a33;text-decoration:none}.sq-suite a:hover,.sq-suite a:focus{text-decoration:underline}
+#sq-journal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(20,28,36,.55)}
+#sq-journal .sq-j{box-sizing:border-box;width:min(46rem,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:16px;padding:24px clamp(16px,4vw,36px);border:4px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
+#sq-journal h2{margin:0;font-size:clamp(1.4rem,4vw,2rem)}
+#sq-journal .sq-j-texte{margin:0;white-space:pre-line;text-align:left;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.45;font-weight:700;overflow-wrap:anywhere}
+#sq-journal .sq-j-note{margin:0;color:var(--doux,#5b6873)}
+#sq-journal .sq-j-choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#sq-journal button,#sq-journal a{font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid var(--encre-bouton,#1f4e79);background:var(--encre-bouton,#1f4e79);color:var(--carte,#fff);text-decoration:none}
+#sq-journal .vide{background:var(--carte,#fff);color:var(--encre-bouton,#1f4e79)}
+#sq-journal button:disabled{opacity:.55;cursor:default}`;
 
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
 
@@ -193,8 +202,46 @@
       carteSuite.append(boite); document.body.append(carteSuite);
       setTimeout(() => { try { a.focus(); } catch(e) {} }, 0);
     }
+    /* « 📓 Journal de classe » du tableau (Vincent, 03/12/2026, 20 h) : le journal du jour en grand sur le poste, par-dessus
+       la fiche, pour que chacun le recopie dans son journal papier. L'élève en sort lui-même par « J'ai noté », possible
+       après une minute (le temps d'écrire), puis choisit les mots croisés de la leçon ou reprend son travail : le
+       professeur n'a rien à débloquer. Une fois par envoi (m.journal.id) : une fiche rechargée ne le remontre pas. */
+    let journalAffiche = "";
+    const ATTENTE_JOURNAL = 60;
+    function journal(j){
+      if(!j || !j.id || !j.texte || journalAffiche === j.id) return;
+      try { if(localStorage.getItem("campin-journal:" + j.id) === "1") return; } catch(e) {}
+      journalAffiche = j.id;
+      const vu = () => { try { localStorage.setItem("campin-journal:" + j.id, "1"); } catch(e) {} };
+      const fond = el("div"); fond.id = "sq-journal"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Journal de classe");
+      const boite = el("div", "sq-j"), choix = el("div", "sq-j-choix");
+      const ok = el("button", null, ""); ok.type = "button"; ok.disabled = true;
+      let reste = ATTENTE_JOURNAL;
+      const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
+      compte();
+      const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
+      ok.addEventListener("click", () => {
+        vu();
+        const note = el("p", "sq-j-note", j.jeu ? "Bravo. Et maintenant ?" : "Bravo. Tu reprends ton travail jusqu'à la sonnerie.");
+        const reprendre = el("button", j.jeu ? "vide" : null, "Reprendre mon travail"); reprendre.type = "button";
+        reprendre.addEventListener("click", () => fond.remove());
+        const boutons = [];
+        if(j.jeu){ const a = el("a", null, "🧩 Les mots croisés"); a.href = j.jeu; a.target = "_top"; boutons.push(a); }
+        boutons.push(reprendre);
+        choix.replaceChildren(...boutons);
+        ok.remove(); boite.querySelector(".sq-j-note").replaceWith(note);
+        boutons[0].focus();
+      });
+      choix.append(ok);
+      boite.append(el("h2", null, "📓 Mon journal de classe"), el("p", "sq-j-texte", j.texte),
+        el("p", "sq-j-note", "Recopie-le dans ton journal papier."), choix);
+      fond.append(boite);
+      document.body.append(fond);
+    }
+
     function recoit(m){
       courant = m;
+      journal(m && m.journal);
       lien(m && m.lien);
       suite(m && m.suite);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)

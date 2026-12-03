@@ -21,7 +21,7 @@ assert.match(bloc,/caseLien\(c, d\)/);
 assert.match(js,/liens:\{\}/); assert.match(js,/ouvrirLien\(c, u\)\{/); assert.match(js,/fermerLien\(c\)\{/);
 // Fiche : le lien arrive avec moment(), s'ouvre une fois par poste, sans extension seulement par un clic.
 const l=bout(seq,'const ouverts = new Set();','function recoit');
-assert.match(seq,/function recoit\(m\)\{\n\s+courant = m;\n\s+lien\(m && m\.lien\);/);
+assert.match(seq,/function recoit\(m\)\{\n\s+courant = m;\n\s+journal\(m && m\.journal\);\n\s+lien\(m && m\.lien\);/);
 assert.match(l,/\/\^https:\\\/\\\/\/\.test\(l\.url\)/,'https seulement');
 assert.match(l,/localStorage\.getItem\("campin-lien:" \+ id\)/,'un rechargement ne rouvre pas');
 assert.match(l,/if\(vu \|\| !document\.documentElement\.dataset\.campinExtension\) return;/,'sans extension, jamais d’onglet sans clic');
