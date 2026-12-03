@@ -4,7 +4,8 @@
    (ol.resume, ol.etapes, QUIZ), donc elle suit toute retouche du « je révise ».
    À l'écran : un bouton « Imprimer ma fiche de révision ». À l'impression : une page A4 recto.
    Dans la page :  <script src="…/assets/fiche-revision.js" data-pied="Activités Info — M. Louviaux — Messagerie 01"></script>
-   à placer APRÈS le script qui déclare QUIZ. */
+   à placer APRÈS le script qui déclare QUIZ.
+   Le « Je révise » commun (revisions/je-revise/) le charge lui-même une fois revision.json lu, avec window.QUIZ. */
 (function () {
   const moi = document.currentScript;
   const pied = (moi && moi.dataset.pied) || document.title;
@@ -35,6 +36,7 @@
   #fiche-papier .touche{border:.6pt solid #000;border-radius:3px;padding:0 .3em;font-weight:700;white-space:nowrap}
   .fp-cadre{border:.8pt solid #000;border-radius:3mm;padding:2mm 4mm}
   .fp-test li{margin-bottom:0}
+  .fp-test.fp-deux{columns:2;column-gap:8mm}
   .fp-ligne{display:block;border-bottom:.5pt dotted #000;height:6.5mm}
   #fiche-papier code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.95em;background:none;border:0;padding:0}
   .fp-code{display:block;margin:.8mm 0 0;padding:.4mm 2.5mm;border-left:1.5pt solid #000;font:9pt/1.25 ui-monospace,Consolas,"Courier New",monospace;white-space:pre}
@@ -59,25 +61,30 @@
     el("h1", null, propre(nomme(titre.textContent.trim())))
   );
 
+  /* Les parties se numérotent dans l'ordre où elles existent : le « Je révise » commun (revisions/je-revise/)
+     n'a pas de « Ça coince ? », sa fiche passe de 1 à 2 sans trou. */
+  let partie = 0;
+  const h2 = t => el("h2", null, (++partie) + ". " + t);
   const resume = document.querySelector("ol.resume");
   if (resume) {
-    fiche.append(el("h2", null, "1. L'essentiel"));
+    fiche.append(h2("L'essentiel"));
     const ol = el("ol", "fp-cadre"); ol.style.paddingLeft = "9mm";
     resume.querySelectorAll(":scope > li").forEach(li => ol.append(el("li", null, li.innerHTML)));
     fiche.append(ol);
   }
   const gestes = document.querySelector(".coince ol.etapes");
   if (gestes) {
-    fiche.append(el("h2", null, "2. Les gestes, toujours dans cet ordre"));
+    fiche.append(h2("Les gestes, toujours dans cet ordre"));
     const ol = el("ol");
     gestes.querySelectorAll(":scope > li").forEach(li => ol.append(el("li", null, li.innerHTML)));
     fiche.append(ol);
   }
   const quiz = (typeof QUIZ !== "undefined" && Array.isArray(QUIZ)) ? QUIZ : [];
   if (quiz.length) {
-    fiche.append(el("h2", null, "3. Je me teste"),
+    fiche.append(h2("Je me teste"),
       el("p", "fp-consigne", "Réponds par écrit, sans regarder le haut de la feuille. Ensuite, tourne la feuille tête en bas : les réponses sont au bas de la page."));
-    const ol = el("ol", "fp-test");
+    /* Des questions avec du code (Python 03 : six programmes) : sur deux colonnes, sinon la page déborde. */
+    const ol = el("ol", quiz.filter(q => q.code).length >= 3 ? "fp-test fp-deux" : "fp-test");
     quiz.forEach(q => ol.append(el("li", null, propre(q.q) + (q.code ? '<span class="fp-code">' + propre(q.code) + "</span>" : "") + '<span class="fp-ligne"></span>')));
     fiche.append(ol);
     if (adresse) fiche.append(el("p", "fp-enligne", "Pour t'entraîner encore (quiz et cartes) : <b>" + propre(adresse) + "</b>"));

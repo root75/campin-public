@@ -18,6 +18,17 @@
    envoie peut rendre une promesse : un envoi refusé s'affiche (« non confirmé ») au lieu d'un faux ✓. */
 (function(){
   const RYTHME = 5000;
+  /* Un seul onglet porte le cours (Vincent, 03/12/2026 : « le cours automatique doit se limiter au premier onglet »).
+     Cette fiche le dit aux autres onglets : une marque dans localStorage, rafraîchie toutes les 30 s, retirée quand
+     l'onglet se ferme ou change de page. Le portail d'un nouvel onglet qui la voit ne rouvre pas le cours
+     (portail/portail.js, même clé). */
+  try {
+    let moi = sessionStorage.getItem("campin-onglet");
+    if(!moi){ moi = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem("campin-onglet", moi); }
+    const pose = () => { try { localStorage.setItem("campin-cours-ouvert", JSON.stringify({ onglet: moi, t: Date.now() })); } catch(e) {} };
+    pose(); setInterval(pose, 30000);
+    addEventListener("pagehide", () => { try { const m = JSON.parse(localStorage.getItem("campin-cours-ouvert") || "null"); if(m && m.onglet === moi) localStorage.removeItem("campin-cours-ouvert"); } catch(e) {} });
+  } catch(e) { /* pas de mémoire : le portail rouvrira le cours, comme avant */ }
   const css = `
 .en-sequence .page > :not(header):not(#seq):not(#seq-commun):not(.aide-fixe):not(#tresor.pot-classe){display:none!important}
 #seq.sq-partage .sq-regarde{display:none}
@@ -65,6 +76,9 @@
 #seq .sq-paires{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}#seq .sq-paires dt{font-weight:700}#seq .sq-paires dd{margin:0}
 .sq-lien{position:fixed;left:12px;bottom:12px;z-index:61;display:grid;gap:2px;max-width:min(17rem,calc(100vw - 24px));padding:8px 14px;border:2px solid var(--fromage,#e3a922);border-radius:12px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none;line-height:1.25}
 .sq-lien small{font-size:.85rem;color:var(--doux,#5b6873)}.sq-lien b{overflow-wrap:anywhere}.sq-lien:hover b,.sq-lien:focus b{text-decoration:underline}
+.sq-lien.grand{left:50%;right:auto;top:14px;bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(36rem,calc(100vw - 24px));gap:6px;padding:16px 26px;border-width:4px;font-size:1.25rem;text-align:center;box-shadow:0 10px 36px rgba(0,0,0,.35)}
+.sq-lien.grand small{font-size:1rem;font-weight:700;color:var(--encre,#1f2a33)}.sq-lien.grand i{font-style:normal;font-size:1rem;color:var(--doux,#5b6873)}
+.sq-lien:not(.grand) i{display:none}
 .sq-suite{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(31,42,51,.72)}
 .sq-suite>div{display:grid;gap:12px;justify-items:center;text-align:center;max-width:32rem;padding:24px 28px;border:3px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .sq-suite b{font-size:1.3rem}.sq-suite p{margin:0;color:var(--doux,#5b6873)}
@@ -127,22 +141,37 @@
       if(lienAffiche !== id){
         lienAffiche = id;
         if(carteLien) carteLien.remove();
-        // La carte est le lien lui-même : petite, en bas à gauche, hors de la zone de travail sur grand écran.
-        carteLien = el("a", "sq-lien"); carteLien.href = l.url; carteLien.target = "_blank"; carteLien.rel = "noopener";
-        carteLien.setAttribute("role", "status");
-        carteLien.addEventListener("click", ev => {
+        /* La carte est le lien lui-même. Elle arrive en grand, en haut au milieu (Vincent, 03/12/2026 : « il faudrait
+           vraiment que les élèves le voient ») ; un clic, ou le site ouvert à côté par l'extension, la range en petit
+           en bas à gauche, hors de la zone de travail, pour le rouvrir. */
+        let range = false;
+        try { range = localStorage.getItem("campin-lien-clic:" + id) === "1"; } catch(e) {}
+        const carte = carteLien = el("a", "sq-lien" + (range ? "" : " grand")); carte.href = l.url; carte.target = "_blank"; carte.rel = "noopener";
+        carte.setAttribute("role", "status");
+        const ranger = () => { carte.classList.remove("grand"); try { localStorage.setItem("campin-lien-clic:" + id, "1"); } catch(e) {} };
+        carte.addEventListener("click", ev => {
+          ranger();
           if(!document.documentElement.dataset.campinExtension) return;   // sans extension, le lien fait son travail
           ev.preventDefault(); extension("ouvrir-a-cote", l.url);
         });
-        carteLien.append(el("small", null, "Ouvert par ton professeur"), el("b", null, "🔗 " + (l.domaine || "Le site") + " ↗"));
-        document.body.append(carteLien);
+        carte.append(el("small", null, "Ton professeur t'ouvre ce site"), el("b", null, "🔗 " + (l.domaine || "Le site") + " ↗"), el("i", null, "Clique ici pour l'ouvrir."));
+        carte.ranger = ranger;
+        document.body.append(carte);
       }
       if(ouverts.has(id)) return;
       ouverts.add(id);
       let vu = true;
       try { vu = localStorage.getItem("campin-lien:" + id) === "1"; localStorage.setItem("campin-lien:" + id, "1"); } catch(e) { /* pas de mémoire : la carte suffit */ }
       if(vu || !document.documentElement.dataset.campinExtension) return;
-      extension("bonjour").then(() => setTimeout(() => extension("ouvrir-a-cote", l.url), 2500));
+      /* L'extension relit ses sites (le cadenas) avant d'ouvrir. Elle ne le fait qu'une fois par 15 s : si elle venait
+         de relire, la première demande est ignorée et le site s'ouvrait bloqué jusqu'à sa relecture suivante, deux
+         minutes plus tard (vu le 03/12/2026). Une deuxième demande à 16 s la rattrape ; la page « Ce site n'est pas dans
+         le cours » se rend seule dès que le site est permis. */
+      const carte = carteLien;
+      extension("bonjour").then(() => setTimeout(() => extension("ouvrir-a-cote", l.url).then(r => {
+        if(r && r.ok && carte && carte.ranger) setTimeout(carte.ranger, 8000);
+      }), 2500));
+      setTimeout(() => extension("bonjour"), 16000);
     }
 
     /* « ▶ Passer à… » du tableau (Vincent, 03/12/2026 : « tous les élèves ont la dernière leçon en cours en même temps ;

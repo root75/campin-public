@@ -84,6 +84,18 @@
     affiche();
   }
 
+  /* La fiche de révision à imprimer (assets/fiche-revision.js), une fois la page remplie : elle se construit
+     depuis ol.resume et QUIZ, comme sur les pages écrites à la main. Pied : « Logique et programmation — M. Louviaux — Python 04 ». */
+  function fiche(R, Q) {
+    window.QUIZ = Q;
+    const matiere = String(R.surtitre || '').split(' · ')[0].trim(), sequence = String(R.titre || '').split(' — ')[0].trim();
+    const s = document.createElement('script');
+    s.src = '../../assets/fiche-revision.js';
+    s.dataset.pied = (matiere ? matiere + ' — ' : '') + 'M. Louviaux' + (sequence ? ' — ' + sequence : '');
+    s.dataset.adresse = 'louviaux.com';
+    document.body.append(s);
+  }
+
   if (!/^[a-z0-9-]+$/.test(id)) return dit('Ouvre cette page depuis « Révisions et entraînements ».');
   json('../../pas-a-pas/cours.json').then(cat => {
     const c = (cat.cours || []).find(x => x.id === id); if (!c) throw new Error('cours inconnu');
@@ -104,6 +116,7 @@
       if (window.Progres) Progres.marque('quiz:' + id, 'commence');
     }
     if (R.mots_croises) { const a = el('a', 'btn vide', 'Faire les mots croisés'); a.href = '../../mots-croises/?cours=' + id; actions.append(a); }
+    fiche(R, Q);
     const h = location.hash.slice(1); if (onglets.includes(h) && !document.getElementById('t-' + h).hidden) montre(h);
   }).catch(() => dit('Cette révision n’existe pas encore. Reviens par « Révisions et entraînements ».'));
 })();

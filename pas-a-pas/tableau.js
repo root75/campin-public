@@ -712,6 +712,13 @@ function classesEnCours(){
   return [s.classe].concat(autresSeances().filter(x=>{ const k = SEANCES.indexOf(x); return k >= 0 && enCours(x, k); }).map(x=>x.classe))
     .filter((c, k, l)=>c && l.indexOf(c) === k);
 }
+/* Les classes devant le professeur : pendant une séance, celles dont la séance tourne (le bandeau) ; sinon la séance
+   affichée et « Voir aussi ». Vincent, 03/12/2026 : 2F seule démarrée, mais la 2E restait cochée dans « Voir aussi »
+   depuis une heure précédente, et le chat, « Ouvrir un lien » et le tirage la proposaient encore. */
+function classesDevant(){
+  const enc = classesEnCours();
+  return enc.length ? enc : [choisie().classe].concat(autresSeances().map(x=>x.classe)).filter((c, k, l)=>c && l.indexOf(c) === k);
+}
 const modesValides = l => l.map(c=>CL?.modes?.[c]).filter(m=>m && Number(m.jusqua) > Date.now());
 const bouton = (t, cls, fn, titre) => { const b = txt("button", "btn" + (cls ? " " + cls : ""), t); b.type = "button"; if(titre) b.title = titre; b.addEventListener("click", fn); return b; };
 const etiquette = (t, ...enfants) => { const d = txt("div"); d.append(txt("span", "bd-lab", t), ...enfants); return d; };
@@ -731,6 +738,9 @@ function demoApres(cours, classes, cadenas){
 async function demarrer(cours, classes, cadenas, b){
   if([...$("cours").options].some(o=>o.value===cours) && $("cours").value !== cours){ $("cours").value = cours; majVoirCours(); chargeRessourcesProf(); }
   BD.passer = false; signatureBandeau = null;
+  /* « Classes devant moi » dit tout : « Voir aussi » devient exactement les autres classes choisies. */
+  classesVues = classes.slice(1);
+  try { localStorage.setItem("tableau:classes-vues", JSON.stringify(classesVues)); } catch(e){}
   await ouvrirPour(cours, classes.slice(), { cadenas, bouton:b });
   demoApres(cours, classes, cadenas);
 }
@@ -1256,7 +1266,7 @@ function tireEleve(eleves, ronde, hasard = Math.random){
   const eleve = reste[Math.min(reste.length-1, Math.floor(hasard()*reste.length))];
   return { eleve, ronde: { passes: passes.concat(eleve.email), absents } };
 }
-const classesTirage = () => [choisie().classe, ...autresSeances().map(s=>s.classe)].filter(Boolean);
+const classesTirage = () => classesDevant();
 const elevesTirage = () => { const cl = classesTirage(); return ((CL && CL.eleves) || []).filter(e=>cl.includes(e.classe)); };
 const cleTirage = () => "tableau:tirage:" + new Date().toLocaleDateString("fr-BE") + ":" + classesTirage().slice().sort().join("+");
 const litRonde = () => { try { return JSON.parse(localStorage.getItem(cleTirage())) || {}; } catch(e){ return {}; } };
@@ -1542,7 +1552,7 @@ let signatureBloc = null;
 function dessineBlocSeance(){
   if(document.body.classList.contains("vue-onglet") || !$("bande")) return;
   const enSeance = !$("chat-seance").hidden, cours = $("cours").value, maintenant = Date.now();
-  const classes = CL && CL.classes ? [choisie().classe].concat(autresSeances().map(x=>x.classe)).filter((c, i, l)=>c && CL.classes[c] && l.indexOf(c) === i) : [];
+  const classes = CL && CL.classes ? classesDevant().filter(c=>CL.classes[c]) : [];
   /* Un mode cours dont l'heure est passée est tombé seul : on ne l'affiche plus, sans attendre le serveur. */
   const d = CL ? Object.assign({}, CL, CL.modes ? { modes: Object.fromEntries(Object.entries(CL.modes).filter(([, m])=>Number(m.jusqua) > maintenant)) } : {},
     CL.liens ? { liens: Object.fromEntries(Object.entries(CL.liens).filter(([, l])=>Number(l.jusqua) > maintenant)) } : {}) : null;
