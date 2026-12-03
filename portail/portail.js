@@ -102,10 +102,34 @@ if(document.addEventListener) document.addEventListener("click", e => {
   if(a && VERS_PORTAIL.test(a.getAttribute("href") || "")) try { sessionStorage.setItem(cleChoisi(seanceOuverte), "1"); } catch(x) {}
 }, true);
 function ouvreSeance(s){
-  if(portailChoisi(s)) return Promise.resolve(false);
-  return appelServeur("rejoindreSeance").then(html => html ? ouvreFiche(html).then(() => { seanceOuverte = s; return true; }) : false).catch(() => false);
+  if(portailChoisi(s) || coursAilleurs()) return Promise.resolve(false);
+  return appelServeur("rejoindreSeance").then(html => html ? ouvreFiche(html).then(() => { seanceOuverte = s; marqueCours(); return true; }) : false).catch(() => false);
 }
-const seanceAOuvrir = d => !!(SUIVI && d.seance && !d.prof && d.classe && !d.apercu && !portailChoisi(d.seance));
+/* Un seul onglet porte le cours (Vincent, 03/12/2026 : « le site continue à ouvrir le cours dans chaque nouvel onglet,
+   ce qui empêche de voir le portail ; le cours automatique doit se limiter au premier onglet »). Le portail est la page
+   de chaque nouvel onglet : sans cette règle, il rouvrait le cours à chaque fois. L'onglet où un cours est ouvert le
+   marque dans localStorage (ici, ou pas-a-pas/sequence-eleve.js pour une fiche servie directement par ?vue=accueil) :
+   une marque rafraîchie toutes les 30 s, retirée quand l'onglet se ferme ou change de page. Un autre onglet qui voit une
+   marque fraîche reste sur le portail, son cours en premier (« Continuer mon cours ▸ »). L'onglet du cours, lui, le
+   retrouve toujours : rechargé ou revenu d'une évaluation, il a retiré sa marque en partant (01/12/2026). */
+const MARQUE = "campin-cours-ouvert", MARQUE_VIE = 3 * 60000;
+function idOnglet(){
+  try { let i = sessionStorage.getItem("campin-onglet"); if(!i){ i = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem("campin-onglet", i); } return i; }
+  catch(e) { return ""; }
+}
+function coursAilleurs(){
+  try { const m = JSON.parse(localStorage.getItem(MARQUE) || "null"); return !!(m && m.onglet && m.onglet !== idOnglet() && Date.now() - Number(m.t) < MARQUE_VIE); }
+  catch(e) { return false; }
+}
+function marqueCours(){
+  const moi = idOnglet(); if(!moi) return;
+  const pose = () => { try { localStorage.setItem(MARQUE, JSON.stringify({ onglet: moi, t: Date.now() })); } catch(e) {} };
+  pose(); setInterval(pose, 30000);
+  if(typeof addEventListener === "function") addEventListener("pagehide", () => {
+    try { const m = JSON.parse(localStorage.getItem(MARQUE) || "null"); if(m && m.onglet === moi) localStorage.removeItem(MARQUE); } catch(e) {}
+  });
+}
+const seanceAOuvrir = d => !!(SUIVI && d.seance && !d.prof && d.classe && !d.apercu && !portailChoisi(d.seance) && !coursAilleurs());
 /* Le cours de la classe, en premier et en grand ; le titre de la page le dit aussi à l'élève. */
 function montreSeance(s, d){
   $("seance-titre").textContent = s.titre; $("seance-lien").href = s.url; $("maintenant").hidden = false;

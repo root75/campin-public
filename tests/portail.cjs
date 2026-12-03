@@ -292,7 +292,8 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     q.ctx.document.head.replaceChildren = (...n) => remplace.push(['head', ...n]);
     q.ctx.document.body = { replaceChildren:(...n) => remplace.push(['body', ...n]), append(){} };
     return remplace; };
-  const stockage = () => { const m = new Map(); return { getItem:k => m.has(k) ? m.get(k) : null, setItem:(k, v) => m.set(k, String(v)), m }; };
+  const stockage = () => { const m = new Map(); return { getItem:k => m.has(k) ? m.get(k) : null, setItem:(k, v) => m.set(k, String(v)), removeItem:k => m.delete(k), m,
+    get choix(){ return [...m.keys()].filter(k => k.startsWith('portail-choisi:')).length; } }; };
   // Séance ouverte au chargement : le cours remplace le portail, sans chat ni guette derrière lui.
   const seance = { titre:'Messagerie 02', url:'https://x/exec?cours=messagerie-2' };
   {
@@ -318,13 +319,13 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     // le cours s'ouvre de nouveau, tant que la séance court.
     recharge(); await tic(); await tic();
     assert.equal(demandes.length, 2, 'le cours revient devant à chaque arrivée sur le portail');
-    assert.equal(ss.m.size, 0, 'rien de noté tant que l\'élève n\'a pas choisi le portail');
+    assert.equal(ss.choix, 0, 'rien de noté tant que l\'élève n\'a pas choisi le portail');
     // Dans le cours, un clic ailleurs que sur « Mon portail » ne note rien ; le clic sur « Mon portail » note le choix.
     const clic = href => clics.forEach(f => f({ target:{ closest:sel => sel === 'a[href]' && href ? { getAttribute:() => href } : null } }));
     clic(''); clic('https://root75.github.io/campin-public/revisions/'); clic('https://classroom.google.com/');
-    assert.equal(ss.m.size, 0, 'un autre lien ne dit pas que l\'élève a choisi le portail');
+    assert.equal(ss.choix, 0, 'un autre lien ne dit pas que l\'élève a choisi le portail');
     clic('https://root75.github.io/campin-public/portail/');
-    assert.equal(ss.m.size, 1, 'le clic sur « Mon portail » est noté');
+    assert.equal(ss.choix, 1, 'le clic sur « Mon portail » est noté');
     // Revenu par « Mon portail » : il y reste, avec son cours en premier et le bouton « Continuer mon cours ▸ ».
     const c3 = recharge(); await tic(); await tic();
     assert.equal(demandes.length, 2, 'celui qui a choisi le portail y reste');
@@ -350,7 +351,7 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     assert.equal($('maintenant').hidden, false, 'fiche non servie : le cours reste proposé en premier');
     assert.equal(clics.length, 1);
     clics[0]({ target:{ closest:() => ({ getAttribute:() => 'https://root75.github.io/campin-public/portail/' }) } });
-    assert.equal(ss.m.size, 0, 'sans cours ouvert dans la page, rien n\'est noté');
+    assert.equal(ss.choix, 0, 'sans cours ouvert dans la page, rien n\'est noté');
   }
   // Séance ouverte APRÈS l'arrivée : la guette de 30 s la trouve et ouvre le cours, en journée de classe.
   {
@@ -371,6 +372,49 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     assert.equal(demandes, 1, 'le cours est demandé'); assert.deepEqual(remplace, [['head', 'tête'], ['body', 'corps']]);
     q.ctx.document.hidden = true; const avant = demandes; guette.f(); await tic(); assert.equal(demandes, avant, 'onglet caché : aucune question');
   }
+  // Un seul onglet porte le cours (Vincent, 03/12/2026) : un nouvel onglet qui voit la marque du cours reste sur le portail ;
+  // l'onglet du cours, rechargé, le retrouve ; une marque vieille de plus de 3 min (onglet planté) ne retient plus.
+  {
+    const ls = stockage(), demandes = [];
+    let horlogeMs = new Date(2026, 11, 3, 10, 0).getTime();
+    const onglet = (ss = stockage()) => {
+      const els = new Map(), $ = id => { if(!els.has(id)) els.set(id, noeud(id)); return els.get(id); };
+      const pont = { withSuccessHandler(f){ this.f = f; return this; }, withFailureHandler(){ return this; },
+        portail(){ this.f({ ...d, seance }); }, rejoindreSeance(){ demandes.push(1); this.f(fiche); } };
+      const sorties = [];
+      const ctx = { document:{ documentElement:{ dataset:{} }, getElementById:$, addEventListener(){}, createElement:t=>({ tag:t, textContent:'', enfants:[], append(){} }), head:{ append(){} } },
+        location:{ protocol:'https:', search:'' }, localStorage:ls, sessionStorage:ss, guets:[], google:{ script:{ run:pont } },
+        addEventListener(t, f){ if(t === 'pagehide') sorties.push(f); } };
+      const RealDate = Date; ctx.Date = class extends RealDate { constructor(...a){ super(...(a.length ? a : [horlogeMs])); } static now(){ return horlogeMs; } };
+      ctx.setInterval = (f, ms) => ctx.guets.push({ f, ms }); ctx.clearInterval = () => {}; avecPage({ ctx });
+      ctx.window = ctx; ctx.globalThis = ctx;
+      vm.runInNewContext(script, ctx);
+      return { ctx, $, ss, ferme(){ sorties.forEach(f => f()); } };
+    };
+    const A = onglet(); await tic(); await tic();
+    assert.equal(demandes.length, 1, 'premier onglet : le cours s\'ouvre');
+    assert.ok(ls.getItem('campin-cours-ouvert'), 'l\'onglet du cours pose sa marque');
+    assert.ok(A.ctx.guets.some(g => g.ms === 30000), 'la marque est rafraîchie toutes les 30 s');
+    const B = onglet(); await tic(); await tic();
+    assert.equal(demandes.length, 1, 'nouvel onglet : le cours ne s\'ouvre pas une deuxième fois');
+    assert.equal(B.$('maintenant').hidden, false, 'nouvel onglet : le portail, avec « Continuer mon cours ▸ » en haut');
+    assert.equal(B.$('seance-lien').href, seance.url);
+    assert.ok(B.ctx.guets.some(g => g.ms === 60000), 'nouvel onglet : le chat de la séance reste joignable');
+    // L'onglet du cours est rechargé : il retire sa marque en partant, et retrouve son cours.
+    A.ferme(); assert.equal(ls.getItem('campin-cours-ouvert'), null, 'la marque part avec l\'onglet');
+    onglet(A.ss); await tic(); await tic();
+    assert.equal(demandes.length, 2, 'l\'onglet du cours rechargé retrouve son cours');
+    // Onglet planté sans « pagehide » : passé 3 min sans rafraîchissement, un nouvel onglet rouvre le cours.
+    horlogeMs += 2 * 60000; onglet(); await tic(); await tic();
+    assert.equal(demandes.length, 2, 'marque de 2 min : toujours tenue');
+    horlogeMs += 2 * 60000; onglet(); await tic(); await tic();
+    assert.equal(demandes.length, 3, 'marque de plus de 3 min : le cours s\'ouvre de nouveau');
+  }
+  // La fiche du cours (servie directement par ?vue=accueil) pose la même marque.
+  { const seq = fs.readFileSync(require.resolve('../pas-a-pas/sequence-eleve.js'), 'utf8');
+    assert.match(seq, /localStorage\.setItem\("campin-cours-ouvert", JSON\.stringify\(\{ onglet: moi, t: Date\.now\(\) \}\)\)/);
+    assert.match(seq, /sessionStorage\.getItem\("campin-onglet"\)/); assert.match(seq, /addEventListener\("pagehide"/); }
+  console.log('Portail : le cours ne s\'ouvre seul que dans le premier onglet ; les suivants gardent le portail.');
   // Le professeur et l'aperçu « Voir en tant que » ne sont jamais emmenés.
   assert.equal(lance({ ...d, prof:true }).ctx.guets.length, 0);
   assert.equal(lance({ ...d, apercu:'1B' }).ctx.guets.length, 0);
