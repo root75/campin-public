@@ -487,8 +487,12 @@ const gestesHtml = l => !l ? "" : '<ol class="etapes">'+l.map(g=>{const [t,a,s,b
 /* « 🔊 Écouter la consigne » (idée 5 des améliorations, 03/12/2026) : la synthèse vocale du navigateur lit le but et le
    geste affiché, pas les animations ni la question de preuve. Pour l'élève qui lit lentement ou décroche à la lecture.
    Rien n'est envoyé ni gardé : Chrome lit avec une voix française du poste, ou sa voix en ligne. Sans synthèse vocale,
-   pas de bouton. Changer d'étape coupe la lecture. */
-const VOIX = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
+   pas de bouton. Changer d'étape coupe la lecture.
+   Désactivé le 03/12/2026 (Vincent) : la voix de Chrome est trop mauvaise, et en classe les élèves n'ont pas l'occasion
+   d'écouter. Le code reste : remettre ECOUTER_ACTIF à true suffit pour que le bouton revienne sous le titre de l'étape.
+   En contrepartie, le but de l'étape (.but) est mis en évidence dans fiche.css. */
+const ECOUTER_ACTIF = false;
+const VOIX = ECOUTER_ACTIF && typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
 const ECOUTER = "🔊 Écouter la consigne";
 /** Ce qui se lit : le but de l'étape, puis, pour chaque geste visible, son but, son texte et son « attention ». */
 function texteAEcouter(z){
