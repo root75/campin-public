@@ -276,3 +276,6 @@ body.en-sequence #tresor.pot-classe{padding:0}
 /* « Besoin d'aide ? » : un seul tiroir pour « Ça coince ? », le mémo et les animations (Rat de ville). */
 .coince .aide-outils{display:grid;gap:10px;margin-top:12px}
 .coince .aide-outils #tutos{margin:0}
+/* La consigne de l'étape (B.veux, sous le titre) mise en évidence (Vincent, 03/12/2026 : « le plus important »), à la
+   place du bouton « Écouter la consigne », désactivé : le même jaune que la bulle du personnage, sans étiquette. */
+#bloc>p.but{margin:4px 0 16px;padding:12px 16px;background:var(--fromage-pale);border-left:6px solid var(--fromage);border-radius:12px;font-size:1.25rem;font-weight:700;line-height:1.4;color:var(--encre)}
