@@ -33,6 +33,11 @@ assert.equal(R.grilleDe('rat-de-ville', ids), 'rat-de-ville-6');
 assert.equal(R.grilleDe('labo-07-revision', ids), 'labo-07');
 assert.equal(R.grilleDe('vie-en-ligne-1', ids), '', 'pas de grille : pas d’écran de jeu');
 assert.equal(R.grilleDe('python-10', ids), '', 'python-10 n’est pas python-1');
+// Sans grille, une révision de la leçon (le quiz d'abord) ; sans rien, pas d'activité.
+const rev = { 'vie-en-ligne-1': { activites: [{ genre: 'Cartes', chemin: 'v/#cartes' }, { genre: 'Quiz', chemin: 'v/#quiz' }] } };
+assert.equal(R.activiteFin('messagerie-1-eval', ids, rev).chemin, 'mots-croises/?cours=messagerie-1');
+assert.equal(R.activiteFin('vie-en-ligne-1', ids, rev).chemin, 'v/#quiz');
+assert.equal(R.activiteFin('labo-99', ids, rev), null);
 // Le branchement : chargé par le tableau, journal sous l'écran « Aujourd'hui », pas d'heure de sonnerie projetée.
 const html = fs.readFileSync(require.resolve('../pas-a-pas/tableau.html'), 'utf8'), js = fs.readFileSync(require.resolve('../pas-a-pas/tableau.js'), 'utf8');
 const src = fs.readFileSync(require.resolve('../pas-a-pas/rituel.js'), 'utf8');
@@ -42,7 +47,7 @@ assert.match(js, /Rituel\.surScene\(box, SEQ\.etat\.i, m\);[^\n]*\n  \$\("scene"
 const plein = src.slice(src.indexOf('function ouvreFin'), src.indexOf('function fermeFin'));
 assert.doesNotMatch(plein, /hm\(|sonnerie à/, 'l’écran de fin projeté ne montre pas l’heure de sortie');
 assert.match(plein, /Jusqu’à la sonnerie\. Fini \? Tu reprends ton travail\./);
-assert.match(plein, /mots-croises\/\?cours=/, 'les mots croisés du cours, pas defi-classe');
+assert.match(plein, /f\.src = BASE \+ act\.chemin/, 'la révision de la leçon, pas defi-classe');
 assert.doesNotMatch(src, /defi-classe/);
 assert.match(src, /e\.key === "e" \|\| e\.key === "E"/, '« Où est la classe » : touche E');
 assert.match(src, /src\.cloneNode\(true\)/, '« Où est la classe » en grand reprend la vue du tableau, noms compris');

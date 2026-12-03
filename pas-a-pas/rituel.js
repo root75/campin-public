@@ -81,7 +81,7 @@ const Rituel = (() => {
   const hm = t => new Date(t).toLocaleTimeString("fr-BE", { timeZone:"Europe/Brussels", hour:"2-digit", minute:"2-digit" }).replace(":", " h ");
 
   /* ----- La page (rien de ce qui suit ne tourne hors du tableau) ----- */
-  const ETAT = { journal: {}, lu: "", luA: 0, grilles: null, fin: null, ouvert: false, vu: "", phase: "" };
+  const ETAT = { journal: {}, lu: "", luA: 0, grilles: null, revisions: {}, fin: null, ouvert: false, vu: "", phase: "" };
   const demo = () => typeof SUIVI === "undefined" || !SUIVI || typeof google.script.run.journalDeClasse !== "function";
   const cleDemo = "rituel:journal:" + bruxelles(Date.now()).date;
   function serveurJ(fn, ...a){
@@ -195,21 +195,33 @@ const Rituel = (() => {
     if(ETAT.grilles) return;
     ETAT.grilles = [];
     fetch(BASE + "mots-croises/grilles.json").then(r => r.ok ? r.json() : null).then(d => { if(d && d.grilles) ETAT.grilles = Object.keys(d.grilles); }).catch(()=>{});
+    fetch(BASE + "revisions/revisions.json").then(r => r.ok ? r.json() : null).then(d => { if(d && d.cours) ETAT.revisions = d.cours; }).catch(()=>{});
   }
-  const grilleDuCours = () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []);
+  /* Ce que l'écran de fin ouvre après le journal (Vincent, 03/12 : « toutes les leçons n'auront pas un mot croisé ;
+     on peut aller sur la partie révision ») : les mots croisés de la leçon ; sinon une révision de la leçon dans
+     revisions/revisions.json (le quiz d'abord) ; sinon rien, et l'élève reprend son travail. */
+  function activiteFin(cours, grilles, revisions){
+    const g = grilleDe(cours, grilles || []);
+    if(g) return { titre: "Les mots croisés", chemin: "mots-croises/?cours=" + encodeURIComponent(g) };
+    const r = grilleDe(cours, Object.keys(revisions || {})), l = r ? (revisions[r].activites || []).filter(a => a && a.chemin) : [];
+    const a = l.find(x => /mots crois/i.test(x.genre)) || l.find(x => /quiz/i.test(x.genre)) || l[0];
+    return a ? { titre: a.genre === "Quiz" ? "Le quiz" : a.genre, chemin: a.chemin } : null;
+  }
+  const finDuCoursActivite = () => activiteFin(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles, ETAT.revisions);
+  const grilleDuCours = () => !!finDuCoursActivite();
   function ouvreFin(phase){
     style(); fermeFin();
     ETAT.ouvert = true; ETAT.phase = phase || (lignes().length ? "journal" : "jeu");
-    const grille = grilleDuCours();
+    const act = finDuCoursActivite(), grille = !!act;
     const z = txt("section", "rituel-plein"); z.id = "rituel-fin"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Fin du cours");
     const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
     const btn = (t, cls, f, titre) => { const x = txt("button", "btn" + (cls ? " " + cls : ""), t); x.type = "button"; if(titre) x.title = titre; x.addEventListener("click", f); pied.append(x); return x; };
     if(ETAT.phase === "journal"){
       corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true),
-        txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? "les mots croisés du cours." : "tu reprends ton travail.")));
-      if(grille) btn("Les mots croisés ▶", "", () => ouvreFin("jeu"), "Passer aux mots croisés (→)");
+        txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? act.titre.toLowerCase() + " de la leçon." : "tu reprends ton travail.")));
+      if(grille) btn(act.titre + " ▶", "", () => ouvreFin("jeu"), "Passer à la révision (→)");
     } else if(grille){
-      const f = txt("iframe"); f.src = BASE + "mots-croises/?cours=" + encodeURIComponent(grille); f.title = "Les mots croisés du cours";
+      const f = txt("iframe"); f.src = BASE + act.chemin; f.title = act.titre + " de la leçon";
       corps.append(f, txt("p", "rituel-astuce", "Jusqu’à la sonnerie. Fini ? Tu reprends ton travail."));
       if(lignes().length) btn("◀ Le journal", "vide", () => ouvreFin("journal"));
     } else corps.append(txt("h2", null, "On termine"), txt("p", "rituel-astuce", "Tu continues ton travail jusqu’à la sonnerie."));
@@ -281,6 +293,6 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, grilleDe, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
+  return { finDuCours, prochainCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
 })();
 if(typeof module !== "undefined") module.exports = Rituel;
