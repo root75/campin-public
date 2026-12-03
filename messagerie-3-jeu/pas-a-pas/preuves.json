@@ -1,0 +1,63 @@
+{
+ "_lisezmoi": "Messagerie 03 — Clic ou piège ? (version 2026-12-03). Les deux blocs du message en copie cachée, repris de Messagerie 03 (étapes 6 et 7), le voisin de table à la place du deuxième camarade. Une liste par étape, variante 1 d’abord. Trois variantes par étape, tirées par élève côté serveur (règle anti-recopie), chacune avec sa bonne réponse. Saisie de ce que l’élève lit sur SON écran (regle sur la réponse sans accents, sans majuscules et sans points).",
+ "blocs": [
+  [
+   {
+    "type": "saisie",
+    "q": "Dans ton message, sur quelle ligne as-tu mis ta propre adresse ? Écris le nom de la ligne.",
+    "regle": {
+     "motif": "^(dans |sur )?(la )?(ligne |champ )?a$"
+    },
+    "faux": "Regarde ton message : la première ligne, tout en haut, porte ton adresse.",
+    "aide": "Regarde les lignes de ton message, tout en haut."
+   },
+   {
+    "type": "saisie",
+    "q": "Combien de camarades as-tu mis dans la ligne Cci ? Écris le nombre en chiffres.",
+    "regle": {
+     "motif": "^2$|^deux$"
+    },
+    "faux": "Compte les noms dans la ligne Cci de ton message.",
+    "aide": "Compte les noms de la ligne Cci."
+   },
+   {
+    "type": "saisie",
+    "q": "Recopie l’objet de ton message.",
+    "regle": {
+     "motif": "^essai de copie cachee$"
+    },
+    "faux": "Recopie exactement la ligne de l’objet : Essai de copie cachée.",
+    "aide": "Regarde la ligne de l’objet, sous Cci."
+   }
+  ],
+  [
+   {
+    "type": "saisie",
+    "q": "Dans Éléments envoyés, ouvre ton message. Sur quelle ligne sont le camarade tiré au sort et ton voisin ? Écris le nom de la ligne.",
+    "regle": {
+     "motif": "^(dans |sur )?(la )?(ligne |champ )?cci$"
+    },
+    "faux": "Ouvre ton message dans Éléments envoyés : sous la ligne À, quelle ligne porte tes deux camarades ?",
+    "aide": "Ouvre ton message dans Éléments envoyés."
+   },
+   {
+    "type": "saisie",
+    "q": "Dans Éléments envoyés, ouvre ton message. Quelle adresse est dans la ligne À ? Recopie-la.",
+    "regle": {
+     "motif": "^[a-z0-9_'-]+@arcampinbe$"
+    },
+    "faux": "Recopie l’adresse de la ligne À en entier : prenom.nom@arcampin.be, sans espace.",
+    "aide": "Ouvre ton message dans Éléments envoyés."
+   },
+   {
+    "type": "saisie",
+    "q": "Ton voisin de table ouvre ton message chez lui. Voit-il l’adresse du camarade tiré au sort ? Écris oui ou non.",
+    "regle": {
+     "motif": "^non\\b"
+    },
+    "faux": "Regardez ensemble le message chez ton voisin : la ligne Cci n’apparaît pas pour lui.",
+    "aide": "Demande à ton voisin d’ouvrir ton message."
+   }
+  ]
+ ]
+}

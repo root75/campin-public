@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Messagerie 03 — Clic ou piège ? (le jeu ; conducteur dans pas-a-pas/sequences.json) — page faite à partir de pas-a-pas/modele/index.html (moteur pas-a-pas/blocs.js, mode d'emploi pas-a-pas/MOTEUR.md). -->
+<script>
+/* Une erreur JavaScript s'affiche en haut de la page : sur un téléphone ou un poste d'élève, pas de console. */
+addEventListener("error", e => {
+  if(e.target && e.target.tagName === "LINK") return;   // une police qui manque n'empêche rien
+  if(e.target && e.target.tagName === "IMG"){   // une image qui ne vient pas : jusqu'à 4 essais espacés (2, 5, 10, 20 s), sans alarmer l'élève
+    const im = e.target, n = +(im.dataset.reessai || 0), attente = [2000, 5000, 10000, 20000][n];
+    if(attente){ im.dataset.reessai = n + 1; setTimeout(() => { im.src = im.src.replace(/[?&]r=\d+$/, "") + (im.src.replace(/[?&]r=\d+$/, "").includes("?") ? "&" : "?") + "r=" + Date.now(); }, attente); }
+    return;
+  }
+  const p = document.createElement("p");
+  p.style.cssText = "background:#f8e3e0;color:#b23a2e;border-left:5px solid #b23a2e;padding:8px 12px;margin:8px 0;font:14px/1.4 Arial,sans-serif";
+  p.textContent = "⚠ Erreur dans la page : " + (e.message || (e.target && e.target.src ? "chargement de " + e.target.src : "inconnue")) + (e.lineno ? " (ligne " + e.lineno + ")" : "");
+  if(e.lineno){   // les lignes telles que la page les a reçues : ce que le serveur a pu y changer
+    const pre = document.createElement("pre");
+    pre.style.cssText = "white-space:pre-wrap;word-break:break-all;margin:6px 0 0;font:12px/1.35 monospace";
+    pre.textContent = document.documentElement.outerHTML.split("\n").slice(Math.max(0, e.lineno-4), e.lineno+2)
+      .map((l,i) => (Math.max(0, e.lineno-4)+i+1) + "│" + l).join("\n");
+    p.append(pre);
+  }
+  (document.body || document.documentElement).prepend(p);
+}, true);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messagerie 03 — Clic ou piège ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/fiche.css?v=rappels-20261112-recul-20261127-but-20261130">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/assets/navigation.css">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/python-missions.css?v=communs-20261112">
+<style>
+.mini-mail{display:grid;gap:2px;overflow-wrap:anywhere}.repere.exemple{display:grid;gap:8px}.repere.exemple .mini-mail{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:8px 12px}.avant{display:grid;gap:10px}.mini-mail .texte{font-style:italic}
+.cote{margin-top:6px;border:1px solid var(--trait);border-radius:10px;padding:4px 10px;background:var(--carte)}.cote>summary{cursor:pointer;font-weight:700;color:var(--encre-bouton)}.cote ol{margin:6px 0;padding-left:1.3rem}
+.sim{position:relative;display:grid;grid-template-columns:minmax(120px,34%) 1fr;border:1px solid #c9d3db;border-radius:10px;background:#fff;color:#1f1f1f;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;min-height:340px;overflow:hidden}
+.sim-dossiers{background:#f3f2f1;padding:8px;display:grid;align-content:start;gap:4px}.sim-dos{all:unset;cursor:pointer;padding:6px 8px;border-radius:6px;display:flex;justify-content:space-between;gap:6px}.sim-dos.on{background:#e1dfdd;font-weight:700}.sim-dos:focus-visible{outline:3px solid var(--fromage)}
+.sim-liste{padding:6px;display:grid;align-content:start;gap:4px}.sim-msg{display:grid;padding:6px 8px;border-bottom:1px solid #e1dfdd;cursor:context-menu;overflow-wrap:anywhere}.sim-msg:hover{background:#f5f5f5}.sim-adr{color:#5b6873;font-size:12px}.sim-vide{color:#5b6873;margin:8px}
+.sim-menu{position:absolute;width:220px;background:#fff;border:1px solid #c8c6c4;border-radius:8px;box-shadow:0 6px 18px #0003;padding:4px 0;z-index:5;display:grid}.sim-menu button{all:unset;cursor:pointer;padding:3px 12px;font-size:13px}.sim-menu button:hover,.sim-menu button:focus-visible{background:#edebe9}.sim-menu hr{border:0;border-top:1px solid #e1dfdd;margin:2px 0;width:100%}
+.sim-retour{grid-column:1/-1;margin:0;padding:8px 10px;background:#fff8e6;border-top:1px solid #e1dfdd}.sim-retour.ok{background:#e2f3ea}.sim-retour.ko{background:#f8e3e0}
+.droit{display:inline-block;background:#fff1e6;color:#1f2a33;border:2px solid #e8590c;border-radius:8px;padding:0 6px;white-space:nowrap}.droit b{color:#c2410c;letter-spacing:.04em}
+.demo-case{margin:10px 0 0 34px;border:1px solid var(--trait);border-radius:12px;padding:6px 10px;background:var(--carte)}.demo-case>summary{cursor:pointer;font-weight:700;color:var(--encre-bouton)}
+
+table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,table.lettre td{border:1px solid var(--trait);padding:6px 8px;text-align:left;vertical-align:top}
+.reel{background:var(--fromage-pale);border-left:5px solid #c27c0e;padding:10px 14px;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.repere.regle,.repere.cote{background:var(--fromage-pale);border-left-color:#c27c0e}.repere.cote ol{margin:6px 0 0;padding-left:1.3rem}
+</style>
+</head>
+<body>
+<nav class="campin-navigation" aria-label="Navigation du site">
+  <details class="campin-menu">
+    <summary>☰ Menu</summary>
+    <div class="campin-menu-liens">
+      <a href="https://root75.github.io/campin-public/portail/" target="_top">Mon portail</a>
+      <a href="https://root75.github.io/campin-public/cours/" target="_top">Mes cours</a>
+      <a href="https://root75.github.io/campin-public/revisions/" target="_top">Révisions et entraînements</a>
+      <a href="https://root75.github.io/campin-public/se-connecter/#rendre" target="_top">Rendre un devoir</a>
+      <a href="https://root75.github.io/campin-public/" target="_top">Accueil</a>
+    </div>
+  </details>
+</nav>
+
+<div class="page">
+  <header class="entete"><span class="mascotte" id="mascotte" aria-hidden="true" style="font-size:64px;line-height:1">🛡️</span><div>
+    <div class="surtitre">Numérique · La messagerie · Messagerie 03</div>
+    <h1>Messagerie 03 — Clic ou piège ?</h1>
+    <p class="bulle" id="bulle">Aujourd’hui, on joue : repère les pièges, puis un vrai message en copie cachée.</p>
+  </div></header>
+  <p class="qui" id="qui"></p>
+
+  <section class="humeur" id="humeur" hidden aria-label="Humeur du jour"></section>
+
+  <div class="progres" id="progres" aria-hidden="true"></div>
+
+  <main class="panneau" id="bloc" aria-live="polite"></main>
+
+  <details class="coince" id="coince">
+    <summary>Ça coince ?</summary>
+    <ul id="coince-liste"></ul>
+    <p class="protocole">Toujours bloqué ? Relis le bloc → demande au voisin (il explique, il ne touche pas ta souris) → sonne la cloche 🔔, en haut à droite, et continue ce qui reste possible.</p>
+  </details>
+
+  <section id="aide" aria-label="Demander de l’aide"><button id="aide-btn" type="button" aria-label="J'attends de l'aide" title="Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.">🔔<span class="mot">J'attends de l'aide</span></button><p id="aide-texte">Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.</p></section>
+  <div id="bravo" role="status" aria-live="polite"></div>
+
+  <div class="actions">
+    <button class="btn vide" type="button" id="memo-btn">📌 Les repères</button>
+  </div>
+
+  <footer><span id="pied"></span><span class="auteur">M. Louviaux</span></footer>
+</div>
+
+<dialog id="memo">
+  <h3>📌 Les repères</h3>
+  <div class="encart" style="margin-top:10px">
+    <table><tr><th>À l’écran</th><th>Ce que ça veut dire</th></tr><tr><td><b>Gras</b> dans la liste</td><td>un message non lu</td></tr><tr><td>Courrier indésirable</td><td>le dossier des spams : je n’y ouvre rien</td></tr><tr><td>Cc</td><td>une copie que tout le monde voit</td></tr><tr><td>Cci</td><td>une copie cachée : les autres ne voient pas l’adresse</td></tr></table></div><div class="encart" style="margin-top:10px"><table><tr><th>Je quitte mon poste</th><th>Le chemin</th></tr><tr><td>🔒 Une pause</td><td>Ctrl + Alt + Delete ▸ Verrouiller</td></tr><tr><td>🚪 La fin de l’heure</td><td>Touche Windows ⊞ ▸ mon nom ▸ Se déconnecter</td></tr></table><p class="note">Un message qui demande mon mot de passe : je ne clique pas, je le signale.</p>
+  </div>
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn plein">Fermer</button></form>
+</dialog>
+
+<!-- Ordre : sequence-eleve (différé), fiche.js (les données), phrase-fin, blocs.js (le moteur). -->
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/recompense.js?v=tresor-20261117"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/sequence-eleve.js?v=regarde-20261126"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=sous-cases-20261112"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=classroom-20261113"></script>
+<script src="https://root75.github.io/campin-public/messagerie-3/pas-a-pas/demos.js?v=cci-20261112"></script>
+<script src="https://root75.github.io/campin-public/messagerie-3-jeu/pas-a-pas/fiche.js?v=20261203"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/campin-extension.js?v=cote-20261118"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
+<script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=moi-20261118-chat-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127-but-20261130-grille-20261201-note-20261201-vue-20261201"></script>
+</body>
+</html>
