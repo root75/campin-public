@@ -292,6 +292,32 @@
           "chemin": "revisions/je-revise/?cours=python-revision-express#cartes"
         }
       ]
+    },
+    "labo-08": {
+      "titre": "Labo 08 — Construis ton niveau",
+      "sujet": "La carte d’un niveau dans le tableur, puis le jeu dans TurboWarp",
+      "niveau": 3,
+      "activites": [
+        {
+          "genre": "L'essentiel",
+          "chemin": "revisions/je-revise/?cours=labo-08#resume"
+        },
+        {
+          "genre": "Quiz",
+          "chemin": "revisions/je-revise/?cours=labo-08#quiz",
+          "suivi": "quiz:labo-08"
+        },
+        {
+          "genre": "Cartes",
+          "chemin": "revisions/je-revise/?cours=labo-08#cartes"
+        },
+        {
+          "genre": "Mots croisés",
+          "chemin": "mots-croises/?cours=labo-08",
+          "suivi": "mots-croises:labo-08",
+          "jeu": "mots-croises"
+        }
+      ]
     }
   },
   "autres": [
