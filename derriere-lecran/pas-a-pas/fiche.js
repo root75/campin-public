@@ -11,6 +11,8 @@ const COURS = 'vie-en-ligne-1';
 const VERSION_PARCOURS = 'v2';   // v2 : sept étapes (« Que ressent-il ? » en 2)
 const PRESENTATION = 'missions';
 const METHODE = 'constate';   // je fais, la page constate, bravo : voir pas-a-pas/blocs.js (CONSTATE)
+/* Haut de page minimal pendant le travail (Vincent, 03/12/2026) : voir ECRAN_LEGER dans pas-a-pas/blocs.js. */
+const ECRAN_LEGER = true;
 const PREUVES = 'https://root75.github.io/campin-public/derriere-lecran/pas-a-pas/preuves.json?v=20261123b';
 const HORS_SUIVI = 'Entraînement libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 const SEQUENCE = { contenus:true };

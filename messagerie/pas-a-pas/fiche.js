@@ -6,6 +6,8 @@ const COURS = 'messagerie-1';
 const DECOUVERTES = [["🧰", "Mail réparé"], ["📬", "Bonne boîte"], ["🏷️", "Objet trouvé"], ["👋", "Premier bonjour"], ["💬", "Question prête"], ["✒️", "Signature posée"], ["✉️", "Brouillon bouclé"], ["↩️", "Réponse prête"], ["🔎", "Question retrouvée"], ["📝", "Message composé"], ["📤", "Envoi retrouvé"], ["🤝", "Conversation terminée"]];
 const VERSION_PARCOURS = 'v1';
 const PRESENTATION = 'missions';
+/* Haut de page minimal pendant le travail (Vincent, 03/12/2026) : voir ECRAN_LEGER dans pas-a-pas/blocs.js. */
+const ECRAN_LEGER = true;
 const CONFETTIS = true;
 const PREUVES = 'https://root75.github.io/campin-public/messagerie/pas-a-pas/preuves.json?v=20261123';
 const HORS_SUIVI = 'Entraînement libre : aucun résultat ni appel à l’aide n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';

@@ -6,6 +6,8 @@
 const COURS = 'messagerie-3';
 const VERSION_PARCOURS = 'v1';
 const PRESENTATION = 'missions';
+/* Haut de page minimal pendant le travail (Vincent, 03/12/2026) : voir ECRAN_LEGER dans pas-a-pas/blocs.js. */
+const ECRAN_LEGER = true;
 const PREUVES = 'https://root75.github.io/campin-public/messagerie-3/pas-a-pas/preuves.json?v=sim-20261112';
 const HORS_SUIVI = 'Entraînement libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 
