@@ -1173,7 +1173,7 @@ const DEMO_CL = {
   fil: [],
   d: { cours:[],
        classes:{ "1C":["messagerie-1"], "2B":["messagerie-1"], "2E":["messagerie-1"], "3F":["python-1"] },
-       modes:{}, listes:["messagerie-1"], chats:{}, classroom:["2B","3F"], progres:true,
+       modes:{}, listes:["messagerie-1"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
        eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();
@@ -1192,6 +1192,9 @@ const DEMO_CL = {
   arreterModeCours(c){ delete this.d.modes[c]; return this.d; },
   chatOuvrir(c, min){ this.d.chats[c] = { debut: Date.now(), jusqua: Date.now() + min * 60000, muets: [] }; this.fil = []; return this.d.chats; },
   chatFermer(c){ delete this.d.chats[c]; return this.d.chats; },
+  ouvrirLien(c, u){ if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(String(u).trim())) throw new Error("Colle une adresse complète qui commence par https://");
+    const h = new URL(String(u).trim()); this.d.liens[c] = { id: Date.now(), url: h.href, domaine: h.hostname.replace(/^www\./, ""), jusqua: Date.now() + 35 * 60000 }; return this.d.liens; },
+  fermerLien(c){ delete this.d.liens[c]; return this.d.liens; },
   chatLire(depuis, c){ const s = this.d.chats[c]; if(!s) return { ouvert:false };
     return { ouvert:true, classe:c, salon:s.debut, jusqua:s.jusqua, muet:false, muets:s.muets, dernier:this.fil.length,
       masques:this.fil.filter(m=>m.masque).map(m=>m.id), messages:this.fil.filter(m=>m.id > depuis).map(m=>({ ...m })) }; },
@@ -1326,6 +1329,43 @@ function caseChat(n, d){
   } else if(filChat && filChat.classe === n){ filChat.fil.arrete(); filChat = null; }
   return boite;
 }
+/* « Ouvrir un lien » (Vincent, 03/12/2026 : « un peu comme dans Veyon, le bouton ouvrir le lien sur chaque poste ») :
+   l'adresse collée ici s'ouvre sur les postes de la classe qui ont un cours ouvert, à côté du cours, cadenas compris
+   (le serveur ajoute son domaine aux sites permis). Pas lié à un cours : un formulaire, Khan Academy, un site à
+   montrer. Elle tombe avec le cadenas de la classe, sinon à la sonnerie ; « Fermer » la retire tout de suite.
+   Rend null tant que le serveur n'envoie pas « liens » (pas encore republié) : la case reste cachée. */
+const LIEN_SAISI = {};
+const heureCourte = t => new Date(t).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
+function caseLien(n, d){
+  if(!d.liens) return null;
+  const boite = txt("div", "cl-mode cl-lien"), l = d.liens[n];
+  const fini = liens => { CL.liens = liens; dessineBlocSeance(); };
+  if(l){
+    const fermer = txt("button", "btn vide", "Fermer"); fermer.type = "button";
+    fermer.setAttribute("aria-label", "Fermer le lien ouvert pour " + n);
+    fermer.title = "Les postes ne l'ouvrent plus ; sous cadenas, le site se referme.";
+    fermer.addEventListener("click", ()=>{ fermer.disabled = true; serveurCl("fermerLien", n).then(fini, e=>{ fermer.disabled = false; erreur(e); }); });
+    const a = txt("a", "mode-actif", "🔗 " + l.domaine); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.title = l.url;
+    boite.classList.add("actif");
+    boite.append(txt("span", "cl-etiquette"), a, txt("span", null, "jusqu’à " + heureCourte(l.jusqua)), fermer);
+    return boite;
+  }
+  const champ = txt("input", "cl-lien-champ"); champ.type = "url"; champ.placeholder = "https://…"; champ.value = LIEN_SAISI[n] || "";
+  champ.setAttribute("aria-label", "Adresse à ouvrir sur les postes de " + n);
+  champ.addEventListener("input", ()=>{ LIEN_SAISI[n] = champ.value; });
+  const b = txt("button", "btn vide", "🔗 Ouvrir sur les postes"); b.type = "button";
+  b.setAttribute("aria-label", "Ouvrir ce lien sur les postes de " + n);
+  b.title = "Chaque poste de " + n + " qui a un cours ouvert ouvre ce site à côté du cours, même sous cadenas, jusqu'à la sonnerie.";
+  const envoie = ()=>{
+    const v = champ.value.trim(); if(!v){ champ.focus(); return; }
+    b.disabled = true;
+    Promise.resolve().then(()=>serveurCl("ouvrirLien", n, v)).then(liens=>{ LIEN_SAISI[n] = ""; fini(liens); }, e=>{ b.disabled = false; erreur(e); });
+  };
+  b.addEventListener("click", envoie);
+  champ.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); envoie(); } });
+  boite.append(txt("span", "cl-etiquette"), champ, b);
+  return boite;
+}
 /* Vue cours : les cases « Mode cours » et « Chat de la classe » de la bande du haut (Vincent, 24/11/2026 : « la même
    vue sur la page qui lance les cours », puis la refonte du menu). Mêmes commandes que sur la carte de classe, pour la
    classe de la séance choisie et celles de « Voir aussi ». Le cours du mode cours est celui du menu du haut.
@@ -1338,8 +1378,9 @@ function dessineBlocSeance(){
   const enSeance = !$("chat-seance").hidden, cours = $("cours").value, maintenant = Date.now();
   const classes = CL && CL.classes ? [choisie().classe].concat(autresSeances().map(x=>x.classe)).filter((c, i, l)=>c && CL.classes[c] && l.indexOf(c) === i) : [];
   /* Un mode cours dont l'heure est passée est tombé seul : on ne l'affiche plus, sans attendre le serveur. */
-  const d = CL ? Object.assign({}, CL, CL.modes ? { modes: Object.fromEntries(Object.entries(CL.modes).filter(([, m])=>Number(m.jusqua) > maintenant)) } : {}) : null;
-  const signature = JSON.stringify([cours, enSeance, classes.map(c=>[c, d.classes[c], d.modes && d.modes[c], !enSeance && d.chats && d.chats[c], CHATS_VUS.has(c)])]);
+  const d = CL ? Object.assign({}, CL, CL.modes ? { modes: Object.fromEntries(Object.entries(CL.modes).filter(([, m])=>Number(m.jusqua) > maintenant)) } : {},
+    CL.liens ? { liens: Object.fromEntries(Object.entries(CL.liens).filter(([, l])=>Number(l.jusqua) > maintenant)) } : {}) : null;
+  const signature = JSON.stringify([cours, enSeance, classes.map(c=>[c, d.classes[c], d.modes && d.modes[c], !enSeance && d.chats && d.chats[c], CHATS_VUS.has(c), d.liens && d.liens[c]])]);
   if(signature !== signatureBloc){
     signatureBloc = signature;
     /* La case porte déjà le titre : l'étiquette de chaque ligne ne dit plus que la classe, s'il y en a plusieurs. */
@@ -1349,6 +1390,7 @@ function dessineBlocSeance(){
       e.textContent = plusieurs ? c : ""; return boite; };
     $("bloc-seance-modes").replaceChildren(...classes.map(c=>{ const b = caseModeCours(c, d, cours); return b && nomme(b, c); }).filter(Boolean));
     $("bloc-seance-chats").replaceChildren(...(enSeance ? [] : classes.map(c=>{ const b = caseChat(c, d); return b && nomme(b, c); }).filter(Boolean)));
+    if($("bloc-seance-liens")) $("bloc-seance-liens").replaceChildren(...classes.map(c=>{ const b = caseLien(c, d); return b && nomme(b, c); }).filter(Boolean));
     /* « Lire et modérer » hors séance : le fil prend toute la largeur, sous la bande, pas la case étroite. */
     const fil = $("bloc-seance-chats").querySelector(".cl-chat-fil"), large = $("chat-classe-fil");
     if(large){ large.hidden = !fil; large.replaceChildren(...(fil ? [txt("h2", null, "Chat de la classe " + filChat.classe), fil] : [])); }
@@ -1356,6 +1398,8 @@ function dessineBlocSeance(){
   const modes = $("bloc-seance-modes"), chats = $("bloc-seance-chats");
   $("case-mode").hidden = !modes.childNodes.length; $("case-chat").hidden = !enSeance && !chats.childNodes.length;
   $("case-mode").classList.toggle("actif", !!modes.querySelector(".actif"));
+  const liens = $("bloc-seance-liens");
+  if(liens){ $("case-lien").hidden = !liens.childNodes.length; $("case-lien").classList.toggle("actif", !!liens.querySelector(".actif")); }
   $("case-chat").classList.toggle("actif", !!chats.querySelector(".actif") || !!$("chat-seance").querySelector(".mode-actif"));
 }
 /* Les devoirs Classroom de la classe : qui a rendu quoi. Le tableau se projette parfois devant la classe : les
