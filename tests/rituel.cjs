@@ -1,0 +1,39 @@
+/* Le rituel de fin de cours (Vincent, 03/12/2026) : l'heure de fin lue dans l'horaire, 10 minutes pour un bloc de deux
+   heures et 5 pour une heure seule, le prochain cours pour la ligne « pour le … » du journal ; et le branchement au
+   tableau (un seul onglet : « Où est la classe » par-dessus, pas de compte à rebours projeté). */
+const fs = require('node:fs'), assert = require('node:assert/strict');
+const R = require('../pas-a-pas/rituel.js');
+const t = (j, h, m) => Date.UTC(2026, 11, j, h - 1, m);   // décembre 2026, heure d'hiver : Bruxelles = UTC + 1
+const hm = ms => new Date(ms).toLocaleTimeString('fr-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit' });
+// Jeudi 03/12, 2F en H6-H7 : bloc de deux heures, sonnerie à 15 h 05, 10 minutes.
+let f = R.finDuCours(['2F'], t(3, 13, 40));
+assert.equal(hm(f.fin), '15:05'); assert.equal(f.minutes, 10); assert.ok(f.bloc && f.horaire);
+// Mardi 01/12, 3F en H2 seule : 9 h 50, 5 minutes ; 1B en H1 : 9 h 00.
+f = R.finDuCours(['3F'], t(1, 9, 10)); assert.equal(hm(f.fin), '09:50'); assert.equal(f.minutes, 5);
+f = R.finDuCours(['1B'], t(1, 8, 20)); assert.equal(hm(f.fin), '09:00'); assert.equal(f.minutes, 5);
+// Lundi 30/11, 3F en H1-H2 : 9 h 50 dès 8 h 05 (le bloc commence dans les 15 minutes).
+f = R.finDuCours(['3F'], Date.UTC(2026, 10, 30, 7, 5)); assert.equal(hm(f.fin), '09:50'); assert.equal(f.minutes, 10);
+// Deux classes ensemble : celle qui a cours décide.
+f = R.finDuCours(['2E', '2F'], t(3, 14, 30)); assert.equal(hm(f.fin), '15:05');
+// Hors de l'horaire de la classe : la fin de la période en cours, 5 minutes ; hors des heures de l'école : rien.
+f = R.finDuCours(['1C'], t(3, 10, 0)); assert.equal(hm(f.fin), '10:40'); assert.equal(f.minutes, 5); assert.equal(f.horaire, false);
+assert.equal(R.finDuCours(['1C'], t(3, 18, 0)), null);
+// Heure d'été : la même grille à Bruxelles (UTC + 2), mardi 06/04/2027, 2B H6-H7.
+f = R.finDuCours(['2B'], Date.UTC(2027, 3, 6, 12, 0)); assert.equal(hm(f.fin), '15:05');
+// Le prochain cours : 2F jeudi → jeudi suivant ; 1D vendredi → mercredi ; 3F lundi → mardi.
+assert.equal(R.prochainCours('2F', t(3, 15, 0)).texte, 'jeudi 10/12');
+assert.equal(R.prochainCours('1D', t(4, 10, 0)).texte, 'mercredi 09/12');
+assert.equal(R.prochainCours('3F', Date.UTC(2026, 10, 30, 8, 0)).texte, 'mardi 01/12');
+assert.equal(R.prochainCours('9Z', t(3, 9, 0)), null);
+// Le branchement : chargé par le tableau, journal sous l'écran « Aujourd'hui », pas d'heure de sonnerie projetée.
+const html = fs.readFileSync(require.resolve('../pas-a-pas/tableau.html'), 'utf8'), js = fs.readFileSync(require.resolve('../pas-a-pas/tableau.js'), 'utf8');
+const src = fs.readFileSync(require.resolve('../pas-a-pas/rituel.js'), 'utf8');
+assert.match(html, /pas-a-pas\/rituel\.js\?v=/);
+assert.ok(html.indexOf('rituel.js') > html.indexOf('tableau.js'), 'rituel.js après tableau.js');
+assert.match(js, /Rituel\.surScene\(box, SEQ\.etat\.i, m\);[^\n]*\n  \$\("scene"\)\.replaceChildren\(box\);/, 'le journal rejoint l’écran avant qu’il soit projeté');
+const plein = src.slice(src.indexOf('function ouvreFin'), src.indexOf('function fermeFin'));
+assert.doesNotMatch(plein, /hm\(|sonnerie à/, 'l’écran de fin projeté ne montre pas l’heure de sortie');
+assert.match(plein, /Jusqu’à la sonnerie\. Fini \? Tu reprends ton travail\./);
+assert.match(src, /e\.key === "e" \|\| e\.key === "E"/, '« Où est la classe » : touche E');
+assert.match(src, /src\.cloneNode\(true\)/, '« Où est la classe » en grand reprend la vue du tableau, noms compris');
+console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), prochain cours, journal et « Où est la classe » au tableau.');

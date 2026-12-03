@@ -1175,6 +1175,7 @@ function scene(){
   }
   if(m.type === "tri") box.append(tri(m, r));
   if(m.type === "vote") box.append(vote(m, r, SEQ.etat.phase));
+  if(typeof Rituel !== "undefined") Rituel.surScene(box, SEQ.etat.i, m);   // le journal du jour sous l'écran « Aujourd'hui » (rituel.js)
   $("scene").replaceChildren(box);
   action(); chrono(); pousseCommun();
 }
