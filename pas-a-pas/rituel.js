@@ -4,9 +4,10 @@
    - les dernières minutes sont fixes, quel que soit l'avancement : 5 min pour une heure seule, 10 min pour un bloc de
      deux heures (2B, 2F, blocs de 3F) — l'horaire ci-dessous le dit, rien à régler ;
    - le journal de classe d'abord (il se note sur papier : la plupart des élèves n'ont ni École en ligne, ni
-     ordinateur, ni connexion fiable), puis le jeu, jusqu'à la sonnerie : « je déteste quand ils se lèvent deux ou
+     ordinateur, ni connexion fiable), puis les mots croisés du cours (pas un « jeu » de plus : « le mot croisé, ça
+     va très bien »), jusqu'à la sonnerie : « je déteste quand ils se lèvent deux ou
      trois minutes avant la fin ». Pas d'écran « fin », pas d'heure de sortie projetée : le compte à rebours n'est que
-     dans le bandeau du professeur. Celui qui a fini le jeu reprend son projet ;
+     dans le bandeau du professeur. Celui qui a fini reprend son projet ;
    - le journal « pour la prochaine fois » se connaît dès le début : il s'affiche aussi sur l'écran « Aujourd'hui » ;
      il vit dans l'onglet « Journal de classe » de la feuille (Code.gs ▸ journalDeClasse), parce qu'il dépend de la
      classe et pas du cours ;
@@ -68,10 +69,19 @@ const Rituel = (() => {
     }
     return null;
   }
+  /* La grille de mots croisés d'une leçon (Vincent, 03/12 : « le mot croisé, ça va très bien », pas un jeu de plus) :
+     même identifiant, sinon la grille dont l'identifiant commence la leçon ou l'inverse (messagerie-1-eval →
+     messagerie-1, rat-de-ville → rat-de-ville-6). Rend l'identifiant ou "". */
+  function grilleDe(cours, ids){
+    cours = String(cours || ""); if(!cours) return "";
+    if(ids.includes(cours)) return cours;
+    const l = ids.filter(g => cours.startsWith(g + "-") || g.startsWith(cours + "-")).sort((a, b) => b.length - a.length);
+    return l[0] || "";
+  }
   const hm = t => new Date(t).toLocaleTimeString("fr-BE", { timeZone:"Europe/Brussels", hour:"2-digit", minute:"2-digit" }).replace(":", " h ");
 
   /* ----- La page (rien de ce qui suit ne tourne hors du tableau) ----- */
-  const ETAT = { journal: {}, lu: "", luA: 0, fin: null, ouvert: false, vu: "", phase: "" };
+  const ETAT = { journal: {}, lu: "", luA: 0, grilles: null, fin: null, ouvert: false, vu: "", phase: "" };
   const demo = () => typeof SUIVI === "undefined" || !SUIVI || typeof google.script.run.journalDeClasse !== "function";
   const cleDemo = "rituel:journal:" + bruxelles(Date.now()).date;
   function serveurJ(fn, ...a){
@@ -148,12 +158,12 @@ const Rituel = (() => {
       const debut = f.fin - f.minutes * 60000, reste = Math.ceil((debut - t) / 60000);
       chrono.textContent = reste > 0 ? "⏱ fin du cours dans " + reste + " min (sonnerie " + hm(f.fin) + ")" : t < f.fin ? "⏱ fin du cours : sonnerie à " + hm(f.fin) : "⏱ sonnerie passée";
       chrono.classList.toggle("proche", reste > 0 && reste <= 3);
-      chrono.title = (f.bloc ? "Bloc de deux heures : " : "Heure seule : ") + f.minutes + " dernières minutes pour le journal puis le jeu" + (f.horaire ? "" : " (classe hors de l'horaire : fin de la période en cours)");
+      chrono.title = (f.bloc ? "Bloc de deux heures : " : "Heure seule : ") + f.minutes + " dernières minutes pour le journal puis les mots croisés" + (f.horaire ? "" : " (classe hors de l'horaire : fin de la période en cours)");
     } else chrono.textContent = "⏱ hors des heures de cours";
     const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + x.texte.replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour aujourd'hui");
     const ed = txt("button", "btn vide", "✎ Journal"); ed.type = "button"; ed.title = "Écrire ou retoucher le journal de classe du jour";
     ed.addEventListener("click", editer);
-    const fin = txt("button", "btn vide", "🏁 Fin du cours"); fin.type = "button"; fin.title = "Ouvrir maintenant le journal puis le jeu (sinon : automatique)";
+    const fin = txt("button", "btn vide", "🏁 Fin du cours"); fin.type = "button"; fin.title = "Ouvrir maintenant le journal puis les mots croisés (sinon : automatique)";
     fin.addEventListener("click", () => ouvreFin());
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
@@ -178,22 +188,31 @@ const Rituel = (() => {
     champs[0][1].focus();
   }
 
-  /* L'écran de fin, par-dessus tout (projection comprise, plein écran compris) : le journal, puis le jeu. Il s'ouvre
+  /* L'écran de fin, par-dessus tout (projection comprise, plein écran compris) : le journal, puis les mots croisés. Il s'ouvre
      seul une fois par cours, à l'heure dite ; le professeur le referme quand il veut. */
+  const BASE = "https://root75.github.io/campin-public/";
+  function chargeGrilles(){
+    if(ETAT.grilles) return;
+    ETAT.grilles = [];
+    fetch(BASE + "mots-croises/grilles.json").then(r => r.ok ? r.json() : null).then(d => { if(d && d.grilles) ETAT.grilles = Object.keys(d.grilles); }).catch(()=>{});
+  }
+  const grilleDuCours = () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []);
   function ouvreFin(phase){
     style(); fermeFin();
     ETAT.ouvert = true; ETAT.phase = phase || (lignes().length ? "journal" : "jeu");
+    const grille = grilleDuCours();
     const z = txt("section", "rituel-plein"); z.id = "rituel-fin"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Fin du cours");
     const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
     const btn = (t, cls, f, titre) => { const x = txt("button", "btn" + (cls ? " " + cls : ""), t); x.type = "button"; if(titre) x.title = titre; x.addEventListener("click", f); pied.append(x); return x; };
     if(ETAT.phase === "journal"){
-      corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true), txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : le jeu de la classe."));
-      btn("Le jeu ▶", "", () => ouvreFin("jeu"), "Passer au jeu (→)");
-    } else {
-      const f = txt("iframe"); f.src = "https://root75.github.io/campin-public/pas-a-pas/defi-classe.html"; f.title = "Le jeu de fin de cours";
+      corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true),
+        txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? "les mots croisés du cours." : "tu reprends ton travail.")));
+      if(grille) btn("Les mots croisés ▶", "", () => ouvreFin("jeu"), "Passer aux mots croisés (→)");
+    } else if(grille){
+      const f = txt("iframe"); f.src = BASE + "mots-croises/?cours=" + encodeURIComponent(grille); f.title = "Les mots croisés du cours";
       corps.append(f, txt("p", "rituel-astuce", "Jusqu’à la sonnerie. Fini ? Tu reprends ton travail."));
       if(lignes().length) btn("◀ Le journal", "vide", () => ouvreFin("journal"));
-    }
+    } else corps.append(txt("h2", null, "On termine"), txt("p", "rituel-astuce", "Tu continues ton travail jusqu’à la sonnerie."));
     btn("Fermer", "vide", fermeFin, "Revenir à ce qu’on projetait (Esc)");
     z.append(corps, pied);
     (document.fullscreenElement || document.body).append(z);
@@ -238,7 +257,7 @@ const Rituel = (() => {
     if(t >= f.fin - f.minutes * 60000 && t < f.fin && ETAT.vu !== cle){
       let deja = false; try { deja = sessionStorage.getItem("rituel:vu") === cle; sessionStorage.setItem("rituel:vu", cle); } catch(e){}
       ETAT.vu = cle;
-      if(!deja && !ETAT.ouvert) ouvreFin();
+      if(!deja && !ETAT.ouvert && (lignes().length || grilleDuCours())) ouvreFin();
     }
   }
   function dessine(){ bande(); }
@@ -253,15 +272,15 @@ const Rituel = (() => {
       // Par-dessus la projection, les touches de navigation ne font plus avancer le cours caché dessous.
       if(($("rituel-fin") || $("rituel-classe")) && ["ArrowRight","ArrowLeft","PageDown","PageUp"," "].includes(e.key)){
         e.preventDefault(); e.stopImmediatePropagation();
-        if($("rituel-fin") && ETAT.phase === "journal" && ["ArrowRight","PageDown"," "].includes(e.key)) ouvreFin("jeu");
+        if($("rituel-fin") && ETAT.phase === "journal" && grilleDuCours() && ["ArrowRight","PageDown"," "].includes(e.key)) ouvreFin("jeu");
       }
     }, true);
     const p = $("seq-suiv");
     if(p && !$("seq-classe")){ const x = txt("button", "btn vide", "👥"); x.type = "button"; x.id = "seq-classe"; x.title = "Où est la classe (E)"; x.addEventListener("click", ouvreClasse); p.before(x); }
-    tour(); setInterval(tour, 5000);
+    chargeGrilles(); tour(); setInterval(tour, 5000);
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
+  return { finDuCours, prochainCours, grilleDe, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
 })();
 if(typeof module !== "undefined") module.exports = Rituel;
