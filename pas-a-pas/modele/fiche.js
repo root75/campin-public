@@ -47,5 +47,5 @@ const FIN = {
   texte:'Ce que l’élève a réussi, en une phrase.',
   citation:{texte:'Une citation réelle.', auteur:'Son auteur', source:'L’œuvre (date)', lien:'Le lien avec ce qu’on vient de faire.'},
   plus:'Ce qu’il fait s’il a fini avant les autres.',
-  lien:'<a href="https://root75.github.io/campin-public/revisions/" target="_blank" rel="noopener">la page de révision</a>'
+  lien:'<a href="https://root75.github.io/campin-public/portail/#revisions" target="_blank" rel="noopener">mes révisions</a>'
 };

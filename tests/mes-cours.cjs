@@ -86,6 +86,6 @@ async function affiche(cours, {choix=false, seance=null}={}){
   const page = fs.readFileSync(path.join(__dirname, '..', 'pas-a-pas', 'mes-cours.html'), 'utf8');
   assert.match(page, /assets\/navigation\.css/, 'Mes cours : la feuille du menu est chargée');
   assert.match(page, /id="seance-en-cours" hidden>[\s\S]*Pendant le cours, c'est le seul à faire\.[\s\S]*<\/section>\s*<!-- Sans séance/, 'Mes cours : la phrase qui explique la liste réduite est dans le panneau de la séance');
-  for (const lien of ['portail/', 'revisions/', 'se-connecter/#rendre'])
+  for (const lien of ['portail/', 'portail/#revisions', 'se-connecter/#rendre'])
     assert.ok(page.includes('href="https://root75.github.io/campin-public/' + lien + '" target="_top"'), 'Mes cours : le menu mène à ' + lien);
 }
