@@ -322,6 +322,9 @@
 ||download.it^$important
 ||freedownloadmanager.org^$important
 ||sourceforge.net^$important
+! 2026-12-04 block — même jeu repris le 04/12 par deux autres portails restés ouverts
+||filehippo.com^$important
+||majorgeeks.com^$important
 ! ==============================================================================
 ! === BLOCAGE — Divers indésirables ===
 ! ==============================================================================
