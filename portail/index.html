@@ -127,6 +127,19 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .annonces-liste .suite{font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;justify-self:start}
 .annonces-liste .suite:hover{text-decoration:underline}
 .devoirs-note{font-size:14px;opacity:.85;margin:8px 0 0}
+/* « À faire » (Vincent, 04/12/2026) : les travaux en retard en grand, tout en haut, pour que le retardataire le sache dès
+   qu'il arrive ; puis les plus proches échéances, plus discrètes. Trois de chaque au plus, « Voir… » pour le reste. */
+.a-faire{display:grid;gap:12px}
+.retards{border:3px solid var(--alerte);border-radius:18px;padding:18px 22px;background:var(--carte)}
+.retards .etiquette{color:var(--alerte)}
+.retards strong{display:block;font:800 clamp(24px,3.2vw,34px)/1.15 var(--titre);color:var(--alerte);margin:2px 0 12px}
+.retards .devoirs-liste a,.retards .devoirs-liste .devoir{min-height:64px;padding:12px 18px;border-color:var(--alerte)}
+.retards .devoirs-liste b{font-size:20px}
+.retards .devoirs-liste .quand{font-size:16px;opacity:1;color:var(--alerte);font-weight:700}
+.retards .ouvrir{margin-left:auto;font:600 16px var(--titre);color:var(--accent);white-space:nowrap}
+.bientot h2{font:600 18px var(--titre);margin:0 0 8px;color:var(--accent)}
+.voir-tout{margin:8px 0 0}
+.a-jour{margin:0;font:600 18px var(--titre);color:var(--ok)}
 .jeu-portail{border:1px solid var(--trait);border-radius:18px;padding:16px 18px;background:var(--fond2);scroll-margin-top:12px}
 .jeu-tete{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .jeu-tete h2{margin:0}
@@ -231,6 +244,23 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 
   <div id="bandeau-extension" hidden></div>
 
+  <!-- Connecté : ce que l'élève doit encore rendre dans Classroom (serveur : mesDevoirs, la même lecture que « Mes devoirs »).
+       Les retards en grand, tout en haut, sous le cours en cours (Vincent, 04/12/2026). Sinon, rien. -->
+  <section class="a-faire" id="a-faire" hidden aria-label="Mes travaux à rendre">
+    <div class="retards" id="retards" hidden>
+      <span class="etiquette">⚠ En retard</span>
+      <strong id="retards-titre"></strong>
+      <ul class="devoirs-liste" id="retards-liste"></ul>
+      <p class="voir-tout" id="retards-plus" hidden><button class="pastille" id="retards-voir" type="button" aria-expanded="false"></button></p>
+    </div>
+    <div class="bientot mes-devoirs" id="bientot" hidden>
+      <h2>À rendre bientôt</h2>
+      <ul class="devoirs-liste" id="bientot-liste"></ul>
+      <p class="voir-tout" id="bientot-plus" hidden><button class="pastille" id="bientot-voir" type="button" aria-expanded="false"></button></p>
+    </div>
+    <p class="a-jour" id="a-jour" hidden>Tu es à jour 👍 Rien à rendre dans Classroom pour le moment.</p>
+  </section>
+
   <nav class="portes" aria-label="Mes accès">
     <a class="porte" id="porte-cours" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec">
       <span class="rond"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h14a4 4 0 0 1 4 4v24a4 4 0 0 0-4-4H8zM40 10H26v28a4 4 0 0 1 4-4h10z"/></svg></span>
@@ -250,7 +280,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 
   <!-- Connecté : les devoirs Classroom de l'élève dans le cours de sa classe (serveur : mesDevoirs). Sinon, rien. -->
   <section class="mes-devoirs" id="devoirs" hidden aria-labelledby="devoirs-titre">
-    <h2 id="devoirs-titre">Mes devoirs et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https://classroom.google.com/"><span id="devoirs-detail">Ouvrir Classroom ▸</span></a></h2>
+    <h2 id="devoirs-titre">Mes devoirs rendus et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https://classroom.google.com/"><span id="devoirs-detail">Ouvrir Classroom ▸</span></a></h2>
     <ul class="devoirs-liste" id="devoirs-liste"></ul>
     <!-- Les points restent repliés à chaque ouverture (Vincent, 24/11/2026) : l'élève regarde d'abord ce qu'il a à faire. -->
     <p class="devoirs-note" id="devoirs-plie" hidden><button class="pastille" id="devoirs-voir" type="button" aria-expanded="false">Voir mes points</button></p>

@@ -26,7 +26,7 @@ assert.ok(fs.existsSync(path.join(racine, 'assets/applis/ecole-en-ligne.svg')));
 // « Mes cours » et « Je révise » (Vincent) ; « Mes devoirs » est la liste juste en dessous, avec son lien vers Classroom.
 { const html = fs.readFileSync(path.join(racine, 'portail/index.html'), 'utf8'), haut = html.slice(html.indexOf('<nav class="portes"'), html.indexOf('id="annonces"'));
   assert.deepEqual([...haut.matchAll(/<a class="porte" id="([^"]+)"/g)].map(m => m[1]), ['porte-cours', 'porte-revise']);
-  assert.match(html, /<h2 id="devoirs-titre">Mes devoirs et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https:\/\/classroom\.google\.com\/">/, 'le lien vers Classroom est dans le titre de la liste des devoirs');
+  assert.match(html, /<h2 id="devoirs-titre">Mes devoirs rendus et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https:\/\/classroom\.google\.com\/">/, 'le lien vers Classroom est dans le titre de la liste des devoirs');
   assert.doesNotMatch(haut, /Drive|Docs|Outlook|ecoleenligne/); }
 assert.match(js, /target="_top"/, "les liens sortent de l'iframe Apps Script");
 console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365 et École en ligne.`);

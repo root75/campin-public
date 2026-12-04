@@ -32,7 +32,7 @@ assert.match(html, /<script src="https:\/\/root75\.github\.io\/campin-public\/as
   assert.match(ecole, /<a class="manuel" target="_top" href="http:\/\/arcampin\.ecoleenligne\.be\/"><img src="https:\/\/root75\.github\.io\/campin-public\/assets\/applis\/ecole-en-ligne\.svg" alt="" width="48" height="48"><b>École en ligne<\/b><span>[^<]*autre identifiant<\/span><\/a>/);
   assert.doesNotMatch(fs.readFileSync(require.resolve('../assets/lanceur.js'), 'utf8'), /pelckmans|plantyn/i, 'les manuels sont sur la page, pas dans le lanceur'); }
 
-function noeud(id){ return { id, hidden: /^(compte|maintenant|meteo|lien-prof|devoirs|annonces|date-nommer|devoirs-plie)$/.test(id), textContent:'', href:'', children:[],
+function noeud(id){ return { id, hidden: /^(compte|maintenant|meteo|lien-prof|devoirs|annonces|date-nommer|devoirs-plie|a-faire|retards|bientot|a-jour|retards-plus|bientot-plus)$/.test(id), textContent:'', href:'', children:[],
   addEventListener(){}, replaceChildren(...e){ this.children = e; } }; }
 function lance(reponse, { suivi = true, devoirs, annonces } = {}){
   const els = new Map(), ajoutes = [];
@@ -177,7 +177,8 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
 {
   const d = { email:'e@example.test', prenom:'A', classe:'3F', prof:false, mesCours:'https://x/exec', tableau:'', devoirs:'https://classroom.google.com/w/x/t/all', cours:[], seance:null };
   let q = lance(d, { devoirs:[{ titre:'Portrait', lien:'https://classroom.google.com/c/x/a/1', echeance:0, etat:'a-rendre' }] });
-  assert.equal(q.$('devoirs').hidden, false); assert.equal(q.$('devoirs-liste').children.length, 1);
+  assert.equal(q.$('devoirs').hidden, false); assert.equal(q.$('bientot-liste').children.length, 1, 'Un devoir à rendre monte dans « À rendre bientôt »');
+  assert.equal(q.$('devoirs-liste').children[0].textContent, 'Rien de rendu pour le moment.');
   assert.equal(q.$('devoirs-points').hidden, true, 'Aucune cote : pas de phrase sur les points');
   q = lance(d, { devoirs:[{ titre:'Portrait', lien:'https://classroom.google.com/c/x/a/1', echeance:0, etat:'corrige', note:8, sur:10 }] });
   // Les points sont repliés à l'ouverture : le devoir et son état se lisent, la cote attend « Voir mes points ».
@@ -199,12 +200,47 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     { titre:'Sondage', lien:'https://classroom.google.com/c/x/a/7', echeance:Date.now() + 86400000, etat:'a-rendre' },
     { titre:'Ancien devoir', lien:'https://classroom.google.com/c/x/a/8', echeance:Date.now() - 7 * 86400000, etat:'passe' }] });
   assert.equal(q.$('devoirs').hidden, false); assert.equal(q.ctx.devoirsDemandes, '3F');
-  assert.equal(q.$('devoirs-liste').children.length, 2);
+  assert.equal(q.$('devoirs-liste').children.length, 1); assert.equal(q.$('bientot-liste').children.length, 1);
+  assert.equal(q.$('retards').hidden, true, 'Aperçu : « Passé » n\'est jamais un retard');
   assert.ok(JSON.stringify(q.$('devoirs-liste').children).includes('Passé'), 'Échéance passée, sans remise : « Passé », ni en retard ni rendu');
   q = lance(d, { devoirs:[] }); assert.equal(q.ctx.devoirsDemandes, '', 'Un élève ne demande aucun aperçu');
   { const { devoirsA } = q.ctx.PortailEssai, t = Date.UTC(2026, 10, 23, 9, 0);
     const p = devoirsA([{ titre:'Ancien', lien:'', echeance:t - 3 * 86400000, etat:'passe' }], t)[0];
     assert.equal(p.mot, 'Passé'); assert.equal(p.classe, 'passe'); assert.equal(p.quand, "c'était pour le vendredi 20 novembre"); assert.equal(p.cote, ''); }
+}
+// « À faire » en haut (04/12/2026) : les retards en grand, trois au plus, puis « À rendre bientôt » ; le reste se déplie.
+{
+  assert.match(html, /id="a-faire" hidden/);
+  assert.ok(html.indexOf('id="maintenant"') < html.indexOf('id="a-faire"'), 'Le cours en cours reste au-dessus des retards');
+  assert.ok(html.indexOf('id="a-faire"') < html.indexOf('class="portes"'), 'Les retards passent avant les portes');
+  const d = { email:'e@example.test', prenom:'A', classe:'3F', prof:false, mesCours:'https://x/exec', tableau:'', devoirs:'https://classroom.google.com/w/x/t/all', cours:[], seance:null };
+  const t = Date.now(), L = (titre, etat, j) => ({ titre, lien:'https://classroom.google.com/c/x/a/' + titre, echeance: t + j * 86400000, etat });
+  const liste = [L('R1','retard',-9), L('R2','retard',-7), L('R3','retard',-5), L('R4','retard',-2),
+    L('A1','a-rendre',1), L('A2','a-rendre',2), L('A3','a-rendre',4), L('A4','a-rendre',6), L('A5','a-rendre',8),
+    { titre:'Fait', lien:'', echeance:0, etat:'corrige', note:8, sur:10 }];
+  let q = lance(d, { devoirs: liste });
+  assert.equal(q.$('a-faire').hidden, false); assert.equal(q.$('retards').hidden, false); assert.equal(q.$('bientot').hidden, false);
+  assert.equal(q.$('retards-titre').textContent, 'Tu as 4 travaux en retard');
+  const titres = id => q.$(id).children.map(li => li.enfants[0].enfants[1].textContent);
+  assert.deepEqual(titres('retards-liste'), ['R1','R2','R3'], 'Les trois plus anciens retards, dans l\'ordre du serveur');
+  assert.ok(JSON.stringify(q.$('retards-liste').children).includes('Ouvrir dans Classroom'));
+  assert.equal(q.$('retards-plus').hidden, false); assert.equal(q.$('retards-voir').textContent, "Voir l'autre ▸");
+  assert.deepEqual(titres('bientot-liste'), ['A1','A2','A3']); assert.equal(q.$('bientot-voir').textContent, 'Voir tout (5) ▸');
+  assert.deepEqual(titres('devoirs-liste'), ['Fait'], 'Plus bas, seulement les rendus et corrigés');
+  assert.equal(q.$('a-jour').hidden, true);
+  q.$('retards-voir').onclick(); assert.deepEqual(titres('retards-liste'), ['R1','R2','R3','R4']);
+  assert.equal(q.$('retards-voir').textContent, 'Montrer moins');
+  assert.deepEqual(titres('bientot-liste'), ['A1','A2','A3'], 'Déplier les retards ne déplie pas le reste');
+  q.$('devoirs-voir').onclick(); assert.deepEqual(titres('retards-liste'), ['R1','R2','R3','R4'], 'Voir ses points garde ce qui est déplié');
+  q.$('retards-voir').onclick(); assert.equal(q.$('retards-liste').children.length, 3);
+  q = lance(d, { devoirs: [L('R1','retard',-1)] });
+  assert.equal(q.$('retards-titre').textContent, 'Tu as 1 travail en retard'); assert.equal(q.$('retards-plus').hidden, true);
+  assert.equal(q.$('bientot').hidden, true);
+  q = lance(d, { devoirs: [{ titre:'Fait', lien:'', echeance:0, etat:'rendu' }] });
+  assert.equal(q.$('a-jour').hidden, false, 'Tout rendu : « Tu es à jour »'); assert.equal(q.$('retards').hidden, true);
+  q = lance(d, { devoirs: [] });
+  assert.equal(q.$('a-jour').hidden, true, 'Aucun devoir du tout : rien à fêter');
+  q = lance(d, { devoirs: null }); assert.notEqual(q.$('a-faire').hidden, false, 'Sans service Classroom : pas de bandeau');
 }
 // Les annonces du flux : ce que le portail écrit, et quand le panneau s'ouvre.
 {
