@@ -1162,7 +1162,7 @@ function scene(){
       const max = Math.max(1, ...mots.map(x=>x.n)), nu = txt("div","nuage");
       if(!mots.length) nu.append(txt("p","moyen","Pas encore de mot."));
       mots.forEach(x=>{
-        const s = txt("span","mot", x.texte); s.style.fontSize = "clamp(1.2rem," + (1.6 + 2.6*x.n/max).toFixed(2) + "vw,5rem)";
+        const s = habilleAppli(txt("span","mot", x.texte), x.texte, m); s.style.fontSize = "clamp(1.2rem," + (1.6 + 2.6*x.n/max).toFixed(2) + "vw,5rem)";
         if(x.n > 1) s.append(txt("sup",null,"×"+x.n));
         const k = txt("button","masquer","×"); k.type = "button"; k.title = "Masquer ce mot (il reste dans le Journal)";
         k.addEventListener("click", ()=>{ ecritSeq("masques", [...litSeq("masques", []), x.cle]); scene(); });
@@ -1180,13 +1180,18 @@ function scene(){
   action(); chrono(); pousseCommun();
 }
 
+/* Un moment « applis » (Messagerie 01, 04/12/2026) : l'icône de l'appli devant son nom, dans le nuage et dans le tri
+   qui range ces mots (messagerie/pas-a-pas/applis.js, chargé par la page). Sans applis.js, le nom seul. */
+const momentApplis = m => !!(m && (m.applis || (m.type === "tri" && SEQ.contenu && (SEQ.contenu.moments[m.source] || {}).applis)));
+const habilleAppli = (e, texte, m) => { if(momentApplis(m) && window.Applis) Applis.habille(e, texte); return e; };
+
 /* Mise en commun : glisser un mot dans une colonne, ou cliquer le mot puis la colonne. */
 function tri(m, r){
   const masques = litSeq("masques", []), place = litSeq("tri", {});
   const mots = r ? r.mots.filter(x=>!masques.includes(x.cle)) : [];
   const ranger = (cle, col) => { const p = litSeq("tri", {}); if(col == null) delete p[cle]; else p[cle] = col; ecritSeq("tri", p); SEQ.choisi = null; scene(); };
   const jeton = x => {
-    const j = txt("button","jeton"+(SEQ.choisi === x.cle ? " choisi" : ""), x.texte); j.type = "button"; j.draggable = true;
+    const j = habilleAppli(txt("button","jeton"+(SEQ.choisi === x.cle ? " choisi" : ""), x.texte), x.texte, m); j.type = "button"; j.draggable = true;
     j.addEventListener("dragstart", e=>{ e.dataTransfer.setData("text/plain", x.cle); });
     j.addEventListener("click", e=>{ e.stopPropagation(); SEQ.choisi = SEQ.choisi === x.cle ? null : x.cle; scene(); });
     return j;

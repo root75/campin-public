@@ -111,7 +111,8 @@ for(const [i,bons] of Object.entries(variantes)){const l=proofs.blocs[i];assert.
  assert.ok(page.indexOf('messagerie/pas-a-pas/fiche.js?')<page.indexOf('pas-a-pas/blocs.js?'),'la fiche (données) avant le moteur');
  assert.ok(/id="apercu-direct"/.test(page)&&/id="progres"/.test(page)&&/id="coince"/.test(page)&&/id="memo"/.test(page),'aperçu en direct, barre des blocs, « Ça coince ? », repères');
  assert.ok(!/function render|function pastilles|valideServeur|google\.script/.test(s),'fiche.js ne porte plus de moteur : des données et des contrôles');
- assert.ok(/const SEQUENCE = \{ contenus:true, classe:'messagerie-scene' \}/.test(s),'mode séquence commun : textes de sequences.json, habillage des visuels');
+ assert.ok(/const SEQUENCE = \{ contenus:true, classe:'messagerie-scene',/.test(s),'mode séquence commun : textes de sequences.json, habillage des visuels');
+ assert.ok(/messagerie\/pas-a-pas\/applis\.js/.test(page),'la page charge les applis de l’ouverture (04/12/2026)');
  assert.ok(/messagerie\/pas-a-pas\/visuels\.js/.test(page),'la page charge les visuels des moments collectifs');
  assert.ok(!/src="(?!https:\/\/root75\.github\.io\/)[^"]+\.js/.test(page),'adresses absolues : la page est aussi servie par Apps Script');}
 
@@ -141,7 +142,7 @@ for(const [i,bons] of Object.entries(variantes)){const l=proofs.blocs[i];assert.
   // « Quelle adresse pose problème ? » : le vote commun (16/11/2026), plus d'écran propre à cases à cocher.
   const adr = seqData.moments.find(x => x.titre === 'Quelle adresse pose problème ?');
   assert.ok(adr.type === 'vote' && adr.choix.join('|') === 'À utiliser|À écarter' && adr.situations.length === 4 && adr.situations.every(x => x.explication), 'le vote sur les adresses : deux choix, quatre adresses, une explication chacune');
-  assert.ok(!/coche/i.test(adr.question) && !/ECRANS_SEQUENCE|ecrans *:/.test(s), 'plus d’écran propre : la consigne ne parle plus de cases, la fiche ne déclare aucun écran');
+  assert.ok(!/coche/i.test(adr.question) && !/ECRANS_SEQUENCE/.test(s) && (s.match(/^ *ecrans *: *\{ *'([^']+)'/m) || [])[1] === 'Les applis que je connais', 'plus d’écran propre pour les adresses : la fiche ne déclare que la grille des applis (04/12/2026)');
   // Depuis le 14/11 : « observe le mail » et « une adresse en trois parties » passent par le moteur commun, avec un visuel.
   const mo = t => seqData.moments.find(x => x.titre === t);
   assert.ok(mo('Avant d’écrire : observe le mail').visuel === 'email' && !s.includes("'Avant d’écrire : observe le mail':"), 'observe le mail : visuel « email », plus d’écran propre');
@@ -241,3 +242,19 @@ FB.BLOCS.forEach((B,i)=>{if(!B.gestes)return;const premieres=new Set(),dans=new 
 assertB.equal(buts,11,'buts de messagerie');assertB.equal(vues,11,'vues de messagerie');
 assertB.match(pageB,/pas-a-pas\/blocs\.js\?v=[^"]*but-20261130/);assertB.match(pageB,/pas-a-pas\/fiche\.css\?v=[^"]*but-20261130/);assertB.match(pageB,/messagerie\/pas-a-pas\/fiche\.js\?v=[^"]*buts-20261201/);
 console.log('OK messagerie : '+vues+' vues, chacune titrée par son but.');}
+
+// Ouverture « Les applis que je connais » (04/12/2026) : la grille du poste, les icônes au tableau et dans le tri.
+{const doc={head:{append(){}},createElement:()=>({}),createElementNS:()=>({setAttribute(){},set innerHTML(v){this.h=v;}})};
+ const ctx=vm.createContext({window:{},document:doc,module:{exports:{}}});
+ vm.runInContext(fs.readFileSync(base+'applis.js','utf8'),ctx);
+ const A=ctx.module.exports, seq=JSON.parse(fs.readFileSync(__dirname+'/../pas-a-pas/sequences.json','utf8'))['messagerie-1'].moments;
+ assert.equal(A.LISTE.length,12,'douze applis');
+ const m=seq[1], tri=seq[2];
+ assert.ok(m.type==='mots'&&m.applis===true&&m.titre===A.TITRE&&m.max>=A.LISTE.length,'moment 2 : la récolte des applis, au titre de l’écran du poste');
+ assert.ok(tri.type==='tri'&&tri.source===1&&tri.titre==='On les classe','moment 3 : le tri range les applis récoltées');
+ for(const [t] of m.exemples)assert.ok(A.cherche(t),'exemple reconnu : '+t);
+ // Le serveur renvoie les mots en minuscules, sans accents : ils doivent retrouver leur appli.
+ for(const a of A.LISTE)assert.equal(A.cherche(a.nom.toLowerCase()).id,a.id,a.nom);
+ assert.equal(A.cherche('lent'),null,'un mot ordinaire n’est pas une appli');
+ assert.ok(/APPLIS_MOMENTS = \['Les applis que je connais', 'On les classe'\]/.test(s),'les icônes seulement dans les deux moments de l’ouverture');
+ assert.ok(!/<image|href=|url\(http/.test(fs.readFileSync(base+'applis.js','utf8')),'icônes dessinées : aucune image externe');}
