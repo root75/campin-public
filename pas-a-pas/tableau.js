@@ -944,6 +944,10 @@ function avecDeroules(c){
 const deroule = k => Object.assign({}, SEQ.base, { titre: SEQ.deroules[k].nom, objectif: SEQ.deroules[k].objectif || SEQ.base.objectif, moments: SEQ.deroules[k].moments });
 function choisitDeroule(k){ SEQ.choix = k; SEQ.contenu = deroule(k); dessineConducteur(); }
 /* Voir la projection avant le cours : rien ne part au serveur, la séquence réelle de la classe n'est pas touchée. */
+/* Une étape du déroulé cliquée sans séance ouverte pour la classe (« Toutes (aucune séance démarrée) ») : on répète à
+   partir de cette étape au lieu d'appeler le serveur, qui refusait (Vincent, 04/12/2026 : « Démarre d'abord une séance
+   pour cette classe » en voulant revoir Messagerie 03 avant le cours). */
+const seanceOuverte = () => { const s = choisie(), k = SEANCES.indexOf(s); return !!(s.classe && k >= 0 && enCours(s, k)); };
 function repeter(i){
   SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.etat = null; SEQ.depuis = 0;
   allerA(typeof i === "number" ? i : 0, "", true);
@@ -968,7 +972,7 @@ function dessineConducteur(){
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
     const li = txt("li"), b = txt("button","btn vide",m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
-    b.type="button"; b.addEventListener("click",()=>{ if(c.projete && !SEQ.apercu) repeter(i); else allerA(i); }); li.append(b);
+    b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
     if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
     (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
     if(m.reponse) li.append(txt("p","astuce","Réponse : "+m.reponse));

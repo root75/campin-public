@@ -35,7 +35,9 @@ assert.match(scene,/duJour\(l, lancement\(\)\)/,'les lignes projetées portent l
 assert.match(js,/lignes: \(m\.lignes \|\| \[\]\)\.map\(l => duJour\(l, lancement\(\)\)\)/,'ce qui part aux postes (« Aussi sur les postes ») porte les mêmes heures');
 
 // Le panneau du conducteur : cliquer une étape d'un déroulé projeté ne pilote jamais la classe.
-assert.match(js,/if\(c\.projete && !SEQ\.apercu\) repeter\(i\); else allerA\(i\);/,'une étape cliquée dans le panneau ouvre la projection locale');
+assert.match(js,/if\(!SEQ\.apercu && \(c\.projete \|\| !seanceOuverte\(\)\)\) repeter\(i\); else allerA\(i\);/,'une étape cliquée dans le panneau ouvre la projection locale');
+// 04/12/2026 : sans séance ouverte pour la classe, une étape cliquée répète aussi (le serveur refusait « Démarre d'abord une séance »).
+assert.match(js,/const seanceOuverte = \(\) => \{ const s = choisie\(\), k = SEANCES\.indexOf\(s\); return !!\(s\.classe && k >= 0 && enCours\(s, k\)\); \};/,'séance ouverte = classe choisie en cours');
 // Corriger une feuille ensemble : la question projetée, puis la réponse, sur demande.
 assert.match(js,/if\(m\.type === "ecran" && m\.reponse && !SEQ\.montre\)\{ t = "Montrer la réponse";/,'le bouton de la barre');
 assert.match(scene,/if\(m\.reponse && SEQ\.montre\) box\.append\(txt\("p","reponse-projetee"/,'la réponse ne s’affiche qu’après le bouton');
