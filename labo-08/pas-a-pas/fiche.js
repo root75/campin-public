@@ -12,7 +12,7 @@ const BLOCS = [
   "partie": "Mission 1 — La carte du niveau",
   "titre": "Je crée une grille de 48 colonnes",
   "min": 10,
-  "veux": "Une feuille de calcul à ton nom, qui va de la colonne A à la colonne AV.",
+  "veux": "<b>Ce que tu obtiendras à la fin de ce labo</b> : ton niveau, dessiné en couleurs dans le tableur, devient le décor d’un jeu où ton héros court, saute et doit atteindre le vert.<br><img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/resultat-attendu.png\" alt=\"À gauche, la carte en couleurs dans Sheets ; à droite, le même niveau dans TurboWarp, avec le héros\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px;margin:.4em 0\"><br>Pour commencer : une feuille de calcul à ton nom, qui va de la colonne A à la colonne AV.",
   "gestes": [
    {
     "geste": "Grille <b>⋮⋮⋮</b> en haut à droite de Google ▸ <b>Sheets</b> ▸ <b>Feuille de calcul vierge</b>.",
