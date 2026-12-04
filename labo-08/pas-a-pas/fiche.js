@@ -356,7 +356,10 @@ const BLOCS = [
     "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
    "Clic sur <a href=\"https://louviaux.com/campin-public/labo-08/squelette-niveau.sb3\" download><b>le squelette du jeu</b></a> : il arrive dans Téléchargements.",
-   "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.",
+   {
+    "geste": "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/turbowarp-fichier.png\" alt=\"Le menu Fichier de TurboWarp : Importer depuis votre ordinateur, Enregistrer sous...\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Clic sur le <b>drapeau vert</b>, au-dessus de la scène.",
    "Joue : <b>flèche gauche</b> et <b>flèche droite</b> pour marcher, <b>flèche haut</b> ou <b>barre d’espace</b> pour sauter.",
    "Va jusqu’au <b>vert</b> : le héros dit « Gagné ! »."
@@ -471,7 +474,10 @@ const BLOCS = [
   "min": 10,
   "veux": "Ta carte en arrière-plan de TurboWarp, et le héros qui marche sur ton sol.",
   "gestes": [
-   "TurboWarp, en bas à droite : survole le bouton rond de la <b>Scène</b> ▸ <b>Importer un arrière-plan</b> ▸ Documents ▸ Mon jeu ▸ <b>niveau.png</b> ▸ <b>Ouvrir</b>.",
+   {
+    "geste": "TurboWarp, tout en bas à droite, sous <b>Scène</b> : survole le bouton rond ▸ un menu monte ▸ la flèche du haut, <b>Importer un arrière-plan</b> ▸ Documents ▸ Mon jeu ▸ <b>niveau.png</b> ▸ <b>Ouvrir</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/turbowarp-importer-arriere-plan.png\" alt=\"Le bouton rond sous Scène : Importer un arrière-plan, la flèche du haut\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Onglet <b>Arrière-plans</b>, en haut à gauche : sous ta carte, lis sa <b>taille</b>. Il faut 480 x 360.",
    "<b>Drapeau vert</b> : le héros apparaît en haut à gauche et tombe sur <b>ton sol</b>.",
    "Joue jusqu’à l’<b>arrivée</b>. Trop dur ? Corrige dans Sheets, puis refais l’image et importe-la de nouveau."
