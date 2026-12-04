@@ -242,6 +242,20 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
   assert.equal(q.$('a-jour').hidden, true, 'Aucun devoir du tout : rien à fêter');
   q = lance(d, { devoirs: null }); assert.notEqual(q.$('a-faire').hidden, false, 'Sans service Classroom : pas de bandeau');
 }
+// Un retard de plus de deux semaines (04/12/2026) quitte le bandeau rouge : « Non rendu », en gris, en bas de la liste.
+{
+  const d = { email:'e@example.test', prenom:'A', classe:'3F', prof:false, mesCours:'https://x/exec', tableau:'', devoirs:'https://classroom.google.com/w/x/t/all', cours:[], seance:null };
+  const t = Date.now(), J = 86400000, L = (titre, etat, j) => ({ titre, lien:'https://classroom.google.com/c/x/a/' + titre, echeance: t + j * J, etat });
+  const q = lance(d, { devoirs: [L('Septembre','retard',-80), L('Récent','retard',-13), L('Rendu','rendu',-3)] });
+  const titres = id => q.$(id).children.map(li => li.enfants[0].enfants[1].textContent);
+  assert.deepEqual(titres('retards-liste'), ['Récent']); assert.equal(q.$('retards-titre').textContent, 'Tu as 1 travail en retard');
+  assert.deepEqual(titres('devoirs-liste'), ['Rendu', 'Septembre'], 'Le vieux retard passe en bas, après les rendus');
+  const vieux = q.$('devoirs-liste').children[1];
+  assert.equal(vieux.className, 'clos'); assert.equal(vieux.enfants[0].enfants[0].textContent, 'Non rendu');
+  assert.equal(vieux.enfants[0].enfants.length, 2, 'Ni date à rappeler, ni bouton');
+  const seul = lance(d, { devoirs: [L('Septembre','retard',-80)] });
+  assert.equal(seul.$('retards').hidden, true); assert.equal(seul.$('a-jour').hidden, true, 'Un vieux retard n\'est pas « à jour »');
+}
 // Les annonces du flux : ce que le portail écrit, et quand le panneau s'ouvre.
 {
   const { annoncesA } = lance({ email:'' }).ctx.PortailEssai;
