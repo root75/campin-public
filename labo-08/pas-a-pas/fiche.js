@@ -14,14 +14,22 @@ const BLOCS = [
   "min": 10,
   "veux": "Une feuille de calcul à ton nom, qui va de la colonne A à la colonne AV.",
   "gestes": [
-   "Grille <b>⋮⋮⋮</b> en haut à droite de Google ▸ <b>Sheets</b> ▸ <b>Vierge</b>.",
+   {
+    "geste": "Grille <b>⋮⋮⋮</b> en haut à droite de Google ▸ <b>Sheets</b> ▸ <b>Feuille de calcul vierge</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-vierge.png\" alt=\"Feuille de calcul vierge, en haut de la page de Sheets\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Clic sur <b>Feuille de calcul sans titre</b>, en haut à gauche ▸ tape <b>AAAAMMJJ Mon niveau – Prénom Nom</b> (la date du jour, ton prénom, ton nom) ▸ touche <b>Enter</b>.",
    "Clic sur la lettre <b>A</b>, garde le bouton enfoncé et glisse jusqu’à la lettre <b>V</b> : 22 colonnes sont en bleu.",
-   "Clic droit sur une des lettres en bleu ▸ <b>Insérer 22 colonnes à droite</b>.",
+   {
+    "geste": "Clic droit sur une des lettres en bleu ▸ <b>Insérer 22 colonnes à droite</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-inserer-colonnes.png\" alt=\"Le menu du clic droit : Insérer 22 colonnes à droite\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Fais défiler vers la droite : la dernière colonne s’appelle <b>AV</b>."
   ],
   "coince": [
    "Je ne trouve pas Sheets dans la grille ⋮⋮⋮ : fais défiler la liste des applications vers le bas.",
+   "Un panneau <b>Tableaux</b> s’ouvre à droite : ferme-le avec la croix ✕, il ne sert pas ici.",
+   "Pas de clic droit possible ? Autre chemin : menu <b>Insertion</b> ▸ <b>Colonnes</b> ▸ <b>Insérer 22 colonnes à droite</b>.",
    "Mon tableur s’arrête à Z : l’insertion n’a pas marché. Recommence le clic droit sur les lettres sélectionnées.",
    "Ma dernière colonne n’est pas AV : compte les colonnes que tu as ajoutées. Il en faut 48 en tout : 26 au départ + 22.",
    "Je n’arrive pas à renommer : le nom est tout en haut à gauche, à côté de l’icône verte de Sheets."
@@ -50,10 +58,16 @@ const BLOCS = [
   "veux": "48 colonnes et 36 lignes, chacune de 10 pixels : des petits carrés.",
   "gestes": [
    "Clic sur la lettre <b>A</b>, puis <b>Shift</b> + clic sur la lettre <b>AV</b> : les 48 colonnes sont en bleu.",
-   "Clic droit sur une lettre en bleu ▸ <b>Redimensionner les colonnes A - AV</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
+   {
+    "geste": "Clic droit sur une lettre en bleu ▸ <b>Redimensionner les colonnes A à AV</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-redimensionner.png\" alt=\"La fenêtre Redimensionner les colonnes, avec 10 et OK\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Clic sur le numéro de ligne <b>1</b>, puis <b>Shift</b> + clic sur le numéro <b>36</b>.",
-   "Clic droit sur un numéro en bleu ▸ <b>Redimensionner les lignes 1 - 36</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
-   "Regarde ta grille : des <b>petits carrés</b>, de A1 à AV36."
+   "Clic droit sur un numéro en bleu ▸ <b>Redimensionner les lignes 1 à 36</b> ▸ coche <b>Spécifier la hauteur de ligne</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
+   {
+    "geste": "Regarde ta grille : des <b>petits carrés</b>, de A1 à AV36.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-cases-etroites.png\" alt=\"Des colonnes étroites, de 10 pixels\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   }
   ],
   "coince": [
    "Mes cases ne sont pas carrées : une des deux tailles n’est pas à 10. Refais le redimensionnement des colonnes ou des lignes.",
@@ -182,17 +196,29 @@ const BLOCS = [
   "min": 15,
   "veux": "Trois règles : 1 devient noir, 2 devient vert, 3 devient rouge.",
   "gestes": [
-   "Clic sur la case <b>A1</b>, puis <b>Shift</b> + clic sur la case <b>AV36</b>.",
-   "Menu <b>Format</b> ▸ <b>Mise en forme conditionnelle</b> : un panneau s’ouvre à droite.",
-   "Règle 1 : <b>Format des cellules si…</b> ▸ <b>Le texte est exactement</b> ▸ tape <b>1</b> ▸ Style : pot de peinture (couleur de remplissage) ▸ <b>noir</b> ▸ <b>OK</b>.",
-   "<b>+ Ajouter une autre règle</b> ▸ <b>Le texte est exactement</b> ▸ <b>2</b> ▸ remplissage <b>vert</b> (la deuxième rangée de couleurs, pas une nuance claire) ▸ <b>OK</b>.",
-   "<b>+ Ajouter une autre règle</b> ▸ <b>Le texte est exactement</b> ▸ <b>3</b> ▸ remplissage <b>rouge</b> (deuxième rangée) ▸ <b>OK</b>.",
-   "Essaie : tape <b>1</b>, <b>2</b> et <b>3</b> dans trois cases, puis efface-les avec la touche <b>Delete</b>."
+   {
+    "geste": "Clic sur la case <b>A1</b>, puis <b>Shift</b> + clic sur la case <b>AV36</b>.",
+    "sous": "<p style=\"margin:.3em 0\">Toute l’étape en une minute, en boucle :</p><img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-regles-couleurs.webp\" alt=\"Animation : les trois règles de couleur, de Format ▸ Mise en forme conditionnelle jusqu’aux cases noire, verte et rouge\" loading=\"lazy\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Menu <b>Format</b> ▸ <b>Mise en forme conditionnelle</b> : le panneau « Règles de mise en forme conditionnelle » s’ouvre à droite. Sous « Appliquer à la plage », tu lis <b>A1:AV36</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-menu-format.png\" alt=\"Le menu Format ▸ Mise en forme conditionnelle\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Règle 1 : sous « Mettre en forme les cellules si… », clic sur la liste ▸ <b>Est égal(e) à</b> ▸ tape <b>1</b> dans la case en dessous.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-regle-egal.png\" alt=\"La liste des conditions : Est égal(e) à\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Sous « Style de mise en forme » : pot de peinture <b>🪣▾</b> (couleur de remplissage) ▸ le <b>noir</b>, tout en haut à gauche ▸ <b>OK</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-palette.png\" alt=\"La palette : noir en haut à gauche, rouge et vert dans la deuxième rangée\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   "<b>+ Ajouter une règle</b> ▸ <b>Est égal(e) à</b> ▸ <b>2</b> ▸ pot de peinture ▸ le <b>vert vif</b>, 5e de la deuxième rangée ▸ <b>OK</b>.",
+   "<b>+ Ajouter une règle</b> ▸ <b>Est égal(e) à</b> ▸ <b>3</b> ▸ pot de peinture ▸ le <b>rouge vif</b>, 2e de la deuxième rangée (le 1er est un rouge foncé) ▸ <b>OK</b>. Essaie : tape <b>1</b>, <b>2</b>, <b>3</b> dans trois cases, puis touche <b>Delete</b>."
   ],
   "coince": [
-   "La case reste blanche : la règle s’applique à la plage A1:AV36. Vérifie la case « Appliquer à la plage » en haut du panneau.",
-   "Ma case devient verte pâle : Sheets propose un style vert clair par défaut. Change le remplissage dans « Style de mise en forme ».",
-   "Le jeu ne verra pas mes couleurs si ce sont des nuances : prends le noir de la première rangée, le vert et le rouge de la deuxième rangée.",
+   "La case reste blanche : la règle doit s’appliquer à A1:AV36. Sous « Appliquer à la plage », clic sur l’icône ⊞ ▸ efface ▸ tape <b>A1:AV36</b> ▸ <b>OK</b>.",
+   "Ma case devient vert pâle : c’est le style « Par défaut » de Sheets. Clic sur la règle dans le panneau ▸ pot de peinture ▸ la bonne couleur ▸ OK.",
+   "Le jeu ne verra pas mes couleurs si ce sont des nuances : prends le noir de la première rangée, le vert et le rouge de la deuxième rangée. Pas ceux de la rangée STANDARD, en bas : ce sont des nuances.",
    "Je ne retrouve plus le panneau : menu Format ▸ Mise en forme conditionnelle le rouvre, avec tes règles."
   ],
   "q": {
@@ -328,9 +354,15 @@ const BLOCS = [
   "min": 10,
   "veux": "Le squelette du jeu ouvert dans TurboWarp, et le niveau exemple gagné.",
   "gestes": [
-   "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>Mon jeu</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dedans.",
+   {
+    "geste": "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>Mon jeu</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dedans.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Clic sur <a href=\"https://louviaux.com/campin-public/labo-08/squelette-niveau.sb3\" download><b>le squelette du jeu</b></a> : il arrive dans Téléchargements.",
-   "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.",
+   {
+    "geste": "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/turbowarp-fichier.png\" alt=\"Le menu Fichier de TurboWarp : Importer depuis votre ordinateur, Enregistrer sous...\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Clic sur le <b>drapeau vert</b>, au-dessus de la scène.",
    "Joue : <b>flèche gauche</b> et <b>flèche droite</b> pour marcher, <b>flèche haut</b> ou <b>barre d’espace</b> pour sauter.",
    "Va jusqu’au <b>vert</b> : le héros dit « Gagné ! »."
@@ -404,15 +436,25 @@ const BLOCS = [
   "veux": "Un fichier PNG de ta carte qui fait exactement 480 × 360 pixels, la taille de la scène.",
   "gestes": [
    "Dans Sheets : <b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ ta grille seule, de A1 à AV36.",
-   "Menu Démarrer ▸ <b>Paint</b> ▸ <b>Ctrl + V</b> ▸ tout de suite, bouton <b>Rogner</b> (groupe Image) : la page a la taille de ta capture.",
-   "Lis la <b>taille</b> de ta capture, en bas de Paint (par exemple 487 × 366px) : elle n’est presque jamais juste.",
-   "Bouton <b>Redimensionner</b> (groupe Image) ▸ <b>Pixels</b> ▸ décoche <b>Conserver les proportions</b> ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
+   {
+    "geste": "Menu Démarrer ▸ <b>Paint</b> ▸ <b>Ctrl + V</b> : ta capture arrive, entourée de pointillés ▸ tout de suite, groupe <b>Image</b> ▸ icône <b>Rogner</b> (la première, en haut à gauche) : la page prend la taille de ta capture.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-coller-rogner.png\" alt=\"Paint après Ctrl + V : la capture sélectionnée, le groupe Image avec l’icône Rogner\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Lis la <b>taille de l’image</b>, en bas de Paint, la deuxième taille (la première, après le carré en pointillés, est celle de la sélection). Elle n’est presque jamais juste.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-tailles.png\" alt=\"La barre du bas de Paint : taille de la sélection, puis taille de l’image\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Groupe <b>Image</b> ▸ icône <b>Redimensionner et incliner</b> (le carré à droite du groupe, <b>Ctrl + W</b>) ▸ <b>Pixels</b> ▸ clic sur la <b>chaîne</b> 🔗 entre Horizontal et Vertical : elle devient grise ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-icone-redimensionner.png\" alt=\"Le groupe Image de Paint : Redimensionner et incliner (Ctrl+W)\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-redimensionner.png\" alt=\"La fenêtre Redimensionner et incliner : Pixels, chaîne grise, 480 et 360\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>Mon jeu</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>."
   ],
   "coince": [
-   "Paint garde une grande page blanche autour de ma capture : Ctrl + Z, puis recolle et clique Rogner tant que la capture est encore sélectionnée.",
+   "Paint garde une grande page blanche à côté de ma capture (les deux tailles du bas sont différentes) : Ctrl + Z, puis recolle et clique Rogner tant que les pointillés entourent la capture.",
    "Rien ne se colle dans Paint : la capture est aussi enregistrée. Fichier ▸ Ouvrir ▸ Images ▸ Captures d’écran ▸ la plus récente.",
    "Ma carte est déformée après le redimensionnement : la capture contenait autre chose que la grille. Refais-la, plus juste.",
+   "Je tape 480 et la hauteur change toute seule : la chaîne 🔗 est encore bleue. Clique dessus pour qu’elle devienne grise, puis retape 360.",
    "Pourquoi PNG ? Le JPG brouille les couleurs franches, et le jeu reconnaît le sol à sa couleur exacte."
   ],
   "q": {
@@ -439,7 +481,10 @@ const BLOCS = [
   "min": 10,
   "veux": "Ta carte en arrière-plan de TurboWarp, et le héros qui marche sur ton sol.",
   "gestes": [
-   "TurboWarp, en bas à droite : survole le bouton rond de la <b>Scène</b> ▸ <b>Importer un arrière-plan</b> ▸ Documents ▸ Mon jeu ▸ <b>niveau.png</b> ▸ <b>Ouvrir</b>.",
+   {
+    "geste": "TurboWarp, tout en bas à droite, sous <b>Scène</b> : survole le bouton rond ▸ un menu monte ▸ la flèche du haut, <b>Importer un arrière-plan</b> ▸ Documents ▸ Mon jeu ▸ <b>niveau.png</b> ▸ <b>Ouvrir</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/turbowarp-importer-arriere-plan.png\" alt=\"Le bouton rond sous Scène : Importer un arrière-plan, la flèche du haut\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Onglet <b>Arrière-plans</b>, en haut à gauche : sous ta carte, lis sa <b>taille</b>. Il faut 480 x 360.",
    "<b>Drapeau vert</b> : le héros apparaît en haut à gauche et tombe sur <b>ton sol</b>.",
    "Joue jusqu’à l’<b>arrivée</b>. Trop dur ? Corrige dans Sheets, puis refais l’image et importe-la de nouveau."

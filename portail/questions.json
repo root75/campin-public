@@ -980,7 +980,7 @@
     {
      "q": "Ta capture fait 487 × 366 pixels. Que fais-tu avant de l’importer ?",
      "c": [
-      "Je la redimensionne à 480 × 360, proportions décochées.",
+      "Je la redimensionne à 480 × 360, la chaîne désactivée.",
       "Rien, c’est presque pareil.",
       "Je l’enregistre en JPG.",
       "Je la recadre à 480 × 366."
