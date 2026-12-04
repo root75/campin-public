@@ -318,6 +318,32 @@
           "jeu": "mots-croises"
         }
       ]
+    },
+    "moteur-du-jeu": {
+      "titre": "LogProg 05 — Le moteur du jeu",
+      "sujet": "Le moteur d’un jeu de plateforme dans TurboWarp : variables, conditions, ET, OU, NON",
+      "niveau": 3,
+      "activites": [
+        {
+          "genre": "L'essentiel",
+          "chemin": "revisions/je-revise/?cours=moteur-du-jeu#resume"
+        },
+        {
+          "genre": "Quiz",
+          "chemin": "revisions/je-revise/?cours=moteur-du-jeu#quiz",
+          "suivi": "quiz:moteur-du-jeu"
+        },
+        {
+          "genre": "Cartes",
+          "chemin": "revisions/je-revise/?cours=moteur-du-jeu#cartes"
+        },
+        {
+          "genre": "Mots croisés",
+          "chemin": "mots-croises/?cours=moteur-du-jeu",
+          "suivi": "mots-croises:moteur-du-jeu",
+          "jeu": "mots-croises"
+        }
+      ]
     }
   },
   "autres": [

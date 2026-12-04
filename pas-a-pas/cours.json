@@ -133,6 +133,13 @@
       "chemin": "labo-08/pas-a-pas/",
       "etapes": 12,
       "criteres": 3
+    },
+    {
+      "id": "moteur-du-jeu",
+      "titre": "LogProg 05 — Le moteur du jeu",
+      "chemin": "moteur-du-jeu/pas-a-pas/",
+      "etapes": 11,
+      "criteres": 3
     }
   ]
 }

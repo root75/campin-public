@@ -1026,6 +1026,93 @@
      "e": "Le .sb3 est le projet TurboWarp entier."
     }
    ]
+  },
+  "moteur-du-jeu": {
+   "titre": "LogProg 05 — Le moteur du jeu",
+   "niveau": "3",
+   "revision": "revisions/je-revise/?cours=moteur-du-jeu",
+   "questions": [
+    {
+     "q": "vitesse Y vaut 0 et perd 1 à chaque image. Après 3 images, elle vaut…",
+     "c": [
+      "−3",
+      "−1",
+      "3",
+      "−6"
+     ],
+     "p": [
+      null,
+      "Elle perd 1 à chaque image.",
+      "On ajoute −1 : elle descend.",
+      "−6, c’est le chemin parcouru, pas la vitesse."
+     ],
+     "e": "0 → −1 → −2 → −3."
+    },
+    {
+     "q": "« flèche haut OU espace ». Le joueur appuie sur espace seulement. C’est…",
+     "c": [
+      "vrai",
+      "faux",
+      "impossible",
+      "une erreur"
+     ],
+     "p": [
+      null,
+      "Avec OU, une seule suffit.",
+      "C’est le cas le plus courant.",
+      "Le bloc est correct."
+     ],
+     "e": "OU : au moins une vraie suffit."
+    },
+    {
+     "q": "« non droite ET non gauche ». Le joueur n’appuie sur rien. C’est…",
+     "c": [
+      "vrai",
+      "faux",
+      "impossible",
+      "une erreur"
+     ],
+     "p": [
+      null,
+      "Les deux « non » sont vrais.",
+      "C’est quand le héros s’arrête.",
+      "Le bloc est correct."
+     ],
+     "e": "Aucune flèche : les deux « non » sont vrais, donc ET aussi."
+    },
+    {
+     "q": "Pourquoi limite-t-on la chute à −9 ?",
+     "c": [
+      "Pour ne pas traverser une plateforme de 10 pixels",
+      "Pour ralentir le jeu",
+      "Parce que TurboWarp l’impose",
+      "Pour sauter plus haut"
+     ],
+     "p": [
+      null,
+      "Le jeu ne ralentit pas.",
+      "C’est un choix du moteur.",
+      "Le saut, c’est le 13."
+     ],
+     "e": "Au-delà de 9 pixels par image, il passerait à travers en une image."
+    },
+    {
+     "q": "Le héros touche le noir en montant (vitesse Y vaut 8). Il…",
+     "c": [
+      "se cogne et redescend",
+      "atterrit",
+      "saute",
+      "retourne au départ"
+     ],
+     "p": [
+      null,
+      "Il n’atterrit que s’il descend.",
+      "On ne saute pas en se cognant.",
+      "Seule la lave ramène au départ."
+     ],
+     "e": "8 n’est pas plus petit que 0 : c’est « sinon », la tête cognée."
+    }
+   ]
   }
  }
 }
