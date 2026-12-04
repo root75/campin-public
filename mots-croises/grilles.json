@@ -556,6 +556,50 @@
           "indice": "Une case du tableur."
         }
       ]
+    },
+    "moteur-du-jeu": {
+      "titre": "LogProg 05 — Le moteur du jeu",
+      "sujet": "Le moteur d’un jeu de plateforme dans TurboWarp : variables, conditions, ET, OU, NON",
+      "niveau": 3,
+      "revision": "revisions/je-revise/?cours=moteur-du-jeu",
+      "mots": [
+        {
+          "mot": "gravité",
+          "indice": "Ce qui fait tomber le héros, de plus en plus vite."
+        },
+        {
+          "mot": "variable",
+          "indice": "Une boîte qui garde une valeur, comme vitesse Y."
+        },
+        {
+          "mot": "condition",
+          "indice": "Un losange : vraie ou fausse."
+        },
+        {
+          "mot": "boucle",
+          "indice": "Un bloc qui répète d’autres blocs."
+        },
+        {
+          "mot": "sinon",
+          "indice": "Ce qui s’exécute quand la condition est fausse."
+        },
+        {
+          "mot": "lave",
+          "indice": "Rouge : elle renvoie au départ."
+        },
+        {
+          "mot": "pipette",
+          "indice": "L’outil qui prend la couleur exacte du sol."
+        },
+        {
+          "mot": "lutin",
+          "indice": "Le héros, dans TurboWarp."
+        },
+        {
+          "mot": "saut",
+          "indice": "vitesse Y à 13, seulement quand on est posé."
+        }
+      ]
     }
   }
 }
