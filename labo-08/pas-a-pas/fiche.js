@@ -444,13 +444,17 @@ const BLOCS = [
     "geste": "Lis la <b>taille de l’image</b>, en bas de Paint, la deuxième taille (la première, après le carré en pointillés, est celle de la sélection). Elle n’est presque jamais juste.",
     "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-tailles.png\" alt=\"La barre du bas de Paint : taille de la sélection, puis taille de l’image\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
-   "Bouton <b>Redimensionner</b> (groupe Image) ▸ <b>Pixels</b> ▸ décoche <b>Conserver les proportions</b> ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
+   {
+    "geste": "Groupe <b>Image</b> ▸ icône <b>Redimensionner et incliner</b> (le carré à droite du groupe, <b>Ctrl + W</b>) ▸ <b>Pixels</b> ▸ clic sur la <b>chaîne</b> 🔗 entre Horizontal et Vertical : elle devient grise ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-icone-redimensionner.png\" alt=\"Le groupe Image de Paint : Redimensionner et incliner (Ctrl+W)\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-redimensionner.png\" alt=\"La fenêtre Redimensionner et incliner : Pixels, chaîne grise, 480 et 360\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    "Menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>Mon jeu</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>."
   ],
   "coince": [
    "Paint garde une grande page blanche à côté de ma capture (les deux tailles du bas sont différentes) : Ctrl + Z, puis recolle et clique Rogner tant que les pointillés entourent la capture.",
    "Rien ne se colle dans Paint : la capture est aussi enregistrée. Fichier ▸ Ouvrir ▸ Images ▸ Captures d’écran ▸ la plus récente.",
    "Ma carte est déformée après le redimensionnement : la capture contenait autre chose que la grille. Refais-la, plus juste.",
+   "Je tape 480 et la hauteur change toute seule : la chaîne 🔗 est encore bleue. Clique dessus pour qu’elle devienne grise, puis retape 360.",
    "Pourquoi PNG ? Le JPG brouille les couleurs franches, et le jeu reconnaît le sol à sa couleur exacte."
   ],
   "q": {

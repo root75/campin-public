@@ -6,7 +6,7 @@
   "La scène du jeu fait <strong>480 × 360 pixels</strong> : 48 × 36 cases de 10 pixels.",
   "La <strong>mise en forme conditionnelle</strong> colorie une case selon son contenu : 1 noir, 2 vert, 3 rouge.",
   "Le jeu ne lit pas le tableur : il voit une <strong>image</strong>, et il reconnaît le sol à sa <strong>couleur exacte</strong>.",
-  "Une capture n’a presque jamais la bonne taille : on la <strong>redimensionne</strong> dans Paint, proportions décochées.",
+  "Une capture n’a presque jamais la bonne taille : on la <strong>redimensionne</strong> dans Paint, la chaîne des proportions désactivée.",
   "On enregistre la carte en <strong>PNG</strong> : le JPG brouille les couleurs franches.",
   "Le projet TurboWarp entier s’enregistre en <strong>.sb3</strong> : décor, héros et moteur ensemble."
  ],
@@ -48,7 +48,7 @@
   {
    "q": "Ta capture fait 487 × 366 pixels. Que fais-tu avant de l’importer ?",
    "c": [
-    "Je la redimensionne à 480 × 360, proportions décochées.",
+    "Je la redimensionne à 480 × 360, la chaîne désactivée.",
     "Rien, c’est presque pareil.",
     "Je l’enregistre en JPG.",
     "Je la recadre à 480 × 366."

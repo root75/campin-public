@@ -206,13 +206,14 @@
         "Dans Sheets : <b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ ta grille seule, de A1 à AV36.",
         {"geste": "Menu Démarrer ▸ <b>Paint</b> ▸ <b>Ctrl + V</b> : ta capture arrive, entourée de pointillés ▸ tout de suite, groupe <b>Image</b> ▸ icône <b>Rogner</b> (la première, en haut à gauche) : la page prend la taille de ta capture.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-coller-rogner.png\" alt=\"Paint après Ctrl + V : la capture sélectionnée, le groupe Image avec l’icône Rogner\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         {"geste": "Lis la <b>taille de l’image</b>, en bas de Paint, la deuxième taille (la première, après le carré en pointillés, est celle de la sélection). Elle n’est presque jamais juste.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-tailles.png\" alt=\"La barre du bas de Paint : taille de la sélection, puis taille de l’image\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
-        "Bouton <b>Redimensionner</b> (groupe Image) ▸ <b>Pixels</b> ▸ décoche <b>Conserver les proportions</b> ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
+        {"geste": "Groupe <b>Image</b> ▸ icône <b>Redimensionner et incliner</b> (le carré à droite du groupe, <b>Ctrl + W</b>) ▸ <b>Pixels</b> ▸ clic sur la <b>chaîne</b> 🔗 entre Horizontal et Vertical : elle devient grise ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-icone-redimensionner.png\" alt=\"Le groupe Image de Paint : Redimensionner et incliner (Ctrl+W)\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-redimensionner.png\" alt=\"La fenêtre Redimensionner et incliner : Pixels, chaîne grise, 480 et 360\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>Mon jeu</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>."
       ],
       "coince": [
         "Paint garde une grande page blanche à côté de ma capture (les deux tailles du bas sont différentes) : Ctrl + Z, puis recolle et clique Rogner tant que les pointillés entourent la capture.",
         "Rien ne se colle dans Paint : la capture est aussi enregistrée. Fichier ▸ Ouvrir ▸ Images ▸ Captures d’écran ▸ la plus récente.",
         "Ma carte est déformée après le redimensionnement : la capture contenait autre chose que la grille. Refais-la, plus juste.",
+        "Je tape 480 et la hauteur change toute seule : la chaîne 🔗 est encore bleue. Clique dessus pour qu’elle devienne grise, puis retape 360.",
         "Pourquoi PNG ? Le JPG brouille les couleurs franches, et le jeu reconnaît le sol à sa couleur exacte."
       ],
       "preuve": {
@@ -354,7 +355,7 @@
     "La scène du jeu fait <strong>480 × 360 pixels</strong> : 48 × 36 cases de 10 pixels.",
     "La <strong>mise en forme conditionnelle</strong> colorie une case selon son contenu : 1 noir, 2 vert, 3 rouge.",
     "Le jeu ne lit pas le tableur : il voit une <strong>image</strong>, et il reconnaît le sol à sa <strong>couleur exacte</strong>.",
-    "Une capture n’a presque jamais la bonne taille : on la <strong>redimensionne</strong> dans Paint, proportions décochées.",
+    "Une capture n’a presque jamais la bonne taille : on la <strong>redimensionne</strong> dans Paint, la chaîne des proportions désactivée.",
     "On enregistre la carte en <strong>PNG</strong> : le JPG brouille les couleurs franches.",
     "Le projet TurboWarp entier s’enregistre en <strong>.sb3</strong> : décor, héros et moteur ensemble."
   ],
@@ -366,7 +367,7 @@
     { "q": "À quoi sert la mise en forme conditionnelle ?", "c": ["À colorier une case selon ce qu’elle contient.", "À calculer une somme.", "À trier les lignes.", "À imprimer la feuille."],
       "p": [null, "Une somme se calcule avec une formule.", "Trier, c’est le menu Données.", "Imprimer, c’est Fichier ▸ Imprimer."],
       "h": "« Si la case est égale à 1, alors… »", "e": "La mise en forme conditionnelle change le style d’une case selon son contenu." },
-    { "q": "Ta capture fait 487 × 366 pixels. Que fais-tu avant de l’importer ?", "c": ["Je la redimensionne à 480 × 360, proportions décochées.", "Rien, c’est presque pareil.", "Je l’enregistre en JPG.", "Je la recadre à 480 × 366."],
+    { "q": "Ta capture fait 487 × 366 pixels. Que fais-tu avant de l’importer ?", "c": ["Je la redimensionne à 480 × 360, la chaîne désactivée.", "Rien, c’est presque pareil.", "Je l’enregistre en JPG.", "Je la recadre à 480 × 366."],
       "p": [null, "TurboWarp la placerait à moitié taille, dans un coin.", "Le JPG brouille les couleurs du sol.", "La hauteur doit aussi faire 360."],
       "h": "La taille de la scène.", "e": "Une image de décor fait exactement 480 × 360." },
     { "q": "Pourquoi enregistrer la carte en PNG plutôt qu’en JPG ?", "c": ["Le PNG garde les couleurs exactes.", "Le PNG est toujours plus léger.", "TurboWarp refuse le JPG.", "Le PNG est plus grand à l’écran."],
