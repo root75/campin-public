@@ -129,9 +129,16 @@ const Rituel = (() => {
      **Évaluation** s'écrit en gras. Construit élément par élément : rien du texte n'est lu comme du HTML. */
   function lignesJournal(texte, cls){
     const z = txt("div", cls);
-    String(texte || "").split(/\r?\n/).forEach(l => {
-      const d = txt("div", "rituel-ligne");
-      l.split(/(\*\*[^*]+\*\*)/).forEach(m => { if(!m) return; const g = /^\*\*([^*]+)\*\*$/.exec(m); d.append(g ? txt("strong", null, g[1]) : document.createTextNode(m)); });
+    // Comme une ligne du journal papier (Vincent, 04/12/2026) : la date en tête, puis « cours - type - sujet » ; une ligne ne
+    // se coupe qu'entre deux morceaux, jamais au milieu de « Bilan mise en forme ».
+    String(texte || "").split(/\r?\n/).forEach((l, i) => {
+      const d = txt("div", "rituel-ligne" + (i === 0 ? " rituel-date" : ""));
+      l.split(/( - )/).forEach(seg => {
+        if(seg === " - "){ d.append(document.createTextNode(" – ")); return; }
+        const s = txt("span", seg.length <= 40 ? "rituel-seg" : null);
+        seg.split(/(\*\*[^*]+\*\*)/).forEach(m => { if(!m) return; const g = /^\*\*([^*]+)\*\*$/.exec(m); s.append(g ? txt("strong", null, g[1]) : document.createTextNode(m)); });
+        if(s.childNodes.length) d.append(s);
+      });
       if(!d.childNodes.length) d.append(document.createTextNode("\u00a0"));
       z.append(d);
     });
@@ -161,7 +168,12 @@ const Rituel = (() => {
       + ".rituel-bande textarea{flex:1 1 24rem;font:inherit;min-height:3.2em;padding:4px 6px}"
       + ".rituel-journal{margin:14px 0 0;padding:10px 14px;border-left:6px solid var(--fromage,#e3a922);background:var(--fromage-pale,#fbf0d4);border-radius:8px;text-align:left}"
       + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
-      + ".rituel-journal.grand{font-size:clamp(1.4rem,3.4vw,2.8rem);padding:.6em .9em;max-width:60rem;margin:0 auto}"
+      + ".rituel-seg{white-space:nowrap}"
+      + ".rituel-journal.grand{font-family:\"Atkinson Hyperlegible\",\"Segoe UI\",Arial,sans-serif;font-size:clamp(1.1rem,2.1vw,1.9rem);line-height:1.4;padding:.7em 1.1em;width:min(100%,52rem);margin:0 auto;box-sizing:border-box}"
+      + ".rituel-journal.grand .rituel-pour{font-size:.8em;color:var(--doux,#5b6770);margin:0 0 .3em}"
+      + ".rituel-journal.grand .rituel-texte{display:grid;gap:.25em;font-weight:600}"
+      + ".rituel-journal.grand .rituel-date{font-weight:800;border-bottom:2px solid var(--fromage,#e3a922);padding-bottom:.2em;margin-bottom:.15em}"
+      + ".rituel-journal.grand .rituel-texte .rituel-ligne:nth-child(n+3){font-weight:500}"
       + ".rituel-plein{position:fixed;inset:0;z-index:38;background:var(--papier);color:var(--encre);display:flex;flex-direction:column;gap:12px;padding:20px 24px;overflow:auto}"
       + ".rituel-plein h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3.4rem);margin:0;text-align:center}"
       + ".rituel-plein .rituel-corps{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}"

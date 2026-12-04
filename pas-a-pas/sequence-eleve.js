@@ -89,6 +89,7 @@
 #sq-journal .sq-j{box-sizing:border-box;width:min(46rem,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:16px;padding:24px clamp(16px,4vw,36px);border:4px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
 #sq-journal h2{margin:0;font-size:clamp(1.4rem,4vw,2rem)}
 #sq-journal .sq-j-texte{margin:0;display:grid;gap:4px;text-align:left;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+#sq-journal .sq-j-seg{white-space:nowrap}
 #sq-journal .sq-j-texte strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
 #sq-journal .sq-j-note{margin:0;color:var(--doux,#5b6873)}
 #sq-journal .sq-j-choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -217,7 +218,12 @@
       const z = el("div", "sq-j-texte");
       String(texte || "").split(/\r?\n/).forEach(l => {
         const d = el("div");
-        l.split(/(\*\*[^*]+\*\*)/).forEach(m => { if(!m) return; const g = /^\*\*([^*]+)\*\*$/.exec(m); d.append(g ? el("strong", null, g[1]) : document.createTextNode(m)); });
+        l.split(/( - )/).forEach(seg => {
+          if(seg === " - "){ d.append(document.createTextNode(" – ")); return; }
+          const s = el("span", seg.length <= 40 ? "sq-j-seg" : null);
+          seg.split(/(\*\*[^*]+\*\*)/).forEach(m => { if(!m) return; const g = /^\*\*([^*]+)\*\*$/.exec(m); s.append(g ? el("strong", null, g[1]) : document.createTextNode(m)); });
+          if(s.childNodes.length) d.append(s);
+        });
         if(!d.childNodes.length) d.append(document.createTextNode("\u00a0"));
         z.append(d);
       });
