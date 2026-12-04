@@ -28,8 +28,8 @@ const BLOCS = [
   ],
   "coince": [
    "Je ne trouve pas Sheets dans la grille ⋮⋮⋮ : fais défiler la liste des applications vers le bas.",
-   "Un panneau <b>Tableaux</b> s’ouvre à droite : ferme-le avec la croix ✕, il ne sert pas ici.",
-   "Pas de clic droit possible ? Autre chemin : menu <b>Insertion</b> ▸ <b>Colonnes</b> ▸ <b>Insérer 22 colonnes à droite</b>.",
+   "Un panneau Tableaux s’ouvre à droite : ferme-le avec la croix ✕, il ne sert pas ici.",
+   "Pas de clic droit possible ? Autre chemin : menu Insertion ▸ Colonnes ▸ Insérer 22 colonnes à droite.",
    "Mon tableur s’arrête à Z : l’insertion n’a pas marché. Recommence le clic droit sur les lettres sélectionnées.",
    "Ma dernière colonne n’est pas AV : compte les colonnes que tu as ajoutées. Il en faut 48 en tout : 26 au départ + 22.",
    "Je n’arrive pas à renommer : le nom est tout en haut à gauche, à côté de l’icône verte de Sheets."
@@ -216,7 +216,7 @@ const BLOCS = [
    "<b>+ Ajouter une règle</b> ▸ <b>Est égal(e) à</b> ▸ <b>3</b> ▸ pot de peinture ▸ le <b>rouge vif</b>, 2e de la deuxième rangée (le 1er est un rouge foncé) ▸ <b>OK</b>. Essaie : tape <b>1</b>, <b>2</b>, <b>3</b> dans trois cases, puis touche <b>Delete</b>."
   ],
   "coince": [
-   "La case reste blanche : la règle doit s’appliquer à A1:AV36. Sous « Appliquer à la plage », clic sur l’icône ⊞ ▸ efface ▸ tape <b>A1:AV36</b> ▸ <b>OK</b>.",
+   "La case reste blanche : la règle doit s’appliquer à A1:AV36. Sous « Appliquer à la plage », clic sur l’icône ⊞ ▸ efface ▸ tape A1:AV36 ▸ OK.",
    "Ma case devient vert pâle : c’est le style « Par défaut » de Sheets. Clic sur la règle dans le panneau ▸ pot de peinture ▸ la bonne couleur ▸ OK.",
    "Le jeu ne verra pas mes couleurs si ce sont des nuances : prends le noir de la première rangée, le vert et le rouge de la deuxième rangée. Pas ceux de la rangée STANDARD, en bas : ce sont des nuances.",
    "Je ne retrouve plus le panneau : menu Format ▸ Mise en forme conditionnelle le rouvre, avec tes règles."
