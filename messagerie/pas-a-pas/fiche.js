@@ -13,7 +13,12 @@ const PREUVES = 'https://root75.github.io/campin-public/messagerie/pas-a-pas/pre
 const HORS_SUIVI = 'Entraînement libre : aucun résultat ni appel à l’aide n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 /* Mode séquence commun (pas-a-pas/sequence-eleve.js) : les textes des écrans viennent de sequences.json,
    les visuels « adresse » et « email » de visuels.js. */
-const SEQUENCE = { contenus:true, classe:'messagerie-scene' };
+/* Ouverture (04/12/2026) : la grille « Les applis que je connais » et les icônes devant les noms dans le partage
+   du nuage et du tri (applis.js, chargé par la page). Sans applis.js, l'écran commun (« Tape 1 à 12 mots ») reste. */
+const APPLIS_MOMENTS = ['Les applis que je connais', 'On les classe'];
+const SEQUENCE = { contenus:true, classe:'messagerie-scene',
+  ecrans: { 'Les applis que je connais': (zone, m, moi, outils) => !!(typeof window !== 'undefined' && window.Applis) && window.Applis.ecran(zone, m, moi, outils) },
+  habilleMot: (e, texte, m) => { if(typeof window !== 'undefined' && window.Applis && m && APPLIS_MOMENTS.includes(m.titre)) window.Applis.habille(e, texte); } };
 
 /* ===== Les contrôles du mail d'entraînement (dans la page ; le serveur corrige ensuite la preuve courte) ===== */
 const M1 = (() => {

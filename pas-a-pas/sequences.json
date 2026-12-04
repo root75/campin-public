@@ -15,33 +15,36 @@
    },
    {
     "type": "mots",
-    "titre": "Récolte des mots-clés",
+    "titre": "Les applis que je connais",
     "min": 4,
-    "methode": "Individuel, sur le poste",
-    "question": "Un e-mail, c'est…",
-    "max": 3,
+    "methode": "Individuel, sur le poste : chacun clique les icônes des applis qu'il connaît",
+    "question": "Les applis de messagerie que je connais",
+    "max": 12,
+    "applis": true,
     "exemples": [
-     ["lent", 5],
-     ["une lettre", 4],
-     ["pour les profs", 3],
-     ["sérieux", 3],
-     ["on attend la réponse", 2],
-     ["Outlook", 2],
-     ["@", 2],
-     ["avec un objet", 1],
-     ["officiel", 1],
-     ["long", 1],
-     ["gratuit", 1],
-     ["message", 2]
-    ]
+     ["Snapchat", 21],
+     ["WhatsApp", 20],
+     ["TikTok", 19],
+     ["Instagram", 18],
+     ["SMS", 17],
+     ["Roblox", 12],
+     ["Messenger", 9],
+     ["Discord", 8],
+     ["Outlook", 7],
+     ["Gmail", 6],
+     ["Telegram", 4],
+     ["Signal", 2]
+    ],
+    "repere": "Connaître suffit : on ne demande pas qui a quoi sur son téléphone. Afficher le nuage quand presque tous ont envoyé : la plus grosse icône lance la discussion (« Snapchat, presque tout le monde la connaît. Et Outlook ? »)."
    },
    {
     "type": "tri",
-    "titre": "Mise en commun",
+    "titre": "On les classe",
     "min": 4,
-    "methode": "Collectif : chaque mot rangé est justifié",
+    "methode": "Collectif : l'élève tiré au sort dit où va l'appli et pourquoi",
     "source": 1,
-    "colonnes": ["Messagerie instantanée", "On hésite", "E-mail"]
+    "colonnes": ["Messagerie instantanée", "On hésite", "E-mail"],
+    "repere": "Une appli à la fois : l'élève tiré au sort la place et justifie. Questions pendant le tri : 1. Pour écrire à ton professeur, laquelle ? Pourquoi pas Snapchat ? 2. Snapchat efface le message. Vraiment ? (la capture d'écran) 3. Pour Snapchat, il faut un pseudo. Et pour Outlook ? (l'adresse : la suite du cours) 4. Discord, Roblox : on hésite ? À retenir : la messagerie instantanée, c'est tout de suite, entre copains ; l'e-mail, c'est une adresse, un objet, et on attend la réponse."
    },
    {
     "type": "ecran",

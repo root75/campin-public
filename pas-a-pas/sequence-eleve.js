@@ -14,6 +14,8 @@
    - ecrans        : { "<titre du moment>": (zone, m, moi, outils) => true } — un écran propre au cours, dessiné à
                      la place de l'écran commun (rendre false pour garder l'écran commun) ;
                      outils = { el, envoie, redessine, support } (support = le moment de sequences.json, ou null) ;
+   - habilleMot(e, texte, m) : retouche un mot partagé (nuage, tri) avant affichage — les icônes des applis de
+                     Messagerie 01 (04/12/2026) ;
    - horsSequence(): appelé au premier appel au serveur sans moment en cours, puis à chaque sortie de séquence.
    envoie peut rendre une promesse : un envoi refusé s'affiche (« non confirmé ») au lieu d'un faux ✓. */
 (function(){
@@ -284,7 +286,7 @@
       const attend = m && m.type === "mots" && !ferme && (!(moi.mots || moi.reponse) || moi.modifier);
       const blocs = [];
       if(c && !attend){
-        const mot = x => { const s = el("span", "sq-mot", x.texte); if(x.n > 1) s.append(el("sup", null, "×" + x.n)); return s; };
+        const mot = x => { const s = el("span", "sq-mot", x.texte); if(x.n > 1) s.append(el("sup", null, "×" + x.n)); if(o.habilleMot) o.habilleMot(s, x.texte, m); return s; };
         const e = c.ecran;
         if(e && !support(m) && !m.lignes && !m.questions){
           (e.lignes || []).forEach((l, k) => blocs.push(el(k ? "p" : "h3", null, l)));
