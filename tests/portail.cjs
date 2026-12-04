@@ -404,11 +404,17 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     A.ferme(); assert.equal(ls.getItem('campin-cours-ouvert'), null, 'la marque part avec l\'onglet');
     onglet(A.ss); await tic(); await tic();
     assert.equal(demandes.length, 2, 'l\'onglet du cours rechargé retrouve son cours');
-    // Onglet planté sans « pagehide » : passé 3 min sans rafraîchissement, un nouvel onglet rouvre le cours.
+    // Onglet du cours caché plus de 3 min (Chrome ralentit ou gèle les onglets cachés, la marque n'est plus
+    // rafraîchie) : un nouvel onglet ne rouvre PLUS le cours, déjà montré aujourd'hui dans un autre onglet
+    // (Vincent, 04/12/2026 : « chaque retour sur le portail, même sur un autre onglet, lance le cours »).
     horlogeMs += 2 * 60000; onglet(); await tic(); await tic();
     assert.equal(demandes.length, 2, 'marque de 2 min : toujours tenue');
-    horlogeMs += 2 * 60000; onglet(); await tic(); await tic();
-    assert.equal(demandes.length, 3, 'marque de plus de 3 min : le cours s\'ouvre de nouveau');
+    horlogeMs += 2 * 60000; const C = onglet(); await tic(); await tic();
+    assert.equal(demandes.length, 2, 'marque de plus de 3 min : le cours déjà montré aujourd\'hui ne se rouvre pas');
+    assert.equal(C.$('maintenant').hidden, false, 'ce nouvel onglet : le portail, avec « Continuer mon cours ▸ » en haut');
+    // L'onglet qui a montré le cours, lui, le retrouve toujours.
+    onglet(A.ss); await tic(); await tic();
+    assert.equal(demandes.length, 3, 'l\'onglet du cours le retrouve encore');
   }
   // La fiche du cours (servie directement par ?vue=accueil) pose la même marque.
   { const seq = fs.readFileSync(require.resolve('../pas-a-pas/sequence-eleve.js'), 'utf8');
