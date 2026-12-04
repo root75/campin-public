@@ -271,6 +271,29 @@
     ]
    },
    {
+    "type": "mots",
+    "titre": "Un e-mail, c'est…",
+    "min": 3,
+    "methode": "Individuel, sur le poste : trois mots pour dire ce qu'on retient, puis le nuage commenté ensemble",
+    "question": "Un e-mail, c'est…",
+    "max": 3,
+    "exemples": [
+     ["une adresse", 9],
+     ["un objet", 7],
+     ["Bonjour", 6],
+     ["une signature", 5],
+     ["@", 5],
+     ["on attend la réponse", 4],
+     ["sérieux", 3],
+     ["pour les profs", 3],
+     ["une lettre", 2],
+     ["Outlook", 2],
+     ["poli", 2],
+     ["asynchrone", 1]
+    ],
+    "repere": "Le bilan avant de passer au poste. Montrer les mots quand presque tous ont répondu : les plus gros disent ce que la classe a retenu. Faire relier chaque mot à un moment du cours (l'adresse, l'objet, la salutation, la signature, asynchrone). Un mot qui manque (l'objet, la signature) : le demander à la classe."
+   },
+   {
     "type": "fin",
     "titre": "Bascule",
     "min": 2,

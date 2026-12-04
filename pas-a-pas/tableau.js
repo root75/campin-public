@@ -1075,7 +1075,7 @@ try { PARTAGE.actif = localStorage.getItem("pas-a-pas-partage") !== "non"; } cat
 function communCourant(){
   if(!PARTAGE.actif || !SEQ.etat) return null;
   const m = momentCourant(), r = SEQ.rep, ph = SEQ.etat.phase || "", c = { i: SEQ.etat.i, phase: ph };
-  const masques = litSeq("masques", []), visibles = r ? r.mots.filter(x=>!masques.includes(x.cle)) : [];
+  const masques = litSeq("masques", []), visibles = r ? r.mots.filter(x=>!masques.includes(x.cle) && garde(m, x)) : [];
   const mot = x => ({ texte: x.texte, n: x.n });
   if(m.type === "ecran" && !m.visuel && !SEQ.contenu.ecransSurPostes)
     c.ecran = { lignes: (m.lignes || []).map(l => duJour(l, lancement())), questions: m.questions || [], paires: m.paires || [], exemple: m.exemple || "" };
@@ -1149,7 +1149,7 @@ function scene(){
       box.append(txt('p','moyen',SEQ.etat.phase==='corrige'?'ENSEMBLE — compare ta réponse à la correction.':SEQ.etat.phase==='clos'?'RÉPONSES FERMÉES — juste ou faux ? Explique avec la règle.':'À TOI D’ÉCRIRE — chacun seul, sur ton écran.'));
     }
     const masques = litSeq("masques", []);
-    const mots = r ? r.mots.filter(x=>!masques.includes(x.cle)) : [];
+    const mots = r ? r.mots.filter(x=>!masques.includes(x.cle) && garde(m, x)) : [];
     // Saisie écrite à plusieurs champs : l'ordre des champs (Salutation, Formule de fin, Signature), puis le
     // nombre d'élèves. Le serveur trie par nombre puis par ordre alphabétique (« Formule » avant « Salutation »).
     if(m.saisie === 'texte' && m.champs && m.champs.length > 1){
@@ -1183,12 +1183,16 @@ function scene(){
 /* Un moment « applis » (Messagerie 01, 04/12/2026) : l'icône de l'appli devant son nom, dans le nuage et dans le tri
    qui range ces mots (messagerie/pas-a-pas/applis.js, chargé par la page). Sans applis.js, le nom seul. */
 const momentApplis = m => !!(m && (m.applis || (m.type === "tri" && SEQ.contenu && (SEQ.contenu.moments[m.source] || {}).applis)));
+/* Un moment « applis » ne montre que des applis de la liste : les mots d'une ancienne séance reprise (la récolte
+   « Un e-mail, c'est… » avait le même numéro de moment) ou une réponse tapée à la main ne s'y glissent pas
+   (Vincent, 04/12/2026 : « j'ai pour le moment les mots du dernier cours »). */
+const garde = (m, x) => !momentApplis(m) || !window.Applis || !!Applis.cherche(x.texte);
 const habilleAppli = (e, texte, m) => { if(momentApplis(m) && window.Applis) Applis.habille(e, texte); return e; };
 
 /* Mise en commun : glisser un mot dans une colonne, ou cliquer le mot puis la colonne. */
 function tri(m, r){
   const masques = litSeq("masques", []), place = litSeq("tri", {});
-  const mots = r ? r.mots.filter(x=>!masques.includes(x.cle)) : [];
+  const mots = r ? r.mots.filter(x=>!masques.includes(x.cle) && garde(m, x)) : [];
   const ranger = (cle, col) => { const p = litSeq("tri", {}); if(col == null) delete p[cle]; else p[cle] = col; ecritSeq("tri", p); SEQ.choisi = null; scene(); };
   const jeton = x => {
     const j = habilleAppli(txt("button","jeton"+(SEQ.choisi === x.cle ? " choisi" : ""), x.texte), x.texte, m); j.type = "button"; j.draggable = true;
