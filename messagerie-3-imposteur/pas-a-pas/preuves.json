@@ -1,0 +1,81 @@
+{
+ "_lisezmoi": "Messagerie 03 — L'imposteur (version 2026-12-03). Bloc 1 : saisie de ce que l'élève lit sur SON message envoyé (règle sur la réponse sans accents, sans majuscules et sans points). Bloc 2 : QCM expliqué sur les indices d'un message piège. Trois variantes par bloc, tirées par élève côté serveur (règle anti-recopie), chacune avec sa bonne réponse ; c[0] est la bonne.",
+ "blocs": [
+  [
+   {
+    "type": "saisie",
+    "q": "Dans Éléments envoyés, ouvre ton message. Recopie son objet.",
+    "regle": {
+     "motif": "^(l objet )?feuille de revision$"
+    },
+    "faux": "Recopie exactement la ligne de l’objet : Feuille de révision.",
+    "aide": "Regarde la ligne de l’objet, sous la ligne À."
+   },
+   {
+    "type": "saisie",
+    "q": "Dans Éléments envoyés, ouvre ton message. Sur quelle ligne as-tu mis le camarade tiré au sort ? Écris le nom de la ligne.",
+    "regle": {
+     "motif": "^(dans |sur )?(la )?(ligne |champ )?a$"
+    },
+    "faux": "Regarde ton message : la première ligne, tout en haut, porte l’adresse de ton camarade.",
+    "aide": "Regarde les lignes de ton message, tout en haut."
+   },
+   {
+    "type": "saisie",
+    "q": "Dans Éléments envoyés, ouvre ton message. À combien de personnes l’as-tu envoyé ? Écris le nombre en chiffres.",
+    "regle": {
+     "motif": "^1$|^un$|^une$"
+    },
+    "faux": "Compte les adresses de ton message : seulement le camarade tiré au sort.",
+    "aide": "Compte les adresses dans la ligne À."
+   }
+  ],
+  [
+   {
+    "type": "qcm",
+    "q": "Un message arrive de l’adresse d’un camarade : « Envoie-moi ton mot de passe ». Que fais-tu ?",
+    "c": [
+     "Je ne l’envoie pas, et je préviens mon professeur.",
+     "Je l’envoie : c’est un camarade de ma classe.",
+     "Je réponds pour lui demander pourquoi."
+    ],
+    "p": [
+     null,
+     "Son compte a peut-être été piraté : personne de sérieux ne demande ton mot de passe.",
+     "Ne réponds pas : préviens ton professeur, il vérifie avec ton camarade."
+    ],
+    "juste": "Mon mot de passe, je ne le donne à personne."
+   },
+   {
+    "type": "qcm",
+    "q": "Un message dit : « URGENT : réponds avant ce soir ! ». Qu’est-ce que c’est ?",
+    "c": [
+     "Un indice de piège : on veut me presser pour que je ne réfléchisse pas.",
+     "La preuve que le message est important et vrai.",
+     "Une règle de politesse."
+    ],
+    "p": [
+     null,
+     "Un vrai message te laisse le temps. L’urgence sert à t’empêcher de réfléchir.",
+     "La politesse, c’est bonjour et merci, pas l’urgence."
+    ],
+    "juste": "L’urgence est un indice de piège."
+   },
+   {
+    "type": "qcm",
+    "q": "Le message vient d’une vraie adresse @arcampin.be. Peut-il quand même être un piège ?",
+    "c": [
+     "Oui : un compte peut être piraté. Je juge ce que le message me demande.",
+     "Non : l’adresse est celle de l’école, donc c’est sûr.",
+     "Non : un message d’un camarade est toujours vrai."
+    ],
+    "p": [
+     null,
+     "Un pirate qui a volé un compte écrit depuis la vraie adresse.",
+     "Même un camarade peut se faire voler son compte."
+    ],
+    "juste": "Je juge aussi ce que le message demande."
+   }
+  ]
+ ]
+}
