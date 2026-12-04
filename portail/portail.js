@@ -234,25 +234,58 @@ function devoirsA(liste, maintenant){
 /* Les points sont repliés à chaque ouverture de la page (Vincent, 24/11/2026 : « ils vont être trop focus sur leurs
    points ») : le devoir et son état restent visibles, la cote n'apparaît qu'après « Voir mes points ». */
 let POINTS_VUS = false, DEVOIRS_LUS = null;
+/* « À faire » en haut (Vincent, 04/12/2026) : les retards en grand, puis « À rendre bientôt ». Trois de chaque au plus,
+   pour l'élève qui en a beaucoup ; « Voir… » déplie le reste. Ce qui est déplié le reste quand la liste est redessinée. */
+const MONTRES = 3;
+const DEPLIE = { retards: false, bientot: false };
+/** La ligne d'un devoir : un lien vers Classroom (ou une boîte sans lien). grand = la carte du bandeau des retards. */
+function ligneDevoir(d, grand){
+  const li = document.createElement("li"); li.className = d.classe;
+  const boite = document.createElement(d.lien ? "a" : "div");
+  if(d.lien){ boite.href = d.lien; boite.target = "_top"; } else boite.className = "devoir";
+  const etat = document.createElement("span"); etat.className = "etat"; etat.textContent = d.mot;
+  const b = document.createElement("b"); b.textContent = d.titre;
+  boite.append(etat, b);
+  if(d.quand){ const q = document.createElement("span"); q.className = "quand"; q.textContent = d.quand; boite.append(q); }
+  if(d.cote && POINTS_VUS){ const c = document.createElement("span"); c.className = "cote"; c.textContent = d.cote; boite.append(c); }
+  if(grand && d.lien){ const o = document.createElement("span"); o.className = "ouvrir"; o.textContent = "Ouvrir dans Classroom ▸"; boite.append(o); }
+  li.append(boite); return li;
+}
+/** Remplit une liste repliable : les MONTRES premiers, et le bouton qui montre ou cache le reste. */
+function listeRepliable(cle, lignes, grand, mots){
+  const ul = $(cle + "-liste"), plus = $(cle + "-plus"), voir = $(cle + "-voir");
+  const montre = DEPLIE[cle] ? lignes : lignes.slice(0, MONTRES);
+  ul.replaceChildren(...montre.map(d => ligneDevoir(d, grand)));
+  const reste = lignes.length - MONTRES;
+  if(plus) plus.hidden = reste <= 0;
+  if(voir && reste > 0){
+    voir.textContent = DEPLIE[cle] ? "Montrer moins" : mots(reste);
+    if(voir.setAttribute) voir.setAttribute("aria-expanded", String(DEPLIE[cle]));
+    voir.onclick = () => { DEPLIE[cle] = !DEPLIE[cle]; montreDevoirs(DEVOIRS_LUS); };
+  }
+}
 function montreDevoirs(liste){
   if(!Array.isArray(liste)) return;   // service Classroom absent ou en panne : la porte « Mes devoirs » suffit
   DEVOIRS_LUS = liste;
-  const lignes = devoirsA(liste, Date.now());
+  const toutes = devoirsA(liste, Date.now());
+  // Le serveur range déjà : en retard (le plus ancien d'abord), à rendre (le plus proche d'abord), puis le reste.
+  const retards = toutes.filter(d => d.classe === "retard"), bientot = toutes.filter(d => d.classe === "a-rendre");
+  const lignes = toutes.filter(d => d.classe !== "retard" && d.classe !== "a-rendre");
+  if($("a-faire")){
+    $("retards-titre").textContent = retards.length === 1 ? "Tu as 1 travail en retard" : "Tu as " + retards.length + " travaux en retard";
+    listeRepliable("retards", retards, true, n => n === 1 ? "Voir l'autre ▸" : "Voir les " + n + " autres ▸");
+    listeRepliable("bientot", bientot, false, n => "Voir tout (" + (n + MONTRES) + ") ▸");
+    $("retards").hidden = !retards.length;
+    $("bientot").hidden = !bientot.length;
+    $("a-jour").hidden = !toutes.length || retards.length + bientot.length > 0;   // aucun devoir du tout : rien à fêter
+    $("a-faire").hidden = false;
+  }
   const ul = $("devoirs-liste");
   if(!lignes.length){
-    const li = document.createElement("li"); li.className = "devoir"; li.textContent = "Aucun devoir pour le moment dans ce cours.";
+    const li = document.createElement("li"); li.className = "devoir";
+    li.textContent = toutes.length ? "Rien de rendu pour le moment." : "Aucun devoir pour le moment dans ce cours.";
     ul.replaceChildren(li);
-  } else ul.replaceChildren(...lignes.map(d => {
-    const li = document.createElement("li"); li.className = d.classe;
-    const boite = document.createElement(d.lien ? "a" : "div");
-    if(d.lien){ boite.href = d.lien; boite.target = "_top"; } else boite.className = "devoir";
-    const etat = document.createElement("span"); etat.className = "etat"; etat.textContent = d.mot;
-    const b = document.createElement("b"); b.textContent = d.titre;
-    boite.append(etat, b);
-    if(d.quand){ const q = document.createElement("span"); q.className = "quand"; q.textContent = d.quand; boite.append(q); }
-    if(d.cote && POINTS_VUS){ const c = document.createElement("span"); c.className = "cote"; c.textContent = d.cote; boite.append(c); }
-    li.append(boite); return li;
-  }));
+  } else ul.replaceChildren(...lignes.map(d => ligneDevoir(d, false)));
   // Dès qu'une cote est affichée, la page dit d'où elle vient et où lire le commentaire.
   const cotes = lignes.some(d => d.cote), voir = $("devoirs-voir");
   if($("devoirs-points")) $("devoirs-points").hidden = !(cotes && POINTS_VUS);
