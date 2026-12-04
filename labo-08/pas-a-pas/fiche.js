@@ -197,16 +197,25 @@ const BLOCS = [
   "veux": "Trois règles : 1 devient noir, 2 devient vert, 3 devient rouge.",
   "gestes": [
    "Clic sur la case <b>A1</b>, puis <b>Shift</b> + clic sur la case <b>AV36</b>.",
-   "Menu <b>Format</b> ▸ <b>Mise en forme conditionnelle</b> : un panneau s’ouvre à droite.",
-   "Règle 1 : <b>Format des cellules si…</b> ▸ <b>Le texte est exactement</b> ▸ tape <b>1</b> ▸ Style : pot de peinture (couleur de remplissage) ▸ <b>noir</b> ▸ <b>OK</b>.",
-   "<b>+ Ajouter une autre règle</b> ▸ <b>Le texte est exactement</b> ▸ <b>2</b> ▸ remplissage <b>vert</b> (la deuxième rangée de couleurs, pas une nuance claire) ▸ <b>OK</b>.",
-   "<b>+ Ajouter une autre règle</b> ▸ <b>Le texte est exactement</b> ▸ <b>3</b> ▸ remplissage <b>rouge</b> (deuxième rangée) ▸ <b>OK</b>.",
-   "Essaie : tape <b>1</b>, <b>2</b> et <b>3</b> dans trois cases, puis efface-les avec la touche <b>Delete</b>."
+   {
+    "geste": "Menu <b>Format</b> ▸ <b>Mise en forme conditionnelle</b> : le panneau « Règles de mise en forme conditionnelle » s’ouvre à droite. Sous « Appliquer à la plage », tu lis <b>A1:AV36</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-menu-format.png\" alt=\"Le menu Format ▸ Mise en forme conditionnelle\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Règle 1 : sous « Mettre en forme les cellules si… », clic sur la liste ▸ <b>Est égal(e) à</b> ▸ tape <b>1</b> dans la case en dessous.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-regle-egal.png\" alt=\"La liste des conditions : Est égal(e) à\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   {
+    "geste": "Sous « Style de mise en forme » : pot de peinture <b>🪣▾</b> (couleur de remplissage) ▸ le <b>noir</b>, tout en haut à gauche ▸ <b>OK</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-palette.png\" alt=\"La palette : noir en haut à gauche, rouge et vert dans la deuxième rangée\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
+   "<b>+ Ajouter une règle</b> ▸ <b>Est égal(e) à</b> ▸ <b>2</b> ▸ pot de peinture ▸ le <b>vert vif</b>, 5e de la deuxième rangée ▸ <b>OK</b>.",
+   "<b>+ Ajouter une règle</b> ▸ <b>Est égal(e) à</b> ▸ <b>3</b> ▸ pot de peinture ▸ le <b>rouge vif</b>, 2e de la deuxième rangée (le 1er est un rouge foncé) ▸ <b>OK</b>. Essaie : tape <b>1</b>, <b>2</b>, <b>3</b> dans trois cases, puis touche <b>Delete</b>."
   ],
   "coince": [
-   "La case reste blanche : la règle s’applique à la plage A1:AV36. Vérifie la case « Appliquer à la plage » en haut du panneau.",
-   "Ma case devient verte pâle : Sheets propose un style vert clair par défaut. Change le remplissage dans « Style de mise en forme ».",
-   "Le jeu ne verra pas mes couleurs si ce sont des nuances : prends le noir de la première rangée, le vert et le rouge de la deuxième rangée.",
+   "La case reste blanche : la règle doit s’appliquer à A1:AV36. Sous « Appliquer à la plage », clic sur l’icône ⊞ ▸ efface ▸ tape <b>A1:AV36</b> ▸ <b>OK</b>.",
+   "Ma case devient vert pâle : c’est le style « Par défaut » de Sheets. Clic sur la règle dans le panneau ▸ pot de peinture ▸ la bonne couleur ▸ OK.",
+   "Le jeu ne verra pas mes couleurs si ce sont des nuances : prends le noir de la première rangée, le vert et le rouge de la deuxième rangée. Pas ceux de la rangée STANDARD, en bas : ce sont des nuances.",
    "Je ne retrouve plus le panneau : menu Format ▸ Mise en forme conditionnelle le rouvre, avec tes règles."
   ],
   "q": {

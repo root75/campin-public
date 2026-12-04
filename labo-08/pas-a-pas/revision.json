@@ -42,7 +42,7 @@
     "Trier, c’est le menu Données.",
     "Imprimer, c’est Fichier ▸ Imprimer."
    ],
-   "h": "« Si le texte est exactement 1, alors… »",
+   "h": "« Si la case est égale à 1, alors… »",
    "e": "La mise en forme conditionnelle change le style d’une case selon son contenu."
   },
   {
