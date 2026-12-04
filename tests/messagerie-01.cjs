@@ -152,7 +152,7 @@ for(const [i,bons] of Object.entries(variantes)){const l=proofs.blocs[i];assert.
   assert.ok(/window\.Visuels=Object\.assign\(window\.Visuels\|\|\{\},\{adresse,email,sms\}\)/.test(vis) && !/MessagerieVisuels/.test(vis), 'visuels.js s’inscrit au registre commun Visuels');
   // 17/11 : « Du message au mail » (le message du téléphone devient un mail) remplace « Choisir l’outil » — même rang, la Bascule reste le moment 13.
   const sms = mo('Du message au mail');
-  assert.ok(seqData.moments.indexOf(sms) === 4 && seqData.moments.length === 13 && !seqData.moments.some(m => /Choisir l’outil/.test(m.titre)), 'Du message au mail : cinquième moment, treize moments en tout');
+  assert.ok(seqData.moments.indexOf(sms) === 4 && seqData.moments.length === 14 && !seqData.moments.some(m => /Choisir l’outil/.test(m.titre)), 'Du message au mail : cinquième moment, quatorze moments en tout (le nuage « Un e-mail, c’est… » avant la Bascule, 04/12/2026)');
   assert.ok(sms.type === 'mots' && sms.saisie === 'texte' && sms.visuel === 'sms' && sms.champs.length === 1 && sms.correction.length === 4 && sms.lignes.length, 'Du message au mail : réponse écrite, visuel « sms », version texte et correction');
   assert.ok(/function sms\(/.test(vis) && /window\.MessagerieEnvol=envol/.test(vis) && /prefers-reduced-motion/.test(vis), 'visuels.js : le téléphone, l’enveloppe, et pas d’animation pour qui n’en veut pas');
   // L’enveloppe : le mail d’entraînement s’envole à l’étape 7, la réponse de Camille s’ouvre à l’étape 8, qui clôt la première partie.
@@ -257,4 +257,5 @@ console.log('OK messagerie : '+vues+' vues, chacune titrée par son but.');}
  for(const a of A.LISTE)assert.equal(A.cherche(a.nom.toLowerCase()).id,a.id,a.nom);
  assert.equal(A.cherche('lent'),null,'un mot ordinaire n’est pas une appli');
  assert.ok(/APPLIS_MOMENTS = \['Les applis que je connais', 'On les classe'\]/.test(s),'les icônes seulement dans les deux moments de l’ouverture');
+ const fin=seq[seq.length-2]; assert.ok(fin.type==='mots'&&fin.question==='Un e-mail, c’est…'.replace('’',"'")&&!fin.applis&&seq[seq.length-1].type==='fin','le nuage « Un e-mail, c’est… » gardé, juste avant la Bascule');
  assert.ok(!/<image|href=|url\(http/.test(fs.readFileSync(base+'applis.js','utf8')),'icônes dessinées : aucune image externe');}
