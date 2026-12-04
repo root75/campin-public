@@ -63,7 +63,7 @@ const BLOCS = [
     "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-redimensionner.png\" alt=\"La fenêtre Redimensionner les colonnes, avec 10 et OK\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
    "Clic sur le numéro de ligne <b>1</b>, puis <b>Shift</b> + clic sur le numéro <b>36</b>.",
-   "Clic droit sur un numéro en bleu ▸ <b>Redimensionner les lignes 1 à 36</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
+   "Clic droit sur un numéro en bleu ▸ <b>Redimensionner les lignes 1 à 36</b> ▸ coche <b>Spécifier la hauteur de ligne</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
    {
     "geste": "Regarde ta grille : des <b>petits carrés</b>, de A1 à AV36.",
     "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-cases-etroites.png\" alt=\"Des colonnes étroites, de 10 pixels\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
@@ -196,7 +196,10 @@ const BLOCS = [
   "min": 15,
   "veux": "Trois règles : 1 devient noir, 2 devient vert, 3 devient rouge.",
   "gestes": [
-   "Clic sur la case <b>A1</b>, puis <b>Shift</b> + clic sur la case <b>AV36</b>.",
+   {
+    "geste": "Clic sur la case <b>A1</b>, puis <b>Shift</b> + clic sur la case <b>AV36</b>.",
+    "sous": "<p style=\"margin:.3em 0\">Toute l’étape en une minute, en boucle :</p><img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-regles-couleurs.webp\" alt=\"Animation : les trois règles de couleur, de Format ▸ Mise en forme conditionnelle jusqu’aux cases noire, verte et rouge\" loading=\"lazy\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+   },
    {
     "geste": "Menu <b>Format</b> ▸ <b>Mise en forme conditionnelle</b> : le panneau « Règles de mise en forme conditionnelle » s’ouvre à droite. Sous « Appliquer à la plage », tu lis <b>A1:AV36</b>.",
     "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-menu-format.png\" alt=\"Le menu Format ▸ Mise en forme conditionnelle\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
