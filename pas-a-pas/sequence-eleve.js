@@ -19,7 +19,8 @@
    - horsSequence(): appelé au premier appel au serveur sans moment en cours, puis à chaque sortie de séquence.
    envoie peut rendre une promesse : un envoi refusé s'affiche (« non confirmé ») au lieu d'un faux ✓. */
 (function(){
-  const RYTHME = 5000;
+  const RYTHME = 5000, REPOS = 60000, REPOS_APRES = 15 * 60000;
+  let rythme = RYTHME, reposDepuis = 0;
   /* Un seul onglet porte le cours (Vincent, 03/12/2026 : « le cours automatique doit se limiter au premier onglet »).
      Cette fiche le dit aux autres onglets : une marque dans localStorage, rafraîchie toutes les 30 s, retirée quand
      l'onglet se ferme ou change de page. Le portail d'un nouvel onglet qui la voit ne rouvre pas le cours
@@ -262,6 +263,11 @@
     }
 
     function recoit(m){
+      // Hors séance, le serveur le dit (« repos »). Après 15 min de repos sans interruption (poste resté ouvert après
+      // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
+      // qui démarre la séance avec les élèves déjà sur la fiche doit les voir suivre tout de suite.
+      if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = null; } else reposDepuis = 0;
+      rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
       journal(m && m.journal);
       lien(m && m.lien);
@@ -490,8 +496,11 @@
        Au retour sur l'onglet, une lecture tout de suite : rien n'est perdu (lien, journal, moment), seulement différé.
        Audit du 03/12/2026 : 24 postes × un appel toutes les 5 s = 288 appels par minute, même onglet caché. */
     const demande = () => { if(document.hidden) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(() => {}).moment(o.cours); };
-    demande(); setInterval(demande, RYTHME);
-    if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden) demande(); });
+    // Le prochain appel part au rythme donné par la dernière réponse : 5 s en séance, 60 s hors séance.
+    let dernier = 0;
+    const tour = () => { if(Date.now() - dernier >= rythme - 250){ dernier = Date.now(); demande(); } };
+    dernier = Date.now(); demande(); setInterval(tour, RYTHME);
+    if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden){ dernier = Date.now(); demande(); } });
   }
 
   window.PasAPasSequence = { suivre };
