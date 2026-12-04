@@ -25,7 +25,8 @@ assert.equal(R.prochainCours('2F', t(3, 15, 0)).texte, 'jeudi 10/12');
 // Le journal lu au tableau : celui du prochain cours de la classe, dès la veille (Vincent, 03/12/2026, 20 h 40).
 assert.equal(R.jourDuCours('3F', Date.UTC(2026, 11, 3, 19, 40)), '2026-12-04', 'jeudi soir : le journal de vendredi');
 assert.equal(R.jourDuCours('3F', Date.UTC(2026, 11, 4, 7, 30)), '2026-12-04', 'vendredi pendant le cours : celui du jour');
-assert.equal(R.jourDuCours('3F', Date.UTC(2026, 11, 4, 9, 0)), '2026-12-07', 'vendredi après le bloc : lundi');
+assert.equal(R.jourDuCours('3F', Date.UTC(2026, 11, 4, 9, 0)), '2026-12-04', 'vendredi après le bloc : encore celui du jour');
+assert.equal(R.jourDuCours('3F', Date.UTC(2026, 11, 4, 16, 30)), '2026-12-07', 'vendredi après 17 h : lundi');
 assert.equal(R.jourDuCours('1D', Date.UTC(2026, 11, 4, 8, 50)), '2026-12-04', '1D vendredi H3 pas encore finie');
 assert.equal(R.prochainCours('1D', t(4, 10, 0)).texte, 'mercredi 09/12');
 assert.equal(R.prochainCours('3F', Date.UTC(2026, 10, 30, 8, 0)).texte, 'mardi 01/12');
