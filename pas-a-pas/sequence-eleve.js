@@ -100,6 +100,8 @@
     if(deja) return;   // la fiche peut l'appeler elle-même, et ce fichier aussi en se chargeant
     if(typeof google === "undefined" || !google.script || !google.script.run) return;
     deja = true;
+    // Le cours a été montré aujourd'hui sur ce poste : le portail ne le rouvrira plus seul (portail/portail.js, même clé).
+    try { localStorage.setItem("campin-cours-auto:" + o.cours + ":" + new Date().toDateString(), sessionStorage.getItem("campin-onglet") || "?"); } catch(e) {}
     const style = el("style"); style.textContent = css; document.head.append(style);
     const zone = el("section"); zone.id = "seq"; if(o.classe) zone.classList.add(o.classe); zone.hidden = true; zone.setAttribute("aria-live", "polite");
     const page = document.querySelector(".page"), tete = page.querySelector("header");

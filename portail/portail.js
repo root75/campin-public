@@ -101,9 +101,18 @@ if(document.addEventListener) document.addEventListener("click", e => {
   const a = seanceOuverte && e && e.target && e.target.closest ? e.target.closest("a[href]") : null;
   if(a && VERS_PORTAIL.test(a.getAttribute("href") || "")) try { sessionStorage.setItem(cleChoisi(seanceOuverte), "1"); } catch(x) {}
 }, true);
+/* Le cours ne s'ouvre seul que dans UN onglet par jour et par poste (Vincent, 04/12/2026, en 3F : « chaque retour sur le
+   portail, même sur un autre onglet, lance le cours, donc impossible pour les élèves de voir le portail »). Même règle
+   que le serveur pour ?vue=accueil (dejaAccueilli_). Ensuite, le portail s'affiche, le cours en premier et en grand
+   (« Continuer mon cours ▸ »). La fiche servie directement par le serveur pose la même marque
+   (pas-a-pas/sequence-eleve.js). */
+const cleAuto = cle => "campin-cours-auto:" + cle + ":" + new Date().toDateString();
+// La marque porte l'onglet qui a montré le cours : rechargé, CET onglet retrouve son cours ; les autres, le portail.
+function dejaOuvert(s){ try { const v = s && localStorage.getItem(cleAuto(s.cle || s.url)); return !!(v && v !== idOnglet()); } catch(e) { return false; } }
+function noteOuvert(s){ try { localStorage.setItem(cleAuto(s.cle || s.url), idOnglet() || "?"); } catch(e) {} }
 function ouvreSeance(s){
-  if(portailChoisi(s) || coursAilleurs()) return Promise.resolve(false);
-  return appelServeur("rejoindreSeance").then(html => html ? ouvreFiche(html).then(() => { seanceOuverte = s; marqueCours(); return true; }) : false).catch(() => false);
+  if(portailChoisi(s) || coursAilleurs() || dejaOuvert(s)) return Promise.resolve(false);
+  return appelServeur("rejoindreSeance").then(html => html ? ouvreFiche(html).then(() => { seanceOuverte = s; noteOuvert(s); marqueCours(); return true; }) : false).catch(() => false);
 }
 /* Un seul onglet porte le cours (Vincent, 03/12/2026 : « le site continue à ouvrir le cours dans chaque nouvel onglet,
    ce qui empêche de voir le portail ; le cours automatique doit se limiter au premier onglet »). Le portail est la page
@@ -129,7 +138,7 @@ function marqueCours(){
     try { const m = JSON.parse(localStorage.getItem(MARQUE) || "null"); if(m && m.onglet === moi) localStorage.removeItem(MARQUE); } catch(e) {}
   });
 }
-const seanceAOuvrir = d => !!(SUIVI && d.seance && !d.prof && d.classe && !d.apercu && !portailChoisi(d.seance) && !coursAilleurs());
+const seanceAOuvrir = d => !!(SUIVI && d.seance && !d.prof && d.classe && !d.apercu && !portailChoisi(d.seance) && !coursAilleurs() && !dejaOuvert(d.seance));
 /* Le cours de la classe, en premier et en grand ; le titre de la page le dit aussi à l'élève. */
 function montreSeance(s, d){
   $("seance-titre").textContent = s.titre; $("seance-lien").href = s.url; $("maintenant").hidden = false;
