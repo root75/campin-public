@@ -98,7 +98,10 @@ const Rituel = (() => {
      fini ; la veille au soir, on voit donc déjà le journal du lendemain. Classe hors horaire : aujourd'hui. */
   function jourDuCours(classe, t){
     const b = bruxelles(t);
-    const finJour = Math.max(-1, ...HORAIRE.filter(h => h.jour === b.jour && h.classe === classe).map(h => enMinutes(PERIODES[h.a][1])));
+    // Un jour de cours, le journal du jour reste affiché jusqu'à 17 h (Vincent, 04/12/2026 : le bouton rouvert après la
+    // sonnerie montrait les révisions, le journal étant passé au cours suivant) ; ensuite, celui du prochain cours.
+    const aCours = HORAIRE.some(h => h.jour === b.jour && h.classe === classe);
+    const finJour = aCours ? 17 * 60 : -1;
     if(b.minute < finJour) return b.date;
     const p = prochainCours(classe, t);
     return p ? new Date(p.t).toISOString().slice(0, 10) : b.date;
@@ -122,6 +125,19 @@ const Rituel = (() => {
       return { classe: c, texte: j.texte, pour: j.pour || "" };
     }).filter(Boolean);
   }
+  /* Le texte du journal comme dans le post Classroom (Vincent, 04/12/2026) : chaque retour à la ligne est une ligne, et
+     **Évaluation** s'écrit en gras. Construit élément par élément : rien du texte n'est lu comme du HTML. */
+  function lignesJournal(texte, cls){
+    const z = txt("div", cls);
+    String(texte || "").split(/\r?\n/).forEach(l => {
+      const d = txt("div", "rituel-ligne");
+      l.split(/(\*\*[^*]+\*\*)/).forEach(m => { if(!m) return; const g = /^\*\*([^*]+)\*\*$/.exec(m); d.append(g ? txt("strong", null, g[1]) : document.createTextNode(m)); });
+      if(!d.childNodes.length) d.append(document.createTextNode("\u00a0"));
+      z.append(d);
+    });
+    return z;
+  }
+  const sansGras = t => String(t || "").replace(/\*\*/g, "");
   function blocJournal(grand){
     const ls = lignes(); if(!ls.length) return null;
     const z = txt("div", "rituel-journal" + (grand ? " grand" : ""));
@@ -130,7 +146,7 @@ const Rituel = (() => {
       // Le même format que le post Classroom (Vincent, 03/12/2026) : « Journal de classe 3F », puis le texte tel quel,
       // la date et l'heure du créneau sur la première ligne, « <cours> - Évaluation - <sujet> - <description> » dessous.
       const p = txt("p", "rituel-pour", "📓 Journal de classe " + x.classe);
-      const q = txt("p", "rituel-texte", x.texte);
+      const q = lignesJournal(x.texte, "rituel-texte");
       z.append(p, q);
     });
     return z;
@@ -144,7 +160,7 @@ const Rituel = (() => {
       + ".rituel-bande .rituel-j{flex:1 1 18rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--doux)}"
       + ".rituel-bande textarea{flex:1 1 24rem;font:inherit;min-height:3.2em;padding:4px 6px}"
       + ".rituel-journal{margin:14px 0 0;padding:10px 14px;border-left:6px solid var(--fromage,#e3a922);background:var(--fromage-pale,#fbf0d4);border-radius:8px;text-align:left}"
-      + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte{white-space:pre-line}"
+      + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
       + ".rituel-journal.grand{font-size:clamp(1.4rem,3.4vw,2.8rem);padding:.6em .9em;max-width:60rem;margin:0 auto}"
       + ".rituel-plein{position:fixed;inset:0;z-index:38;background:var(--papier);color:var(--encre);display:flex;flex-direction:column;gap:12px;padding:20px 24px;overflow:auto}"
       + ".rituel-plein h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3.4rem);margin:0;text-align:center}"
@@ -175,12 +191,14 @@ const Rituel = (() => {
       chrono.classList.toggle("proche", reste > 0 && reste <= 3);
       chrono.title = (f.bloc ? "Bloc de deux heures : " : "Heure seule : ") + f.minutes + " dernières minutes pour le journal puis les mots croisés" + (f.horaire ? "" : " (classe hors de l'horaire : fin de la période en cours)");
     } else chrono.textContent = "⏱ hors des heures de cours";
-    const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + x.texte.replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour le prochain cours");
+    const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + sansGras(x.texte).replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour le prochain cours");
     const ed = txt("button", "btn vide", "✎ Journal"); ed.type = "button"; ed.title = "Écrire ou retoucher le journal de classe du jour";
     ed.addEventListener("click", editer);
     // Un seul bouton (Vincent, 03/12/2026, 20 h) : le journal en grand au tableau ET sur les postes, puis les mots croisés.
     const fin = txt("button", "btn vide", "📓 Journal de classe"); fin.type = "button"; fin.title = "Le journal en grand, au tableau et sur les postes des élèves, puis les mots croisés (sinon : automatique en fin de cours)";
-    fin.addEventListener("click", () => ouvreFin());
+    // Le bouton rouvre toujours le journal (Vincent, 04/12/2026), jamais les révisions ; il ne le renvoie aux postes
+    // qu'une fois par classe et par jour.
+    fin.addEventListener("click", () => ouvreFin(envoiFait() ? "journal" : undefined, true));
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
     b.replaceChildren(chrono, j, ed, fin, cl);
@@ -226,9 +244,11 @@ const Rituel = (() => {
   }
   const finDuCoursActivite = () => activiteFin(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles, ETAT.revisions);
   const grilleDuCours = () => !!finDuCoursActivite();
-  function ouvreFin(phase){
+  const cleEnvoi = () => classes().map(c => c + ":" + ((ETAT.jours || {})[c] || "")).join("|");
+  const envoiFait = () => ETAT.envoi === cleEnvoi();
+  function ouvreFin(phase, bouton){
     style(); fermeFin();
-    ETAT.ouvert = true; ETAT.phase = phase || (lignes().length ? "journal" : "jeu");
+    ETAT.ouvert = true; ETAT.phase = phase || (bouton || lignes().length ? "journal" : "jeu");
     const act = finDuCoursActivite(), grille = !!act;
     const z = txt("section", "rituel-plein"); z.id = "rituel-fin"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Fin du cours");
     const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
@@ -236,8 +256,8 @@ const Rituel = (() => {
     if(ETAT.phase === "journal"){
       // Premier affichage (bouton ou ouverture automatique) : le même journal part sur les postes de la classe.
       // « ◀ Le journal » (phase donnée) ne le renvoie pas : les élèves qui ont cliqué « J'ai noté » ne le revoient pas.
-      if(!phase && !demo()) serveurJ("journalSurPostes", classes(), act ? BASE + act.chemin : "").catch(e => (typeof erreur === "function" ? erreur : console.error)(e));
-      corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true),
+      if(!phase && !demo() && lignes().length){ ETAT.envoi = cleEnvoi(); serveurJ("journalSurPostes", classes(), act ? BASE + act.chemin : "").catch(e => (typeof erreur === "function" ? erreur : console.error)(e)); }
+      corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true) || txt("p", "rituel-astuce", "Pas de journal pour ce cours : ✎ Journal, dans la bande du haut."),
         txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? act.titre.toLowerCase() + " de la leçon." : "tu reprends ton travail.")));
       if(grille) btn(act.titre + " ▶", "", () => ouvreFin("jeu"), "Passer à la révision (→)");
     } else if(grille){
