@@ -213,6 +213,10 @@ function chatPortail(d){
 /* "passe" ne vient que dans un aperçu (professeur en « Voir en tant que », compte d'essai basculé dans une classe) :
    un devoir publié dont l'échéance est passée, sans remise de personne. Ni en retard, ni rendu. */
 const MOTS_DEVOIR = { "retard": "En retard", "a-rendre": "À rendre", "rendu": "Rendu", "corrige": "Corrigé", "passe": "Passé" };
+/* Un retard de plus de deux semaines (Vincent, 04/12/2026 : « des travaux de septembre, clôturés depuis longtemps ») ne
+   s'affiche plus dans le bandeau rouge : il descend, en gris, « Non rendu », dans la liste du bas. Classroom ne dit pas
+   si un devoir est clôturé : on se fie au délai depuis l'échéance. */
+const CLOS_APRES = 14 * 86400000;
 /** Une cote comme on l'écrit en classe : « 7,5 / 10 ». Rend "" si ce n'est pas une cote sur un total. */
 function cote(note, sur){
   const n = Number(note), t = Number(sur);
@@ -229,6 +233,11 @@ function devoirsA(liste, maintenant){
     if(!x || typeof x.titre !== "string" || !x.titre.trim() || !Object.prototype.hasOwnProperty.call(MOTS_DEVOIR, x.etat)) continue;
     const fait = x.etat === "rendu" || x.etat === "corrige";
     const e = Number(x.echeance) || 0;
+    if(x.etat === "retard" && e && maintenant - e > CLOS_APRES){
+      sortie.push({ titre: x.titre.trim(), lien: typeof x.lien === "string" && x.lien.startsWith("https://classroom.google.com/") ? x.lien : "",
+        classe: "clos", mot: "Non rendu", quand: "", cote: "" });
+      continue;
+    }
     let quand = "";
     if(e && !fait){
       const jour = new Intl.DateTimeFormat("fr-BE", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Brussels" }).format(new Date(e));
@@ -279,14 +288,16 @@ function montreDevoirs(liste){
   const toutes = devoirsA(liste, Date.now());
   // Le serveur range déjà : en retard (le plus ancien d'abord), à rendre (le plus proche d'abord), puis le reste.
   const retards = toutes.filter(d => d.classe === "retard"), bientot = toutes.filter(d => d.classe === "a-rendre");
-  const lignes = toutes.filter(d => d.classe !== "retard" && d.classe !== "a-rendre");
+  // En bas : rendus et corrigés (les plus récents d'abord), puis les vieux retards « Non rendu ».
+  const lignes = toutes.filter(d => d.classe !== "retard" && d.classe !== "a-rendre" && d.classe !== "clos")
+    .concat(toutes.filter(d => d.classe === "clos"));
   if($("a-faire")){
     $("retards-titre").textContent = retards.length === 1 ? "Tu as 1 travail en retard" : "Tu as " + retards.length + " travaux en retard";
     listeRepliable("retards", retards, true, n => n === 1 ? "Voir l'autre ▸" : "Voir les " + n + " autres ▸");
     listeRepliable("bientot", bientot, false, n => "Voir tout (" + (n + MONTRES) + ") ▸");
     $("retards").hidden = !retards.length;
     $("bientot").hidden = !bientot.length;
-    $("a-jour").hidden = !toutes.length || retards.length + bientot.length > 0;   // aucun devoir du tout : rien à fêter
+    $("a-jour").hidden = !toutes.length || retards.length + bientot.length > 0 || toutes.some(d => d.classe === "clos");   // aucun devoir, ou un vieux retard : rien à fêter
     $("a-faire").hidden = false;
   }
   const ul = $("devoirs-liste");
