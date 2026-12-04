@@ -27,14 +27,16 @@
       "min": 10,
       "but": "Une feuille de calcul à ton nom, qui va de la colonne A à la colonne AV.",
       "gestes": [
-        "Grille <b>⋮⋮⋮</b> en haut à droite de Google ▸ <b>Sheets</b> ▸ <b>Vierge</b>.",
+        {"geste": "Grille <b>⋮⋮⋮</b> en haut à droite de Google ▸ <b>Sheets</b> ▸ <b>Feuille de calcul vierge</b>.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-vierge.png\" alt=\"Feuille de calcul vierge, en haut de la page de Sheets\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Clic sur <b>Feuille de calcul sans titre</b>, en haut à gauche ▸ tape <b>AAAAMMJJ Mon niveau – Prénom Nom</b> (la date du jour, ton prénom, ton nom) ▸ touche <b>Enter</b>.",
         "Clic sur la lettre <b>A</b>, garde le bouton enfoncé et glisse jusqu’à la lettre <b>V</b> : 22 colonnes sont en bleu.",
-        "Clic droit sur une des lettres en bleu ▸ <b>Insérer 22 colonnes à droite</b>.",
+        {"geste": "Clic droit sur une des lettres en bleu ▸ <b>Insérer 22 colonnes à droite</b>.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-inserer-colonnes.png\" alt=\"Le menu du clic droit : Insérer 22 colonnes à droite\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Fais défiler vers la droite : la dernière colonne s’appelle <b>AV</b>."
       ],
       "coince": [
         "Je ne trouve pas Sheets dans la grille ⋮⋮⋮ : fais défiler la liste des applications vers le bas.",
+        "Un panneau <b>Tableaux</b> s’ouvre à droite : ferme-le avec la croix ✕, il ne sert pas ici.",
+        "Pas de clic droit possible ? Autre chemin : menu <b>Insertion</b> ▸ <b>Colonnes</b> ▸ <b>Insérer 22 colonnes à droite</b>.",
         "Mon tableur s’arrête à Z : l’insertion n’a pas marché. Recommence le clic droit sur les lettres sélectionnées.",
         "Ma dernière colonne n’est pas AV : compte les colonnes que tu as ajoutées. Il en faut 48 en tout : 26 au départ + 22.",
         "Je n’arrive pas à renommer : le nom est tout en haut à gauche, à côté de l’icône verte de Sheets."
@@ -54,10 +56,10 @@
       "but": "48 colonnes et 36 lignes, chacune de 10 pixels : des petits carrés.",
       "gestes": [
         "Clic sur la lettre <b>A</b>, puis <b>Shift</b> + clic sur la lettre <b>AV</b> : les 48 colonnes sont en bleu.",
-        "Clic droit sur une lettre en bleu ▸ <b>Redimensionner les colonnes A - AV</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
+        {"geste": "Clic droit sur une lettre en bleu ▸ <b>Redimensionner les colonnes A à AV</b> ▸ tape <b>10</b> ▸ <b>OK</b>.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-redimensionner.png\" alt=\"La fenêtre Redimensionner les colonnes, avec 10 et OK\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Clic sur le numéro de ligne <b>1</b>, puis <b>Shift</b> + clic sur le numéro <b>36</b>.",
-        "Clic droit sur un numéro en bleu ▸ <b>Redimensionner les lignes 1 - 36</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
-        "Regarde ta grille : des <b>petits carrés</b>, de A1 à AV36."
+        "Clic droit sur un numéro en bleu ▸ <b>Redimensionner les lignes 1 à 36</b> ▸ tape <b>10</b> ▸ <b>OK</b>.",
+        {"geste": "Regarde ta grille : des <b>petits carrés</b>, de A1 à AV36.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/sheets-cases-etroites.png\" alt=\"Des colonnes étroites, de 10 pixels\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"}
       ],
       "coince": [
         "Mes cases ne sont pas carrées : une des deux tailles n’est pas à 10. Refais le redimensionnement des colonnes ou des lignes.",
@@ -175,7 +177,7 @@
       "min": 10,
       "but": "Le squelette du jeu ouvert dans TurboWarp, et le niveau exemple gagné.",
       "gestes": [
-        "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>Mon jeu</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dedans.",
+        {"geste": "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>Mon jeu</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dedans.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Clic sur <a href=\"https://louviaux.com/campin-public/labo-08/squelette-niveau.sb3\" download><b>le squelette du jeu</b></a> : il arrive dans Téléchargements.",
         "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.",
         "Clic sur le <b>drapeau vert</b>, au-dessus de la scène.",
