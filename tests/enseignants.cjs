@@ -15,6 +15,9 @@ for (const [nom, texte] of [['index.html', html], ['enseignants.js', js], ['lien
 }
 assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|document\.write/, 'le contenu de liens.json est écrit par textContent');
 assert.match(html, /<script src="enseignants\.js"><\/script>/);
+// Le menu gaufre des applis, comme sur le portail des élèves (Vincent, 06/12/2026).
+assert.match(html, /<div data-lanceur-applis><\/div>/);
+assert.match(html, /<script src="https:\/\/root75\.github\.io\/campin-public\/assets\/lanceur\.js"><\/script>/);
 assert.match(html, /id="panne" hidden>[\s\S]*arcampin\.be\/secondaire/, 'sans liens.json, la page renvoie au site de l\'école');
 
 // Les trois blocs décidés le 28/11/2026, et « Au tableau (TBI) » demandé par Vincent le 02/12/2026 (les outils didactiques
