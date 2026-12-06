@@ -189,6 +189,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .meteo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .meteo b{font:800 40px/1 var(--titre);font-variant-numeric:tabular-nums}
 .meteo-picto{font-size:44px;line-height:1}
+.coin .coin-texte{font-size:18px;line-height:1.45;margin:0;color:var(--texte)}
+.coin .coin-source{color:var(--doux);font-size:15px;margin:8px 0 0;text-align:right;font-style:italic}
 .meteo-suite{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:17px}
 
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
@@ -347,6 +349,13 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <p id="meteo-nuit" hidden></p>
       <p id="meteo-conseil"></p>
     </div>
+    <!-- Le coin du jour (portail/coin.js, 06/12/2026) : Le savais-tu ?, une citation, un jour de l'histoire du numérique,
+         un par jour, à tour de rôle. Rien ne bouge pendant qu'on le regarde. -->
+    <div class="panneau coin" id="coin" hidden aria-labelledby="coin-h">
+      <h2 id="coin-h"></h2>
+      <p class="coin-texte" id="coin-texte"></p>
+      <p class="coin-source" id="coin-source" hidden></p>
+    </div>
     <div class="panneau">
       <h2>Quelques nouvelles</h2>
       <!-- Le titre le plus récent de portail/actus.json (rempli la veille au soir par outils/actus.cjs) ; « Une autre » remonte le temps. -->
@@ -382,6 +391,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
 <script src="https://root75.github.io/campin-public/portail/activite.js"></script>
 <script src="https://root75.github.io/campin-public/portail/meteo.js"></script>
+<script src="https://root75.github.io/campin-public/portail/coin.js"></script>
 <script src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
 <!-- Plus tard cette année : ce que la classe fera encore, en quelques mots (portail/annee.js, portail/annee.json). -->
 <script src="https://root75.github.io/campin-public/portail/annee.js"></script>
