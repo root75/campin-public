@@ -227,6 +227,13 @@ Deux façons de faire :
 - **Dans la page** : `variantes:[{q:…},{q:…}]` dans le bloc ; la version est tirée de l'adresse de l'élève.
 
 Dans `preuves.json`, deux versions peuvent avoir le même énoncé : la fiche les distingue par leur numéro.
+
+**Les réponses attendues, côté professeur** (06/12/2026). Le tableau porte tout en bas un volet replié « 🔑 Réponses
+attendues » : pour la leçon choisie, chaque bloc et chaque version de sa question, avec ce qu'elle attend
+([`reponses-prof.js`](reponses-prof.js), qui lit `fiche.js` et `preuves.json` dans un cadre isolé ; aucune page élève ne le
+charge). Rien à écrire pour un QCM (`c[0]`), une saisie à `regle.egal`/`exact`, des trous ou des champs. Deux champs
+facultatifs, jamais affichés à l'élève : `q.solution` (le programme modèle d'une question `code`, que le test du cours
+fait passer) et `q.pourProf` (la réponse d'une saisie corrigée par une fonction `ok`). Contrôle : `tests/reponses-prof.cjs`.
 Vérifier dans le test que la réponse d'une version ne valide pas les deux autres.
 
 
