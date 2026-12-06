@@ -78,6 +78,10 @@ const css = `
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
 const ici = document.querySelector("[data-lanceur-applis]");
+// Le coin des enseignants remplace « Mes cours » par le portail des élèves (Vincent, 06/12/2026) : un collègue n'a pas de
+// cours sur ce serveur, mais il voit ce que ses élèves ont sous les yeux. <div data-lanceur-applis data-premier="portail-eleve">
+if (ici && ici.dataset.premier === "portail-eleve")
+  APPLIS[0] = ["Portail élève", "https://louviaux.com/campin-public/portail/?public", APPLIS[0][2], "chouette"];
 const boite = document.createElement("div");
 boite.className = "applis" + (ici ? "" : " flotte suit-systeme");
 const tuile = ([nom, url, ico, cl]) =>
