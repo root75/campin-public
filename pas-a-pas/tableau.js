@@ -516,8 +516,55 @@ function phrasesLibres(el){
   });
 }
 let numeroChargement=0,contexteAffiche="";
+/* « 🔑 Réponses attendues » (Vincent, 06/12/2026) : ce que chaque question de vérification attend, bloc par bloc et
+   version par version, pour répondre vite à « c'est quoi le mot ? ». Tout en bas, REPLIÉ par défaut : l'écran du
+   professeur peut être vu par les élèves. Lu dans la fiche de la leçon choisie (pas-a-pas/reponses-prof.js), au
+   premier dépliage seulement ; aucune page élève ne charge ce fichier. Créé ici : rien à ajouter au HTML. */
+let reponsesCours = "";
+function voletReponses(){
+  if($("pli-reponses")) return $("pli-reponses");
+  const d = txt("details","panneau replie"); d.id = "pli-reponses";
+  const sum = txt("summary"); sum.append(txt("h2",null,"🔑 Réponses attendues — questions de vérification"), txt("span","resume","professeur seulement · à déplier"));
+  const etat = txt("p","astuce"); etat.id = "reponses-etat"; etat.setAttribute("role","status");
+  const zone = txt("div","rp-zone"); zone.id = "reponses-zone";
+  const replier = txt("button","btn vide","▴ Replier les réponses"); replier.type = "button";
+  replier.addEventListener("click", ()=>{ d.open = false; d.scrollIntoView({block:"nearest"}); });
+  d.append(sum, etat, zone, replier);
+  const apres = $("pli-avis") || $("pli-blocs");
+  if(apres) apres.after(d); else document.querySelector("main, body").append(d);
+  const style = txt("style"); style.textContent = ".rp-bloc{border-top:1px solid #dde3e8;padding:6px 0}.rp-bloc h3{margin:4px 0;font-size:1rem}"
+    + ".rp-versions{margin:0;padding-left:1.2em}.rp-versions li{margin:3px 0;line-height:1.45}.rp-v{display:inline-block;min-width:2em;font-weight:700;color:#5b6873}"
+    + ".rp-q{color:#5b6873}.rp-q::after{content:' → '}.rp-prog{background:#f2f4f6;padding:0 4px;margin-right:6px;font-size:.9em}"
+    + ".rp-mot{background:#fff3b0;padding:0 5px;border-radius:4px;font-size:1.08em}.rp-autres,.rp-champs,.rp-note{display:block;font-size:.9em;color:#5b6873}"
+    + ".rp-champs{color:#1f2a33}.rp-code{background:#f2f4f6;padding:6px 8px;margin:4px 0;border-radius:6px;white-space:pre-wrap;font-size:.95em}";
+  document.head.append(style);
+  d.addEventListener("toggle", ()=>{ if(d.open) majReponses(true); });
+  return d;
+}
+function chargeReponsesProf(){
+  return globalThis.ReponsesProf ? Promise.resolve(globalThis.ReponsesProf)
+    : new Promise((ok,ko)=>{ const s = document.createElement("script"); s.src = "https://root75.github.io/campin-public/pas-a-pas/reponses-prof.js?v=20261206";
+        s.onload = ()=>ok(globalThis.ReponsesProf); s.onerror = ()=>ko(Error("le fichier des réponses ne se charge pas")); document.head.append(s); });
+}
+function majReponses(force){
+  const d = $("pli-reponses"); if(!d || !d.open) return;
+  const cours = $("cours").value, url = FICHES[cours];
+  if(!force && cours === reponsesCours) return;
+  reponsesCours = cours;
+  const etat = $("reponses-etat"), zone = $("reponses-zone");
+  if(!url){ etat.textContent = "Choisis une leçon (« Revoir une autre leçon… ») pour voir ses réponses."; zone.replaceChildren(); return; }
+  etat.textContent = "Lecture des questions de « " + (TITRES_COURS[cours] || cours) + " »…";
+  chargeReponsesProf().then(R=>R.charger(url).then(data=>{
+    if($("cours").value !== cours) return;
+    R.dessiner(zone, data);
+    etat.textContent = (TITRES_COURS[cours] || cours) + " — " + data.blocs.length + " blocs. V1, V2, V3 = les versions de la question (chaque élève en a une) : repère la sienne à son énoncé.";
+  })).catch(e=>{ if($("cours").value === cours){ reponsesCours = ""; zone.replaceChildren(); etat.textContent = "Réponses non disponibles pour cette leçon : " + e.message + "."; } });
+}
+voletReponses();
+$("cours").addEventListener("change", ()=>majReponses());
 function charge(){
   if(!SUIVI){ dessine(demo()); return; }
+  majReponses();
   const s = choisie();
   const cours=$("cours").value,demande=++numeroChargement;
   const contexte=cours+":"+s.debut;

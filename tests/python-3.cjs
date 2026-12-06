@@ -66,6 +66,9 @@ for (let n = 1; n <= ctx.N; n++) {
       assert.equal(Q.test(ok), true, `${n}/${v}: la solution de référence doit passer\n${ok.code}\n${JSON.stringify(ok.essais || ok)}`);
       if (Q.depart) { const ko = execute(Q, Q.depart); assert.notEqual(Q.test(ko), true, `${n}/${v}: le départ ne doit pas passer`); }
       reponses.add(SOLUTIONS[n](b) + JSON.stringify(Q.essais));
+      // Le programme modèle du volet « 🔑 Réponses attendues » (tableau professeur) passe lui aussi.
+      assert.ok(Q.solution, `${n}/${v}: q.solution manque (volet Réponses attendues du tableau)`);
+      assert.equal(Q.test(execute(Q, Q.solution)), true, `${n}/${v}: q.solution doit passer\n${Q.solution}`);
     } else if (Q.type === 'qcm') {
       assert.equal(new Set(Q.c).size, Q.c.length, `${n}/${v}: choix distincts`);
       assert.equal(Q.p.length, Q.c.length, `${n}/${v}: un retour par choix`);

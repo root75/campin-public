@@ -13,7 +13,9 @@
    liste des résultats (un r par essai). Sans `essais`, une seule exécution, sans rien à taper.
    FIL ROUGE (17/11/2026) : un seul jeu grandit de bloc en bloc — un héros, ses pièces, ses vies, la grotte,
    le marchand de potions, puis « Le score » et « Les vies ». Les bulles de la mascotte racontent la suite ;
-   les notions, l'ordre des blocs et les réponses attendues ne changent pas. */
+   les notions, l'ordre des blocs et les réponses attendues ne changent pas.
+   q.solution (questions de code) = un programme modèle, q.pourProf = la réponse d'une saisie corrigée par fonction, pour le volet « 🔑 Réponses attendues » du tableau
+   professeur seulement (pas-a-pas/reponses-prof.js) : le moteur ne l'affiche jamais à l'élève ; tests/python-3.cjs le fait passer. */
 const COURS = "python-3";
 const PRESENTATION = "missions";   // blocs.js : cloche, mascotte, bulle, bravo
 const CODE = s => `<pre class="code">${s}</pre>`;
@@ -55,7 +57,8 @@ const colle = (a, b) => ({
                : SORTIE(r)===`${a}${b}` ? `Python affiche encore ${a}${b} : a et b sont toujours des textes.`
                : SORTIE(r)===String(a+b) ? true
                : `Python affiche « ${SORTIE(r)} » : on attend ${a+b}.`,
-      juste:`Sans guillemets (ou avec int( )), a et b sont des nombres : + calcule ${a} + ${b} = ${a+b}.` } });
+      juste:`Sans guillemets (ou avec int( )), a et b sont des nombres : + calcule ${a} + ${b} = ${a+b}.`,
+      solution:`a = ${a}\nb = ${b}\nprint(a + b)` } });
 
 /* Texte + nombre : TypeError. On répare avec la virgule de print. */
 const melangeTexte = (texte, nom, val) => ({
@@ -67,7 +70,8 @@ const melangeTexte = (texte, nom, val) => ({
                : new RegExp("print\\([^\\n]*\\b"+val+"\\b").test(r.code) ? `Ne tape pas ${val} dans print : affiche la boîte ${nom}, pour que le programme marche avec un autre nombre.`
                : SORTIE(r).replace(/\s+/g," ")===`${texte} : ${val}` ? true
                : `Python affiche « ${SORTIE(r)} ». On attend : ${texte} : ${val}`,
-      juste:"La virgule de print affiche le texte, un espace, puis le nombre. Pas de mélange, pas d'erreur." } });
+      juste:"La virgule de print affiche le texte, un espace, puis le nombre. Pas de mélange, pas d'erreur.",
+      solution:`${nom} = ${val}\nprint("${texte} :", ${nom})` } });
 
 /* Nombres à virgule (QCM « Flottant » de la leçon 4). */
 const flottant = (x, y) => {
@@ -107,7 +111,8 @@ const salue = mot => ({
                : r.essais.every((e,i) => DERNIERE(e).replace(/\s+/g," ")===`${mot} ${["Léa","Sam"][i]}`) ? true
                : r.essais.some(e => DERNIERE(e)==="prenom" || /prenom$/.test(DERNIERE(e))) ? "La console affiche le mot prenom : sans guillemets, print affiche ce qu'il y a dans la boîte."
                : `Avec Léa, ta dernière ligne est « ${DERNIERE(r.essais[0])} ». On attend : ${mot} Léa`,
-      juste:`input( ) range dans prenom ce qu'on tape. print("${mot}", prenom) l'affiche après ${mot}.` } });
+      juste:`input( ) range dans prenom ce qu'on tape. print("${mot}", prenom) l'affiche après ${mot}.`,
+      solution:`prenom = input("Ton prénom ? ")\nprint("${mot}", prenom)` } });
 
 /* Echo (leçon 5) : un seul input(), une variable, plusieurs print. Fil rouge : l'écho de la grotte. */
 const echo = n => ({
@@ -120,7 +125,8 @@ const echo = n => ({
                : (r.code.match(/input\(/g)||[]).length!==1 ? "Un seul input( ) : c'est lui qui lit la ligne."
                : r.essais.every((e,i) => { const l = SORTIE(e).split("\n"), m = ["Echo","Hop"][i]; return l.length===n+1 && l.every(x => x.trim()===m); }) ? true
                : `Avec Echo, la console doit montrer Echo ${n+1} fois : la ligne tapée, puis ${n} fois le print.`,
-      juste:`input( ) n'est appelé qu'une fois ; la boîte, elle, s'affiche autant de fois qu'on veut.` } });
+      juste:`input( ) n'est appelé qu'une fois ; la boîte, elle, s'affiche autant de fois qu'on veut.`,
+      solution:"mot = input()\n" + "print(mot)\n".repeat(n) } });
 
 /* Le piège du nombre tapé : "3" * 10 → 3333333333. Fil rouge : le marchand, une potion coûte m pièces. */
 const PIEGE_V = [{n:3,m:10},{n:5,m:4},{n:7,m:3}];
@@ -144,7 +150,8 @@ const piegeCode = ({n,m}) => {
                  : DERNIERE(r.essais[0])===String(n).repeat(m) ? "Toujours recopié : int( ) doit entourer le texte tapé (ou la boîte potions)."
                  : r.essais.every((e,i) => DERNIERE(e)===String([n,autre][i]*m)) ? true
                  : `Avec ${n}, ta dernière ligne est « ${DERNIERE(r.essais[0])} ». On attend ${n*m}.`,
-        juste:`int( ) transforme le texte "${n}" en nombre ${n} : × ${m}, cela fait ${n*m}.` } };
+        juste:`int( ) transforme le texte "${n}" en nombre ${n} : × ${m}, cela fait ${n*m}.`,
+        solution:`potions = int(input("Combien de potions ? "))\nprint(potions * ${m})` } };
 };
 
 /* Ce qui se passe quand on tape autre chose qu'un nombre entier. */
@@ -167,7 +174,8 @@ const scorePredit = ({n,r}) => ({
       faux: x => x.trim()===String(n).repeat(10) ? "Ça, c'est le piège : sans int( ), le texte est recopié. Ton programme a bien int( ) ?"
                : x.trim()===String(n) ? `${n}, c'est le nombre de pièces. Le score, c'est pieces × 10.`
                : "Fais la trace : pieces vaut "+n+", puis score vaut pieces × 10.",
-      juste:`pieces vaut ${n}, score vaut ${n} × 10 = ${r}. Maintenant F5, et vérifie dans Thonny.` } });
+      juste:`pieces vaut ${n}, score vaut ${n} × 10 = ${r}. Maintenant F5, et vérifie dans Thonny.` ,
+      pourProf:`${r} (ou Score : ${r})` } });
 
 /* Le bloc de rendu (avant le défi, pour que la cote ne dépende pas d'un bloc facultatif) : la grille sur 5 du fichier rendu, avec le nombre de pièces de la version de l'élève
    (la même qu'au bloc « Traduire « Le score » », par cle:"score"). */
@@ -315,7 +323,8 @@ const BLOCS = [
                  : /_nom\.py$/i.test(r.trim()) ? "Remplace Nom par TON nom. Fichier ▸ Enregistrer sous… et corrige."
                  : /^02_le-score_[^\s_]{2,}.*\.py$/i.test(r.trim()) ? "Après 02_Le-score_, écris TON nom, celui de ton adresse de l'école. Fichier ▸ Enregistrer sous… et corrige."
                  : "Le nom doit être 02_Le-score_ suivi de ton nom, puis .py. Vérifie les _ et le - .",
-        juste:"Le fichier est à ton nom, dans Documents ▸ Python, à côté de « Les vies »." } },
+        juste:"Le fichier est à ton nom, dans Documents ▸ Python, à côté de « Les vies »." ,
+        pourProf:"02_Le-score_ suivi de son nom, puis .py (ex. 02_Le-score_Dupont.py)" } },
 
   { partie:"D — « Le score », dans Thonny", titre:"Traduire « Le score »", min:8, cle:"score",
     bulle:"Le logigramme du score : à toi de le traduire, sans modèle.",
@@ -353,7 +362,8 @@ const BLOCS = [
                  : !/\bint\(/.test(r.code) ? "Il manque int( ) : sans lui, la réponse tapée reste un texte."
                  : r.essais.every((e,i) => { const d = DERNIERE(e).replace(/\s+/g," "); const v = [30,120][i]; return d===String(v) || d===`Score : ${v}` || d===`Score: ${v}`; }) ? true
                  : `Avec 3 pièces, ta dernière ligne est « ${DERNIERE(r.essais[0])} ». On attend 30.`,
-        juste:"Ton programme marche pour 3 comme pour 12 pièces : c'est ça, traduire un algorithme." } },
+        juste:"Ton programme marche pour 3 comme pour 12 pièces : c'est ça, traduire un algorithme.",
+        solution:'pieces = int(input("Combien de pièces ? "))\nscore = pieces * 10\nprint(score)' } },
 
   { partie:"D — « Le score », dans Thonny", titre:"Commenter et relire à deux", min:6, stop:true,
     bulle:"Un programme que ton voisin comprend… et qu'il essaie de casser.",
@@ -416,7 +426,8 @@ const BLOCS = [
                  : !/input\(/.test(r.code) ? "Le programme doit demander les dégâts avec input( )."
                  : r.essais.every((e,i) => (DERNIERE(e).match(/-?\d+/g)||[]).pop()===String([LV.r, LV.d-1][i])) ? true
                  : `Avec ${LV.k} de dégâts, ta dernière ligne est « ${DERNIERE(r.essais[0])} ». On attend ${LV.r}.`,
-        juste:"Ton programme lit les dégâts, les retire et affiche les vies : un vrai morceau de jeu." } }
+        juste:"Ton programme lit les dégâts, les retire et affiche les vies : un vrai morceau de jeu.",
+        solution:'vies = {D}\ndegats = int(input("Dégâts ? "))\nvies = vies - degats\nprint(vies)' } }
 ];
 
 const FIN = {
