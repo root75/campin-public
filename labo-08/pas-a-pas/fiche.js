@@ -45,6 +45,7 @@ const BLOCS = [
     },
     {
      "cle": "DERNIERE",
+     "minimum": 1,
      "nom": "La lettre (ou les lettres) de ta dernière colonne",
      "max": 4
     }
@@ -301,11 +302,13 @@ const BLOCS = [
    "champs": [
     {
      "cle": "TROUS",
+     "minimum": 1,
      "nom": "Le nombre de trous dans ton sol",
      "max": 10
     },
     {
      "cle": "ARRIVEE",
+     "minimum": 2,
      "nom": "La case en haut à gauche de ton arrivée (exemple : AS18)",
      "max": 6,
      "exemple": "AS18"
@@ -646,6 +649,7 @@ const BLOCS = [
    "champs": [
     {
      "cle": "NIVEAU_1",
+     "minimum": 1,
      "nom": "Premier niveau : son numéro",
      "max": 4
     },
@@ -657,6 +661,7 @@ const BLOCS = [
     },
     {
      "cle": "NIVEAU_2",
+     "minimum": 1,
      "nom": "Deuxième niveau : son numéro",
      "max": 4
     },
@@ -667,6 +672,7 @@ const BLOCS = [
     },
     {
      "cle": "NIVEAU_3",
+     "minimum": 1,
      "nom": "Troisième niveau : son numéro",
      "max": 4
     },

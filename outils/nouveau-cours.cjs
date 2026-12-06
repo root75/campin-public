@@ -84,6 +84,9 @@ function controle(F) {
       if (new Set(cles).size !== cles.length) E(ou + 'preuve à champs : deux champs portent la même « cle ».');
       (P.champs || []).forEach((c, k) => { if (!c || !/^[A-Z0-9_]+$/.test(c.cle || '') || !plein(c.nom) || !(c.pourcent || Number(c.max) > 0))
         E(ou + 'champ ' + (k + 1) + ' : « cle » (MAJUSCULES), « nom », et « max » (caractères) ou « pourcent ».'); });
+      (P.champs || []).forEach((c, k) => { if (!c || c.minimum === undefined) return;
+        if (!Number.isInteger(c.minimum) || c.minimum < 1 || c.minimum > Number(c.max)) E(ou + 'champ ' + (k + 1) + ' : « minimum » (caractères), un entier de 1 à « max ».');
+        else if (c.exemple && String(c.exemple).trim().length < c.minimum) E(ou + 'champ ' + (k + 1) + ' : l’« exemple » est plus court que « minimum ».'); });
     }
   });
   if (!Array.isArray(F.moi) || F.moi.length < 2 || F.moi.length > 5) E('« moi » : l’auto-évaluation de fin, de 2 à 5 questions.');
