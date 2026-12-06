@@ -294,7 +294,7 @@
     "repere": "Le bilan avant de passer au poste. Montrer les mots quand presque tous ont répondu : les plus gros disent ce que la classe a retenu. Faire relier chaque mot à un moment du cours (l'adresse, l'objet, la salutation, la signature, asynchrone). Un mot qui manque (l'objet, la signature) : le demander à la classe."
    },
    {
-    "type": "fin",
+    "type": "atelier",
     "titre": "Bascule",
     "min": 2,
     "methode": "Travail autonome",
@@ -302,6 +302,10 @@
      "À TOI D’AGIR — commence le simulateur sur ton écran.",
      "Construis le mail pas à pas, puis passe dans Outlook.",
      "Le bouton Je suis bloqué reste disponible en haut."
+    ],
+    "blocs": [
+     1,
+     8
     ]
    }
   ],

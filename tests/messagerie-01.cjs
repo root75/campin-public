@@ -257,5 +257,7 @@ console.log('OK messagerie : '+vues+' vues, chacune titrée par son but.');}
  for(const a of A.LISTE)assert.equal(A.cherche(a.nom.toLowerCase()).id,a.id,a.nom);
  assert.equal(A.cherche('lent'),null,'un mot ordinaire n’est pas une appli');
  assert.ok(/APPLIS_MOMENTS = \['Les applis que je connais', 'On les classe'\]/.test(s),'les icônes seulement dans les deux moments de l’ouverture');
- const fin=seq[seq.length-2]; assert.ok(fin.type==='mots'&&fin.question==='Un e-mail, c’est…'.replace('’',"'")&&!fin.applis&&seq[seq.length-1].type==='fin','le nuage « Un e-mail, c’est… » gardé, juste avant la Bascule');
+ const fin=seq[seq.length-2]; assert.ok(fin.type==='mots'&&fin.question==='Un e-mail, c’est…'.replace('’',"'")&&!fin.applis&&seq[seq.length-1].titre==='Bascule','le nuage « Un e-mail, c’est… » gardé, juste avant la Bascule');
+ // Vincent, 06/12/2026 : à la Bascule, la fiche s'ouvre plafonnée aux blocs 1 à 8 (atelier) ; la suite s'ouvre au tableau.
+ {const b=seq[seq.length-1]; assert.ok(b.type==='atelier'&&b.blocs[0]===1&&b.blocs[1]===8,'la Bascule ouvre les blocs 1 à 8 seulement');}
  assert.ok(!/<image|href=|url\(http/.test(fs.readFileSync(base+'applis.js','utf8')),'icônes dessinées : aucune image externe');}
