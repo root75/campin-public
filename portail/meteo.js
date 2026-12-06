@@ -2,7 +2,7 @@
 /* La météo du portail (Vincent, 22/11/2026 : « un petit clin d'œil » ; rendue plus vivante le 06/12/2026).
    Open-Meteo, sans clé ni compte, à Tournai : le ciel en grand, les deux prochains moments de la journée d'école
    (la récré, le temps de midi, vers 16 h ; après 16 h, demain matin et demain midi), l'heure où il fera noir, et un
-   conseil pour la récré. Rien ne bouge tout seul : la page reste calme pendant le travail.
+   conseil pour la récré. Seuls de petits nuages dérivent lentement dans le panneau (Vincent, 06/12/2026), en CSS.
    Si le poste bloque Open-Meteo, le panneau reste caché. Chargé par son adresse absolue, comme les autres scripts. */
 const ADRESSE = "https://api.open-meteo.com/v1/forecast?latitude=50.6056&longitude=3.3878"
   + "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability"
@@ -16,6 +16,8 @@ function famille(code){ return CIEL.find(([max]) => code <= max) || null; }
 function ciel(code){ const f = famille(code); return f ? f[1] : ""; }
 /** Le pictogramme ; la nuit, un ciel dégagé ou peu nuageux montre la lune. */
 function picto(code, jour = true){ const f = famille(code); if(!f) return ""; return !jour && code <= 2 ? "🌙" : f[2]; }
+/** Combien de petits nuages dérivent dans le panneau : aucun par ciel dégagé, un, deux, puis trois dès que c'est couvert. */
+function nuages(code){ return code <= 0 ? 0 : code <= 1 ? 1 : code <= 2 ? 2 : 3; }
 function pluvieux(code, proba = 0){ return code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95 || proba >= 50; }
 const pad = n => String(n).padStart(2, "0");
 const jourIso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -56,9 +58,9 @@ function lire(m, maintenant){
   if(typeof m.current?.temperature_2m !== "number") return null;
   const t = Math.round(m.current.temperature_2m), code = m.current.weather_code;
   const suite = prochains(maintenant).map(x => prevu(m, x)).filter(Boolean);
-  return { t, picto: picto(code, m.current.is_day !== 0), ciel: ciel(code), suite, nuit: nuit(m, maintenant), conseil: conseil(t, code, suite) };
+  return { t, picto: picto(code, m.current.is_day !== 0), ciel: ciel(code), nuages: nuages(code), suite, nuit: nuit(m, maintenant), conseil: conseil(t, code, suite) };
 }
-globalThis.MeteoEssai = { ciel, picto, pluvieux, prochains, prevu, nuit, conseil, lire };
+globalThis.MeteoEssai = { ciel, picto, nuages, pluvieux, prochains, prevu, nuit, conseil, lire };
 
 /* ----- La page. ----- */
 if(typeof document === "undefined" || typeof fetch !== "function") return;
@@ -78,6 +80,7 @@ fetch(ADRESSE).then(r => r.ok ? r.json() : Promise.reject()).then(m => {
   $("meteo-nuit").textContent = v.nuit ? "Il fera noir vers " + v.nuit + "." : "";
   $("meteo-nuit").hidden = !v.nuit;
   $("meteo-conseil").textContent = v.conseil;
+  $("meteo").dataset.nuages = v.nuages;
   $("meteo").hidden = false;
 }).catch(() => {});
 })();
