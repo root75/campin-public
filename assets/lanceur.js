@@ -13,7 +13,9 @@ const EXEC = "https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1Pu
 // place de « Compte ». Icônes : celles de cette grille, détourées (assets/applis/). Ajouter ou retirer une appli = une ligne.
 const ICO = "https://root75.github.io/campin-public/assets/applis/";
 const APPLIS = [
-  ["Mes cours", EXEC, "https://root75.github.io/campin-public/assets/logo-campin.png", "chouette"],
+  // « Mes cours » mène au portail, pour tout le monde (Vincent, 06/12/2026) : une seule cible. Le portail ouvre lui-même
+  // le cours du jour, une fois par jour et dans un seul onglet ; ailleurs, l'élève le voit, son cours en premier.
+  ["Mes cours", EXEC + "?vue=portail", "https://root75.github.io/campin-public/assets/logo-campin.png", "chouette"],
   ["Drive", "https://drive.google.com/", ICO + "drive.png"],
   ["Classroom", "https://classroom.google.com/", ICO + "classroom.png"],
   ["Docs", "https://docs.google.com/document/", ICO + "docs.png"],
@@ -37,6 +39,11 @@ const MICROSOFT = [
 // elle dit que l'identifiant n'est pas celui de l'école. Un autre lien de l'école = une ligne de plus.
 const ECOLE = [
   ["École en ligne", "http://arcampin.ecoleenligne.be/", ICO + "ecole-en-ligne.svg", "bulletin, journal de classe · autre identifiant"]
+];
+// Canva (Vincent, 06/12/2026) : les collègues le demandent, il est en bonne place dans le coin des enseignants. Ici, pour les
+// élèves, une petite ligne tout en bas, sans mise en avant : qu'ils ne s'y jettent pas à la place du travail.
+const AUTRES = [
+  ["Canva", "https://www.canva.com/", ICO + "canva.svg", "affiches, présentations"]
 ];
 
 const css = `
@@ -65,6 +72,9 @@ const css = `
 .applis-ecole a:hover,.applis-ecole a:focus-visible{background:var(--g-survol)}
 .applis-ecole img{width:40px;height:40px;flex:none}
 .applis-ecole small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
+.applis-ecole.autres{background:transparent;margin-top:2px;padding:2px 6px}
+.applis-ecole.autres a{font-size:13px;padding:4px 10px;gap:12px;opacity:.85}
+.applis-ecole.autres img{width:24px;height:24px;margin:0 8px}
 .applis-grille img.chouette{border-radius:50%;background:#fff;padding:2px}
 @media print{.applis{display:none}}`;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -81,7 +91,8 @@ boite.innerHTML = `<button class="applis-bouton" id="applis" type="button" aria-
 <svg viewBox="0 0 24 24" aria-hidden="true">${points}</svg></button>
 <div class="applis-panneau" id="applis-panneau" hidden><ul class="applis-grille">${APPLIS.map(tuile).join("")}</ul>
 <ul class="applis-grille microsoft" aria-label="Microsoft 365">${MICROSOFT.map(tuile).join("")}</ul>
-<ul class="applis-ecole" aria-label="L'école">${ECOLE.map(ligne).join("")}</ul></div>`;
+<ul class="applis-ecole" aria-label="L'école">${ECOLE.map(ligne).join("")}</ul>
+<ul class="applis-ecole autres" aria-label="Autres">${AUTRES.map(ligne).join("")}</ul></div>`;
 (ici || document.body).appendChild(boite);
 
 /* Sur une page de cours, la cloche 🔔 tient déjà le coin : le lanceur se range à sa gauche, centré sur elle. */

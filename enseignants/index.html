@@ -48,6 +48,7 @@ a{color:inherit}
 .date{margin:0;font:600 19px var(--titre);text-align:right}
 .pastille{border:1px solid var(--trait);border-radius:999px;padding:7px 14px;font:400 15px var(--corps);color:var(--texte);background:transparent;cursor:pointer}
 .pastille:hover{border-color:var(--accent)}
+.applis{--lanceur-icone:var(--doux)}
 
 h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .chapeau{margin:6px 0 0;color:var(--doux)}
@@ -79,6 +80,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <div><b>Le coin des enseignants</b><span>Athénée royal Robert Campin · secondaire</span></div></div>
     <p class="date" id="date" hidden></p>
     <button class="pastille" id="theme" type="button" hidden>Mode sombre</button>
+    <!-- Le menu gaufre des applis, comme sur le portail des élèves (assets/lanceur.js), tout en haut à droite. -->
+    <div data-lanceur-applis></div>
   </header>
 
   <div>
@@ -95,6 +98,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
   <p class="pied"><span>Cette page ne contient que des liens publics. Un lien manque ou ne marche plus ? Dites-le à M. Louviaux.</span><span class="auteur">AR R. Campin</span></p>
 </div>
 <script src="enseignants.js"></script>
+<script src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
 <!-- Les décos de saison du portail, sans rien qui tombe : chacune s'allume et s'éteint seule à ses dates. -->
 <script src="../portail/saisons.js" data-chute="non"></script>
 </body>
