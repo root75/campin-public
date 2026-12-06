@@ -18,6 +18,8 @@ function ciel(code){ const f = famille(code); return f ? f[1] : ""; }
 function picto(code, jour = true){ const f = famille(code); if(!f) return ""; return !jour && code <= 2 ? "🌙" : f[2]; }
 /** Combien de petits nuages dérivent dans le panneau : aucun par ciel dégagé, un, deux, puis trois dès que c'est couvert. */
 function nuages(code){ return code <= 0 ? 0 : code <= 1 ? 1 : code <= 2 ? 2 : 3; }
+/** Ce qui tombe vraiment en ce moment : « neige », « pluie » ou rien. */
+function chute(code){ return code >= 71 && code <= 77 || code === 85 || code === 86 ? "neige" : code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95 ? "pluie" : ""; }
 function pluvieux(code, proba = 0){ return code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95 || proba >= 50; }
 const pad = n => String(n).padStart(2, "0");
 const jourIso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -58,9 +60,9 @@ function lire(m, maintenant){
   if(typeof m.current?.temperature_2m !== "number") return null;
   const t = Math.round(m.current.temperature_2m), code = m.current.weather_code;
   const suite = prochains(maintenant).map(x => prevu(m, x)).filter(Boolean);
-  return { t, picto: picto(code, m.current.is_day !== 0), ciel: ciel(code), nuages: nuages(code), suite, nuit: nuit(m, maintenant), conseil: conseil(t, code, suite) };
+  return { t, picto: picto(code, m.current.is_day !== 0), ciel: ciel(code), nuages: nuages(code), chute: chute(code), suite, nuit: nuit(m, maintenant), conseil: conseil(t, code, suite) };
 }
-globalThis.MeteoEssai = { ciel, picto, nuages, pluvieux, prochains, prevu, nuit, conseil, lire };
+globalThis.MeteoEssai = { ciel, picto, nuages, chute, pluvieux, prochains, prevu, nuit, conseil, lire };
 
 /* ----- La page. ----- */
 if(typeof document === "undefined" || typeof fetch !== "function") return;
@@ -81,6 +83,7 @@ fetch(ADRESSE).then(r => r.ok ? r.json() : Promise.reject()).then(m => {
   $("meteo-nuit").hidden = !v.nuit;
   $("meteo-conseil").textContent = v.conseil;
   $("meteo").dataset.nuages = v.nuages;
+  if(v.chute) $("meteo").dataset.chute = v.chute;
   $("meteo").hidden = false;
 }).catch(() => {});
 })();
