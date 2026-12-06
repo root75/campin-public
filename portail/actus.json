@@ -1,6 +1,12 @@
 {
- "maj": "2026-12-03",
+ "maj": "2026-12-06",
  "actus": [
+  {
+   "titre": "Prochaine mission spatiale, objectif Lune, Mars : Thomas Pesquet répond à des questions d'enfants",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/prochaine-mission-spatiale-objectif-lune-mars-thomas-pesquet-repond-a-des-questions-d-enfants_8272826.html",
+   "source": "franceinfo junior",
+   "date": "2026-12-06"
+  },
   {
    "titre": "Le feu a ravagé l’hôtel de ville de Namur",
    "lien": "https://www.lejde.be/belgique/2026/12/02/le-feu-a-ravage-lhotel-de-ville-de-namur-47940/",
@@ -66,12 +72,6 @@
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/comment-le-jeu-video-absolum-a-t-il-ete-cree_8242267.html",
    "source": "franceinfo junior",
    "date": "2026-11-15"
-  },
-  {
-   "titre": "Comment prévenir les jeunes des dangers de la cigarette et des addictions ?",
-   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/comment-prevenir-les-jeunes-des-dangers-de-la-cigarette-et-des-addictions_8232061.html",
-   "source": "franceinfo junior",
-   "date": "2026-11-08"
   }
  ]
 }
