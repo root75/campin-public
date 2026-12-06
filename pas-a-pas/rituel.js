@@ -94,7 +94,7 @@ const Rituel = (() => {
   }
   /* Les classes du journal : celles dont la séance tourne ; au repos, celles touchées dans « Classes devant moi » (Vincent,
      06/12/2026 : « je n'ai pas de bouton journal de classe tant qu'il n'y a pas de séance en cours »). Au repos, seuls la
-     ligne du journal et « ✎ Journal » paraissent : ni compte à rebours, ni écran de fin, ni envoi aux postes. */
+     boutons paraissent (✎ Journal, 📓 Journal de classe pour voir le rendu, 👥) : ni chrono, ni ouverture seule, ni envoi aux postes. */
   const enSeance = () => typeof classesEnCours === "function" && classesEnCours().length > 0;
   const classes = () => enSeance() ? classesEnCours() : (typeof BD !== "undefined" && Array.isArray(BD.classes) ? BD.classes.slice() : []);
   /* Le jour dont on lit le journal (Vincent, 03/12/2026, 20 h 40 : « pourquoi la ligne d'aujourd'hui et pas celle du
@@ -135,8 +135,13 @@ const Rituel = (() => {
     const z = txt("div", cls);
     // Comme une ligne du journal papier (Vincent, 04/12/2026) : la date en tête, puis « cours - type - sujet » ; une ligne ne
     // se coupe qu'entre deux morceaux, jamais au milieu de « Bilan mise en forme ».
+    // Chaque jour du journal a la même tête (Vincent, 06/12/2026 : le premier bloc était tout en gras, les suivants non) :
+    // une ligne qui commence par un jour de la semaine est une date, soulignée ; un trait « ____ » entre deux jours
+    // s'efface, la date soulignée suffit à séparer.
     String(texte || "").split(/\r?\n/).forEach((l, i) => {
-      const d = txt("div", "rituel-ligne" + (i === 0 ? " rituel-date" : ""));
+      if(/^\s*[_\-–—=]{3,}\s*$/.test(l)) return;
+      const date = i === 0 || /^\s*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i.test(l);
+      const d = txt("div", "rituel-ligne" + (date ? " rituel-date" : ""));
       l.split(/( - )/).forEach(seg => {
         if(seg === " - "){ d.append(document.createTextNode(" – ")); return; }
         const s = txt("span", seg.length <= 40 ? "rituel-seg" : null);
@@ -175,9 +180,9 @@ const Rituel = (() => {
       + ".rituel-seg{white-space:nowrap}"
       + ".rituel-journal.grand{font-family:\"Atkinson Hyperlegible\",\"Segoe UI\",Arial,sans-serif;font-size:clamp(1.1rem,2.1vw,1.9rem);line-height:1.4;padding:.7em 1.1em;width:min(100%,52rem);margin:0 auto;box-sizing:border-box}"
       + ".rituel-journal.grand .rituel-pour{font-size:.8em;color:var(--doux,#5b6770);margin:0 0 .3em}"
-      + ".rituel-journal.grand .rituel-texte{display:grid;gap:.25em;font-weight:600}"
-      + ".rituel-journal.grand .rituel-date{font-weight:800;border-bottom:2px solid var(--fromage,#e3a922);padding-bottom:.2em;margin-bottom:.15em}"
-      + ".rituel-journal.grand .rituel-texte .rituel-ligne:nth-child(n+3){font-weight:500}"
+      + ".rituel-journal.grand .rituel-texte{display:grid;gap:.25em;font-weight:500}"
+      + ".rituel-journal.grand .rituel-texte .rituel-date{font-weight:800;border-bottom:2px solid var(--fromage,#e3a922);padding-bottom:.2em;margin-bottom:.15em}"
+      + ".rituel-journal.grand .rituel-texte .rituel-date:not(:first-child){margin-top:.7em}"
       + ".rituel-plein{position:fixed;inset:0;z-index:38;background:var(--papier);color:var(--encre);display:flex;flex-direction:column;gap:12px;padding:20px 24px;overflow:auto}"
       + ".rituel-plein h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3.4rem);margin:0;text-align:center}"
       + ".rituel-plein .rituel-corps{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}"
@@ -217,7 +222,8 @@ const Rituel = (() => {
     fin.addEventListener("click", () => ouvreFin(envoiFait() ? "journal" : undefined, true));
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
-    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, cl); else b.replaceChildren(j, ed);
+    // Au repos (Vincent, 06/12/2026) : les mêmes boutons qu'en séance pour voir le rendu, sans la longue ligne ni le chrono.
+    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, cl); else b.replaceChildren(ed, fin, cl);
   }
   function editer(){
     const b = $("rituel-bande"), l = classes(); if(!b || !l.length) return;
@@ -272,7 +278,8 @@ const Rituel = (() => {
     if(ETAT.phase === "journal"){
       // Premier affichage (bouton ou ouverture automatique) : le même journal part sur les postes de la classe.
       // « ◀ Le journal » (phase donnée) ne le renvoie pas : les élèves qui ont cliqué « J'ai noté » ne le revoient pas.
-      if(!phase && !demo() && lignes().length){ ETAT.envoi = cleEnvoi(); serveurJ("journalSurPostes", classes(), act ? BASE + act.chemin : "").catch(e => (typeof erreur === "function" ? erreur : console.error)(e)); }
+      // Au repos : un aperçu, rien ne part aux postes.
+      if(!phase && !demo() && enSeance() && lignes().length){ ETAT.envoi = cleEnvoi(); serveurJ("journalSurPostes", classes(), act ? BASE + act.chemin : "").catch(e => (typeof erreur === "function" ? erreur : console.error)(e)); }
       corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true) || txt("p", "rituel-astuce", "Pas de journal pour ce cours : ✎ Journal, dans la bande du haut."),
         txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? act.titre.toLowerCase() + " de la leçon." : "tu reprends ton travail.")));
       if(grille) btn(act.titre + " ▶", "", () => ouvreFin("jeu"), "Passer à la révision (→)");

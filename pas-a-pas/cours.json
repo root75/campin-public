@@ -148,6 +148,12 @@
       "chemin": "moteur-du-jeu/pas-a-pas/",
       "etapes": 11,
       "criteres": 3
+    },
+    {
+      "id": "evaluation",
+      "titre": "Évaluation — Google Docs, Classroom et Drive seulement",
+      "chemin": "evaluation/pas-a-pas/",
+      "etapes": 1
     }
   ]
 }
