@@ -131,6 +131,8 @@ const Rituel = (() => {
   }
   /* Le texte du journal comme dans le post Classroom (Vincent, 04/12/2026) : chaque retour à la ligne est une ligne, et
      **Évaluation** s'écrit en gras. Construit élément par élément : rien du texte n'est lu comme du HTML. */
+  const COULEURS_COURS = { "Log. & Prog.":"#1f5fa8", "Info & Labo":"#2e7d4f", "Form. Num.":"#7b3fa0", "Act. Info":"#b2532a" };
+  const PICTOS_TYPE = { "a faire":"📝", "à faire":"📝", "évaluation":"🎯", "evaluation":"🎯", "communication":"📢" };
   function lignesJournal(texte, cls){
     const z = txt("div", cls);
     // Comme une ligne du journal papier (Vincent, 04/12/2026) : la date en tête, puis « cours - type - sujet » ; une ligne ne
@@ -142,9 +144,15 @@ const Rituel = (() => {
       if(/^\s*[_\-–—=]{3,}\s*$/.test(l)) return;
       const date = i === 0 || /^\s*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i.test(l);
       const d = txt("div", "rituel-ligne" + (date ? " rituel-date" : ""));
+      let rang = 0;
       l.split(/( - )/).forEach(seg => {
         if(seg === " - "){ d.append(document.createTextNode(" – ")); return; }
+        rang++;
         const s = txt("span", seg.length <= 40 ? "rituel-seg" : null);
+        // « cours - type - sujet » (Vincent, 06/12/2026 : « plus visuel pour les élèves ») : le cours dans sa couleur,
+        // un pictogramme devant le type. Rien d'autre ne change : le texte reste celui du post Classroom.
+        if(!date && rang === 1 && COULEURS_COURS[seg.trim()]){ s.className = "rituel-seg rituel-cours"; s.style.setProperty("--c", COULEURS_COURS[seg.trim()]); }
+        if(!date && rang === 2){ const p = PICTOS_TYPE[seg.replace(/\*\*/g, "").trim().toLowerCase()]; if(p) s.append(document.createTextNode(p + " ")); }
         seg.split(/(\*\*[^*]+\*\*)/).forEach(m => { if(!m) return; const g = /^\*\*([^*]+)\*\*$/.exec(m); s.append(g ? txt("strong", null, g[1]) : document.createTextNode(m)); });
         if(s.childNodes.length) d.append(s);
       });
@@ -177,7 +185,7 @@ const Rituel = (() => {
       + ".rituel-bande textarea{flex:1 1 24rem;font:inherit;min-height:3.2em;padding:4px 6px}"
       + ".rituel-journal{margin:14px 0 0;padding:10px 14px;border-left:6px solid var(--fromage,#e3a922);background:var(--fromage-pale,#fbf0d4);border-radius:8px;text-align:left}"
       + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
-      + ".rituel-seg{white-space:nowrap}"
+      + ".rituel-seg{white-space:nowrap}.rituel-cours{color:var(--c);font-weight:700}"
       + ".rituel-journal.grand{font-family:\"Atkinson Hyperlegible\",\"Segoe UI\",Arial,sans-serif;font-size:clamp(1.1rem,2.1vw,1.9rem);line-height:1.4;padding:.7em 1.1em;width:min(100%,52rem);margin:0 auto;box-sizing:border-box}"
       + ".rituel-journal.grand .rituel-pour{font-size:.8em;color:var(--doux,#5b6770);margin:0 0 .3em}"
       + ".rituel-journal.grand .rituel-texte{display:grid;gap:.25em;font-weight:500}"
@@ -185,9 +193,9 @@ const Rituel = (() => {
       + ".rituel-journal.grand .rituel-texte .rituel-date:not(:first-child){margin-top:.7em}"
       + ".rituel-plein{position:fixed;inset:0;z-index:38;background:var(--papier);color:var(--encre);display:flex;flex-direction:column;gap:12px;padding:20px 24px;overflow:auto}"
       + ".rituel-plein h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3.4rem);margin:0;text-align:center}"
-      + ".rituel-plein .rituel-corps{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}"
+      + ".rituel-plein .rituel-corps{flex:1 0 auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px}"
       + ".rituel-plein iframe{flex:1;width:100%;min-height:60vh;border:0;border-radius:10px;background:#fff}"
-      + ".rituel-plein .rituel-pied{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}"
+      + ".rituel-plein .rituel-pied{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 0 4px}"
       + ".rituel-plein .btn{font-size:1.1rem;padding:8px 18px}"
       + ".rituel-plein .rituel-astuce{text-align:center;color:var(--doux);font-size:clamp(1rem,2vw,1.5rem);margin:0}"
       + ".rituel-classe .blocs{font-size:clamp(1rem,1.9vw,1.5rem)}.rituel-classe a{color:inherit}.rituel-classe .pastille.puce{font-size:1em}";
