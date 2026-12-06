@@ -773,27 +773,7 @@ if(SUIVI){
   document.head.append(s);
 }
 
-/* ----- Météo : Open-Meteo, sans clé ni compte. Si le poste la bloque, le panneau reste caché. ----- */
-const CIEL = [[0,"ciel dégagé"],[2,"quelques nuages"],[3,"ciel couvert"],[48,"brouillard"],[57,"bruine"],[67,"pluie"],[77,"neige"],[82,"averses"],[86,"averses de neige"],[99,"orage"]];
-function ciel(code){ for(const [max, mot] of CIEL) if(code <= max) return mot; return ""; }
-function conseil(t, code){
-  if(code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95) return "Pour la récré : prends de quoi te couvrir de la pluie.";
-  if(t <= 5) return "Pour la récré : il fait froid, prends ta veste.";
-  if(t >= 25) return "Pour la récré : il fait chaud, pense à boire de l'eau.";
-  return "";
-}
-if(typeof fetch === "function"){
-  fetch("https://api.open-meteo.com/v1/forecast?latitude=50.6056&longitude=3.3878&current=temperature_2m,weather_code&timezone=Europe%2FBrussels")
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(m => {
-      const t = Math.round(m.current.temperature_2m), code = m.current.weather_code;
-      if(!Number.isFinite(t)) return;
-      $("meteo-temp").textContent = t + "°";
-      $("meteo-ciel").textContent = ciel(code);
-      $("meteo-conseil").textContent = conseil(t, code);
-      $("meteo").hidden = false;
-    }).catch(() => {});
-}
+/* ----- Météo : dans portail/meteo.js depuis le 06/12/2026. ----- */
 /* ----- Quelques nouvelles : le titre le plus récent d'abord, « Une autre » remonte vers les plus anciens. -----
    Jusqu'au 28/11/2026 la page tirait un titre au hasard : avec deux journaux qui publient un article par jour à eux
    deux, trois visites sur quatre retombaient sur un vieux titre (mesuré : 4 titres neufs sur 16 en cinq jours). */
@@ -832,6 +812,6 @@ if(typeof fetch === "function"){
     montre();
   }).catch(() => {});
 }
-globalThis.PortailEssai = { nouvelles, quandNouvelle, ciel, conseil, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
+globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
   anneeDe, rejoindrePour, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
 })();

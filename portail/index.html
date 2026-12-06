@@ -188,6 +188,31 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .plus-tard .signe{text-align:center}
 .meteo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .meteo b{font:800 40px/1 var(--titre);font-variant-numeric:tabular-nums}
+.meteo-picto{font-size:44px;line-height:1}
+.coin .coin-texte{font-size:18px;line-height:1.45;margin:0;color:var(--texte)}
+.coin .coin-source{color:var(--doux);font-size:15px;margin:8px 0 0;text-align:right;font-style:italic}
+#meteo{position:relative;overflow:hidden}
+#meteo > :not(.meteo-nuages):not(.meteo-chute){position:relative}
+.meteo-nuages{position:absolute;inset:0;pointer-events:none}
+.meteo-nuages span{position:absolute;left:-70px;width:54px;height:18px;border-radius:18px;background:var(--trait);opacity:.55;display:none;animation:nuage-derive 48s linear infinite}
+.meteo-nuages span::before,.meteo-nuages span::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.meteo-nuages span::before{width:24px;height:24px;left:9px;top:-11px}
+.meteo-nuages span::after{width:18px;height:18px;left:28px;top:-7px}
+.meteo-nuages span:nth-child(1){top:16px}
+.meteo-nuages span:nth-child(2){top:46%;transform:scale(.7);animation-duration:66s;animation-delay:-30s}
+.meteo-nuages span:nth-child(3){top:78%;transform:scale(.85);animation-duration:57s;animation-delay:-12s}
+#meteo[data-nuages="1"] .meteo-nuages span:nth-child(1),#meteo[data-nuages="2"] .meteo-nuages span:nth-child(-n+2),#meteo[data-nuages="3"] .meteo-nuages span{display:block}
+.meteo-chute{position:absolute;inset:0;pointer-events:none;display:none}
+#meteo[data-chute] .meteo-chute{display:block}
+.meteo-chute span{position:absolute;top:-12px;opacity:.5;animation:meteo-tombe 7s linear infinite}
+#meteo[data-chute="pluie"] .meteo-chute span{width:2px;height:10px;border-radius:2px;background:var(--accent);animation-duration:2.6s}
+#meteo[data-chute="neige"] .meteo-chute span{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--trait);opacity:.85}
+.meteo-chute span:nth-child(1){left:12%}.meteo-chute span:nth-child(2){left:28%;animation-delay:-1.9s}.meteo-chute span:nth-child(3){left:45%;animation-delay:-4.1s}
+.meteo-chute span:nth-child(4){left:61%;animation-delay:-.8s}.meteo-chute span:nth-child(5){left:77%;animation-delay:-3.2s}.meteo-chute span:nth-child(6){left:91%;animation-delay:-5.5s}
+@keyframes meteo-tombe{to{top:100%}}
+@keyframes nuage-derive{to{left:100%}}
+@media (prefers-reduced-motion:reduce){.meteo-nuages span{animation:none;left:auto;right:14px}.meteo-chute{display:none!important}}
+.meteo-suite{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:17px}
 
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
 .pied a{color:var(--doux)}
@@ -338,9 +363,23 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <ul id="cette-annee-liste"></ul>
     </div>
     <div class="panneau" id="meteo" hidden>
+      <!-- De petits nuages qui dérivent lentement (Vincent, 06/12/2026) : autant que le ciel en porte, immobiles si le poste demande moins d'animations. -->
+      <div class="meteo-nuages" id="meteo-nuages" aria-hidden="true"><span></span><span></span><span></span></div>
+      <!-- Quand il pleut ou qu'il neige vraiment à Tournai : quelques gouttes ou quelques flocons tombent dans le panneau. -->
+      <div class="meteo-chute" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <h2>Météo à Tournai</h2>
-      <div class="meteo"><b id="meteo-temp"></b><span id="meteo-ciel"></span></div>
+      <!-- portail/meteo.js (06/12/2026) : le ciel en grand, les deux prochains moments de la journée, l'heure où il fera noir. -->
+      <div class="meteo"><span class="meteo-picto" id="meteo-picto" aria-hidden="true"></span><b id="meteo-temp"></b><span id="meteo-ciel"></span></div>
+      <ul class="meteo-suite" id="meteo-suite"></ul>
+      <p id="meteo-nuit" hidden></p>
       <p id="meteo-conseil"></p>
+    </div>
+    <!-- Le coin du jour (portail/coin.js, 06/12/2026) : Le savais-tu ?, une citation, un jour de l'histoire du numérique,
+         un par jour, à tour de rôle. Rien ne bouge pendant qu'on le regarde. -->
+    <div class="panneau coin" id="coin" hidden aria-labelledby="coin-h">
+      <h2 id="coin-h"></h2>
+      <p class="coin-texte" id="coin-texte"></p>
+      <p class="coin-source" id="coin-source" hidden></p>
     </div>
     <div class="panneau">
       <h2>Quelques nouvelles</h2>
@@ -376,6 +415,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <!-- Adresse absolue : Apps Script abîme un script écrit dans la page (outils/pas-a-pas/LISEZMOI.md). -->
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
 <script src="https://root75.github.io/campin-public/portail/activite.js"></script>
+<script src="https://root75.github.io/campin-public/portail/meteo.js"></script>
+<script src="https://root75.github.io/campin-public/portail/coin.js"></script>
 <script src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
 <!-- Plus tard cette année : ce que la classe fera encore, en quelques mots (portail/annee.js, portail/annee.json). -->
 <script src="https://root75.github.io/campin-public/portail/annee.js"></script>

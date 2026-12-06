@@ -84,7 +84,7 @@ p.ctx.campinConnecte(false); assert.equal(p.ctx.parti, undefined);
 p.ctx.campinConnecte(true); assert.match(p.ctx.parti, /\/exec\?vue=portail$/);
 
 // Météo : les mots et le conseil.
-const { ciel, conseil, dateNom, dateJour } = p.ctx.PortailEssai;
+const { dateNom, dateJour } = p.ctx.PortailEssai;
 // La date : en toutes lettres, et sous la forme AAAAMMJJ des noms de travaux. Elle s'affiche sans connexion.
 assert.equal(dateNom(new Date(2026, 0, 5)), '20260105');
 assert.equal(dateJour(new Date(2026, 10, 23)), 'Lundi 23 novembre 2026');
@@ -110,8 +110,7 @@ assert.ok(actus.length >= 4);
 { const { SOURCES } = require('../outils/actus.cjs');
   for (const a of actus) { const s = SOURCES.find(x => x.nom === a.source); assert.ok(s, 'source inconnue : ' + a.source);
     assert.equal(new URL(a.lien).protocol, 'https:'); assert.equal(new URL(a.lien).hostname, s.domaine); assert.ok(a.titre.length >= 8); } }
-assert.equal(ciel(0), 'ciel dégagé'); assert.equal(ciel(61), 'pluie'); assert.equal(ciel(95), 'orage');
-assert.match(conseil(12, 61), /pluie/); assert.match(conseil(2, 3), /froid/); assert.equal(conseil(15, 1), '');
+// La météo : tests/meteo.cjs (portail/meteo.js, 06/12/2026).
 console.log('portail : page publique, élève reconnu, hors école, redirection et météo vérifiés.');
 
 // Mes révisions : seulement celles des cours de l'élève, sans doublon, et jamais une adresse hors du site.
