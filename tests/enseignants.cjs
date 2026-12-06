@@ -45,6 +45,8 @@ const site = donnees.blocs.flatMap(b => b.liens).filter(l => l.adresse === 'http
 assert.equal(site.length, 1, 'un lien, et un seul, vers l\'accueil du site de l\'école'); assert.equal(site[0].nom, 'Site de l\'école');
 // Les outils pour le tableau gardés par Vincent le 02/12/2026 : son tableau blanc, GeoGebra, les simulations PhET. Mon Espace aussi.
 // L'écran de classe : Digiscreen, libre et sans compte, choisi par Vincent plutôt que Classroomscreen (02/12/2026).
+// Canva, demandé par les collègues (Vincent, 06/12/2026), dans « Mes outils ».
+assert.ok(donnees.blocs[0].liens.some(l => l.adresse === 'https://www.canva.com/'), 'Canva dans Mes outils');
 for (const a of ['https://excalidraw.com/', 'https://ladigitale.dev/digiscreen/', 'https://www.geogebra.org/', 'https://phet.colorado.edu/fr/', 'https://monespace.fw-b.be/'])
   assert.ok(vus.has(a), `${a} est là`);
 // Les enseignants rangent leurs fichiers dans OneDrive, pas dans Google Drive (Vincent, 28/11/2026).

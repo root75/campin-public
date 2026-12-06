@@ -10,6 +10,7 @@
         { "nom": "Cours partagés par classe", "adresse": "https://arcampinbe.sharepoint.com/sites/professeurs/Documents%20partages/General", "quoi": "Les dossiers de cours communs, un par classe · équipe Professeurs", "signe": "📁" },
         { "nom": "Office 365", "adresse": "https://www.office.com/login?es=Click&ru=%2F", "quoi": "Word, Excel, Teams", "ico": "word.svg" },
         { "nom": "Classroom", "adresse": "https://classroom.google.com/", "quoi": "Les cours et les devoirs en ligne", "ico": "classroom.png" },
+        { "nom": "Canva", "adresse": "https://www.canva.com/", "quoi": "Affiches, présentations, fiches illustrées · compte Canva à créer", "ico": "canva.svg" },
         { "nom": "Duplidoc", "adresse": "https://v4.duplidoc.be/login", "quoi": "Commander des photocopies", "signe": "🖨️" },
         { "nom": "Mon Espace", "adresse": "https://monespace.fw-b.be/", "quoi": "Fiches de paie et démarches à la Fédération Wallonie-Bruxelles", "signe": "🏛️" }
       ]

@@ -22,11 +22,17 @@ const ecole = js.match(/const ECOLE = \[([\s\S]*?)\n\];/)[1].split('\n').filter(
 assert.equal(ecole.length, 1);
 assert.match(ecole[0], /^\s*\["École en ligne", "http:\/\/arcampin\.ecoleenligne\.be\/", ICO \+ "ecole-en-ligne\.svg", "[^"]*autre identifiant"\]/);
 assert.ok(fs.existsSync(path.join(racine, 'assets/applis/ecole-en-ligne.svg')));
+// Canva pour les élèves : une petite ligne tout en bas, jamais une tuile ni une porte du portail (Vincent, 06/12/2026).
+{ const autres = js.match(/const AUTRES = \[([\s\S]*?)\n\];/)[1].split('\n').filter(l => l.trim().startsWith('['));
+  assert.deepEqual(autres.map(l => l.match(/\["([^"]+)"/)[1]), ['Canva']);
+  assert.ok(fs.existsSync(path.join(racine, 'assets/applis/canva.svg')));
+  assert.ok(!applis.some(l => /canva/i.test(l)), 'Canva n\'est pas une tuile de la grille'); }
 // Le haut du portail ne répète plus le lanceur : deux portes, plus de rangée d'outils. Depuis le 02/12/2026 ce sont
 // « Mes cours » et « Je révise » (Vincent) ; « Mes devoirs » est la liste juste en dessous, avec son lien vers Classroom.
 { const html = fs.readFileSync(path.join(racine, 'portail/index.html'), 'utf8'), haut = html.slice(html.indexOf('<nav class="portes"'), html.indexOf('id="annonces"'));
   assert.deepEqual([...haut.matchAll(/<a class="porte" id="([^"]+)"/g)].map(m => m[1]), ['porte-cours', 'porte-revise']);
   assert.match(html, /<h2 id="devoirs-titre">Mes devoirs rendus et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https:\/\/classroom\.google\.com\/">/, 'le lien vers Classroom est dans le titre de la liste des devoirs');
-  assert.doesNotMatch(haut, /Drive|Docs|Outlook|ecoleenligne/); }
+  assert.doesNotMatch(haut, /Drive|Docs|Outlook|ecoleenligne/);
+  assert.doesNotMatch(html, /canva/i, 'pas de Canva sur la page du portail élève'); }
 assert.match(js, /target="_top"/, "les liens sortent de l'iframe Apps Script");
 console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365 et École en ligne.`);
