@@ -214,6 +214,10 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.meteo-nuages span{animation:none;left:auto;right:14px}.meteo-chute{display:none!important}}
 .meteo-suite{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:17px}
 
+/* Ce qui ne parle que des cours de M. Louviaux (Mes cours, Je révise, l'activité du jour, Plus tard cette année) reste
+   caché tant que le serveur n'a pas reconnu un élève de ses classes ou le professeur (Vincent, 06/12/2026) : d'autres
+   professeurs occupent le local, et leurs élèves arrivent sur ce portail. portail.js pose data-mes-cours. */
+:root:not([data-mes-cours]) :is(.portes,#du-jour,#cette-annee,.pied .du-cours){display:none!important}
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
 .pied a{color:var(--doux)}
 .auteur{margin-left:auto}
@@ -249,7 +253,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div class="quoi">
       <span class="etiquette">Tu n'es pas connecté</span>
       <strong>Connecte-toi avec ton compte de l'école</strong>
-      <p>Avec ton adresse <b>@arcampin.be</b>, tu arrives directement dans ton cours et dans les devoirs de ta classe. Sans connexion, <a target="_top" href="https://root75.github.io/campin-public/revisions/">les révisions</a> restent ouvertes à tous.</p>
+      <p>Avec ton adresse <b>@arcampin.be</b>, tu ouvres Classroom, Drive et Outlook sans retaper ton mot de passe. Élève de M. Louviaux : tu arrives aussi droit dans ton cours.</p>
     </div>
     <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter ▸</a>
   </section>
@@ -342,6 +346,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <h2 id="ecole-h">🏫 Mon école</h2>
     <ul class="manuels-liste">
       <li><a class="manuel" target="_top" href="http://arcampin.ecoleenligne.be/"><img src="https://root75.github.io/campin-public/assets/applis/ecole-en-ligne.svg" alt="" width="48" height="48"><b>École en ligne</b><span>bulletin · autre identifiant</span></a></li>
+      <li><a class="manuel outil" target="_top" href="https://outlook.cloud.microsoft/mail/"><img src="https://root75.github.io/campin-public/assets/applis/outlook.svg" alt="" width="48" height="48"><b>Outlook</b><span>ma messagerie de l'école</span></a></li>
     </ul>
   </section>
 
@@ -410,7 +415,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     </div>
   </section>
 
-  <p class="pied"><a id="lien-prof" target="_top" href="#" hidden>Tableau du professeur</a><a target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions</a><span class="auteur">Professeur : M. Louviaux</span></p>
+  <p class="pied"><a id="lien-prof" target="_top" href="#" hidden>Tableau du professeur</a><a class="du-cours" target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions</a><a id="lien-choisir" target="_top" href="#" hidden>Élève de M. Louviaux ? Choisir ma classe ▸</a><span class="auteur du-cours">Professeur : M. Louviaux</span></p>
 </div>
 <!-- Adresse absolue : Apps Script abîme un script écrit dans la page (outils/pas-a-pas/LISEZMOI.md). -->
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
