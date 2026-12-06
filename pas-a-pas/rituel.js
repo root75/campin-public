@@ -92,7 +92,11 @@ const Rituel = (() => {
     }
     return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));
   }
-  const classes = () => typeof classesEnCours === "function" ? classesEnCours() : [];
+  /* Les classes du journal : celles dont la séance tourne ; au repos, celles touchées dans « Classes devant moi » (Vincent,
+     06/12/2026 : « je n'ai pas de bouton journal de classe tant qu'il n'y a pas de séance en cours »). Au repos, seuls la
+     ligne du journal et « ✎ Journal » paraissent : ni compte à rebours, ni écran de fin, ni envoi aux postes. */
+  const enSeance = () => typeof classesEnCours === "function" && classesEnCours().length > 0;
+  const classes = () => enSeance() ? classesEnCours() : (typeof BD !== "undefined" && Array.isArray(BD.classes) ? BD.classes.slice() : []);
   /* Le jour dont on lit le journal (Vincent, 03/12/2026, 20 h 40 : « pourquoi la ligne d'aujourd'hui et pas celle du
      cours ? ») : le prochain cours de la classe d'après l'horaire, aujourd'hui tant que son cours du jour n'est pas
      fini ; la veille au soir, on voit donc déjà le journal du lendemain. Classe hors horaire : aujourd'hui. */
@@ -213,7 +217,7 @@ const Rituel = (() => {
     fin.addEventListener("click", () => ouvreFin(envoiFait() ? "journal" : undefined, true));
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
-    b.replaceChildren(chrono, j, ed, fin, cl);
+    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, cl); else b.replaceChildren(j, ed);
   }
   function editer(){
     const b = $("rituel-bande"), l = classes(); if(!b || !l.length) return;
@@ -312,7 +316,7 @@ const Rituel = (() => {
      sonnerie), sur ce poste. */
   function tour(){
     const l = classes();
-    ETAT.fin = l.length ? finDuCours(l, Date.now()) : null;
+    ETAT.fin = l.length && enSeance() ? finDuCours(l, Date.now()) : null;
     if(l.length) litJournal(false);
     bande();
     if($("rituel-classe")) copieClasse();
@@ -345,6 +349,6 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse };
+  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour };
 })();
 if(typeof module !== "undefined") module.exports = Rituel;

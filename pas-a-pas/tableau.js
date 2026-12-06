@@ -862,6 +862,7 @@ function dessineBandeau(force){
   z.replaceChildren(); z.classList.toggle("cours", enc.length > 0);
   if(!CL){ z.append(txt("span", "bd-note", "Chargement des classes…")); return; }
   if(enc.length) bandeauEnCours(z, enc, cours); else bandeauAvant(z);
+  if(typeof Rituel !== "undefined" && Rituel.tour) Rituel.tour();   // le journal de la classe touchée, tout de suite (rituel.js)
 }
 
 /* ===== Mode séquence =====
