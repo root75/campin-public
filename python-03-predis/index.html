@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 03 — Prédis l'affichage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Exercice « Prédis l'affichage » (devoir de la 3e, Python 03) : à projeter au tableau et à ouvrir sur les postes.
+   Les élèves recopient chaque ligne sur une feuille et écrivent à côté ce que Python affiche. Pas de réponse ici :
+   la correction se fait en classe. */
+:root{--encre:#1f2a33;--doux:#5b6873;--trait:#d5dce2;--fond:#f3f5f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:clamp(18px,2.2vw,28px)/1.45 "Atkinson Hyperlegible","Segoe UI",Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:3vh 4vw}
+h1{font:800 clamp(28px,3.6vw,48px)/1.1 Alegreya,Georgia,serif;margin:0 0 .3em}
+.consigne{margin:0 0 1em}
+.consigne b{background:#fbf0d4;padding:0 .2em}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}
+li{counter-increment:n;display:flex;gap:.8em;align-items:baseline;background:#fff;border:1px solid var(--trait);border-radius:10px;padding:.45em .8em;margin:0 0 .45em}
+li::before{content:counter(n)".";font-weight:700;min-width:1.6em}
+code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:1.05em;white-space:pre-wrap}
+.q{color:var(--doux);font-size:.85em}
+footer{margin-top:1em;color:var(--doux);font-size:.75em}
+</style>
+</head>
+<body><main>
+<h1>Python 03 — Prédis l'affichage</h1>
+<p class="consigne">Sur une feuille : <b>recopie</b> chaque ligne, puis <b>écris à côté ce que Python affiche</b>. Sans ordinateur.</p>
+<ol>
+<li><code>print(5 + 2)</code></li>
+<li><code>print("5" + "2")</code></li>
+<li><code>print("ab" * 3)</code></li>
+<li><code>print("5" + 2)</code></li>
+<li><code>print(type(2.5))</code></li>
+<li><span><code>age = "14"
+print(age + 1)</code><br><span class="q">Quelle erreur ? Comment réparer ?</span></span></li>
+<li><span><code>potions = input()
+print(potions * 3)</code><br><span class="q">On tape 4, puis Enter.</span></span></li>
+</ol>
+<footer>Correction au début du prochain cours.</footer>
+</main></body>
+</html>
