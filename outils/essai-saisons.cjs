@@ -40,10 +40,10 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
       }, [classe, seance, theme]);
       await page.goto(adresse);
       await page.clock.runFor(300);
-      await page.waitForSelector(adresse === PORTAIL ? '#du-jour:not([hidden])' : '#blocs > *');
+      await page.waitForSelector(adresse === PORTAIL ? '#du-jour:not([hidden])' : '#blocs > *', { state: 'attached' });
       return page;
     };
-    const recharge = async page => { await page.reload(); await page.clock.runFor(300); await page.waitForSelector('#du-jour:not([hidden])'); };
+    const recharge = async page => { await page.reload(); await page.clock.runFor(300); await page.waitForSelector('#du-jour:not([hidden])', { state: 'attached' }); };
     const capture = async (page, nom, clip) => { if (captures) await page.screenshot({ path: path.join(captures, nom + '.png'), ...(clip ? { clip } : {}) }); };
     /** Ce qui se trouve vraiment sous le centre d'un élément : lui-même (ou un de ses enfants), jamais la déco. */
     const atteignable = (page, sel) => page.evaluate(s => {

@@ -37,6 +37,10 @@ function affiche(d){
   $("compte").hidden = false;
   voirEnTantQue(d);
   $("porte-cours").href = d.mesCours;
+  // Les blocs des cours (class « du-cours ») : pour le professeur et pour un élève de ses classes, pas pour les autres.
+  // Un élève sans classe ne voit qu'un lien discret, en bas, pour choisir la sienne dans « Mes cours ».
+  if(d.prof || d.classe) racine.dataset.mesCours = "oui";
+  else { $("lien-choisir").href = d.mesCours; $("lien-choisir").hidden = false; }
   if(d.devoirs){
     $("porte-devoirs").href = d.devoirs;
     $("devoirs-detail").textContent = "Ouvrir le Classroom de " + d.classe + " ▸";

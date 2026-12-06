@@ -32,7 +32,7 @@ assert.match(html, /<script src="https:\/\/root75\.github\.io\/campin-public\/as
   assert.match(ecole, /<a class="manuel" target="_top" href="http:\/\/arcampin\.ecoleenligne\.be\/"><img src="https:\/\/root75\.github\.io\/campin-public\/assets\/applis\/ecole-en-ligne\.svg" alt="" width="48" height="48"><b>École en ligne<\/b><span>[^<]*autre identifiant<\/span><\/a>/);
   assert.doesNotMatch(fs.readFileSync(require.resolve('../assets/lanceur.js'), 'utf8'), /pelckmans|plantyn/i, 'les manuels sont sur la page, pas dans le lanceur'); }
 
-function noeud(id){ return { id, hidden: /^(compte|maintenant|meteo|lien-prof|devoirs|annonces|date-nommer|devoirs-plie|a-faire|retards|bientot|a-jour|retards-plus|bientot-plus)$/.test(id), textContent:'', href:'', children:[],
+function noeud(id){ return { id, hidden: /^(compte|maintenant|meteo|lien-prof|devoirs|annonces|date-nommer|devoirs-plie|a-faire|retards|bientot|a-jour|retards-plus|bientot-plus|lien-choisir)$/.test(id), textContent:'', href:'', children:[],
   addEventListener(){}, replaceChildren(...e){ this.children = e; } }; }
 function lance(reponse, { suivi = true, devoirs, annonces } = {}){
   const els = new Map(), ajoutes = [];
@@ -64,6 +64,21 @@ assert.equal(p.$('theme').textContent, 'Mode sombre');
 assert.match(html, /:root\{\s*--fond:#eef2f8;[\s\S]*?color-scheme:light;\s*\}\s*:root\[data-theme="dark"\]\{/);
 assert.match(html, /id="theme" type="button">Mode sombre</);
 assert.match(script, /theme\(garde === "dark" \? "dark" : "light"\)/);
+
+// Les blocs des cours de M. Louviaux (Vincent, 06/12/2026) : cachés par la feuille de style tant que portail.js n'a pas
+// posé data-mes-cours, c'est-à-dire pour la page publique et pour un élève qui n'est dans aucune de ses classes.
+assert.match(html, /:root:not\(\[data-mes-cours\]\) :is\(\.portes,#du-jour,#cette-annee,\.pied \.du-cours\)\{display:none!important\}/);
+assert.match(html, /<a class="du-cours"[^>]*>Toutes les révisions<\/a>/);
+assert.equal(p.ctx.document.documentElement.dataset.mesCours, 'oui', 'élève d\'une classe : les blocs du cours s\'affichent');
+assert.equal(p.$('lien-choisir').hidden, true);
+{ const x = lance({ email:'autre@example.test', prenom:'Alex', classe:'', prof:false, mesCours:'https://x/exec', devoirs:'', seance:null, tableau:'' });
+  assert.equal(x.ctx.document.documentElement.dataset.mesCours, undefined, 'élève hors de ses classes : rien du cours');
+  assert.equal(x.$('lien-choisir').hidden, false); assert.equal(x.$('lien-choisir').href, 'https://x/exec');
+  const pr = lance({ email:'prof@example.test', prenom:'Vincent', classe:'', prof:true, mesCours:'https://x/exec', tableau:'https://x/exec?vue=prof', classes:[] });
+  assert.equal(pr.ctx.document.documentElement.dataset.mesCours, 'oui', 'le professeur voit tout'); }
+// Outlook dans « Mon école », pour tous, à côté d'École en ligne.
+{ const ecole = html.slice(html.indexOf('<section class="manuels" id="ecole"'), html.indexOf('<section class="manuels" id="manuels"'));
+  assert.match(ecole, /href="https:\/\/outlook\.cloud\.microsoft\/mail\/"[^>]*><img[^>]*outlook\.svg"[^>]*><b>Outlook<\/b>/); }
 
 // Classe sans Classroom noté : le lien général reste, pas de séance.
 p = lance({ email:'eleve@example.test', prenom:'Sam', classe:'2E', prof:false, mesCours:'https://x/exec', devoirs:'', seance:null, tableau:'' });

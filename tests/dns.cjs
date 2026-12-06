@@ -51,4 +51,8 @@ assert.equal(manuels.length, 2, 'portail : manuels numériques introuvables');
   const v = verdict(h);
   assert.equal(v.bloque, false, `Le portail mène à ${h}, que la liste des labos bloque (ligne ${v.regle && v.regle.ligne} : ${v.regle && v.regle.texte}).`);
 });
+// Les outils du portail (Outlook, 06/12/2026) : ouverts eux aussi dans les labos.
+const outils = [...portail.matchAll(/<a class="manuel outil"[^>]*href="https:\/\/([^/"]+)/g)].map((m) => m[1]);
+assert.equal(outils.length, 1, 'portail : Outlook introuvable');
+outils.forEach((h) => { const v = verdict(h); assert.equal(v.bloque, false, `Le portail mène à ${h}, que la liste des labos bloque.`); });
 console.log(`OK dns : ${regles.length} règles lues, ${hotes.length} sites de « Je m'occupe » que la liste laisse passer.`);
