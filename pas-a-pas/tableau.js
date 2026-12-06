@@ -730,6 +730,13 @@ function classesDevant(){
   const enc = classesEnCours();
   return enc.length ? enc : [choisie().classe].concat(autresSeances().map(x=>x.classe)).filter((c, k, l)=>c && l.indexOf(c) === k);
 }
+/* Le tableau au repos (Vincent, 06/12/2026, un dimanche soir : « au début, une page un peu bizarre ») : aucune séance
+   ne tourne, la page s'ouvrait pourtant sur la dernière séance de la leçon et ses classes « Voir aussi » — « Ouvrir un
+   lien » pour 1D et 3F, le cours collectif de vendredi « en cours · moment 2 / 14 » et tout son déroulé. Au repos,
+   l'ouverture ne montre que les classes et le chat. Le lien et le cours collectif reviennent dès qu'une séance tourne,
+   pendant une répétition, ou en ouvrant « Revoir une autre leçon ou une ancienne séance… ». Rien n'est arrêté côté
+   serveur : « Reprendre le cours collectif » repart du même moment au cours suivant. */
+const auRepos = () => !!SUIVI && !!$("bande") && !SEQ.apercu && !classesEnCours().length && !($("autre-seance") && $("autre-seance").open);
 const modesValides = l => l.map(c=>CL?.modes?.[c]).filter(m=>m && Number(m.jusqua) > Date.now());
 const bouton = (t, cls, fn, titre) => { const b = txt("button", "btn" + (cls ? " " + cls : ""), t); b.type = "button"; if(titre) b.title = titre; b.addEventListener("click", fn); return b; };
 const etiquette = (t, ...enfants) => { const d = txt("div"); d.append(txt("span", "bd-lab", t), ...enfants); return d; };
@@ -861,7 +868,7 @@ function dessineBandeau(force){
    Le contenu vient de sequences.json (le serveur le lit ; l'aperçu le charge à côté de cette page).
    Le serveur tient le moment en cours : la fiche de l'élève n'affiche que lui.
    À l'écran, rien de nominatif : les noms restent dans l'onglet Journal. */
-const SEQ = { contenu:null, etat:null, rep:null, depuis:0, montre:false, choisi:null, minuterie:null };
+const SEQ = { contenu:null, etat:null, repere:null, rep:null, depuis:0, montre:false, choisi:null, minuterie:null };
 const cleSeq = quoi => "pas-a-pas-seq:" + $("cours").value + ":" + (SEQ.etat ? SEQ.etat.lance : 0) + ":" + quoi;
 const litSeq = (quoi, defaut) => { try { return JSON.parse(localStorage.getItem(cleSeq(quoi))) ?? defaut; } catch(e){ return defaut; } };
 const ecritSeq = (quoi, v) => { try { localStorage.setItem(cleSeq(quoi), JSON.stringify(v)); } catch(e){} };
@@ -912,7 +919,7 @@ function dessineEtatSeq(){
   const z = $("seq-etat"); z.replaceChildren();
   dessinePlafond();   // le plafond affiché suit le moment du cours collectif
   dessineConducteur();
-  if($("case-collectif")) $("case-collectif").hidden = !SEQ.contenu;
+  if($("case-collectif")) $("case-collectif").hidden = !SEQ.contenu || auRepos();
   if(!SEQ.contenu){ z.hidden = true; return; }
   z.hidden = false;
   const k = Number($("seance").value), ouverte = !$("bande") || enCours(SEANCES[k] || {}, k);   // hors séance, le bouton plein est « Ouvrir pour une classe… »
@@ -930,7 +937,12 @@ function dessineEtatSeq(){
     b("Reprendre le cours collectif", "", ()=>serveur("reprendreSequence", $("cours").value, choisie().classe).then(e=>{ SEQ.etat = e; ouvreProjection(); }).catch(erreur));
     b("Arrêter", "vide", ()=>{ const cours = $("cours").value; classesSuivies().forEach(c=>serveur("arreterSequence", cours, c).catch(erreur));
       serveur("arreterSequence", cours, choisie().classe).then(()=>{ SEQ.etat = null; dessineEtatSeq(); }).catch(erreur); });
-  } else if(SEANCES.length) b("Lancer le cours collectif", ouverte ? "" : "vide", ()=>allerA(0, "", true));
+  } else if(SEANCES.length){
+    /* Le repère, en texte seulement (Vincent : pas un bouton de plus) ; on reprend en cliquant le moment du déroulé. */
+    const k = repereAtteint();
+    if(k >= 0) z.append(txt("span","maj","Dernière fois : moment "+(k+1)+" / "+SEQ.contenu.moments.length+(SEQ.repere.quand ? " · "+jourRepere() : "")));
+    b("Lancer le cours collectif", ouverte ? "" : "vide", ()=>allerA(0, "", true));
+  }
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
   b("Répéter sans les élèves", "vide", repeter);
 }
@@ -956,10 +968,18 @@ function finRepetition(){
   SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
   dessineEtatSeq();
 }
+/* Le repère (Code.gs, cleRepere_ ; Vincent, 06/12/2026 : « savoir où je dois reprendre au cours suivant ») : le dernier
+   moment piloté par cette classe, gardé après « Arrêter » et l'arrêt du soir. Dans le déroulé, une coche sur les
+   moments faits et « arrêté ici » sur le dernier. Pas de bouton : un clic sur le moment suivant reprend. -1 : rien. */
+function repereAtteint(){
+  const r = SEQ.repere, n = SEQ.contenu ? SEQ.contenu.moments.length : 0, k = r ? Number(r.i) : -1;
+  return !SEQ.etat && !SEQ.apercu && !(SEQ.contenu && SEQ.contenu.projete) && k >= 0 && k < n ? k : -1;
+}
+const jourRepere = () => new Date(SEQ.repere.quand).toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"numeric"});
 function dessineConducteur(){
   const c = SEQ.contenu, panneau = $("conducteur");
-  panneau.hidden = !c;
-  if(!c) return;
+  panneau.hidden = !c || auRepos();
+  if(panneau.hidden) return;
   $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Cours collectif — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
   $("conducteur-objectif").textContent = (c.objectif || "") + " · Environ " + duree + " min, à adapter au groupe.";
@@ -969,10 +989,13 @@ function dessineConducteur(){
   (c.competences || []).forEach(t=>prep.append(txt("p","astuce",t)));
   const liste = $("conducteur-liste"); liste.replaceChildren();
   let cumul=0;
+  const atteint = repereAtteint();
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
-    const li = txt("li"), b = txt("button","btn vide",m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
+    const li = txt("li"), b = txt("button","btn vide",(i <= atteint ? "✓ " : "")+m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
+    if(i <= atteint) li.classList.add("fait");
     b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
+    if(i === atteint) li.append(txt("span","repere-ici","← arrêté ici"+(SEQ.repere.quand ? " · "+jourRepere() : "")));
     if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
     (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
     if(m.reponse) li.append(txt("p","astuce","Réponse : "+m.reponse));
@@ -999,8 +1022,8 @@ function tableTrace(lignes){
 let demandeSequence = 0;
 function chargeSequence(frais = false){
   const demande = ++demandeSequence;
-  SEQ.contenu = null; SEQ.etat = null; dessineEtatSeq();
-  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; dessineEtatSeq(); }).catch(()=>{});
+  SEQ.contenu = null; SEQ.etat = null; SEQ.repere = null; dessineEtatSeq();
+  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; SEQ.repere = r.repere || null; dessineEtatSeq(); }).catch(()=>{});
 }
 
 /* Co-enseignement (Vincent, 01/12/2026) : le cours collectif pilote aussi les classes cochées dans « Voir aussi » dont
@@ -1015,7 +1038,7 @@ function allerA(i, phase, nouvelle){
   serveur("piloter", cours, i, phase || "", !!nouvelle, choisie().classe).then(e=>{
     classesSuivies().forEach(c=>serveur("piloter", cours, i, phase || "", !!nouvelle, c).catch(erreur));
     if(!SEQ.etat || e.i !== SEQ.etat.i || nouvelle){ SEQ.depuis = Date.now(); SEQ.montre = false; SEQ.choisi = null; SEQ.rep = null; }
-    SEQ.etat = e; ouvreProjection();
+    SEQ.etat = e; if(!SEQ.apercu) SEQ.repere = { i:e.i, quand:e.activite || Date.now() }; ouvreProjection();
     const s = choisie(); if(!SEQ.apercu && s.plafond){ delete s.plafond; delete s.messagePlafond; dessinePlafond(); }   // piloter() a levé le blocage
   }).catch(erreur);
 }
@@ -1578,11 +1601,11 @@ let signatureBloc = null;
 function dessineBlocSeance(){
   if(document.body.classList.contains("vue-onglet") || !$("bande")) return;
   const enSeance = !$("chat-seance").hidden, cours = $("cours").value, maintenant = Date.now();
-  const classes = CL && CL.classes ? classesDevant().filter(c=>CL.classes[c]) : [];
+  const classes = CL && CL.classes ? classesDevant().filter(c=>CL.classes[c]) : [], repos = auRepos();
   /* Un mode cours dont l'heure est passée est tombé seul : on ne l'affiche plus, sans attendre le serveur. */
   const d = CL ? Object.assign({}, CL, CL.modes ? { modes: Object.fromEntries(Object.entries(CL.modes).filter(([, m])=>Number(m.jusqua) > maintenant)) } : {},
     CL.liens ? { liens: Object.fromEntries(Object.entries(CL.liens).filter(([, l])=>Number(l.jusqua) > maintenant)) } : {}) : null;
-  const signature = JSON.stringify([cours, enSeance, classes.map(c=>[c, d.classes[c], d.modes && d.modes[c], !enSeance && d.chats && d.chats[c], CHATS_VUS.has(c), d.liens && d.liens[c]])]);
+  const signature = JSON.stringify([cours, enSeance, repos, classes.map(c=>[c, d.classes[c], d.modes && d.modes[c], !enSeance && d.chats && d.chats[c], CHATS_VUS.has(c), d.liens && d.liens[c]])]);
   if(signature !== signatureBloc){
     signatureBloc = signature;
     /* La case porte déjà le titre : l'étiquette de chaque ligne ne dit plus que la classe, s'il y en a plusieurs. */
@@ -1592,7 +1615,7 @@ function dessineBlocSeance(){
       e.textContent = plusieurs ? c : ""; return boite; };
     $("bloc-seance-modes").replaceChildren(...classes.map(c=>{ const b = caseModeCours(c, d, cours); return b && nomme(b, c); }).filter(Boolean));
     $("bloc-seance-chats").replaceChildren(...(enSeance ? [] : classes.map(c=>{ const b = caseChat(c, d); return b && nomme(b, c); }).filter(Boolean)));
-    if($("bloc-seance-liens")) $("bloc-seance-liens").replaceChildren(...classes.map(c=>{ const b = caseLien(c, d); return b && nomme(b, c); }).filter(Boolean));
+    if($("bloc-seance-liens")) $("bloc-seance-liens").replaceChildren(...classes.filter(c=>!repos || (d.liens && d.liens[c])).map(c=>{ const b = caseLien(c, d); return b && nomme(b, c); }).filter(Boolean));
     /* « Lire et modérer » hors séance : le fil prend toute la largeur, sous la bande, pas la case étroite. */
     const fil = $("bloc-seance-chats").querySelector(".cl-chat-fil"), large = $("chat-classe-fil");
     if(large){ large.hidden = !fil; large.replaceChildren(...(fil ? [txt("h2", null, "Chat de la classe " + filChat.classe), fil] : [])); }
@@ -2120,3 +2143,5 @@ function choisirEtape(qui, n, atteint){
     : qui+" : jusqu’ici, "+Math.min(atteint,n)+" étape(s) validée(s) sur "+n+".";
   return new Promise(ok => { d.onclose = () => ok(d.returnValue==="ok" ? Number(sel.value) : 0); d.returnValue = ""; d.showModal(); });
 }
+/* « Revoir une autre leçon… » ouvert ou refermé : le tableau au repos montre ou cache le lien et le cours collectif. */
+if($("autre-seance")) $("autre-seance").addEventListener("toggle", ()=>{ dessineEtatSeq(); dessineBlocSeance(); });
