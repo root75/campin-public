@@ -188,6 +188,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .plus-tard .signe{text-align:center}
 .meteo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .meteo b{font:800 40px/1 var(--titre);font-variant-numeric:tabular-nums}
+.meteo-picto{font-size:44px;line-height:1}
+.meteo-suite{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:17px}
 
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
 .pied a{color:var(--doux)}
@@ -339,7 +341,10 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     </div>
     <div class="panneau" id="meteo" hidden>
       <h2>Météo à Tournai</h2>
-      <div class="meteo"><b id="meteo-temp"></b><span id="meteo-ciel"></span></div>
+      <!-- portail/meteo.js (06/12/2026) : le ciel en grand, les deux prochains moments de la journée, l'heure où il fera noir. -->
+      <div class="meteo"><span class="meteo-picto" id="meteo-picto" aria-hidden="true"></span><b id="meteo-temp"></b><span id="meteo-ciel"></span></div>
+      <ul class="meteo-suite" id="meteo-suite"></ul>
+      <p id="meteo-nuit" hidden></p>
       <p id="meteo-conseil"></p>
     </div>
     <div class="panneau">
@@ -376,6 +381,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <!-- Adresse absolue : Apps Script abîme un script écrit dans la page (outils/pas-a-pas/LISEZMOI.md). -->
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
 <script src="https://root75.github.io/campin-public/portail/activite.js"></script>
+<script src="https://root75.github.io/campin-public/portail/meteo.js"></script>
 <script src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
 <!-- Plus tard cette année : ce que la classe fera encore, en quelques mots (portail/annee.js, portail/annee.json). -->
 <script src="https://root75.github.io/campin-public/portail/annee.js"></script>
