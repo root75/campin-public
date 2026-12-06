@@ -1,7 +1,7 @@
 /* L'activité du jour du portail, jouée dans Chromium : « Deux minutes de clavier », le lendemain « Le mot du jour », le
    surlendemain « Une question d'avant » (03/12/2026).
    Une 2e tape une phrase de son cours (une faute, corrigée), le chrono finit, le bilan s'affiche ; une 3e retrouve le mot
-   du jour ; la page publique a aussi son activité ; le professeur peut voir l'autre.
+   du jour ; la page publique ne la montre pas ; le professeur peut voir l'autre.
    node outils/essai-activite.cjs [dossier des captures]   (demande Playwright ; les calculs : tests/activite.cjs) */
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const racine = path.join(__dirname, '..'), captures = process.argv[2] || '';
@@ -39,7 +39,8 @@ const questions = JSON.parse(fs.readFileSync(path.join(racine, 'portail/question
       }, [classe || '', cours, prof, theme]);
       await page.goto('https://root75.github.io/campin-public/portail/?public');
       await page.clock.runFor(200);
-      await page.waitForSelector('#du-jour:not([hidden])');
+      // La page publique remplit l'activité mais ne la montre pas (Vincent, 06/12/2026) : elle n'est que pour ses classes.
+      await page.waitForSelector('#du-jour:not([hidden])', { state: classe || prof ? 'visible' : 'attached' });
       return page;
     };
     const photo = async (page, nom) => { if (captures) { await page.locator('#du-jour').scrollIntoViewIfNeeded(); await page.locator('#du-jour').screenshot({ path: path.join(captures, nom + '.png') }); } };
@@ -123,9 +124,12 @@ const questions = JSON.parse(fs.readFileSync(path.join(racine, 'portail/question
     await photo(qa, 'activite-question-reponse');
     assert.deepEqual(qa.erreurs, []); await qa.close();
 
-    // ----- La page publique a aussi son activité (toutes les années) ; le professeur peut voir l'autre.
+    // ----- La page publique ne montre pas l'activité (Vincent, 06/12/2026 : d'autres classes utilisent le local) ;
+    // le professeur peut voir l'autre.
     const pub = await ouvre({ jour: DIMANCHE });
-    assert.ok(Object.values(clavier.phrases).flat().includes(await pub.locator('.dj-cible').innerText())); await pub.close();
+    assert.equal(await pub.locator('#du-jour').isVisible(), false, 'page publique : pas d\'activité du jour');
+    assert.equal(await pub.locator('.portes').isVisible(), false, 'page publique : ni « Mes cours » ni « Je révise »');
+    assert.deepEqual(pub.erreurs, []); await pub.close();
     const prof = await ouvre({ jour: DIMANCHE, prof: true });
     await prof.getByRole('button', { name: /Voir l'activité suivante/ }).click(); await prof.clock.runFor(200);
     await prof.waitForSelector('.dj-indice');
