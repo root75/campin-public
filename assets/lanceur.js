@@ -13,7 +13,9 @@ const EXEC = "https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1Pu
 // place de « Compte ». Icônes : celles de cette grille, détourées (assets/applis/). Ajouter ou retirer une appli = une ligne.
 const ICO = "https://root75.github.io/campin-public/assets/applis/";
 const APPLIS = [
-  ["Mes cours", EXEC, "https://root75.github.io/campin-public/assets/logo-campin.png", "chouette"],
+  // « Mes cours » mène au portail, pour tout le monde (Vincent, 06/12/2026) : une seule cible. Le portail ouvre lui-même
+  // le cours du jour, une fois par jour et dans un seul onglet ; ailleurs, l'élève le voit, son cours en premier.
+  ["Mes cours", EXEC + "?vue=portail", "https://root75.github.io/campin-public/assets/logo-campin.png", "chouette"],
   ["Drive", "https://drive.google.com/", ICO + "drive.png"],
   ["Classroom", "https://classroom.google.com/", ICO + "classroom.png"],
   ["Docs", "https://docs.google.com/document/", ICO + "docs.png"],
@@ -78,10 +80,6 @@ const css = `
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
 const ici = document.querySelector("[data-lanceur-applis]");
-// Le coin des enseignants remplace « Mes cours » par le portail des élèves (Vincent, 06/12/2026) : un collègue n'a pas de
-// cours sur ce serveur, mais il voit ce que ses élèves ont sous les yeux. <div data-lanceur-applis data-premier="portail-eleve">
-if (ici && ici.dataset.premier === "portail-eleve")
-  APPLIS[0] = ["Portail élève", "https://louviaux.com/campin-public/portail/?public", APPLIS[0][2], "chouette"];
 const boite = document.createElement("div");
 boite.className = "applis" + (ici ? "" : " flotte suit-systeme");
 const tuile = ([nom, url, ico, cl]) =>

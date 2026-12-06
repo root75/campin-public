@@ -8,7 +8,7 @@ pages.push('pas-a-pas/modele/index.html');
 for (const p of new Set(pages)) assert.ok(fs.readFileSync(path.join(racine, p), 'utf8').includes(SCRIPT), `${p} charge le lanceur`);
 const applis = js.match(/const APPLIS = \[([\s\S]*?)\n\];/)[1].split('\n').filter(l => l.trim().startsWith('['));
 assert.equal(applis.length, 9, 'neuf tuiles : la grille reste carrée');
-assert.match(applis[0], /^\s*\["Mes cours", EXEC, "https:\/\/root75\.github\.io\/campin-public\/assets\/logo-campin\.png"/);
+assert.match(applis[0], /^\s*\["Mes cours", EXEC \+ "\?vue=portail", "https:\/\/root75\.github\.io\/campin-public\/assets\/logo-campin\.png"/);
 // Sous la grille Google, la rangée Microsoft 365 du compte de l'école : quatre tuiles, icônes servies par le site.
 const microsoft = js.match(/const MICROSOFT = \[([\s\S]*?)\n\];/)[1].split('\n').filter(l => l.trim().startsWith('['));
 assert.deepEqual(microsoft.map(l => l.match(/\["([^"]+)"/)[1]), ['Outlook', 'OneDrive', 'Word', 'Excel']);
