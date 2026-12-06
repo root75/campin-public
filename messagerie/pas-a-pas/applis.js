@@ -34,7 +34,7 @@
 .appli-icone{display:inline-block;width:1.4em;height:1.4em;vertical-align:-.3em;margin-right:.3em;flex:none}
 .applis-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:10px;width:min(42rem,calc(100vw - 32px));max-width:100%;margin:0 auto;box-sizing:border-box}
 .applis-grille button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border:3px solid var(--trait,#cbd5e1);border-radius:14px;background:var(--carte,#fff);color:var(--encre,#1f2a33);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;position:relative}
-.applis-grille button .appli-icone{width:3.2rem;height:3.2rem;margin:0}
+.applis-grille button .appli-icone{width:4rem;height:4rem;margin:0}
 .applis-grille button[aria-pressed="true"]{border-color:#16a34a;background:#dcfce7}
 .applis-grille button[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:#16a34a;font-size:1.2rem}
 .applis-grille button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
@@ -65,12 +65,12 @@
       zone.append(b); return true;
     }
     const pris = new Set((moi.mots || []).map(cle));
-    zone.append(el('p','sq-note','Connaître suffit : pas besoin de l’avoir sur ton téléphone. Clique encore pour enlever.'));
+    zone.append(el('p','sq-note','Clique les logos que tu reconnais. Connaître suffit : pas besoin de l’avoir sur ton téléphone. Clique encore pour enlever.'));
     const g = el('div','applis-grille'), statut = el('p','sq-note');
     statut.setAttribute('role','status');
     LISTE.forEach(a => {
       const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(pris.has(a.id)));
-      b.append(icone(a), el('span', null, a.nom));
+      b.setAttribute('aria-label', a.nom); b.append(icone(a)); /* Logo seul (Vincent, 06/12/2026) : le nom se découvre au tableau. */
       b.addEventListener('click', () => { pris.has(a.id) ? pris.delete(a.id) : pris.add(a.id); b.setAttribute('aria-pressed', String(pris.has(a.id))); statut.textContent = ''; });
       g.append(b);
     });
