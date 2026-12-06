@@ -1508,14 +1508,16 @@ function preuve(pr, B, apres){
     // Réutilise noter() et le Journal (200 caractères). « juste » = étape faite, jamais une cote.
     // Chaque champ dit, pendant la frappe, s'il est rempli ; un envoi incomplet nomme TOUS les manques d'un coup
     // (12/11/2026, après l'étape 8 de Messagerie 01 : un manque à la fois fait buter de correction en correction).
-    const MIN=3, propre=t=>t.value.trim().replace(/\s+/g," ");
+    // Trois caractères au moins par défaut ; un champ à réponse courte (une lettre, un numéro : « AV », « 2 ») porte
+    // son propre « minimum » (06/12/2026, Labo 08 : « AV » refusé, 2 / 4 caractères). tests/champs-courts.cjs le garde.
+    const MIN=3, propre=t=>t.value.trim().replace(/\s+/g," "), minDe=c=>Number.isInteger(c.minimum) && c.minimum>=1 ? c.minimum : Math.min(MIN,c.max||MIN);
     const valide = (ta,i)=> Q.champs[i].pourcent
       ? /^\d{1,3}(?:[.,]\d+)?\s*%?$/.test(propre(ta)) && parseFloat(propre(ta).replace(",","."))<=100
-      : propre(ta).length>=MIN;
+      : propre(ta).length>=minDe(Q.champs[i]);
     const f=el("form","bilan"), etats=[], champs=Q.champs.map((c,i)=>{
       const label=el("label"), ta=el("textarea"), signe=txt("small","etat-champ",""); ta.rows=2; ta.maxLength=c.max; ta.placeholder=c.exemple || "";
       if(c.pourcent) ta.inputMode = "decimal";
-      const suit=()=>{ const n=propre(ta).length, ok=valide(ta,i); signe.textContent=c.pourcent ? (ok ? "✓ Valeur saisie" : "Entre une valeur entre 0 et 100 %.") : (ok ? "✓ écrit" : "✗ encore vide")+" · "+n+" / "+c.max+" caractères"; signe.classList.toggle("ok",ok); if(ok) label.classList.remove("manque"); };
+      const suit=()=>{ const n=propre(ta).length, ok=valide(ta,i); signe.textContent=c.pourcent ? (ok ? "✓ Valeur saisie" : "Entre une valeur entre 0 et 100 %.") : (ok ? "✓ écrit" : n ? "✗ trop court, "+minDe(c)+" caractères au moins" : "✗ encore vide")+" · "+n+" / "+c.max+" caractères"; signe.classList.toggle("ok",ok); if(ok) label.classList.remove("manque"); };
       ta.addEventListener("input",suit); suit();
       label.append(txt("span",null,c.nom),ta,signe);
       f.append(label); etats.push(label); return ta;
@@ -1528,7 +1530,7 @@ function preuve(pr, B, apres){
     f.addEventListener("submit",e=>{
       e.preventDefault();
       const r=champs.map((t,i)=>Q.champs[i].cle+":"+propre(t)).join(" | ");
-      const manques=champs.map((t,i)=>!valide(t,i) ? "« "+Q.champs[i].nom+" » : "+(Q.champs[i].pourcent ? "indique un pourcentage de 0 à 100." : "encore vide.") : null).filter(Boolean);
+      const manques=champs.map((t,i)=>!valide(t,i) ? "« "+Q.champs[i].nom+" » : "+(Q.champs[i].pourcent ? "indique un pourcentage de 0 à 100." : propre(t).length ? "trop court, "+minDe(Q.champs[i])+" caractères au moins." : "encore vide.") : null).filter(Boolean);
       if(r.length>200) manques.push("Trop long : "+r.length+" caractères au total, 200 au plus. Raccourcis "+(champs.length>1 ? "un des champs." : "ta réponse."));
       etats.forEach((l,i)=>l.classList.toggle("manque",!valide(champs[i],i)));
       if(manques.length){

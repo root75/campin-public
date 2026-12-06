@@ -173,7 +173,9 @@ carte, avec un seul « Regarde comment faire » qui enchaîne leurs animations.
 | `rapport`, `enquete`, `mixte` | déclare une étape, écrit un court raisonnement (Labo 07) | non corrigé |
 
 `enquete` : chaque champ affiche « ✓ écrit / ✗ encore vide » pendant la frappe, et un envoi incomplet nomme **tous** les
-champs vides d'un coup (jamais un manque à la fois) ; ces refus ne sont pas écrits au Journal. `rapport` : `liste:[…]`
+champs vides d'un coup (jamais un manque à la fois) ; ces refus ne sont pas écrits au Journal. Un champ est rempli à
+3 caractères ; un champ à réponse courte (une lettre, un numéro, une case : « AV », « 2 ») porte `"minimum": 1`
+(ou 2), sinon la bonne réponse est refusée — `tests/champs-courts.cjs` le vérifie (06/12/2026, Labo 08). `rapport` : `liste:[…]`
 (facultatif) = une case par point à vérifier dans le document ; un enregistrement incomplet nomme tous les points
 non cochés. Sans `liste`, la seule `confirmation`.
 

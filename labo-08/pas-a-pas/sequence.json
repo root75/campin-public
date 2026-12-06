@@ -45,7 +45,7 @@
         "q": "Recopie ce que tu lis dans ta feuille.",
         "champs": [
           { "cle": "NOM", "nom": "Le nom de ta feuille de calcul, comme il est écrit en haut à gauche", "max": 80 },
-          { "cle": "DERNIERE", "nom": "La lettre (ou les lettres) de ta dernière colonne", "max": 4 }
+          { "cle": "DERNIERE", "minimum": 1, "nom": "La lettre (ou les lettres) de ta dernière colonne", "max": 4 }
         ]
       }
     },
@@ -140,8 +140,8 @@
       "preuve": {
         "q": "Décris ton niveau en lisant ta grille.",
         "champs": [
-          { "cle": "TROUS", "nom": "Le nombre de trous dans ton sol", "max": 10 },
-          { "cle": "ARRIVEE", "nom": "La case en haut à gauche de ton arrivée (exemple : AS18)", "max": 6, "exemple": "AS18" },
+          { "cle": "TROUS", "minimum": 1, "nom": "Le nombre de trous dans ton sol", "max": 10 },
+          { "cle": "ARRIVEE", "minimum": 2, "nom": "La case en haut à gauche de ton arrivée (exemple : AS18)", "max": 6, "exemple": "AS18" },
           { "cle": "DIFFICILE", "nom": "Le passage le plus difficile, en une phrase", "max": 160 }
         ]
       }
@@ -291,11 +291,11 @@
       "preuve": {
         "q": "Pour chaque niveau : son numéro, ce qui marche, où c’est trop dur. Un avis utile, sans moquerie.",
         "champs": [
-          { "cle": "NIVEAU_1", "nom": "Premier niveau : son numéro", "max": 4 },
+          { "cle": "NIVEAU_1", "minimum": 1, "nom": "Premier niveau : son numéro", "max": 4 },
           { "cle": "AVIS_1", "nom": "Ce qui marche, puis où c’est trop dur", "max": 200, "exemple": "Les plateformes sont bien placées. Trop dur : le saut au-dessus de la lave." },
-          { "cle": "NIVEAU_2", "nom": "Deuxième niveau : son numéro", "max": 4 },
+          { "cle": "NIVEAU_2", "minimum": 1, "nom": "Deuxième niveau : son numéro", "max": 4 },
           { "cle": "AVIS_2", "nom": "Ce qui marche, puis où c’est trop dur", "max": 200 },
-          { "cle": "NIVEAU_3", "nom": "Troisième niveau : son numéro", "max": 4 },
+          { "cle": "NIVEAU_3", "minimum": 1, "nom": "Troisième niveau : son numéro", "max": 4 },
           { "cle": "AVIS_3", "nom": "Ce qui marche, puis où c’est trop dur", "max": 200 }
         ]
       }
