@@ -253,12 +253,13 @@ l'exemple) ; le retour écrit reste la seule explication (`aria-hidden` sur le d
 [`blocs.js`](blocs.js). En service : Messagerie 02 (blocs 1, 2, 9) et Messagerie 03 (blocs 1, 3, 4, 5, 8, 9, 10).
 Test : `tests/scene-bloc.cjs`.
 
-## Le trésor de classe
+## Le trésor de classe — retiré (07/12/2026)
 
-Chaque bloc réussi par un élève ajoute une étoile au compteur de sa classe (jamais d'étoiles individuelles). Rien à
-écrire dans une fiche : [`recompense.js`](recompense.js) (`Tresor`) affiche la ligne « ⭐ 24 étoiles dans le trésor de
-la classe » dès que `moment()` porte `tresor`. Le compte est fait par le serveur (`Code.gs` ▸ `tresorLu_`, dépôt
-campin-pedagogique, `outils/pas-a-pas/LISEZMOI.md`). Test : `tests/tresor.cjs`.
+Le pot à étoiles collectif (`Tresor` dans `recompense.js`, pastille en haut à droite de la fiche, tuile du tableau,
+jeu de fin d'heure `defi-classe.html`) est retiré à la demande de Vincent : les élèves cochaient des gestes qu'ils
+n'avaient pas faits pour remplir le pot et débloquer le jeu. Ne pas le remettre, ni une récompense du même genre liée
+aux cases cochées. `tests/tresor.cjs` garde ce retrait. Le serveur (`Code.gs` ▸ `potSeance_`) envoie encore le
+compte ; la fiche l'ignore.
 
 ## L'état partagé entre les blocs — un texte construit pas à pas (la Messagerie 01)
 
