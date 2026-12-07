@@ -83,9 +83,9 @@ const ici = document.querySelector("[data-lanceur-applis]");
 const boite = document.createElement("div");
 boite.className = "applis" + (ici ? "" : " flotte suit-systeme");
 const tuile = ([nom, url, ico, cl]) =>
-  `<li><a target="_top" href="${url}"><img src="${ico}" alt="" width="40" height="40" loading="lazy"${cl ? ` class="${cl}"` : ""}>${nom}</a></li>`;
+  `<li><a target="_blank" rel="noopener" href="${url}"><img src="${ico}" alt="" width="40" height="40" loading="lazy"${cl ? ` class="${cl}"` : ""}>${nom}</a></li>`;
 const ligne = ([nom, url, ico, detail]) =>
-  `<li><a target="_top" href="${url}"><img src="${ico}" alt="" width="40" height="40" loading="lazy"><span>${nom}<small>${detail}</small></span></a></li>`;
+  `<li><a target="_blank" rel="noopener" href="${url}"><img src="${ico}" alt="" width="40" height="40" loading="lazy"><span>${nom}<small>${detail}</small></span></a></li>`;
 const points = [6, 12, 18].flatMap(y => [6, 12, 18].map(x => `<circle cx="${x}" cy="${y}" r="2"/>`)).join("");
 boite.innerHTML = `<button class="applis-bouton" id="applis" type="button" aria-label="Applications" title="Applications" aria-expanded="false" aria-controls="applis-panneau">
 <svg viewBox="0 0 24 24" aria-hidden="true">${points}</svg></button>

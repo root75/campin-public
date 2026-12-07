@@ -38,5 +38,5 @@ assert.ok(fs.existsSync(path.join(racine, 'assets/applis/ecole-en-ligne.svg')));
 assert.match(js, /pas-a-pas\/sites\.json/); assert.match(js, /pas-a-pas\/cours\.json/);
 { const sites = JSON.parse(fs.readFileSync(path.join(__dirname, '../pas-a-pas/sites.json'), 'utf8'));
   assert.ok(!sites.cours['python-3'].some(d => /outlook|microsoft|office/.test(d)), 'Python 03 ne permet pas Outlook'); }
-assert.match(js, /target="_top"/, "les liens sortent de l'iframe Apps Script");
+assert.match(js, /target="_blank" rel="noopener"/, "les applis du menu s'ouvrent dans un nouvel onglet : le cours reste en onglet 1 (Vincent, 07/12/2026)");
 console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365 et École en ligne.`);
