@@ -58,3 +58,13 @@ assert.doesNotMatch(src, /defi-classe/);
 assert.match(src, /e\.key === "e" \|\| e\.key === "E"/, '« Où est la classe » : touche E');
 assert.match(src, /src\.cloneNode\(true\)/, '« Où est la classe » en grand reprend la vue du tableau, noms compris');
 console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), prochain cours, journal et « Où est la classe » au tableau.');
+// Le journal comme le JDC papier (Vincent, 07/12/2026) : un bloc par jour, l'heure et le cours, Évaluation dans
+// « J'étudie », A faire dans « Je prépare – Je réalise » ; une ligne libre se range sous la case précédente.
+{
+  const j = R.jdcPapier('Mardi 8 décembre — H6\nAct. Info - A faire - Messagerie 03 - Terminer le bloc 4.\n\nJeudi 10 décembre — H6\nAct. Info - **Évaluation** - Messagerie 01 - Étudier la feuille.\nFeuille distribuée le 3/12.');
+  assert.equal(j.length, 2); assert.equal(j[0].date, 'Mardi 8 décembre');
+  assert.deepEqual([j[0].lignes[0].heure, j[0].lignes[0].cours, j[0].lignes[0].etudie, j[0].lignes[0].prepare], ['H6', 'Act. Info', '', 'Messagerie 03 – Terminer le bloc 4.']);
+  assert.equal(j[1].lignes[0].etudie, '**Évaluation** : Messagerie 01 – Étudier la feuille.\nFeuille distribuée le 3/12.');
+  assert.equal(R.jdcPapier('Date limite : vendredi 11 décembre — H1-H2\nInfo & Labo - Évaluation - Labo 07 - Réviser.')[0].lignes[0].heure, 'H1-H2');
+  assert.deepEqual(R.jdcPapier(''), []);
+}

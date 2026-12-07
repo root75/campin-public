@@ -119,6 +119,14 @@
 #sq-journal .sq-j-texte{margin:0;display:grid;gap:4px;text-align:left;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.45;font-weight:600;overflow-wrap:anywhere}
 #sq-journal .sq-j-seg{white-space:nowrap}
 #sq-journal .sq-j-texte strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
+#sq-journal .sq-j:has(.jdc-papier){width:min(64rem,100%)}
+#sq-journal .jdc-papier{display:grid;gap:12px;text-align:left;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.4}
+#sq-journal .jdc-jour{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#1f2a33}
+#sq-journal .jdc-jour th,#sq-journal .jdc-jour td{border:1.5px solid #6b7680;padding:.3em .5em;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+#sq-journal .jdc-jour th{background:#c9ced3}#sq-journal .jdc-jour th:first-child,#sq-journal .jdc-jour td:first-child{width:22%}#sq-journal .jdc-date{background:#9aa3ab}
+#sq-journal td.jdc-matiere{background:#e4e7ea;font-weight:700}#sq-journal .jdc-h{margin-right:.35em;font-size:.8em;color:#5b6770}#sq-journal .jdc-cours{color:var(--c,#1f2a33);font-weight:700}
+#sq-journal .jdc-jour.jdc-3e{table-layout:auto}#sq-journal .jdc-3e td:first-child{width:1%;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}
+#sq-journal .jdc-case strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
 #sq-journal .sq-j-note{margin:0;color:var(--doux,#5b6873)}
 #sq-journal .sq-j-choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #sq-journal button,#sq-journal a{font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid var(--encre-bouton,#1f4e79);background:var(--encre-bouton,#1f4e79);color:var(--carte,#fff);text-decoration:none}
@@ -261,6 +269,73 @@
       });
       return z;
     }
+    /* Copie de rituel.js ▸ jdcPapier (les deux fichiers sont chargés séparément : garder les deux pareils).
+       Le journal comme le JDC papier des élèves (Vincent, 07/12/2026, photos des journaux de 1re et de 2e) : un bloc par
+       jour, une ligne par heure de cours, la matière dans la première colonne, puis « J'étudie » et « Je prépare – Je
+       réalise ». L'élève recopie case par case. Une Évaluation (ou ce qui est à étudier) va dans « J'étudie », un A faire
+       ou une Communication dans « Je prépare – Je réalise ». Le texte reste celui du post Classroom, découpé, jamais
+       réécrit ; une ligne qui n'a pas la forme « cours - type - sujet » se range sous la case précédente. */
+    const JOURS_SEMAINE = /^(?:date limite\s*:\s*)?((?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b.*)$/i;
+    function jdcPapier(texte){
+      const jours = []; let jour = null, heure = "", der = null;
+      const nouveauJour = date => { jour = { date, lignes: [] }; jours.push(jour); };
+      String(texte || "").split(/\r?\n/).forEach(l0 => {
+        const l = l0.trim(); if(!l || /^[_\-–—=]{3,}$/.test(l)) return;
+        const parts = l.split(" - "), d = JOURS_SEMAINE.exec(l);
+        if(d && parts.length < 3){
+          const m = /^(.*?)\s*[—–]\s*(H\d.*)$/.exec(d[1].replace(/\*\*/g, ""));
+          const date = (m ? m[1] : d[1].replace(/\*\*/g, "")).trim(); heure = m ? m[2].trim() : "";
+          if(!jour || jour.date.toLowerCase() !== date.toLowerCase()) nouveauJour(date);
+          der = null; return;
+        }
+        if(!jour) nouveauJour("");
+        if(parts.length >= 3){
+          const type = parts[1].replace(/\*\*/g, "").trim(), t = type.toLowerCase();
+          const etudie = /valuation|étudi|etudi|interro|contr[ôo]le/.test(t);
+          const reste = parts.slice(2).join(" – ");
+          const cellule = etudie ? (/valuation/.test(t) ? "**Évaluation** : " : type + " : ") + reste
+            : (/communication/.test(t) ? "📢 " : "") + reste;
+          der = { heure, cours: parts[0].replace(/\*\*/g, "").trim(), etudie: etudie ? cellule : "", prepare: etudie ? "" : cellule, col: etudie ? "etudie" : "prepare" };
+          jour.lignes.push(der); return;
+        }
+        if(der){ der[der.col] += (der[der.col] ? "\n" : "") + l; return; }
+        der = { heure, cours: "", etudie: "", prepare: l, col: "prepare" }; jour.lignes.push(der);
+      });
+      return jours.filter(j => j.lignes.length);
+    }
+
+    const COULEURS_JDC = { "Log. & Prog.":"#1f5fa8", "Info & Labo":"#2e7d4f", "Form. Num.":"#7b3fa0", "Act. Info":"#b2532a" };
+    function enrichiJdc(texte){
+      const f = document.createDocumentFragment();
+      String(texte || "").split(/(\*\*[^*]+\*\*|\n)/).forEach(m => { if(!m) return; if(m === "\n"){ f.append(el("br")); return; } const g = /^\*\*([^*]+)\*\*$/.exec(m); f.append(g ? el("strong", null, g[1]) : document.createTextNode(m)); });
+      return f;
+    }
+    // 1re et 2e : « J'étudie » / « Je prépare – Je réalise » ; 3e (Log. & Prog., Info & Labo) : lignes numérotées par heure.
+    function tableJdc(texte){
+      const jours = jdcPapier(texte); if(!jours.length) return null;
+      const troisieme = jours.some(j => j.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)));
+      const z = el("div", "jdc-papier");
+      jours.forEach(j => {
+        const t = el("table", "jdc-jour" + (troisieme ? " jdc-3e" : "")), tete = el("tr");
+        const th = el("th", "jdc-date", j.date || "Prochain cours");
+        if(troisieme){ th.colSpan = 2; tete.append(th); } else tete.append(th, el("th", null, "J'étudie 📖"), el("th", null, "Je prépare – Je réalise 📌"));
+        t.append(tete);
+        j.lignes.forEach(x => {
+          const tr = el("tr"), c = el("span", "jdc-cours", x.cours + (troisieme && x.cours ? " : " : "")); if(COULEURS_JDC[x.cours]) c.style.setProperty("--c", COULEURS_JDC[x.cours]);
+          if(troisieme){
+            const a = el("td", "jdc-case"); if(x.cours) a.append(c); a.append(enrichiJdc([x.etudie, x.prepare].filter(Boolean).join("\n")));
+            tr.append(el("td", "jdc-num", (x.heure || "").replace(/H/gi, "").replace(/\s*[-–à]\s*/g, "-")), a);
+          } else {
+            const m = el("td", "jdc-matiere"); if(x.heure) m.append(el("span", "jdc-h", x.heure)); m.append(c);
+            const a = el("td", "jdc-case"), b = el("td", "jdc-case"); a.append(enrichiJdc(x.etudie)); b.append(enrichiJdc(x.prepare));
+            tr.append(m, a, b);
+          }
+          t.append(tr);
+        });
+        z.append(t);
+      });
+      return z;
+    }
     const ATTENTE_JOURNAL = 60;
     function journal(j){
       if(!j || !j.id || !j.texte || journalAffiche === j.id) return;
@@ -287,7 +362,7 @@
         boutons[0].focus();
       });
       choix.append(ok);
-      boite.append(el("h2", null, "📓 Mon journal de classe"), lignesJournal(j.texte),
+      boite.append(el("h2", null, "📓 Mon journal de classe"), tableJdc(j.texte) || lignesJournal(j.texte),
         el("p", "sq-j-note", "Recopie-le dans ton journal papier."), choix);
       fond.append(boite);
       document.body.append(fond);

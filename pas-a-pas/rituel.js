@@ -161,6 +161,81 @@ const Rituel = (() => {
     });
     return z;
   }
+  /* Le journal comme le JDC papier des élèves (Vincent, 07/12/2026, photos des journaux de 1re et de 2e) : un bloc par
+     jour, une ligne par heure de cours, la matière dans la première colonne, puis « J'étudie » et « Je prépare – Je
+     réalise ». L'élève recopie case par case. Une Évaluation (ou ce qui est à étudier) va dans « J'étudie », un A faire
+     ou une Communication dans « Je prépare – Je réalise ». Le texte reste celui du post Classroom, découpé, jamais
+     réécrit ; une ligne qui n'a pas la forme « cours - type - sujet » se range sous la case précédente. */
+  const JOURS_SEMAINE = /^(?:date limite\s*:\s*)?((?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b.*)$/i;
+  function jdcPapier(texte){
+    const jours = []; let jour = null, heure = "", der = null;
+    const nouveauJour = date => { jour = { date, lignes: [] }; jours.push(jour); };
+    String(texte || "").split(/\r?\n/).forEach(l0 => {
+      const l = l0.trim(); if(!l || /^[_\-–—=]{3,}$/.test(l)) return;
+      const parts = l.split(" - "), d = JOURS_SEMAINE.exec(l);
+      if(d && parts.length < 3){
+        const m = /^(.*?)\s*[—–]\s*(H\d.*)$/.exec(d[1].replace(/\*\*/g, ""));
+        const date = (m ? m[1] : d[1].replace(/\*\*/g, "")).trim(); heure = m ? m[2].trim() : "";
+        if(!jour || jour.date.toLowerCase() !== date.toLowerCase()) nouveauJour(date);
+        der = null; return;
+      }
+      if(!jour) nouveauJour("");
+      if(parts.length >= 3){
+        const type = parts[1].replace(/\*\*/g, "").trim(), t = type.toLowerCase();
+        const etudie = /valuation|étudi|etudi|interro|contr[ôo]le/.test(t);
+        const reste = parts.slice(2).join(" – ");
+        const cellule = etudie ? (/valuation/.test(t) ? "**Évaluation** : " : type + " : ") + reste
+          : (/communication/.test(t) ? "📢 " : "") + reste;
+        der = { heure, cours: parts[0].replace(/\*\*/g, "").trim(), etudie: etudie ? cellule : "", prepare: etudie ? "" : cellule, col: etudie ? "etudie" : "prepare" };
+        jour.lignes.push(der); return;
+      }
+      if(der){ der[der.col] += (der[der.col] ? "\n" : "") + l; return; }
+      der = { heure, cours: "", etudie: "", prepare: l, col: "prepare" }; jour.lignes.push(der);
+    });
+    return jours.filter(j => j.lignes.length);
+  }
+  // Le tableau du JDC papier, construit élément par élément (rien n'est lu comme du HTML).
+  function enrichi(texte){
+    const f = document.createDocumentFragment();
+    String(texte || "").split(/(\*\*[^*]+\*\*|\n)/).forEach(m => { if(!m) return; if(m === "\n"){ f.append(txt("br")); return; } const g = /^\*\*([^*]+)\*\*$/.exec(m); f.append(g ? txt("strong", null, g[1]) : document.createTextNode(m)); });
+    return f;
+  }
+  // Le JDC des 3e (Vincent, 07/12/2026, photos) est autre : pour chaque jour, des lignes numérotées de 1 à 9, une par
+  // heure de cours, sans colonnes « J'étudie » / « Je prépare ». La 3F le voit ainsi : le numéro de l'heure, puis le texte.
+  function tableJdc(texte, classe){
+    const jours = jdcPapier(texte); if(!jours.length) return null;
+    const z = txt("div", "jdc-papier");
+    if(/^[3-7]/.test(String(classe || "")) || jours.some(j => j.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)))){
+      jours.forEach(j => {
+        const t = txt("table", "jdc-jour jdc-3e"), tete = txt("tr"), th = txt("th", "jdc-date", j.date || "Prochain cours"); th.colSpan = 2;
+        tete.append(th); t.append(tete);
+        j.lignes.forEach(x => {
+          const tr = txt("tr"), n = txt("td", "jdc-num", (x.heure || "").replace(/H/gi, "").replace(/\s*[-–à]\s*/g, "-")), a = txt("td", "jdc-case");
+          if(x.cours){ const c = txt("span", "jdc-cours", x.cours + " : "); if(COULEURS_COURS[x.cours]) c.style.setProperty("--c", COULEURS_COURS[x.cours]); a.append(c); }
+          a.append(enrichi([x.etudie, x.prepare].filter(Boolean).join("\n")));
+          tr.append(n, a); t.append(tr);
+        });
+        z.append(t);
+      });
+      return z;
+    }
+    jours.forEach(j => {
+      const t = txt("table", "jdc-jour"), tete = txt("tr");
+      tete.append(txt("th", "jdc-date", j.date || "Prochain cours"), txt("th", null, "J'étudie 📖"), txt("th", null, "Je prépare – Je réalise 📌"));
+      t.append(tete);
+      j.lignes.forEach(x => {
+        const tr = txt("tr"), m = txt("td", "jdc-matiere");
+        if(x.heure) m.append(txt("span", "jdc-h", x.heure));
+        const c = txt("span", "jdc-cours", x.cours); if(COULEURS_COURS[x.cours]) c.style.setProperty("--c", COULEURS_COURS[x.cours]);
+        m.append(c);
+        const a = txt("td", "jdc-case"), b = txt("td", "jdc-case");
+        a.append(enrichi(x.etudie)); b.append(enrichi(x.prepare));
+        tr.append(m, a, b); t.append(tr);
+      });
+      z.append(t);
+    });
+    return z;
+  }
   const sansGras = t => String(t || "").replace(/\*\*/g, "");
   function blocJournal(grand){
     const ls = lignes(); if(!ls.length) return null;
@@ -170,7 +245,7 @@ const Rituel = (() => {
       // Le même format que le post Classroom (Vincent, 03/12/2026) : « Journal de classe 3F », puis le texte tel quel,
       // la date et l'heure du créneau sur la première ligne, « <cours> - Évaluation - <sujet> - <description> » dessous.
       const p = txt("p", "rituel-pour", "📓 Journal de classe " + x.classe);
-      const q = lignesJournal(x.texte, "rituel-texte");
+      const q = tableJdc(x.texte, x.classe) || lignesJournal(x.texte, "rituel-texte");
       z.append(p, q);
     });
     return z;
@@ -185,6 +260,12 @@ const Rituel = (() => {
       + ".rituel-bande textarea{flex:1 1 24rem;font:inherit;min-height:3.2em;padding:4px 6px}"
       + ".rituel-journal{margin:14px 0 0;padding:10px 14px;border-left:6px solid var(--fromage,#e3a922);background:var(--fromage-pale,#fbf0d4);border-radius:8px;text-align:left}"
       + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
+      + ".jdc-papier{display:grid;gap:.6em}.jdc-jour{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#1f2a33}"
+      + ".jdc-jour th,.jdc-jour td{border:1.5px solid #6b7680;padding:.3em .5em;vertical-align:top;text-align:left;overflow-wrap:anywhere}"
+      + ".jdc-jour th{background:#c9ced3;font-weight:700}.jdc-jour th:first-child,.jdc-jour td:first-child{width:22%}.jdc-jour .jdc-date{background:#9aa3ab}"
+      + ".jdc-jour td.jdc-matiere{background:#e4e7ea;font-weight:700}.jdc-h{display:inline-block;margin-right:.35em;font-size:.8em;color:#5b6770}.jdc-cours{color:var(--c,#1f2a33)}"
+      + ".jdc-jour.jdc-3e{table-layout:auto}.rituel-journal.grand:has(.jdc-papier){width:min(100%,68rem)}.jdc-3e td.jdc-num,.jdc-3e td:first-child{width:1%;min-width:2.6em;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}"
+      + ".jdc-jour tr:nth-child(odd) td.jdc-case{background:#f1f3f5}.jdc-case strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
       + ".rituel-seg{white-space:nowrap}.rituel-cours{color:var(--c);font-weight:700}"
       + ".rituel-journal.grand{font-family:\"Atkinson Hyperlegible\",\"Segoe UI\",Arial,sans-serif;font-size:clamp(1.1rem,2.1vw,1.9rem);line-height:1.4;padding:.7em 1.1em;width:min(100%,52rem);margin:0 auto;box-sizing:border-box}"
       + ".rituel-journal.grand .rituel-pour{font-size:.8em;color:var(--doux,#5b6770);margin:0 0 .3em}"
@@ -368,7 +449,7 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour,
+  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour, jdcPapier, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
     activiteDuCours: () => finDuCoursActivite(), BASE,
     // La grille de mots croisés de la leçon (identifiant de grilles.json), ou null : « 🧩 Mots croisés ensemble ».
     grilleDuCoursId: () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []) || null };
