@@ -1048,13 +1048,17 @@ function dessineConducteur(){
   (c.competences || []).forEach(t=>prep.append(txt("p","astuce",t)));
   const liste = $("conducteur-liste"); liste.replaceChildren();
   let cumul=0;
-  const atteint = repereAtteint();
+  // Pendant un cours collectif en cours, les moments déjà passés sont cochés aussi (Vincent, 07/12/2026 : « je ne vois
+  // pas les petites coches »), le moment courant porte « ← en cours ».
+  const enCoursI = SEQ.etat && !SEQ.apercu && !c.projete ? Number(SEQ.etat.i) : -1;
+  const atteint = enCoursI >= 0 ? enCoursI - 1 : repereAtteint();
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
     const li = txt("li"), b = txt("button","btn vide",(i <= atteint ? "✓ " : "")+m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
     if(i <= atteint) li.classList.add("fait");
     b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
-    if(i === atteint) li.append(txt("span","repere-ici","← arrêté ici"+(SEQ.repere.quand ? " · "+jourRepere() : "")));
+    if(i === enCoursI) li.append(txt("span","repere-ici","← en cours"));
+    else if(i === atteint && enCoursI < 0) li.append(txt("span","repere-ici","← arrêté ici"+(SEQ.repere.quand ? " · "+jourRepere() : "")));
     if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
     (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
     if(m.reponse) li.append(txt("p","astuce","Réponse : "+m.reponse));
@@ -1071,6 +1075,27 @@ function dessineConducteur(){
     }
     liste.append(li);
   });
+  // La dernière étape de tout cours collectif (Vincent, 07/12/2026 : « lancer le mot croisé à la fin des séquences,
+  // après le journal de classe ») : le journal, puis la révision de la leçon ouverte sur les postes. Pas un moment du
+  // conducteur : rien ne change dans sequences.json ni sur le serveur ; « Ouvrir un lien » fait le reste.
+  if(!c.projete) liste.append(etapeRevisions());
+}
+function etapeRevisions(){
+  const li = txt("li","etape-revisions"), R = typeof Rituel === "object" ? Rituel : null;
+  li.append(txt("p",null,"Fin du cours : le journal de classe, puis les révisions sur les postes."));
+  const b = (t, f, titre) => { const x = txt("button","btn vide",t); x.type = "button"; x.title = titre; x.addEventListener("click", f); li.append(x, " "); return x; };
+  if(R && R.ouvreFin) b("📓 Journal de classe", ()=>R.ouvreFin(), "Le journal au tableau et sur les postes, puis les mots croisés (comme le bouton du bandeau)");
+  // Lue au clic : la liste des grilles arrive après le premier dessin du déroulé.
+  const go = b("🧩 Mots croisés / révisions sur les postes", ()=>{
+    const act = R && R.activiteDuCours ? R.activiteDuCours() : null;
+    if(!act){ erreur(new Error("Pas de mots croisés ni de révision pour cette leçon : chacun reprend son travail.")); return; }
+    const cl = [choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
+    if(!cl.length){ erreur(new Error("Choisis d'abord la séance de la classe.")); return; }
+    go.disabled = true;
+    Promise.all(cl.map(n=>serveurCl("ouvrirLien", n, R.BASE + act.chemin)))
+      .then(()=>{ go.textContent = "✓ " + act.titre + " ouverts sur les postes (" + cl.join(", ") + ")"; }, e=>{ go.disabled = false; erreur(e); });
+  }, "Ouvre les mots croisés de la leçon (sinon sa révision) sur chaque poste de la classe, à côté du cours, jusqu'à la sonnerie, comme « Ouvrir un lien »");
+  return li;
 }
 function tableTrace(lignes){
   const table = txt("table","trace-projetee");
@@ -1097,7 +1122,7 @@ function allerA(i, phase, nouvelle){
   serveur("piloter", cours, i, phase || "", !!nouvelle, choisie().classe).then(e=>{
     classesSuivies().forEach(c=>serveur("piloter", cours, i, phase || "", !!nouvelle, c).catch(erreur));
     if(!SEQ.etat || e.i !== SEQ.etat.i || nouvelle){ SEQ.depuis = Date.now(); SEQ.montre = false; SEQ.choisi = null; SEQ.rep = null; }
-    SEQ.etat = e; if(!SEQ.apercu) SEQ.repere = { i:e.i, quand:e.activite || Date.now() }; ouvreProjection();
+    SEQ.etat = e; if(!SEQ.apercu) SEQ.repere = { i:e.i, quand:e.activite || Date.now() }; if(!SEQ.apercu) dessineEtatSeq(); ouvreProjection();
     const s = choisie(); if(!SEQ.apercu && s.plafond){ delete s.plafond; delete s.messagePlafond; dessinePlafond(); }   // piloter() a levé le blocage
   }).catch(erreur);
 }
