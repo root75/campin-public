@@ -318,6 +318,13 @@
 ||duckmath.org^$important
 ||mathslack.com^$important
 ||solvecalc.net^$important
+! 2026-12-07 block — IA de discussion utilisées en EC1 (décision de Vincent : ChatGPT et Copilot ; Claude reste ouvert)
+||chatgpt.com^$important
+||openai.com^$important
+||oaistatic.com^$important
+||oaiusercontent.com^$important
+||copilot.microsoft.com^$important
+||sydney.bing.com^$important
 ! ==============================================================================
 ! === BLOCAGE — Sites de téléchargement ===
 ! ==============================================================================
