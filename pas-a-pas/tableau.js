@@ -93,7 +93,8 @@ function filtreCompteur(cle){
   if(dernieresDonnees) dessine(dernieresDonnees);
 }
 const heure = t => new Date(t).toLocaleString("fr-BE",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
-const choisie = () => SEANCES[Number($("seance").value)] || { classe:"", debut:0, fin:null };
+/* Une classe sans séance de cette leçon (option « data-classe », bandeauMontre) : tout son historique, début 0. */
+const choisie = () => SEANCES[Number($("seance").value)] || { classe:(($("seance").selectedOptions||[])[0]||{dataset:{}}).dataset.classe || "", debut:0, fin:null };
 
 /* Ressources privées du cours sélectionné : aucune URL Drive dans le site public. */
 let demandeRessources = 0;
@@ -130,6 +131,8 @@ function remplitSeances(liste, garder){
     o.value = i; return o; }));
   const k = garder ? liste.findIndex(s=>s.debut===garder) : -1;
   if(k >= 0) sel.value = String(k);
+  else if(classeVisee) viseClasse(classeVisee);
+  classeVisee = "";
   caseAutresClasses();
   etatTerminer();
   charge();
@@ -849,12 +852,35 @@ async function demarrer(cours, classes, cadenas, b){
   await ouvrirPour(cours, classes.slice(), { cadenas, bouton:b });
   demoApres(cours, classes, cadenas);
 }
+/* Avant de démarrer, le bas du tableau suit le bandeau (Vincent, 07/12/2026 : « comment je peux voir où en sont mes
+   élèves sans démarrer de séance ? » — 3F et Labo 08 choisis, le bas montrait la 1D, la plus récente séance de la
+   leçon). Toucher une classe ou une leçon choisit la leçon dans le menu du bas, et la séance la plus récente de la
+   première classe ; les autres classes passent dans « Voir aussi ». Lecture seule : rien n'est démarré ni repris,
+   aucun cadenas, aucun poste ne change. Une classe qui n'a jamais eu cette leçon : tout son historique (début 0). */
+let classeVisee = "";
+function viseClasse(c){
+  const sel = $("seance"); sel.querySelectorAll("option[data-classe]").forEach(o=>o.remove());
+  const i = SEANCES.findIndex((x, k)=>x.classe === c && x.debut && derniere(x, k));
+  if(i >= 0){ sel.value = String(i); return; }
+  const o = txt("option", null, c + " · pas encore de séance pour cette leçon"); o.value = "-1"; o.dataset.classe = c;
+  sel.append(o); sel.value = "-1";
+}
+function bandeauMontre(){
+  if(classesEnCours().length) return;
+  const l = BD.classes.filter(c=>nomsClasses().includes(c)), cours = BD.cours;
+  if(!l.length || !cours || ![...$("cours").options].some(o=>o.value === cours)) return;
+  classesVues = l.slice(1);
+  try { localStorage.setItem("tableau:classes-vues", JSON.stringify(classesVues)); } catch(e){}
+  contexteAffiche = "";
+  if($("cours").value !== cours){ classeVisee = l[0]; $("cours").value = cours; $("cours").dispatchEvent(new Event("change")); return; }
+  viseClasse(l[0]); $("seance").dispatchEvent(new Event("change"));
+}
 function bandeauAvant(z){
   const noms = nomsClasses(), l = BD.classes.filter(c=>noms.includes(c)), communs = coursCommuns(l);
   if(BD.cours && !communs.includes(BD.cours)) Object.assign(BD, leconProposee(l));
   const chips = txt("div", "bd-grp");
   chips.append(...noms.map(c=>{ const b = txt("button", "go-classe", c); b.type = "button"; b.setAttribute("aria-pressed", String(l.includes(c)));
-    b.addEventListener("click", ()=>{ BD.classes = l.includes(c) ? l.filter(x=>x!==c) : l.concat(c); Object.assign(BD, leconProposee(BD.classes)); dessineBandeau(true); });
+    b.addEventListener("click", ()=>{ BD.classes = l.includes(c) ? l.filter(x=>x!==c) : l.concat(c); Object.assign(BD, leconProposee(BD.classes)); dessineBandeau(true); bandeauMontre(); });
     return b; }));
   if(!noms.length) chips.append(txt("span", "bd-note", "Aucune classe : onglet « Cours et classes »."));
   z.append(etiquette("Classes devant moi", chips));
@@ -862,7 +888,7 @@ function bandeauAvant(z){
   if(!communs.length){ z.append(etiquette("Leçon", txt("span", "bd-note", "Aucune leçon ouverte " + (l.length > 1 ? "à la fois pour " + l.join(" + ") : "pour la " + l[0]) + " : onglet « Cours et classes »."))); return; }
   const sel = txt("select"); sel.setAttribute("aria-label", "Leçon");
   sel.replaceChildren(...communs.map(k=>{ const o = txt("option", null, titreCours(k)); o.value = k; return o; })); sel.value = BD.cours;
-  sel.addEventListener("change", ()=>{ BD.cours = sel.value; BD.quand = 0; dessineBandeau(true); });
+  sel.addEventListener("change", ()=>{ BD.cours = sel.value; BD.quand = 0; dessineBandeau(true); bandeauMontre(); });
   const note = txt("span", "bd-note", BD.quand ? "reprend où la classe en était · dernière fois le " + new Date(BD.quand).toLocaleDateString("fr-BE",{day:"2-digit",month:"2-digit"}) : "reprend où la classe en était");
   const lecon = etiquette("Leçon", sel, note); z.append(lecon);
   const sites = aSesSites(BD.cours);
