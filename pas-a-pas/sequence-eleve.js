@@ -495,7 +495,11 @@
     /* Onglet caché (Classroom ouvert à côté, fenêtre réduite, poste laissé sur un autre onglet) : pas d'appel au serveur.
        Au retour sur l'onglet, une lecture tout de suite : rien n'est perdu (lien, journal, moment), seulement différé.
        Audit du 03/12/2026 : 24 postes × un appel toutes les 5 s = 288 appels par minute, même onglet caché. */
-    const demande = () => { if(document.hidden) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(() => {}).moment(o.cours); };
+    /* Serveur saturé (07/12/2026, 11 h 33 à 11 h 36 : `moment` à 80–190 s, puis 366 appels refusés, « Nombre trop élevé
+       de scripts exécutés simultanément ») : un appel raté double l'attente (10, 20, 40, 60 s), le suivant réussi la remet
+       à 5 s. Sans cela, 24 postes relancent toutes les 5 s pendant la panne et l'entretiennent. */
+    const rate = () => { rythme = Math.min(REPOS, Math.max(rythme, RYTHME) * 2); };
+    const demande = () => { if(document.hidden) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(rate).moment(o.cours); };
     // Le prochain appel part au rythme donné par la dernière réponse : 5 s en séance, 60 s hors séance.
     let dernier = 0;
     const tour = () => { if(Date.now() - dernier >= rythme - 250){ dernier = Date.now(); demande(); } };
