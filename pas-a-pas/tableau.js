@@ -809,7 +809,7 @@ function classesDevant(){
 /* Le tableau au repos (Vincent, 06/12/2026, un dimanche soir : « au début, une page un peu bizarre ») : aucune séance
    ne tourne, la page s'ouvrait pourtant sur la dernière séance de la leçon et ses classes « Voir aussi » — « Ouvrir un
    lien » pour 1D et 3F, le cours collectif de vendredi « en cours · moment 2 / 14 » et tout son déroulé. Au repos,
-   l'ouverture ne montre que les classes et le chat. Le lien et le cours collectif reviennent dès qu'une séance tourne,
+   l'ouverture ne montre que les classes, le chat et le déroulé replié de la leçon (07/12). Le lien et l'état du cours collectif reviennent dès qu'une séance tourne,
    pendant une répétition, ou en ouvrant « Revoir une autre leçon ou une ancienne séance… ». Rien n'est arrêté côté
    serveur : « Reprendre le cours collectif » repart du même moment au cours suivant. */
 const auRepos = () => !!SUIVI && !!$("bande") && !SEQ.apercu && !classesEnCours().length && !($("autre-seance") && $("autre-seance").open);
@@ -1089,7 +1089,10 @@ function repereAtteint(){
 const jourRepere = () => new Date(SEQ.repere.quand).toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"numeric"});
 function dessineConducteur(){
   const c = SEQ.contenu, panneau = $("conducteur");
-  panneau.hidden = !c || auRepos();
+  /* Au repos, le déroulé reste visible, replié (Vincent, 07/12/2026 : « les parties cours collectifs hors séances ne
+     sont pas visibles » — il voulait lancer les mots croisés ensemble de la leçon). Seul l'état « en cours · moment N »
+     (case Cours collectif du bandeau) reste caché au repos, comme décidé le 06/12. */
+  panneau.hidden = !c;
   if(panneau.hidden) return;
   $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Cours collectif — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
@@ -1174,7 +1177,7 @@ let demandeSequence = 0;
 function chargeSequence(frais = false){
   const demande = ++demandeSequence;
   SEQ.contenu = null; SEQ.etat = null; SEQ.repere = null; dessineEtatSeq();
-  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; SEQ.repere = r.repere || null; dessineEtatSeq(); }).catch(()=>{});
+  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; SEQ.repere = r.repere || null; dessineEtatSeq(); }).catch(e=>{ if(demande === demandeSequence) erreur(e); });
 }
 
 /* Co-enseignement (Vincent, 01/12/2026) : le cours collectif pilote aussi les classes cochées dans « Voir aussi » dont
