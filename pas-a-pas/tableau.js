@@ -993,15 +993,25 @@ function dessineEtatSeq(){
   }
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
   b("Répéter sans les élèves", "vide", repeter);
+  // « projetes » : à côté du cours collectif de la leçon, des déroulés pour le tableau seulement (une évaluation sur feuille).
+  if(SEQ.projetes && !SEQ.etat) SEQ.projetes.forEach(d => b("Projeter · " + d.nom, "vide", () => projeteAussi(d)));
 }
 /* Un conducteur « projete » qui porte plusieurs déroulés : celui qu'on projette devient le contenu courant
    (ses moments, son nom, son objectif), tout le reste du tableau le lit comme un conducteur ordinaire. */
 function avecDeroules(c){
+  SEQ.projetes = c && !c.projete && Array.isArray(c.projetes) && c.projetes.length ? c.projetes : null;
   SEQ.deroules = c && c.projete && Array.isArray(c.deroules) && c.deroules.length ? c.deroules : null;
   SEQ.base = c; SEQ.choix = 0;
   return SEQ.deroules ? deroule(0) : c;
 }
 const deroule = k => Object.assign({}, SEQ.base, { titre: SEQ.deroules[k].nom, objectif: SEQ.deroules[k].objectif || SEQ.base.objectif, moments: SEQ.deroules[k].moments });
+/* Un déroulé projeté rangé sous un cours collectif ordinaire (« projetes », Vincent, 07/12/2026 : la révision dans le
+   cours collectif de la leçon, le Bilan à côté) : il devient le contenu le temps de la projection, puis on revient au
+   cours collectif (finRepetition). Rien ne part au serveur. */
+function projeteAussi(d){
+  SEQ.contenu = Object.assign({}, SEQ.base, { projete: true, titre: d.nom, objectif: d.objectif || SEQ.base.objectif, moments: d.moments });
+  dessineConducteur(); repeter();
+}
 function choisitDeroule(k){ SEQ.choix = k; SEQ.contenu = deroule(k); dessineConducteur(); }
 /* Voir la projection avant le cours : rien ne part au serveur, la séquence réelle de la classe n'est pas touchée. */
 /* Une étape du déroulé cliquée sans séance ouverte pour la classe (« Toutes (aucune séance démarrée) ») : on répète à
@@ -1014,6 +1024,7 @@ function repeter(i){
 }
 function finRepetition(){
   SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
+  if(SEQ.projetes && SEQ.contenu && SEQ.contenu.projete){ SEQ.contenu = SEQ.base; dessineConducteur(); }
   dessineEtatSeq();
 }
 /* Le repère (Code.gs, cleRepere_ ; Vincent, 06/12/2026 : « savoir où je dois reprendre au cours suivant ») : le dernier
