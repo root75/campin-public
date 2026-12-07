@@ -24,6 +24,42 @@ const INACTIF = 8 * 60000;
 /* Coincé sans sonner : 10 min sur le même bloc, encore actif (pas inactif), sans cloche. */
 const SILENCIEUX = 10 * 60000;
 const SUIVI = typeof google !== "undefined" && google.script && google.script.run;
+/* En direct par srv-campin (07/12/2026) : après chaque appel du tableau qui CHANGE quelque chose pour les postes
+   (piloter, partager, ouvrir un lien, cadenas, journal…), un signal vide part vers srv-campin, qui dit aux postes
+   « relisez » (pas-a-pas/sequence-eleve.js, même réglage DIRECT). Les lectures (donnees, seances, reponses…) n'en
+   envoient pas. srv-campin regroupe les signaux rapprochés (un toutes les 1,5 s). Hors de l'école ou serveur éteint,
+   l'envoi échoue sans bruit et rien d'autre ne change. srv-campin n'accepte un signal que du poste prof d'EC1
+   (adresse) ou avec la clé gardée dans ce navigateur (localStorage « campin-direct-cle »). */
+const DIRECT = { essayer: false, adresse: "https://direct.louviaux.com:8443" };
+const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuve","mesCours","portail","mesDevoirs",
+  "devoirsClasse","mesAnnonces","monProgres","progresClasse","listeCours","seances","donnees","classesEtCours","moment",
+  "correspondant","expediteur","sequence","reponses","cloches","etatAide","interventionsEleves","chatLire",
+  "journalDeClasse"]);
+let signalDirectPrevu = 0;
+function signalDirect(){
+  if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu) return;
+  // Plusieurs appels d'un même clic (une classe et ses classes suivies) : un seul signal.
+  signalDirectPrevu = setTimeout(()=>{
+    signalDirectPrevu = 0;
+    let cle = ""; try { cle = localStorage.getItem("campin-direct-cle") || ""; } catch(e){}
+    fetch(DIRECT.adresse + "/signal", { method:"POST", keepalive:true, headers: cle ? { "X-Direct-Cle": cle } : {} }).catch(()=>{});
+  }, 300);
+}
+if(SUIVI && DIRECT.essayer && typeof Proxy === "function"){
+  try {
+    const enveloppe = (runner, succes) => new Proxy(runner, { get(cible, nom){
+      if(nom === "withSuccessHandler") return h => enveloppe(cible, h);
+      if(nom === "withFailureHandler" || nom === "withUserObject") return x => enveloppe(cible[nom](x), succes);
+      const v = cible[nom];
+      if(typeof v !== "function" || typeof nom !== "string") return v;
+      return (...args) => cible.withSuccessHandler((r, u) => {
+        if(!DIRECT_LECTURES.has(nom)) signalDirect();
+        if(succes) return succes(r, u);
+      })[nom](...args);
+    }});
+    google.script.run = enveloppe(google.script.run, null);
+  } catch(e){ /* le tableau garde l'appel d'origine : seul le direct est perdu */ }
+}
 
 const $ = id => document.getElementById(id);
 const txt = (tag, cls, t) => { const n=document.createElement(tag); if(cls) n.className=cls; if(t!=null) n.textContent=t; return n; };

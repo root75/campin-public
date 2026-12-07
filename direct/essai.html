@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Essai du direct (srv-campin)</title>
+<style>body{font:1.05rem/1.5 Arial,sans-serif;max-width:44rem;margin:24px auto;padding:0 16px}
+li{margin:.3em 0}.ok{color:#11743a}.ko{color:#b3261e}code{background:#f2f2f2;padding:0 .3em}</style>
+</head><body>
+<h1>Essai du direct (srv-campin)</h1>
+<p>Page de contrôle, à ouvrir sur un poste de l'école. Elle vérifie que ce poste joint le serveur du labo en HTTPS
+et reçoit ses signaux. Rien n'est envoyé à Google, rien ne concerne un élève.</p>
+<ol id="etapes"></ol>
+<p><button id="signal" type="button">Envoyer un signal</button> (accepté seulement depuis le poste prof)</p>
+<script>
+/* campin-infra/ansible/serveurs/direct/ ; plan : campin-pedagogique memoire/projet_srv_campin_direct.md (07/12/2026). */
+const ADRESSE = "https://direct.louviaux.com:8443";
+const liste = document.getElementById("etapes");
+const note = (ok, t) => { const li = document.createElement("li"); li.className = ok ? "ok" : "ko"; li.textContent = (ok ? "✓ " : "✗ ") + t; liste.append(li); };
+note(true, "Navigateur : " + navigator.userAgent.replace(/^.*(Chrome\/[\d.]+).*$/, "$1"));
+const t0 = performance.now();
+fetch(ADRESSE + "/etat", { cache: "no-store" }).then(r => r.json()).then(e => {
+  note(true, "srv-campin répond en HTTPS (" + Math.round(performance.now() - t0) + " ms), interrupteur " + (e.actif ? "allumé" : "COUPÉ") + ", " + e.postes + " poste(s) branché(s)");
+  if(!e.actif) return;
+  const flux = new EventSource(ADRESSE + "/flux");
+  flux.addEventListener("bonjour", () => note(true, "Connexion ouverte : ce poste recevra les signaux"));
+  flux.addEventListener("signal", ev => note(true, "Signal n° " + ev.data + " reçu à " + new Date().toLocaleTimeString("fr-BE")));
+  flux.onerror = () => note(false, "Connexion coupée (le navigateur réessaie seul toutes les 5 s)");
+}).catch(err => note(false, "srv-campin injoignable : " + err.message + " — hors de l'école, nom inconnu, certificat refusé, ou Chrome bloque le réseau local (chrome://settings/content/localNetworkAccess)"));
+document.getElementById("signal").onclick = () => fetch(ADRESSE + "/signal", { method: "POST" })
+  .then(r => note(r.ok, r.ok ? "Signal accepté par srv-campin" : "Signal refusé (" + r.status + ") : ce poste n'est pas le poste prof"))
+  .catch(err => note(false, "Signal non parti : " + err.message));
+</script>
+</body></html>
