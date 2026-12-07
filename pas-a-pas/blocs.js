@@ -555,10 +555,13 @@ function rythmeGestes(z, navEtape){
      gestes prennent la place des boutons d'étape, en bas : tant qu'un geste précède, on lit « ← Geste précédent » ;
      au premier geste de l'étape, le même emplacement redevient « ← Étape précédente ». Idem à droite pendant une
      relecture : « Geste suivant → », puis « Étape suivante → ». */
-  const enBas = LEGER && navEtape && navEtape.avant;
-  if(enBas){ navEtape.avant.before(avant); navEtape.avant.parentNode.append(apres); if(navEtape.suite) navEtape.avant.parentNode.append(navEtape.suite); }
-  else recul.append(avant, apres);
-  if(LEGER) outils.append(statut, piste, recul);
+  /* Écran léger, depuis le 07/12/2026 (Vincent : « ← Geste précédent », en bas sous la question, restait introuvable,
+     et deux paires de boutons avancer / reculer à deux endroits déroutent) : plus de bouton de geste. Les gestes
+     cochés restent à l'écran, repliés sur une ligne, et un clic sur la ligne les rouvre (voir maj) ; la rangée du
+     bas ne porte plus que les boutons d'étape. */
+  const enBas = false;
+  if(!LEGER) recul.append(avant, apres);
+  if(LEGER) outils.append(statut, piste);
   else { actions.append(avant, apres, vue, aide); outils.append(statut, piste, actions); }
   liste.before(outils);
   const consignes = BLOCS[ici].libelleConsigne;
@@ -627,7 +630,9 @@ function rythmeGestes(z, navEtape){
     statut.textContent = courant<0 ? (consignes ? "Toutes les consignes sont cochées." : "Tous les gestes sont cochés.")
       : groupe ? "Partie "+(vue_+1)+" sur "+vues.length+" · "+vuesFaites+" faite"+(vuesFaites>1 ? "s" : "")+". Fais les gestes dans l’ordre, puis coche."
       : (consignes || "Geste")+" "+(courant+1)+" sur "+cases.length+" · "+faits+(consignes ? " accomplie" : " accompli")+(faits>1 ? "s" : "")+". Coche après avoir fait l’action.";
-    if(relue!==null) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case.";
+    /* Pendant une relecture, le statut ne change pas (Vincent, 07/12/2026 : « garder toujours l'essentiel à l'écran »,
+       pas d'explication de plus) : la ligne rouverte et le geste en cours, replié en dessous, se suffisent. */
+    if(relue!==null && !LEGER) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case.";
     avant.hidden = tousLesGestes || garderTout || courant<0 || vue_<=0;
     apres.hidden = relue===null;
     if(enBas){ navEtape.avant.hidden = !avant.hidden; if(navEtape.suite) navEtape.suite.hidden = !apres.hidden; }
@@ -635,8 +640,18 @@ function rythmeGestes(z, navEtape){
     vue.setAttribute("aria-pressed",String(tousLesGestes));
     lignes.forEach((li,k)=>{
       li.value = k+1;
-      li.hidden = !tousLesGestes && !garderTout && courant>=0 && vueDe[k]!==vue_;
-      if(li.hidden) li.querySelectorAll("details.demo-case[open]").forEach(d=>{ d.open = false; });
+      const ailleurs = !tousLesGestes && !garderTout && courant>=0 && vueDe[k]!==vue_;
+      /* Les gestes déjà cochés restent à l'écran, repliés sur une ligne : un clic les rouvre (Vincent, 07/12/2026,
+         3F Labo 08 : « les élèves ne savent pas revenir en arrière […] on ne voit que le dernier geste par bloc » ;
+         « ← Geste précédent », sous la preuve, était trop loin des gestes). Pas de libellé « Revoir » : un clic sur la
+         ligne suffit (Vincent, même jour). Pendant une relecture, le geste en cours reste visible, replié : un clic y
+         ramène. */
+      const replie = ailleurs && (cases[k].checked || (relue!==null && vueDe[k]===enCours));
+      li.hidden = ailleurs && !replie;
+      li.classList.toggle("geste-replie",replie);
+      if(replie){ li.tabIndex = 0; li.setAttribute("role","button"); li.setAttribute("aria-label",(cases[k].checked ? "Rouvrir le geste " : "Revenir au geste ")+(k+1)+" : "+li.querySelector("label > span").innerText); }
+      else { li.removeAttribute("tabindex"); li.removeAttribute("role"); li.removeAttribute("aria-label"); }
+      if(li.hidden || replie) li.querySelectorAll("details.demo-case[open]").forEach(d=>{ d.open = false; });
       li.classList.toggle("geste-actuel",k===courant && !boutonDe[k]);
       li.classList.toggle("geste-accompli",cases[k].checked);
     });
@@ -666,6 +681,12 @@ function rythmeGestes(z, navEtape){
   const enCoursVue = ()=>{ const c = cases.findIndex(x=>!x.checked); return c<0 ? -1 : vueDe[c]; };
   avant.addEventListener("click",()=>{ const v = (relue!==null ? relue : enCoursVue())-1; if(v<0) return; relue = v; maj(); (avant.hidden ? apres : avant).focus({preventScroll:true}); });
   apres.addEventListener("click",()=>{ if(relue===null) return; relue = relue+1>=enCoursVue() ? null : relue+1; maj(); (apres.hidden ? avant : apres).focus({preventScroll:true}); });
+  /* Un geste replié se rouvre d'un clic, sans toucher à sa case (capture : le clic n'atteint jamais la case). */
+  const rouvre = li=>{ const k = lignes.indexOf(li), v = vueDe[k]; relue = v===enCoursVue() ? null : v; maj(); li.focus({preventScroll:true}); };
+  liste.addEventListener("click",e=>{ const li = e.target.closest("li.geste-replie"); if(!li || li.parentNode!==liste) return;
+    e.preventDefault(); e.stopPropagation(); rouvre(li); },true);
+  liste.addEventListener("keydown",e=>{ if(e.key!=="Enter" && e.key!==" ") return; const li = e.target;
+    if(!li.classList || !li.classList.contains("geste-replie") || li.parentNode!==liste) return; e.preventDefault(); rouvre(li); });
   aide.addEventListener("click",()=>{
     const courant = cases.findIndex(c=>!c.checked);
     const demo = courant<0 ? null : demoDe[courant] || lignes[courant].querySelector("details.demo-case");
