@@ -503,8 +503,7 @@
     // Le prochain appel part au rythme donné par la dernière réponse : 5 s en séance, 60 s hors séance.
     let dernier = 0;
     const tour = () => { if(Date.now() - dernier >= rythme - 250){ dernier = Date.now(); demande(); } };
-    // Premier appel décalé de 0 à 4 s : une classe qui recharge ensemble ne frappe pas le serveur dans la même seconde.
-    dernier = Date.now(); setTimeout(demande, Math.floor(Math.random() * 4000)); setInterval(tour, RYTHME);
+    dernier = Date.now(); demande(); setInterval(tour, RYTHME);
     if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden){ dernier = Date.now(); demande(); } });
   }
 
