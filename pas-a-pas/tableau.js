@@ -1048,13 +1048,17 @@ function dessineConducteur(){
   (c.competences || []).forEach(t=>prep.append(txt("p","astuce",t)));
   const liste = $("conducteur-liste"); liste.replaceChildren();
   let cumul=0;
-  const atteint = repereAtteint();
+  // Pendant un cours collectif en cours, les moments déjà passés sont cochés aussi (Vincent, 07/12/2026 : « je ne vois
+  // pas les petites coches »), le moment courant porte « ← en cours ».
+  const enCoursI = SEQ.etat && !SEQ.apercu && !c.projete ? Number(SEQ.etat.i) : -1;
+  const atteint = enCoursI >= 0 ? enCoursI - 1 : repereAtteint();
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
     const li = txt("li"), b = txt("button","btn vide",(i <= atteint ? "✓ " : "")+m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
     if(i <= atteint) li.classList.add("fait");
     b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
-    if(i === atteint) li.append(txt("span","repere-ici","← arrêté ici"+(SEQ.repere.quand ? " · "+jourRepere() : "")));
+    if(i === enCoursI) li.append(txt("span","repere-ici","← en cours"));
+    else if(i === atteint && enCoursI < 0) li.append(txt("span","repere-ici","← arrêté ici"+(SEQ.repere.quand ? " · "+jourRepere() : "")));
     if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
     (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
     if(m.reponse) li.append(txt("p","astuce","Réponse : "+m.reponse));
@@ -1097,7 +1101,7 @@ function allerA(i, phase, nouvelle){
   serveur("piloter", cours, i, phase || "", !!nouvelle, choisie().classe).then(e=>{
     classesSuivies().forEach(c=>serveur("piloter", cours, i, phase || "", !!nouvelle, c).catch(erreur));
     if(!SEQ.etat || e.i !== SEQ.etat.i || nouvelle){ SEQ.depuis = Date.now(); SEQ.montre = false; SEQ.choisi = null; SEQ.rep = null; }
-    SEQ.etat = e; if(!SEQ.apercu) SEQ.repere = { i:e.i, quand:e.activite || Date.now() }; ouvreProjection();
+    SEQ.etat = e; if(!SEQ.apercu) SEQ.repere = { i:e.i, quand:e.activite || Date.now() }; if(!SEQ.apercu) dessineEtatSeq(); ouvreProjection();
     const s = choisie(); if(!SEQ.apercu && s.plafond){ delete s.plafond; delete s.messagePlafond; dessinePlafond(); }   // piloter() a levé le blocage
   }).catch(erreur);
 }
