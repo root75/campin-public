@@ -1633,7 +1633,7 @@
     "nom": "Révision avant le Bilan",
     "objectif": "Corriger ensemble la feuille de révision : chacun répond seul, puis un élève tiré au sort répond, la classe valide, la réponse s’affiche et chacun corrige sa feuille.",
     "moments": [
-     {"type":"ecran","titre":"Aujourd’hui","min":2,"methode":"Déroulé projeté","lignes":["Aujourd’hui : on révise pour le Bilan mise en forme","{h} · Seul, sur ta feuille : « Je me teste ».","{h+10} · On corrige ensemble. Un nom sort au tableau.","{h+30} · Sur ton poste : termine et rends « Le rat de ville »."]},
+     {"type":"ecran","titre":"Aujourd’hui","min":2,"methode":"Déroulé projeté","lignes":["Aujourd’hui : on révise pour le Bilan mise en forme","{h} · Seul, sur ta feuille : « Je me teste ».","{h+10} · On corrige ensemble. Un nom sort au tableau.","{h+30} · On passe à la suite du cours."]},
      {"type":"ecran","titre":"Je me teste","min":8,"methode":"Seul, par écrit, en silence","lignes":["Sur ta feuille : « 3. Je me teste »","Réponds par écrit aux cinq questions. Seul, en silence.","Lâche la souris et le clavier.","Ne tourne pas encore la feuille : les réponses sont en bas."]},
      {"type":"ecran","titre":"Question 1 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Je veux pousser le nom de l’auteur tout à droite. Que fais-je ?"],"reponse":"Je sélectionne l’auteur, puis je clique sur le bouton ≡ ▾ et sur « Aligner à droite ».","repere":"À demander ensuite : pourquoi le bouton, et pas la barre d’espace ?"},
      {"type":"ecran","titre":"Question 2 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Je veux mettre seulement la 3e strophe en Calibri 10. Que fais-je en premier ?"],"reponse":"Je sélectionne la 3e strophe, du premier mot au dernier."},
@@ -1641,7 +1641,7 @@
      {"type":"ecran","titre":"Question 4 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Dans le bloc-notes, je veux les 3 choses du festin en liste à puces. Comment faire ?"],"reponse":"Je clique sur le bouton « Liste à puces » de la barre d’outils."},
      {"type":"ecran","titre":"Question 5 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Tu remets ton travail le 15 mars 2030. Quel est le bon nom ?"],"reponse":"20300315 Le rat de ville – Léa Dupont"},
      {"type":"ecran","titre":"Le Bilan mise en forme","min":5,"methode":"Collectif · la date se dicte","lignes":["Le Bilan mise en forme : note sa date au journal de classe","Seul, sur ton poste, avec une feuille de consignes.","Pour réviser : cette feuille, corrigée, et « Le rat de ville »."]},
-     {"type":"ecran","titre":"Sur ton poste","min":20,"methode":"Individuel, sur les postes · reste projeté","lignes":["Termine et rends « Le rat de ville »","Classroom ▸ le devoir ▸ Vos devoirs ▸ Rendre le devoir ▸ Rendre le devoir","Déjà rendu ? Fais les mots croisés, à la fin du cours.","Tu bloques ? Relis la consigne, puis demande à ton voisin."]}
+     {"type":"ecran","titre":"Et maintenant","min":20,"methode":"Jusqu’à la sonnerie : la suite du cours, propre à chaque classe","lignes":["Range ta feuille corrigée : c’est elle qui te fait réviser le Bilan.","Regarde le tableau : on passe à la suite."]}
     ]
    },
    {
