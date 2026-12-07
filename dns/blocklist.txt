@@ -122,6 +122,7 @@
 ! === BLOCAGE — Sites de jeux (non couverts par les regex) ===
 ! ==============================================================================
 ! 2026-12-07 block — jeux en ligne joués en EC1 le 07/12
+||arcade.online^$important
 ||arcadino.com^$important
 ||brawlhalla.com^$important
 ||castle.xyz^$important
