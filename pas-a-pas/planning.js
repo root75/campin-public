@@ -190,6 +190,7 @@ const Planning = (() => {
     const corps = document.getElementById("planning-corps"); if(!corps) return;
     const d = ETAT.donnees[ETAT.classe];
     if(!d){ corps.replaceChildren(Object.assign(document.createElement("p"), { className: "rituel-astuce", textContent: "Lecture du planning…" })); return; }
+    if(d.cle){ corps.replaceChildren(champCle()); return; }
     if(d.erreur){ corps.replaceChildren(Object.assign(document.createElement("p"), { className: "rituel-astuce", textContent: d.erreur })); return; }
     const q = ETAT.question;
     const liste = annonces(d.seances).filter(a => cherche(a.ligne, q));
@@ -203,13 +204,31 @@ const Planning = (() => {
     if(d.lu) pied.push(Object.assign(document.createElement("p"), { className: "rituel-astuce", textContent: "Lu dans " + (d.source || "le planning") + " à " + new Intl.DateTimeFormat("fr-BE", { timeZone:"Europe/Brussels", hour:"2-digit", minute:"2-digit" }).format(new Date(d.lu)) }));
     corps.replaceChildren(col, ...pied);
   }
+  /* Pas encore de clé Notion : le professeur la colle ici (l'éditeur Apps Script ne laisse plus ajouter de propriété au-delà
+     de 50, Vincent, 07/12/2026). Elle part au serveur (enregistrerJetonNotion) et ne reste pas dans la page. */
+  function champCle(){
+    const box = document.createElement("div"); box.className = "planning-outils"; box.style.flexDirection = "column";
+    const p = Object.assign(document.createElement("p"), { className: "rituel-astuce", textContent: "Le tableau n'a pas encore la clé d'accès Notion. Colle-la ici (elle commence par ntn_) :" });
+    const a = document.createElement("input"); a.type = "password"; a.autocomplete = "off"; a.placeholder = "ntn_…"; a.setAttribute("aria-label", "Clé Notion");
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn"; ok.textContent = "Enregistrer la clé";
+    const msg = Object.assign(document.createElement("p"), { className: "rituel-astuce" });
+    ok.addEventListener("click", () => {
+      if(!(typeof google !== "undefined" && google.script && google.script.run)){ msg.textContent = "Seulement depuis le tableau en ligne."; return; }
+      ok.disabled = true; msg.textContent = "Enregistrement…";
+      google.script.run.withSuccessHandler(() => { a.value = ""; ETAT.donnees = {}; charge(ETAT.classe, true); })
+        .withFailureHandler(e => { ok.disabled = false; msg.textContent = (e && e.message) || String(e); })
+        .enregistrerJetonNotion(a.value.trim());
+    });
+    box.append(p, a, ok, msg);
+    return box;
+  }
   function charge(classe, force){
     if(!classe) return;
     if(!force && ETAT.donnees[classe] && Date.now() - (ETAT.lu[classe] || 0) < 5 * 60000){ dessine(); return; }
     delete ETAT.donnees[classe]; dessine();
     serveur(classe, force).then(r => {
       ETAT.lu[classe] = Date.now();
-      ETAT.donnees[classe] = r && r.aConfigurer ? { erreur: "Le tableau n'a pas encore la clé d'accès Notion (propriété NOTION_JETON du script)." } : (r || { seances: [] });
+      ETAT.donnees[classe] = r && r.aConfigurer ? { cle: true } : (r || { seances: [] });
       if(ETAT.classe === classe) dessine();
     }, e => { ETAT.donnees[classe] = { erreur: "Lecture impossible : " + ((e && e.message) || e) }; if(ETAT.classe === classe) dessine(); });
   }
