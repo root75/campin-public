@@ -31,7 +31,7 @@
      essayer:false tant que la stratégie Chrome « réseau local » n'est pas posée sur les postes (sinon Chrome
      demanderait l'autorisation à chaque élève). Même réglage dans tableau.js (DIRECT). Service :
      campin-infra/ansible/serveurs/direct/. */
-  const DIRECT = { essayer: false, adresse: "https://direct.louviaux.com:8443", calme: 30000, etale: 3000 };
+  const DIRECT = { essayer: true, adresse: "https://direct.louviaux.com:8443", calme: 30000, etale: 3000 };
   const direct = { branche: false };
   function ecouteDirect(relis){
     if(!DIRECT.essayer || typeof EventSource !== "function" || typeof fetch !== "function") return;

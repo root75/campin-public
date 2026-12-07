@@ -30,7 +30,7 @@ const SUIVI = typeof google !== "undefined" && google.script && google.script.ru
    envoient pas. srv-campin regroupe les signaux rapprochés (un toutes les 1,5 s). Hors de l'école ou serveur éteint,
    l'envoi échoue sans bruit et rien d'autre ne change. srv-campin n'accepte un signal que du poste prof d'EC1
    (adresse) ou avec la clé gardée dans ce navigateur (localStorage « campin-direct-cle »). */
-const DIRECT = { essayer: false, adresse: "https://direct.louviaux.com:8443" };
+const DIRECT = { essayer: true, adresse: "https://direct.louviaux.com:8443" };
 const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuve","mesCours","portail","mesDevoirs",
   "devoirsClasse","mesAnnonces","monProgres","progresClasse","listeCours","seances","donnees","classesEtCours","moment",
   "correspondant","expediteur","sequence","reponses","cloches","etatAide","interventionsEleves","chatLire",

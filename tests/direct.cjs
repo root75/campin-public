@@ -6,13 +6,13 @@ const tab = fs.readFileSync(require.resolve('../pas-a-pas/tableau.js'), 'utf8');
 const seq = fs.readFileSync(require.resolve('../pas-a-pas/sequence-eleve.js'), 'utf8');
 const bout = (t, a, b) => { const i = t.indexOf(a), j = t.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return t.slice(i, j); };
 
-// Interrupteur coupé dans le dépôt tant que la stratégie Chrome n'est pas sur les postes.
-assert.match(tab, /const DIRECT = \{ essayer: false, adresse: "https:\/\/direct\.louviaux\.com:8443" \};/);
-assert.match(seq, /const DIRECT = \{ essayer: false, adresse: "https:\/\/direct\.louviaux\.com:8443"/);
+// Allumé le 07/12 (Vincent : « pose la stratégie Chrome sur EC1 et allume le direct »).
+assert.match(tab, /const DIRECT = \{ essayer: true, adresse: "https:\/\/direct\.louviaux\.com:8443" \};/);
+assert.match(seq, /const DIRECT = \{ essayer: true, adresse: "https:\/\/direct\.louviaux\.com:8443"/);
 
 (async () => {
   // ---- Tableau : l'enveloppe de google.script.run
-  const bloc = bout(tab, 'const DIRECT = {', '\nconst $ = id').replace('essayer: false', 'essayer: true');
+  const bloc = bout(tab, 'const DIRECT = {', '\nconst $ = id');
   const envois = [], appels = [];
   const runner = (succes, echec) => ({
     withSuccessHandler: h => runner(h, echec), withFailureHandler: h => runner(succes, h),
@@ -39,7 +39,7 @@ assert.match(seq, /const DIRECT = \{ essayer: false, adresse: "https:\/\/direct\
   assert.deepEqual(appels.map(a => a[0]), ['piloter', 'donnees', 'piloter', 'piloter']);
 
   // ---- Poste : écoute du direct
-  const ecoute = bout(seq, 'const DIRECT = {', '\n  /* Un seul onglet').replace('essayer: false', 'essayer: true');
+  const ecoute = bout(seq, 'const DIRECT = {', '\n  /* Un seul onglet');
   let flux = null, relus = 0;
   class EventSource { constructor(u){ this.u = u; this.ec = {}; flux = this; } addEventListener(n, f){ this.ec[n] = f; } }
   const f2 = () => Promise.resolve({ json: () => ({ actif: true }) });
