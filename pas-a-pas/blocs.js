@@ -555,10 +555,13 @@ function rythmeGestes(z, navEtape){
      gestes prennent la place des boutons d'étape, en bas : tant qu'un geste précède, on lit « ← Geste précédent » ;
      au premier geste de l'étape, le même emplacement redevient « ← Étape précédente ». Idem à droite pendant une
      relecture : « Geste suivant → », puis « Étape suivante → ». */
-  const enBas = LEGER && navEtape && navEtape.avant;
-  if(enBas){ navEtape.avant.before(avant); navEtape.avant.parentNode.append(apres); if(navEtape.suite) navEtape.avant.parentNode.append(navEtape.suite); }
-  else recul.append(avant, apres);
-  if(LEGER) outils.append(statut, piste, recul);
+  /* Écran léger, depuis le 07/12/2026 (Vincent : « ← Geste précédent », en bas sous la question, restait introuvable,
+     et deux paires de boutons avancer / reculer à deux endroits déroutent) : plus de bouton de geste. Les gestes
+     cochés restent à l'écran, repliés sur une ligne, et un clic sur la ligne les rouvre (voir maj) ; la rangée du
+     bas ne porte plus que les boutons d'étape. */
+  const enBas = false;
+  if(!LEGER) recul.append(avant, apres);
+  if(LEGER) outils.append(statut, piste);
   else { actions.append(avant, apres, vue, aide); outils.append(statut, piste, actions); }
   liste.before(outils);
   const consignes = BLOCS[ici].libelleConsigne;
@@ -627,7 +630,7 @@ function rythmeGestes(z, navEtape){
     statut.textContent = courant<0 ? (consignes ? "Toutes les consignes sont cochées." : "Tous les gestes sont cochés.")
       : groupe ? "Partie "+(vue_+1)+" sur "+vues.length+" · "+vuesFaites+" faite"+(vuesFaites>1 ? "s" : "")+". Fais les gestes dans l’ordre, puis coche."
       : (consignes || "Geste")+" "+(courant+1)+" sur "+cases.length+" · "+faits+(consignes ? " accomplie" : " accompli")+(faits>1 ? "s" : "")+". Coche après avoir fait l’action.";
-    if(relue!==null) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case.";
+    if(relue!==null) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case. Pour continuer, clique sur le geste en cours, plus bas.";
     avant.hidden = tousLesGestes || garderTout || courant<0 || vue_<=0;
     apres.hidden = relue===null;
     if(enBas){ navEtape.avant.hidden = !avant.hidden; if(navEtape.suite) navEtape.suite.hidden = !apres.hidden; }
@@ -638,12 +641,13 @@ function rythmeGestes(z, navEtape){
       const ailleurs = !tousLesGestes && !garderTout && courant>=0 && vueDe[k]!==vue_;
       /* Les gestes déjà cochés restent à l'écran, repliés sur une ligne : un clic les rouvre (Vincent, 07/12/2026,
          3F Labo 08 : « les élèves ne savent pas revenir en arrière […] on ne voit que le dernier geste par bloc » ;
-         « ← Geste précédent », sous la preuve, était trop loin des gestes). Pendant une relecture, le geste en cours
-         reste aussi visible, replié : un clic y ramène. */
+         « ← Geste précédent », sous la preuve, était trop loin des gestes). Pas de libellé « Revoir » : un clic sur la
+         ligne suffit (Vincent, même jour). Pendant une relecture, le geste en cours reste visible, replié : un clic y
+         ramène. */
       const replie = ailleurs && (cases[k].checked || (relue!==null && vueDe[k]===enCours));
       li.hidden = ailleurs && !replie;
       li.classList.toggle("geste-replie",replie);
-      if(replie){ li.tabIndex = 0; li.setAttribute("role","button"); li.setAttribute("aria-label",(cases[k].checked ? "Revoir le geste " : "Revenir au geste ")+(k+1)+" : "+li.querySelector("label > span").innerText); }
+      if(replie){ li.tabIndex = 0; li.setAttribute("role","button"); li.setAttribute("aria-label",(cases[k].checked ? "Rouvrir le geste " : "Revenir au geste ")+(k+1)+" : "+li.querySelector("label > span").innerText); }
       else { li.removeAttribute("tabindex"); li.removeAttribute("role"); li.removeAttribute("aria-label"); }
       if(li.hidden || replie) li.querySelectorAll("details.demo-case[open]").forEach(d=>{ d.open = false; });
       li.classList.toggle("geste-actuel",k===courant && !boutonDe[k]);
