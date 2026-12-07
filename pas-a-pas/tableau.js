@@ -34,7 +34,7 @@ const DIRECT = { essayer: true, adresse: "https://direct.louviaux.com:8443" };
 const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuve","mesCours","portail","mesDevoirs",
   "devoirsClasse","mesAnnonces","monProgres","progresClasse","listeCours","seances","donnees","classesEtCours","moment",
   "correspondant","expediteur","sequence","reponses","cloches","etatAide","interventionsEleves","chatLire",
-  "journalDeClasse"]);
+  "journalDeClasse","planningDeClasse"]);
 let signalDirectPrevu = 0;
 function signalDirect(){
   if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu) return;
