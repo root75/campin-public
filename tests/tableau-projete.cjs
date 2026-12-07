@@ -96,7 +96,7 @@ assert.equal(R.moments[0].lignes.length,4,'un titre et trois lignes');
 assert.ok(R.moments[0].lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
 { // les heures annoncées sont celles des moments
   const debut=t=>{let n=0;for(const m of R.moments){if(m.titre===t)return n;n+=m.min;}};
-  assert.deepEqual(R.moments[0].lignes.slice(1).map(l=>Number((l.match(/^\{h\+(\d+)\}/)||[0,0])[1])),[0,debut('Question 1 sur 5'),debut('Sur ton poste')]);
+  assert.deepEqual(R.moments[0].lignes.slice(1).map(l=>Number((l.match(/^\{h\+(\d+)\}/)||[0,0])[1])),[0,debut('Question 1 sur 5'),debut('Et maintenant : Messagerie 01')]);
 }
 assert.equal(Q.length,5);
 Q.forEach((m,k)=>{assert.equal(m.titre,'Question '+(k+1)+' sur 5');assert.equal(m.lignes.length,1,'une question à la fois');});
