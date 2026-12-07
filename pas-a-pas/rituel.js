@@ -366,6 +366,7 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour };
+  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour,
+    activiteDuCours: () => finDuCoursActivite(), BASE };
 })();
 if(typeof module !== "undefined") module.exports = Rituel;
