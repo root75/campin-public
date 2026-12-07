@@ -694,7 +694,10 @@ function rythmeGestes(z, navEtape){
     if(cible){ cible.open = true; const titre = cible.querySelector("summary"); if(titre) titre.focus(); cible.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
   });
   liste.addEventListener("change",e=>{
-    if(cases.includes(e.target)){ if(e.isTrusted && !e.target.checked) garderTout = true; maj(e.isTrusted && !garderTout, e.isTrusted && e.target.checked ? e.target : null); }
+    /* Écran léger : décocher ne fige plus la liste ouverte (Vincent, 07/12/2026 : après décocher puis recocher, le geste
+       ne se repliait plus). Les gestes faits restant à l'écran, repliés, rien n'est perdu ; le geste décoché redevient
+       celui en cours, et se replie de nouveau quand on le recoche. */
+    if(cases.includes(e.target)){ if(e.isTrusted && !e.target.checked && !LEGER) garderTout = true; maj(e.isTrusted && !garderTout, e.isTrusted && e.target.checked ? e.target : null); }
   });
   maj();
   /* Écran léger : à l'ouverture, seule l'animation de la case à faire est ouverte. Le lecteur ouvre la première
