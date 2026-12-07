@@ -114,12 +114,12 @@
     "codecombat.com",
     "curiummag.com",
     "dailyscience.be",
+    "earth.google.com",
     "edclub.com",
     "escape-fake.fr",
     "excalidraw.com",
     "fr.duolingo.com",
     "fr.khanacademy.org",
-    "www.khanacademy.org",
     "france-ioi.org",
     "franceinfo.fr",
     "geo-fs.com",
@@ -127,8 +127,10 @@
     "geoguessr.com",
     "kleki.com",
     "lumni.fr",
+    "maps.google.com",
     "musiclab.chromeexperiments.com",
     "openguessr.com",
+    "openstreetmap.org",
     "phet.colorado.edu",
     "pixilart.com",
     "play.typeracer.com",
@@ -136,6 +138,8 @@
     "quickdraw.withgoogle.com",
     "ratatype.com",
     "turbowarp.org",
-    "worldle.teuteuf.fr"
+    "worldle.teuteuf.fr",
+    "www.google.com",
+    "www.khanacademy.org"
   ]
 }
