@@ -2,7 +2,8 @@
 /* Mots croisés — le jeu, qui se monte dans n'importe quelle page : MotsCroises.monte(boîte, idDuCours, grille).
    La page mots-croises/ s'en sert, et le portail aussi, pour jouer sans changer de page.
    grilles.json donne les mots de chaque cours, grille.js calcule leur place, jeu.css l'habille.
-   Ce que l'élève tape reste dans son navigateur (pour reprendre plus tard) : rien n'est envoyé nulle part.
+   Ce que l'élève tape reste dans son navigateur (pour reprendre plus tard) : rien n'est envoyé nulle part, sauf en
+   « mots croisés ensemble », où la page qui monte le jeu reçoit les mots trouvés (options.trouve).
    « Donne-moi une lettre » (Vincent, 03/12/2026 : « quelques élèves l'utilisent trop vite ») : le bouton reste, pour ne
    laisser personne bloqué, mais il n'apparaît qu'après deux essais faux sur le mot, et chaque lettre donnée coûte une
    des trois étoiles de la grille. Un essai faux = le mot rempli en entier, vérifié et faux ; revérifier le même essai
@@ -95,7 +96,7 @@ function monte(racine, id, g, options) {
 
   let actif = 0, aides = 0, fini = false;
   mots.forEach(m => { m.rates = 0; m.dernierRate = ''; });
-  const memoire = 'mots-croises:' + id;
+  const memoire = options.memoire || 'mots-croises:' + id;   // « ensemble » : une mémoire par partie
 
   function choisit(n) {
     actif = n;
@@ -140,6 +141,17 @@ function monte(racine, id, g, options) {
   function trouves() {
     mots.forEach(m => m.li.classList.toggle('mc-trouve', m.verifie === true && m.cases.every(c => c.champ.value === c.lettre)));
   }
+  /* Mots croisés ensemble (options.trouve, pas-a-pas/sequence-eleve.js) : chaque mot complet et juste est signalé une
+     fois, sans attendre « Vérifier » ; l'élève n'en voit rien de plus sur sa grille. */
+  const signales = new Set();
+  function signale() {
+    if (!options.trouve) return;
+    mots.forEach(m => {
+      if (signales.has(m.mot) || !m.cases.every(c => c.champ.value === c.lettre)) return;
+      signales.add(m.mot);
+      try { options.trouve(m.mot); } catch (e) {}
+    });
+  }
 
   for (const c of cases.values()) {
     const champ = c.champ;
@@ -152,7 +164,7 @@ function monte(racine, id, g, options) {
     champ.addEventListener('input', () => {
       const lettre = GrilleMotsCroises.normalise(champ.value).slice(-1);
       champ.value = lettre; efface(c); c.donnee = false; c.boite.classList.remove('mc-donnee');
-      mots.forEach(m => { if (m.cases.includes(c)) m.verifie = false; }); trouves();
+      mots.forEach(m => { if (m.cases.includes(c)) m.verifie = false; }); trouves(); signale();
       if (fini) { fini = false; $('etat').textContent = ''; $('etat').classList.remove('mc-fini'); }
       garde();
       if (lettre) { const s = voisine(c, 1); if (s) s.champ.focus(); }
@@ -204,7 +216,7 @@ function monte(racine, id, g, options) {
     const manque = c => c.champ.value !== c.lettre;
     const c = (ici && manque(ici) && ici) || m.cases.find(manque);
     if (!c) return boutonLettre();
-    c.champ.value = c.lettre; c.donnee = true; c.boite.classList.add('mc-donnee'); efface(c); aides++; garde(); dessineEtoiles();
+    c.champ.value = c.lettre; c.donnee = true; c.boite.classList.add('mc-donnee'); efface(c); aides++; garde(); dessineEtoiles(); signale();
     const s = m.cases.find(manque); (s || c).champ.focus(); boutonLettre();
   });
 
@@ -230,7 +242,7 @@ function monte(racine, id, g, options) {
     }
   } catch (e) {}
 
-  dessineEtoiles(); choisit(0);
+  dessineEtoiles(); choisit(0); signale();
   try { if (globalThis.Progres) Progres.marque('mots-croises:' + id, 'commence'); } catch (e) {}
 }
 

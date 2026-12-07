@@ -367,6 +367,8 @@ const Rituel = (() => {
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
   return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour,
-    activiteDuCours: () => finDuCoursActivite(), BASE };
+    activiteDuCours: () => finDuCoursActivite(), BASE,
+    // La grille de mots croisés de la leçon (identifiant de grilles.json), ou null : « 🧩 Mots croisés ensemble ».
+    grilleDuCoursId: () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []) || null };
 })();
 if(typeof module !== "undefined") module.exports = Rituel;
