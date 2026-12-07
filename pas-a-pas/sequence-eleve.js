@@ -21,6 +21,33 @@
 (function(){
   const RYTHME = 5000, REPOS = 60000, REPOS_APRES = 15 * 60000;
   let rythme = RYTHME, reposDepuis = 0;
+  /* En direct par srv-campin (07/12/2026, Vincent : « Google semble limiter les appels »). Le 07/12, 24 postes qui
+     demandaient moment() toutes les 5 s ont fait tomber le serveur Apps Script (30 exécutions simultanées par compte,
+     366 refus). À l'école, srv-campin (serveur du labo) garde une connexion ouverte avec chaque poste et lui dit
+     « relis » quand le tableau du professeur change quelque chose : le poste ne demande plus moment() qu'à ce
+     moment-là (après 0 à 3 s au hasard, pour ne pas tous tomber ensemble), plus une fois toutes les 30 s par sécurité.
+     srv-campin ne sait rien des élèves : il ne transporte qu'un signal vide ; tout le reste vient toujours de Google.
+     Panne, maison, autre réseau : aucune connexion, la fiche reste sur Google toutes les 5 s, comme avant.
+     essayer:false tant que la stratégie Chrome « réseau local » n'est pas posée sur les postes (sinon Chrome
+     demanderait l'autorisation à chaque élève). Même réglage dans tableau.js (DIRECT). Service :
+     campin-infra/ansible/serveurs/direct/. */
+  const DIRECT = { essayer: false, adresse: "https://direct.louviaux.com:8443", calme: 30000, etale: 3000 };
+  const direct = { branche: false };
+  function ecouteDirect(relis){
+    if(!DIRECT.essayer || typeof EventSource !== "function" || typeof fetch !== "function") return;
+    const arret = typeof AbortController === "function" ? new AbortController() : null;
+    if(arret) setTimeout(() => arret.abort(), 4000);
+    fetch(DIRECT.adresse + "/etat", { cache: "no-store", signal: arret ? arret.signal : undefined })
+      .then(r => r.json()).then(e => {
+        if(!e || !e.actif) return;
+        const flux = new EventSource(DIRECT.adresse + "/flux");
+        // « bonjour » à chaque (re)connexion : une relecture, un signal a pu passer pendant la coupure.
+        flux.addEventListener("bonjour", () => { const avant = direct.branche; direct.branche = true; if(avant === false) relis(); });
+        flux.addEventListener("signal", () => setTimeout(relis, Math.random() * DIRECT.etale));
+        // Coupure : retour immédiat au rythme de Google ; EventSource se reconnecte seul (toutes les 5 s).
+        flux.onerror = () => { direct.branche = false; };
+      }).catch(() => {});
+  }
   /* Un seul onglet porte le cours (Vincent, 03/12/2026 : « le cours automatique doit se limiter au premier onglet »).
      Cette fiche le dit aux autres onglets : une marque dans localStorage, rafraîchie toutes les 30 s, retirée quand
      l'onglet se ferme ou change de page. Le portail d'un nouvel onglet qui la voit ne rouvre pas le cours
@@ -501,9 +528,12 @@
     const rate = () => { rythme = Math.min(REPOS, Math.max(rythme, RYTHME) * 2); };
     const demande = () => { if(document.hidden) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(rate).moment(o.cours); };
     // Le prochain appel part au rythme donné par la dernière réponse : 5 s en séance, 60 s hors séance.
+    // Branché sur srv-campin (direct, plus bas) : 30 s au lieu de 5, et une relecture à chaque signal du tableau.
     let dernier = 0;
-    const tour = () => { if(Date.now() - dernier >= rythme - 250){ dernier = Date.now(); demande(); } };
+    const pas = () => direct.branche && rythme === RYTHME ? DIRECT.calme : rythme;
+    const tour = () => { if(Date.now() - dernier >= pas() - 250){ dernier = Date.now(); demande(); } };
     dernier = Date.now(); demande(); setInterval(tour, RYTHME);
+    ecouteDirect(() => { dernier = Date.now(); demande(); });
     if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden){ dernier = Date.now(); demande(); } });
   }
 
