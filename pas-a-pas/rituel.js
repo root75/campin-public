@@ -181,7 +181,7 @@ const Rituel = (() => {
     const s = txt("style"); s.id = "style-rituel";
     s.textContent = ".rituel-bande{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:.95rem}"
       + ".rituel-bande .rituel-chrono{font-weight:700;font-variant-numeric:tabular-nums}.rituel-bande .rituel-chrono.proche{color:#b3261e}"
-      + ".rituel-bande .rituel-j{flex:1 1 18rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--doux)}"
+      + ".rituel-bande .rituel-j{order:10;flex:1 1 100%;min-width:0;white-space:pre-line;overflow-wrap:anywhere;color:var(--doux);line-height:1.35}"
       + ".rituel-bande textarea{flex:1 1 24rem;font:inherit;min-height:3.2em;padding:4px 6px}"
       + ".rituel-journal{margin:14px 0 0;padding:10px 14px;border-left:6px solid var(--fromage,#e3a922);background:var(--fromage-pale,#fbf0d4);border-radius:8px;text-align:left}"
       + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
@@ -202,7 +202,9 @@ const Rituel = (() => {
     document.head.append(s);
   }
 
-  /* Le bandeau du professeur : le compte à rebours (lui seul le voit : la projection ne le montre pas), le journal du
+  /* Le journal en entier, sous les boutons, une ligne par ligne (Vincent, 07/12/2026 : « toujours le journal classe tout
+     à droite ») : il ne tient plus sur une seule ligne coupée à droite des boutons.
+     Le bandeau du professeur : le compte à rebours (lui seul le voit : la projection ne le montre pas), le journal du
      jour, ✎ pour le retoucher, 🏁 pour lancer la fin plus tôt, 👥 pour « Où est la classe ». */
   let edition = false;
   function bande(){
@@ -220,7 +222,7 @@ const Rituel = (() => {
       chrono.classList.toggle("proche", reste > 0 && reste <= 3);
       chrono.title = (f.bloc ? "Bloc de deux heures : " : "Heure seule : ") + f.minutes + " dernières minutes pour le journal puis les mots croisés" + (f.horaire ? "" : " (classe hors de l'horaire : fin de la période en cours)");
     } else chrono.textContent = "⏱ hors des heures de cours";
-    const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + sansGras(x.texte).replace(/\s+/g, " ")).join(" · ") : "📓 Pas encore de journal pour le prochain cours");
+    const ls = lignes(), j = txt("span", "rituel-j", ls.length ? "📓 " + ls.map(x => (ls.length > 1 ? x.classe + " : " : "") + sansGras(x.texte).replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim()).join("\n") : "📓 Pas encore de journal pour le prochain cours");
     const ed = txt("button", "btn vide", "✎ Journal"); ed.type = "button"; ed.title = "Écrire ou retoucher le journal de classe du jour";
     ed.addEventListener("click", editer);
     // Un seul bouton (Vincent, 03/12/2026, 20 h) : le journal en grand au tableau ET sur les postes, puis les mots croisés.
