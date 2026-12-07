@@ -9,6 +9,12 @@ const bout=(a,b)=>{const i=js.indexOf(a);assert.ok(i>=0,a);return js.slice(i,js.
 assert.doesNotMatch(html,/id="dlg-go"/,'plus de fenêtre « Commencer le cours » : tout est dans le bandeau');
 const avant=bout('function bandeauAvant','function bandeauEnCours'),pendant=bout('function bandeauEnCours','async function terminerTout');
 assert.match(avant,/BD\.classes = l\.includes\(c\) \? l\.filter\(x=>x!==c\) : l\.concat\(c\)/,'les classes se cochent à plusieurs');
+// Cadenas d'accueil (07/12/2026) : toucher la classe, cadenas choisi, la met sur le portail ; décocher ou « Libre » l'en sort.
+assert.match(avant,/if\(ajoute && !BD\.libre\) accueillir\(\[c\]\); else if\(!ajoute\) leverAccueil\(\[c\]\);/,'la classe touchée est accueillie');
+assert.match(avant,/"🔒 Cadenas", \(\)=>\{ BD\.libre = false; dessineBandeau\(true\); accueillir\(l\); \}/);
+const acc=bout('function accueillir','function bandeauAvant');
+assert.match(acc,/journeeDeClasse\(Date\.now\(\)\)/,'jamais le soir ni le week-end');
+assert.match(acc,/serveurCl\("modeCours", c, "", DUREE_ACCUEIL\)/); assert.match(acc,/!CL\.modes\[c\]\.seance/,'un cadenas de séance n’est jamais levé ici');
 assert.match(avant,/etiquette\("Classes devant moi"/);assert.match(avant,/etiquette\("Leçon"/);assert.match(avant,/"🔒 Cadenas"/);assert.match(avant,/"▶ Démarrer"/);
 assert.match(avant,/demarrer\(BD\.cours, l, sites === null \? null : \(BD\.libre \|\| !sites\) \? 0 : 1, go\)/,'Cadenas par défaut, Libre = sans cadenas');
 assert.match(bout('function leconProposee','function classesEnCours'),/CL\?\.derniers\?\.\[l\[0\]\]/,'la leçon proposée est la dernière de la classe');
