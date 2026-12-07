@@ -295,18 +295,6 @@ function dessine(d){
   }), txt("div","chiffre"));
   const [eff, med] = [$("chiffres").firstChild, $("chiffres").lastChild];
   eff.append(txt("b",null,el.length), txt("span",null,"Élèves")); med.append(txt("b",null,median+" / "+n), txt("span",null,"Bloc médian validé"));
-  /* Le trésor de la classe se lit avec les compteurs, plus dans le menu. */
-  const etoiles = Number(d.tresor)||0;
-  if(etoiles || d.tresorPresents){ const t = txt("div","chiffre tresor"); t.id = "tresor"; t.title = "Trésor de classe : une étoile par bloc réussi par un élève, pour cette séance. Les élèves voient le même nombre sur leur fiche.";
-    t.append(txt("b",null,"⭐ "+etoiles), txt("span",null,"Trésor de la classe"));
-    if(!d._classes && d.tresorPresents) t.append(txt("span",null,"Pot : "+d.tresorPot+" / "+d.tresorPresents));
-    if(d.tresorPaliers>0){
-      const jeu = txt("a","btn vide","Projeter le jeu de fin d’heure ↗");
-      jeu.id = "projeter-defi-pot";
-      jeu.href = "https://root75.github.io/campin-public/pas-a-pas/defi-classe.html";
-      jeu.target = "_blank"; jeu.rel = "noopener"; t.append(jeu);
-    }
-    $("chiffres").append(t); }
 
   const tb = $("lignes"); tb.replaceChildren();
   if(!el.length){ const tr=txt("tr"); const td=txt("td","vide","Personne n'a encore ouvert la fiche sur cette période."); td.colSpan=8; tr.append(td); tb.append(tr); }
@@ -622,8 +610,6 @@ function charge(){
         dk.eleves.forEach(e=>{ e.classe = autres[k].classe; e._seance = autres[k]; e._d = dk; });
         d.eleves = d.eleves.concat(dk.eleves);
         Object.keys(dk.parBloc||{}).forEach(b=>{ d.parBloc[b] = (d.parBloc[b]||0) + dk.parBloc[b]; });
-        d.tresorPaliers = Math.max(Number(d.tresorPaliers)||0, Number(dk.tresorPaliers)||0);
-        d.tresor = (Number(d.tresor)||0) + (Number(dk.tresor)||0);   // plusieurs classes affichées ensemble : leurs étoiles s'additionnent
       });
       d._classes = [s.classe].concat(autres.map(x=>x.classe));
       contexteAffiche = contexte; dessine(d);
@@ -652,7 +638,7 @@ function demo(){
   const t = Date.now(), m = 60000;
   const e = (email, atteint, erreurs, erreursIci, derniere, extra) => DEMO_VALIDEES.applique(Object.assign({email, atteint, erreurs, erreursIci, aide:null, fini:false, derniere:t-derniere*m, humeur:"", avis:null, interventions:DEMO_INTERVENTIONS.par[email]||[]}, extra||{}));
   const vr = (...l) => l.map(([erreurs,eleves],k)=>({v:k+1, erreurs, eleves}));
-  return { maintenant:t, tresor:57, tresorPresents:8, tresorPot:1, tresorPaliers:7, parBloc:{1:2,4:5,5:3,6:9,8:4,9:6,10:2,12:1},
+  return { maintenant:t, parBloc:{1:2,4:5,5:3,6:9,8:4,9:6,10:2,12:1},
     variantes:{1:vr([1,3],[1,2],[0,3]), 4:vr([1,3],[4,3],[0,2]), 6:vr([2,3],[1,2],[6,3]), 9:vr([2,2],[2,3],[2,3])}, eleves:[
     e("lina.dubois@arcampin.be",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
     e("noah.martin@arcampin.be",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
@@ -823,7 +809,7 @@ function classesDevant(){
 /* Le tableau au repos (Vincent, 06/12/2026, un dimanche soir : « au début, une page un peu bizarre ») : aucune séance
    ne tourne, la page s'ouvrait pourtant sur la dernière séance de la leçon et ses classes « Voir aussi » — « Ouvrir un
    lien » pour 1D et 3F, le cours collectif de vendredi « en cours · moment 2 / 14 » et tout son déroulé. Au repos,
-   l'ouverture ne montre que les classes et le chat. Le lien et le cours collectif reviennent dès qu'une séance tourne,
+   l'ouverture ne montre que les classes, le chat et le déroulé replié de la leçon (07/12). Le lien et l'état du cours collectif reviennent dès qu'une séance tourne,
    pendant une répétition, ou en ouvrant « Revoir une autre leçon ou une ancienne séance… ». Rien n'est arrêté côté
    serveur : « Reprendre le cours collectif » repart du même moment au cours suivant. */
 const auRepos = () => !!SUIVI && !!$("bande") && !SEQ.apercu && !classesEnCours().length && !($("autre-seance") && $("autre-seance").open);
@@ -1103,7 +1089,10 @@ function repereAtteint(){
 const jourRepere = () => new Date(SEQ.repere.quand).toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"numeric"});
 function dessineConducteur(){
   const c = SEQ.contenu, panneau = $("conducteur");
-  panneau.hidden = !c || auRepos();
+  /* Au repos, le déroulé reste visible, replié (Vincent, 07/12/2026 : « les parties cours collectifs hors séances ne
+     sont pas visibles » — il voulait lancer les mots croisés ensemble de la leçon). Seul l'état « en cours · moment N »
+     (case Cours collectif du bandeau) reste caché au repos, comme décidé le 06/12. */
+  panneau.hidden = !c;
   if(panneau.hidden) return;
   $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Cours collectif — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
@@ -1188,7 +1177,7 @@ let demandeSequence = 0;
 function chargeSequence(frais = false){
   const demande = ++demandeSequence;
   SEQ.contenu = null; SEQ.etat = null; SEQ.repere = null; dessineEtatSeq();
-  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; SEQ.repere = r.repere || null; dessineEtatSeq(); }).catch(()=>{});
+  serveur("sequence", $("cours").value, frais, choisie().classe).then(r=>{ if(demande !== demandeSequence) return; SEQ.contenu = avecDeroules(r.sequence); SEQ.etat = r.etat; SEQ.repere = r.repere || null; dessineEtatSeq(); }).catch(e=>{ if(demande === demandeSequence) erreur(e); });
 }
 
 /* Co-enseignement (Vincent, 01/12/2026) : le cours collectif pilote aussi les classes cochées dans « Voir aussi » dont

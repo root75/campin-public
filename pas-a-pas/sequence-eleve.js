@@ -60,7 +60,7 @@
     addEventListener("pagehide", () => { try { const m = JSON.parse(localStorage.getItem("campin-cours-ouvert") || "null"); if(m && m.onglet === moi) localStorage.removeItem("campin-cours-ouvert"); } catch(e) {} });
   } catch(e) { /* pas de mémoire : le portail rouvrira le cours, comme avant */ }
   const css = `
-.en-sequence .page > :not(header):not(#seq):not(#seq-commun):not(.aide-fixe):not(#tresor.pot-classe){display:none!important}
+.en-sequence .page > :not(header):not(#seq):not(#seq-commun):not(.aide-fixe){display:none!important}
 #seq.sq-partage .sq-regarde{display:none}
 #seq-commun{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:18px clamp(16px,4vw,32px);display:grid;gap:12px;margin-top:12px}
 #seq-commun .sq-sur{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--doux);font-weight:700;margin:0;text-align:center}
