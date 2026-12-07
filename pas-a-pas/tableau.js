@@ -184,8 +184,11 @@ function dessinePlafond(){
   const i = Number($("seance").value), s = SEANCES[i] || {}, cours = $("cours").value;
   z.hidden = !SUIVI || !enCours(s,i);
   if(z.hidden) return;
-  const atelier = s.plafond ? 0 : blocAtelier(), plafond = s.plafond || atelier;
-  const n = NB_BLOCS[cours] || 1, cle = [cours, s.debut, s.plafond||0, atelier, s.messagePlafond||"", n].join("|");
+  /* L'avancement du cours (s.avancement, Code.gs) : le plus loin qu'un atelier a ouvert, ou le bloc 1 d'une séance neuve
+     d'un cours à déroulé (Vincent, 07/12/2026 : « tous les blocs sont ouverts au début »). */
+  const atelier = s.plafond ? 0 : blocAtelier(), avancement = s.plafond || atelier ? 0 : Number(s.avancement) || 0;
+  const plafond = s.plafond || atelier || avancement;
+  const n = NB_BLOCS[cours] || 1, cle = [cours, s.debut, s.plafond||0, atelier, avancement, s.messagePlafond||"", n].join("|");
   if(cle === clePlafond) return;          // ne pas défaire ce que le professeur est en train de choisir
   clePlafond = cle;
   const dernier = plafond && plafond<n ? plafond : n;
@@ -199,6 +202,7 @@ function dessinePlafond(){
   $("plafond-message").hidden = !!$("plafond-choix").value;
   $("plafond-tout").hidden = dernier===n || !!atelier; $("plafond-tout").disabled = false;   // pendant un atelier, seul un numéro plus loin ouvre davantage
   $("plafond-etat").textContent = atelier && dernier<n ? "🔒 Le cours collectif ouvre les blocs 1 à "+dernier+" ; les suivants portent un cadenas sur les postes. Un numéro plus loin les ouvre à la main, jusqu’au prochain moment."
+    : avancement && dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts : le cours collectif ouvre la suite, atelier après atelier. « Tout ouvrir » ou un numéro plus loin les ouvre à la main."
     : dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts ; les suivants portent un cadenas sur les postes."
     : "Tous les blocs sont ouverts. Clique sur un numéro pour fermer les blocs suivants (l’atelier d’une séquence le fait aussi).";
 }
