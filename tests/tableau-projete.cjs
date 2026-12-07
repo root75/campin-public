@@ -105,7 +105,12 @@ for(const [id,c] of Object.entries(S)){
 const C=S['rat-de-ville-6'];
 assert.ok(C&&!C.projete&&!C.ecransSurPostes&&Array.isArray(C.moments),'la révision est le cours collectif ordinaire de Mise en forme 03');
 assert.deepEqual(C.projetes.map(d=>d.nom),['Bilan mise en forme'],'le Bilan, projeté seulement, à côté');
-assert.equal(C.moments.reduce((n,m)=>n+m.min,0),50,'la révision tient une période');
+// Vincent, 07/12/2026 : une ouverture (déroulé, but), l'atelier des blocs 1 à 6, puis la révision.
+assert.deepEqual(C.moments.slice(0,3).map(m=>m.type),['ecran','ecran','atelier'],'l’ouverture, puis la fiche');
+assert.deepEqual(C.moments[2].blocs,[1,6],'l’atelier ouvre les six blocs de la fiche');
+const debutRevision=C.moments.findIndex(m=>m.titre==='Aujourd’hui : la révision');
+assert.ok(debutRevision>2,'la révision suit l’atelier');
+assert.equal(C.moments.slice(debutRevision).reduce((n,m)=>n+m.min,0),50,'la révision tient une période');
 const B=C.projetes[0];
 const [auj,nom]=B.moments;
 assert.equal(B.moments.length,2);
@@ -116,8 +121,8 @@ assert.match(nom.lignes[0],/^\{date\} Bilan mise en forme – Prénom Nom$/,'le 
 // Une sommative : ni icône ni raccourci, ni nom de bouton pour les gestes évalués.
 assert.ok(!B.moments.flatMap(m=>m.lignes).some(l=>/Ctrl|Shift|bouton|icône|aligne|centr|police|taille|puce/i.test(l)),'le déroulé ne souffle aucun geste évalué');
 // La révision : le déroulé du jour, la feuille seul, puis les cinq questions de la fiche imprimée, une à la fois.
-const R=C,Q=R.moments.filter(m=>m.reponse);
-assert.equal(R.moments[0].titre,'Aujourd’hui');
+const R={moments:C.moments.slice(debutRevision)},Q=R.moments.filter(m=>m.reponse);
+assert.equal(R.moments[0].titre,'Aujourd’hui : la révision');
 assert.equal(R.moments[0].lignes.length,4,'un titre et trois lignes');
 assert.ok(R.moments[0].lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
 { // les heures annoncées sont celles des moments
