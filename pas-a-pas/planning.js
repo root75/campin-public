@@ -214,6 +214,9 @@ const Planning = (() => {
     const msg = Object.assign(document.createElement("p"), { className: "rituel-astuce" });
     ok.addEventListener("click", () => {
       if(!(typeof google !== "undefined" && google.script && google.script.run)){ msg.textContent = "Seulement depuis le tableau en ligne."; return; }
+      // Serveur pas encore republié (07/12/2026 : planningDeClasse en ligne, enregistrerJetonNotion pas encore) :
+      // l'appel lèverait une TypeError et le bouton resterait figé sur « Enregistrement… ».
+      if(typeof google.script.run.enregistrerJetonNotion !== "function"){ msg.textContent = "Le serveur du tableau n'est pas encore à jour : la clé ne peut pas encore être enregistrée. Ferme cette vue (Esc), le reste du tableau marche."; return; }
       ok.disabled = true; msg.textContent = "Enregistrement…";
       google.script.run.withSuccessHandler(() => { a.value = ""; ETAT.donnees = {}; charge(ETAT.classe, true); })
         .withFailureHandler(e => { ok.disabled = false; msg.textContent = (e && e.message) || String(e); })
