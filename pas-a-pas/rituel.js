@@ -233,7 +233,9 @@ const Rituel = (() => {
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
     // Au repos (Vincent, 06/12/2026) : les mêmes boutons qu'en séance pour voir le rendu, sans la longue ligne ni le chrono.
-    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, cl); else b.replaceChildren(ed, fin, cl);
+    // « 🗓 Prévu » (planning.js, Vincent, 07/12/2026) : le journal de classe prévu de la classe, sur plusieurs séances.
+    const pr = typeof Planning !== "undefined" ? [Planning.bouton()] : [];
+    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, ...pr, cl); else b.replaceChildren(ed, fin, ...pr, cl);
   }
   function editer(){
     const b = $("rituel-bande"), l = classes(); if(!b || !l.length) return;
