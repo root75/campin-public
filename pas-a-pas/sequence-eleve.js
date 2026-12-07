@@ -96,7 +96,11 @@
 #sq-journal .sq-j-choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #sq-journal button,#sq-journal a{font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid var(--encre-bouton,#1f4e79);background:var(--encre-bouton,#1f4e79);color:var(--carte,#fff);text-decoration:none}
 #sq-journal .vide{background:var(--carte,#fff);color:var(--encre-bouton,#1f4e79)}
-#sq-journal button:disabled{opacity:.55;cursor:default}`;
+#sq-journal button:disabled{opacity:.55;cursor:default}
+#sq-mc{position:fixed;inset:0;z-index:89;overflow:auto;padding:12px clamp(8px,2vw,24px) 24px;background:var(--fond,#f6f3ea);color:var(--encre,#1f2a33)}
+#sq-mc .sq-mc-tete{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+#sq-mc h2{margin:0;font-size:clamp(1.3rem,3vw,1.8rem)}
+#sq-mc .sq-mc-note{margin:0;color:var(--doux,#5b6873);font-weight:600}`;
 
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
 
@@ -262,6 +266,51 @@
       document.body.append(fond);
     }
 
+    /* « 🧩 Mots croisés ensemble » du tableau (Vincent, 07/12/2026 : « qu'ils soient tous actifs ») : la grille de la
+       leçon par-dessus la fiche, chacun la remplit sur son poste. Chaque mot complet et juste part au serveur
+       (motsTrouves), par paquets : le premier tout de suite, puis au plus un envoi toutes les 30 s. Le tableau montre la
+       grille de la classe qui se remplit et « Prénom a trouvé MOT ». Le professeur referme : la grille disparaît. */
+    const MC_PAQUET = 30000, JEU = "https://root75.github.io/campin-public/mots-croises/";
+    let mcPartie = null, mcOutils = null;
+    function mcCharge(){
+      if(mcOutils) return mcOutils;
+      const script = src => new Promise((oui, non) => { const x = document.createElement("script"); x.src = src; x.onload = oui; x.onerror = non; document.head.append(x); });
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = JEU + "jeu.css"; document.head.append(css);
+      mcOutils = Promise.all([fetch(JEU + "grilles.json").then(r => r.ok ? r.json() : Promise.reject()),
+        script(JEU + "grille.js").then(() => script(JEU + "jeu.js?v=ensemble-20261207"))]).then(([d]) => d.grilles || {});
+      mcOutils.catch(() => { mcOutils = null; });
+      return mcOutils;
+    }
+    function mcEnvoie(p, fin){
+      if(!p.file.size || p.enVol) return;
+      const t = Date.now() - p.dernier;
+      if(!fin && t < MC_PAQUET){ if(!p.minuterie) p.minuterie = setTimeout(() => { p.minuterie = 0; mcEnvoie(p); }, MC_PAQUET - t); return; }
+      const lot = [...p.file]; p.file.clear(); p.enVol = true; p.dernier = Date.now();
+      google.script.run.withSuccessHandler(r => {
+        p.enVol = false;
+        if(r && typeof r.n === "number"){ p.n = r.n; p.note.textContent = r.n + " mot" + (r.n > 1 ? "s" : "") + " au tableau. Continue !"; }
+        if(p.file.size) mcEnvoie(p);
+      }).withFailureHandler(() => { p.enVol = false; lot.forEach(x => p.file.add(x)); if(mcPartie === p) mcEnvoie(p); }).motsTrouves(o.cours, p.id, lot);
+    }
+    function motsCroises(mc){
+      if(mcPartie && (!mc || mc.id !== mcPartie.id)){
+        const p = mcPartie; mcPartie = null; clearTimeout(p.minuterie); p.fond.remove();
+      }
+      if(!mc || !mc.id || !/^[\w-]+$/.test(mc.grille || "") || mcPartie) return;
+      const fond = el("div"); fond.id = "sq-mc"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Mots croisés de la classe");
+      const tete = el("div", "sq-mc-tete"), note = el("p", "sq-mc-note", "Chaque mot trouvé s'affiche au tableau, avec ton prénom."), boite = el("div");
+      tete.append(el("h2", null, "🧩 Les mots croisés, ensemble"), note);
+      boite.textContent = "La grille arrive…";
+      fond.append(tete, boite); document.body.append(fond);
+      const p = mcPartie = { id: mc.id, fond, note, file: new Set(), dernier: 0, minuterie: 0, enVol: false, n: 0 };
+      mcCharge().then(g => {
+        if(mcPartie !== p) return;
+        if(!Object.prototype.hasOwnProperty.call(g, mc.grille)) throw new Error("grille absente");
+        MotsCroises.monte(boite, mc.grille, g[mc.grille], { memoire: "mots-croises-ensemble:" + mc.id,
+          trouve: mot => { if(mcPartie !== p) return; p.file.add(mot); mcEnvoie(p); } });
+      }).catch(() => { boite.textContent = "La grille ne se charge pas sur ce poste : recharge la page (F5)."; });
+    }
+
     function recoit(m){
       // Hors séance, le serveur le dit (« repos »). Après 15 min de repos sans interruption (poste resté ouvert après
       // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
@@ -271,6 +320,7 @@
       courant = m;
       journal(m && m.journal);
       lien(m && m.lien);
+      motsCroises(m && m.mc);
       suite(m && m.suite);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);

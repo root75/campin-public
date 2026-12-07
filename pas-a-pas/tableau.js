@@ -1095,6 +1095,21 @@ function etapeRevisions(){
     Promise.all(cl.map(n=>serveurCl("ouvrirLien", n, R.BASE + act.chemin)))
       .then(()=>{ go.textContent = "✓ " + act.titre + " ouverts sur les postes (" + cl.join(", ") + ")"; }, e=>{ go.disabled = false; erreur(e); });
   }, "Ouvre les mots croisés de la leçon (sinon sa révision) sur chaque poste de la classe, à côté du cours, jusqu'à la sonnerie, comme « Ouvrir un lien »");
+  // Vincent, 07/12/2026 : « qu'ils soient tous actifs ». Chacun remplit la grille sur son poste, le tableau montre celle
+  // de la classe qui se remplit (pas-a-pas/mots-croises-ensemble.js).
+  const ens = b("🧩 Mots croisés ensemble", ()=>{
+    const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
+    if(!g || !window.MotsCroisesEnsemble){ erreur(new Error("Pas de mots croisés pour cette leçon.")); return; }
+    const cl = [choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
+    if(!cl.length){ erreur(new Error("Choisis d'abord la séance de la classe.")); return; }
+    ens.disabled = true;
+    serveurCl("motsCroisesEnsemble", cl, g).then(r=>{
+      ens.disabled = false;
+      const servies = Object.keys(r || {});
+      if(!servies.length) throw new Error("Aucune classe servie.");
+      MotsCroisesEnsemble.ouvre({ classes: servies, grille: g, base: R.BASE, serveur: serveurCl, erreur });
+    }).catch(e=>{ ens.disabled = false; erreur(e); });
+  }, "Chaque élève remplit la grille de la leçon sur son poste, par-dessus le cours ; au tableau, la grille de la classe se remplit et « Prénom a trouvé MOT » défile");
   return li;
 }
 function tableTrace(lignes){
@@ -1476,6 +1491,10 @@ document.addEventListener("keydown", e=>{
 
 /* ===== Mes cours : classes, cours ouverts, classe de chaque élève ===== */
 let CL = null;
+const DEMO_MC = {};   // démo du tableau : les mots de chaque grille, lus dans grilles.json au premier besoin
+if(typeof fetch === "function" && typeof location !== "undefined" && !/script\.google/.test(location.host))
+  fetch("../mots-croises/grilles.json").then(r=>r.json()).then(d=>Object.keys(d.grilles || {}).forEach(k=>{
+    DEMO_MC[k] = d.grilles[k].mots.map(m=>String(m.mot).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"")); })).catch(()=>{});
 const DEMO_CL = {
   fil: [],
   d: { cours:[],
@@ -1504,6 +1523,14 @@ const DEMO_CL = {
   ouvrirLien(c, u){ if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(String(u).trim())) throw new Error("Colle une adresse complète qui commence par https://");
     const h = new URL(String(u).trim()); this.d.liens[c] = { id: Date.now(), url: h.href, domaine: h.hostname.replace(/^www\./, ""), jusqua: Date.now() + 35 * 60000 }; return this.d.liens; },
   fermerLien(c){ delete this.d.liens[c]; return this.d.liens; },
+  mc: {},
+  motsCroisesEnsemble(cl, g){ const r = {}; cl.forEach(c=>{ this.mc[c] = this.mc[c] || { id:String(Date.now()), grille:g, debut:Date.now() }; r[c] = this.mc[c].id; }); return r; },
+  arreterMotsCroises(cl){ cl.forEach(c=>delete this.mc[c]); return true; },
+  // Démo : trois élèves qui trouvent un mot de la grille toutes les 20 s à peu près.
+  motsCroisesClasse(c){ const p = this.mc[c]; if(!p) return { ferme:true };
+    const mots = (window.GrilleMotsCroises && DEMO_MC[p.grille]) || [], n = Math.floor((Date.now() - p.debut) / 7000);
+    const eleves = ["Léa","Noah","Sami"].map((prenom, k)=>({ prenom, mots:Object.fromEntries(mots.filter((m, i)=>i % 3 === k && i < n).map((m, i)=>[m, p.debut + (i * 3 + k + 1) * 7000])) }));
+    return { grille:p.grille, id:p.id, eleves }; },
   chatLire(depuis, c){ const s = this.d.chats[c]; if(!s) return { ouvert:false };
     return { ouvert:true, classe:c, salon:s.debut, jusqua:s.jusqua, muet:false, muets:s.muets, dernier:this.fil.length,
       masques:this.fil.filter(m=>m.masque).map(m=>m.id), messages:this.fil.filter(m=>m.id > depuis).map(m=>({ ...m })) }; },
