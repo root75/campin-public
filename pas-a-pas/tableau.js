@@ -1570,7 +1570,7 @@ const DEMO_CL = {
   ajouterClasse(c){ this.d.classes[c] = this.d.classes[c] || []; return this.d; },
   retirerClasse(c){ delete this.d.classes[c]; return this.d; },
   activerCours(c, k, oui){ const l = this.d.classes[c].filter(x=>x!==k); if(oui) l.push(k); this.d.classes[c] = l; return this.d; },
-  modeCours(c, k, min){ this.d.modes[c] = { debut: Date.now(), jusqua: Date.now() + min * 60000, cours: k }; return this.d; },
+  modeCours(c, k, min){ this.d.modes[c] = Object.assign({ debut: Date.now(), jusqua: Date.now() + min * 60000, cours: k === "accueil" ? "" : k }, k === "accueil" ? { accueil: true } : {}); return this.d; },
   arreterModeCours(c){ delete this.d.modes[c]; return this.d; },
   cadenasSonnerie(c, k){ this.d.modes[c] = { debut: Date.now(), jusqua: Date.now() + 40 * 60000, cours: k, seance: true }; return this.d; },
   chatOuvrir(c, min){ this.d.chats[c] = { debut: Date.now(), jusqua: Date.now() + min * 60000, muets: [] }; this.fil = []; return this.d.chats; },
@@ -1616,7 +1616,7 @@ function caseModeCours(n, d, impose){
     b.setAttribute("aria-label", "Arrêter le mode cours de " + n);
     b.addEventListener("click", ()=>{ b.disabled = true; appelCl("arreterModeCours", n); });
     boite.classList.add("actif");
-    boite.append(txt("span", "mode-actif", libelleMode(m)), ...(c ? [txt("span", "cl-mode-cours", c.titre)] : []), b);
+    boite.append(txt("span", "mode-actif", libelleMode(m)), ...(m.accueil ? [txt("span", "cl-mode-cours", "🏠 Portail, en attendant le cours")] : c ? [txt("span", "cl-mode-cours", c.titre)] : []), b);
     return boite;
   }
   /* Le cours se choisit ici, parmi ceux ouverts à la classe : sur cette page, le menu du haut du tableau n'est pas affiché. */
@@ -1634,7 +1634,14 @@ function caseModeCours(n, d, impose){
   b.setAttribute("aria-label", "Lancer le mode cours pour " + n);
   b.title = "Le Chrome des élèves de " + n + " ouvre ce cours et ne laisse passer que ses sites.";
   b.addEventListener("click", ()=>{ b.disabled = true; appelCl("modeCours", n, quoi.value, Number(sel.value)); });
-  boite.append(txt("span", "cl-etiquette", "Mode cours"), quoi, sel, b);
+  /* Cadenas d'accueil (Vincent, 07/12/2026) : le cadenas SANS cours. Les postes restent sur le portail de l'élève
+     (résultats, interros, devoirs, citation), chat ouvert, le temps que tout le monde arrive. ▶ Démarrer le remplace
+     par le cadenas du cours, et le portail ouvre la séance dans le même onglet. */
+  const acc = txt("button", "btn vide", "🏠 Accueil"); acc.type = "button";
+  acc.setAttribute("aria-label", "Cadenas d'accueil pour " + n);
+  acc.title = "Le Chrome des élèves de " + n + " reste sur leur portail, chat ouvert, jusqu’à ▶ Démarrer.";
+  acc.addEventListener("click", ()=>{ acc.disabled = b.disabled = true; appelCl("modeCours", n, "accueil", Number(sel.value)); });
+  boite.append(txt("span", "cl-etiquette", "Mode cours"), quoi, sel, b, acc);
   return boite;
 }
 /* Le chat de classe : un interrupteur par classe, rangé à côté du mode cours. Rend null tant que le serveur

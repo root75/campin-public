@@ -47,7 +47,12 @@ const CITATIONS = [
   ["Quand bien nous pourrions être savants du savoir d'autrui, au moins sages ne pouvons-nous être que de notre sagesse.", "Montaigne", "Essais"],
   ["Nous ne voyons pas très loin devant nous, mais nous voyons qu'il y a beaucoup à faire.", "Alan Turing", "1950"],
   ["Il est plus facile de demander pardon que d'obtenir la permission.", "Grace Hopper", "1986"],
-  ["La machine analytique peut faire tout ce que nous savons lui ordonner de faire.", "Ada Lovelace", "1843"]
+  ["La machine analytique peut faire tout ce que nous savons lui ordonner de faire.", "Ada Lovelace", "1843"],
+  // Ajoutées le 07/12/2026. Une phrase sans source sûre le dit : « souvent attribué à …, sans preuve ».
+  ["Le succès, c'est d'aller d'échec en échec sans perdre son enthousiasme.", "Souvent attribué à Winston Churchill", "sans preuve"],
+  ["Déjà essayé. Déjà échoué. Peu importe. Essaie encore. Échoue encore. Échoue mieux.", "Samuel Beckett", "Cap au pire, 1983"],
+  ["Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles.", "Sénèque", "Lettres à Lucilius"],
+  ["Cela semble toujours impossible, jusqu'à ce qu'on le fasse.", "Souvent attribué à Nelson Mandela", "sans preuve"]
 ];
 
 // [mois (1-12), jour, année, ce qui s'est passé] : relus sur Wikipédia le 06/12/2026.
@@ -71,7 +76,9 @@ const JOURS = [
   [6, 23, 1912, "Naissance d'Alan Turing, l'un des pères de l'informatique."]
 ];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-const ORDRE = ["savais", "citation", "jour"];
+/* La citation a sa propre place, chaque jour, sous « Bonjour » (Vincent, 07/12/2026 : l'accueil avant le cours) :
+   le coin du jour alterne donc « Le savais-tu ? » et l'histoire du numérique. */
+const ORDRE = ["savais", "jour"];
 
 /* ----- Ce qui se calcule sans page (vérifié par tests/coin.cjs). ----- */
 /** Le rang du jour : le nombre de jours depuis le lundi 31/08/2026, week-end compris (comme activite.js). */
@@ -99,11 +106,20 @@ function coinDu(d){
   return { genre, titre: j.exact ? "📅 Ce jour-là, il y a " + ans + " ans" : "📅 Un jour dans l'histoire du numérique",
     texte: "Le " + (jj === 1 ? "1er" : jj) + " " + MOIS[m - 1] + " " + an + " : " + quoi, source: "" };
 }
-globalThis.CoinEssai = { rangJour, jourDe, coinDu, SAVAIS, CITATIONS, JOURS };
+/** La phrase du jour, en haut du portail : { texte, source }, la même pour toute la classe ce jour-là. */
+function phraseDu(d){
+  const [c, qui, ou] = CITATIONS[mod(rangJour(d), CITATIONS.length)];
+  return { texte: "« " + c + " »", source: qui + (ou ? ", " + ou : "") };
+}
+globalThis.CoinEssai = { rangJour, jourDe, coinDu, phraseDu, SAVAIS, CITATIONS, JOURS };
 
 /* ----- La page. ----- */
 if(typeof document === "undefined") return;
 const $ = id => document.getElementById(id);
+if($("phrase")){
+  const p = phraseDu(new Date());
+  $("phrase-texte").textContent = p.texte; $("phrase-source").textContent = "— " + p.source; $("phrase").hidden = false;
+}
 if(!$("coin")) return;
 const c = coinDu(new Date());
 $("coin-h").textContent = c.titre;
