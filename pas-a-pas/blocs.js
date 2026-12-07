@@ -630,7 +630,9 @@ function rythmeGestes(z, navEtape){
     statut.textContent = courant<0 ? (consignes ? "Toutes les consignes sont cochées." : "Tous les gestes sont cochés.")
       : groupe ? "Partie "+(vue_+1)+" sur "+vues.length+" · "+vuesFaites+" faite"+(vuesFaites>1 ? "s" : "")+". Fais les gestes dans l’ordre, puis coche."
       : (consignes || "Geste")+" "+(courant+1)+" sur "+cases.length+" · "+faits+(consignes ? " accomplie" : " accompli")+(faits>1 ? "s" : "")+". Coche après avoir fait l’action.";
-    if(relue!==null) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case. Pour continuer, clique sur le geste en cours, plus bas.";
+    /* Pendant une relecture, le statut ne change pas (Vincent, 07/12/2026 : « garder toujours l'essentiel à l'écran »,
+       pas d'explication de plus) : la ligne rouverte et le geste en cours, replié en dessous, se suffisent. */
+    if(relue!==null && !LEGER) statut.textContent = "Tu relis "+(groupe ? "la partie "+(relue+1) : (consignes ? "la consigne " : "le geste ")+(vues[relue][0]+1))+" (case déjà cochée). Pour le refaire, décoche sa case.";
     avant.hidden = tousLesGestes || garderTout || courant<0 || vue_<=0;
     apres.hidden = relue===null;
     if(enBas){ navEtape.avant.hidden = !avant.hidden; if(navEtape.suite) navEtape.suite.hidden = !apres.hidden; }
