@@ -84,6 +84,8 @@
 ! ==============================================================================
 ! === BLOCAGE — Contournements, proxies, VPN et DNS chiffrés ===
 ! ==============================================================================
+! 2026-12-07 block — navigateur Brave (hors parc, échappe aux règles de Chrome) vu en EC2 le 07/12 : téléchargement et mises à jour
+||brave.com^$important
 ||1vpn.co^$important
 ||1vpn.org^$important
 ||4everproxy.com^$important
