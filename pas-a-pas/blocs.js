@@ -635,8 +635,17 @@ function rythmeGestes(z, navEtape){
     vue.setAttribute("aria-pressed",String(tousLesGestes));
     lignes.forEach((li,k)=>{
       li.value = k+1;
-      li.hidden = !tousLesGestes && !garderTout && courant>=0 && vueDe[k]!==vue_;
-      if(li.hidden) li.querySelectorAll("details.demo-case[open]").forEach(d=>{ d.open = false; });
+      const ailleurs = !tousLesGestes && !garderTout && courant>=0 && vueDe[k]!==vue_;
+      /* Les gestes déjà cochés restent à l'écran, repliés sur une ligne : un clic les rouvre (Vincent, 07/12/2026,
+         3F Labo 08 : « les élèves ne savent pas revenir en arrière […] on ne voit que le dernier geste par bloc » ;
+         « ← Geste précédent », sous la preuve, était trop loin des gestes). Pendant une relecture, le geste en cours
+         reste aussi visible, replié : un clic y ramène. */
+      const replie = ailleurs && (cases[k].checked || (relue!==null && vueDe[k]===enCours));
+      li.hidden = ailleurs && !replie;
+      li.classList.toggle("geste-replie",replie);
+      if(replie){ li.tabIndex = 0; li.setAttribute("role","button"); li.setAttribute("aria-label",(cases[k].checked ? "Revoir le geste " : "Revenir au geste ")+(k+1)+" : "+li.querySelector("label > span").innerText); }
+      else { li.removeAttribute("tabindex"); li.removeAttribute("role"); li.removeAttribute("aria-label"); }
+      if(li.hidden || replie) li.querySelectorAll("details.demo-case[open]").forEach(d=>{ d.open = false; });
       li.classList.toggle("geste-actuel",k===courant && !boutonDe[k]);
       li.classList.toggle("geste-accompli",cases[k].checked);
     });
@@ -666,6 +675,12 @@ function rythmeGestes(z, navEtape){
   const enCoursVue = ()=>{ const c = cases.findIndex(x=>!x.checked); return c<0 ? -1 : vueDe[c]; };
   avant.addEventListener("click",()=>{ const v = (relue!==null ? relue : enCoursVue())-1; if(v<0) return; relue = v; maj(); (avant.hidden ? apres : avant).focus({preventScroll:true}); });
   apres.addEventListener("click",()=>{ if(relue===null) return; relue = relue+1>=enCoursVue() ? null : relue+1; maj(); (apres.hidden ? avant : apres).focus({preventScroll:true}); });
+  /* Un geste replié se rouvre d'un clic, sans toucher à sa case (capture : le clic n'atteint jamais la case). */
+  const rouvre = li=>{ const k = lignes.indexOf(li), v = vueDe[k]; relue = v===enCoursVue() ? null : v; maj(); li.focus({preventScroll:true}); };
+  liste.addEventListener("click",e=>{ const li = e.target.closest("li.geste-replie"); if(!li || li.parentNode!==liste) return;
+    e.preventDefault(); e.stopPropagation(); rouvre(li); },true);
+  liste.addEventListener("keydown",e=>{ if(e.key!=="Enter" && e.key!==" ") return; const li = e.target;
+    if(!li.classList || !li.classList.contains("geste-replie") || li.parentNode!==liste) return; e.preventDefault(); rouvre(li); });
   aide.addEventListener("click",()=>{
     const courant = cases.findIndex(c=>!c.checked);
     const demo = courant<0 ? null : demoDe[courant] || lignes[courant].querySelector("details.demo-case");

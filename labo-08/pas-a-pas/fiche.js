@@ -309,9 +309,9 @@ const BLOCS = [
     {
      "cle": "ARRIVEE",
      "minimum": 2,
-     "nom": "La case en haut à gauche de ton arrivée (exemple : AS18)",
+     "nom": "La case en haut à droite de ton arrivée (exemple : AT18)",
      "max": 6,
-     "exemple": "AS18"
+     "exemple": "AT18"
     },
     {
      "cle": "DIFFICILE",

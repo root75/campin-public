@@ -141,7 +141,7 @@
         "q": "Décris ton niveau en lisant ta grille.",
         "champs": [
           { "cle": "TROUS", "minimum": 1, "nom": "Le nombre de trous dans ton sol", "max": 10 },
-          { "cle": "ARRIVEE", "minimum": 2, "nom": "La case en haut à gauche de ton arrivée (exemple : AS18)", "max": 6, "exemple": "AS18" },
+          { "cle": "ARRIVEE", "minimum": 2, "nom": "La case en haut à droite de ton arrivée (exemple : AT18)", "max": 6, "exemple": "AT18" },
           { "cle": "DIFFICILE", "nom": "Le passage le plus difficile, en une phrase", "max": 160 }
         ]
       }
