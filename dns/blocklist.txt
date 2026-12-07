@@ -119,6 +119,10 @@
 ! ==============================================================================
 ! === BLOCAGE — Sites de jeux (non couverts par les regex) ===
 ! ==============================================================================
+! 2026-12-07 block — jeux en ligne joués en EC1 le 07/12
+||arcadino.com^$important
+||brawlhalla.com^$important
+||castle.xyz^$important
 ||1v1-lol.cc^$important
 ||1v1lol.fr^$important
 ||1v1lol.me^$important
@@ -267,6 +271,9 @@
 ! ==============================================================================
 ! === BLOCAGE — Anime, streaming et sons ===
 ! ==============================================================================
+! 2026-12-07 block — streaming de foot vu en EC1 le 04/12
+||camel1.tv^$important
+||sagar-tv.cc^$important
 ||adinplay.com^$important
 ||anime-sama.vip^$important
 ||aniwatch.to^$important
@@ -314,6 +321,9 @@
 ! ==============================================================================
 ! === BLOCAGE — Sites de téléchargement ===
 ! ==============================================================================
+! 2026-12-07 block — téléchargement de jeux piratés tenté en EC1 le 07/12
+||gogunlocked.com^$important
+||uploadhaven.com^$important
 ||aptoide.com^$important
 ||malavida.com^$important
 ||softonic.com^$important
