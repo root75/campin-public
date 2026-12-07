@@ -34,5 +34,9 @@ assert.ok(fs.existsSync(path.join(racine, 'assets/applis/ecole-en-ligne.svg')));
   assert.match(html, /<h2 id="devoirs-titre">Mes devoirs rendus et mes points <a class="titre-lien" id="porte-devoirs" target="_top" href="https:\/\/classroom\.google\.com\/">/, 'le lien vers Classroom est dans le titre de la liste des devoirs');
   assert.doesNotMatch(haut, /Drive|Docs|Outlook|ecoleenligne/);
   assert.doesNotMatch(html, /canva/i, 'pas de Canva sur la page du portail élève'); }
+// Sur une page de cours sous cadenas, seulement les applis que pas-a-pas/sites.json permet (07/12/2026 : pas d'Outlook en Python 03).
+assert.match(js, /pas-a-pas\/sites\.json/); assert.match(js, /pas-a-pas\/cours\.json/);
+{ const sites = JSON.parse(fs.readFileSync(path.join(__dirname, '../pas-a-pas/sites.json'), 'utf8'));
+  assert.ok(!sites.cours['python-3'].some(d => /outlook|microsoft|office/.test(d)), 'Python 03 ne permet pas Outlook'); }
 assert.match(js, /target="_top"/, "les liens sortent de l'iframe Apps Script");
 console.log(`Lanceur d'applis : ${new Set(pages).size} cours et le portail, « Mes cours » en premier, neuf tuiles Google, quatre Microsoft 365 et École en ligne.`);

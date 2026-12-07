@@ -104,6 +104,41 @@ function range(){
 range(); addEventListener("resize", range); addEventListener("load", range);
 { const a = document.getElementById("aide"); if (a && typeof ResizeObserver === "function") new ResizeObserver(range).observe(a); }
 
+/* Sur une page de cours, seulement les applis que le mode cours de ce cours laisse ouvrir (Vincent, 07/12/2026 : « le
+   courrier Outlook ne doit pas être autorisé pendant le mode cours », exemple Python 03). La liste est celle du cadenas,
+   pas-a-pas/sites.json (« toujours » + la ligne du cours) ; le cours se reconnaît au dossier de ses propres scripts
+   (la page servie par Apps Script n'a pas l'adresse GitHub), relu dans pas-a-pas/cours.json. Un cours sans ligne dans
+   sites.json n'a pas de cadenas : toutes les applis restent. Le vrai blocage reste celui de l'extension. */
+const SITE = "https://root75.github.io/campin-public/";
+function dossierDuCours(){
+  for (const sc of document.querySelectorAll("script[src]")) {
+    const m = /^https:\/\/root75\.github\.io\/campin-public\/([a-z0-9-]+)\/pas-a-pas\//.exec(sc.src);
+    if (m && m[1] !== "pas-a-pas") return m[1] + "/pas-a-pas/";
+  }
+  return "";
+}
+/** Les domaines permis pendant le mode cours de cette page, ou null (pas une page de cours, ou cours sans cadenas). */
+function sitesPermis(chemin, cours, sites){
+  const ids = (cours && Array.isArray(cours.cours) ? cours.cours : []).filter(c => c && c.chemin === chemin).map(c => c.id);
+  const lignes = ids.map(id => sites && sites.cours && sites.cours[id]).filter(Array.isArray);
+  if (!chemin || !lignes.length) return null;
+  return [].concat(sites.toujours || [], ...lignes).map(d => String(d).toLowerCase());
+}
+function permise(url, sites){
+  let h; try { h = new URL(url).hostname.toLowerCase(); } catch (e) { return true; }
+  return sites.some(d => h === d || h.endsWith("." + d));
+}
+globalThis.LanceurEssai = { sitesPermis, permise };
+{ const chemin = dossierDuCours();
+  if (chemin && typeof fetch === "function")
+    Promise.all(["pas-a-pas/cours.json", "pas-a-pas/sites.json"].map(f => fetch(SITE + f).then(r => r.ok ? r.json() : null)))
+      .then(([cours, sites]) => {
+        const permis = sitesPermis(chemin, cours, sites); if (!permis) return;
+        boite.querySelectorAll("#applis-panneau a").forEach(a => { if (!permise(a.href, permis)) a.parentElement.remove(); });
+        boite.querySelectorAll("#applis-panneau ul").forEach(ul => { if (!ul.children.length) ul.remove(); });
+      }).catch(() => {});
+}
+
 const b = boite.querySelector("#applis"), pan = boite.querySelector("#applis-panneau");
 // Sur un écran étroit, le panneau se décale pour ne jamais sortir par la gauche.
 const ouvre = o => { pan.hidden = !o; b.setAttribute("aria-expanded", String(o)); if (!o) return;
