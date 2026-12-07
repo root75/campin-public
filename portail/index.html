@@ -189,6 +189,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .meteo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .meteo b{font:800 40px/1 var(--titre);font-variant-numeric:tabular-nums}
 .meteo-picto{font-size:44px;line-height:1}
+.phrase{font-size:20px;line-height:1.45;margin:6px 0 0;color:var(--texte);font-style:italic}
+.phrase .phrase-source{color:var(--doux);font-size:15px;white-space:nowrap}
 .coin .coin-texte{font-size:18px;line-height:1.45;margin:0;color:var(--texte)}
 .coin .coin-source{color:var(--doux);font-size:15px;margin:8px 0 0;text-align:right;font-style:italic}
 #meteo{position:relative;overflow:hidden}
@@ -245,6 +247,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 
   <div>
     <h1 id="bonjour">Bonjour, par où commences-tu ?</h1>
+    <!-- La phrase du jour (portail/coin.js, 07/12/2026) : la même pour toute la classe, à lire en s'installant. -->
+    <p class="phrase" id="phrase" hidden><span id="phrase-texte"></span> <span class="phrase-source" id="phrase-source"></span></p>
     <p class="compte" id="compte" hidden></p>
   </div>
 
