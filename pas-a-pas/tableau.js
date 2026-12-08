@@ -1254,7 +1254,20 @@ function rafraichitReponses(){
   const i = momentLu(); if(i == null) return;
   const avant = SEQ.etat.i;
   SEQ.lecture = true;
-  serveur("reponses", $("cours").value, i, choisie().classe).then(r=>{ if(SEQ.etat && SEQ.etat.i === avant){ SEQ.rep = r; scene(); } }).catch(erreur).finally(()=>{ SEQ.lecture = false; });
+  /* Cours commun (2B + 2E, Vincent 08/12/2026) : chaque classe a sa séance ; la mise en commun additionne leurs réponses. */
+  const cl = [choisie().classe, ...classesSuivies()].filter((x, k, l)=>x && l.indexOf(x) === k);
+  Promise.all(cl.map((c, k)=>{ const p = serveur("reponses", $("cours").value, i, c); return k ? p.catch(()=>null) : p; }))   // une autre classe en panne ne bloque pas la première
+    .then(rs=>{ rs = rs.filter(Boolean); if(SEQ.etat && SEQ.etat.i === avant){ SEQ.rep = fusionReponses(rs); scene(); } }).catch(erreur).finally(()=>{ SEQ.lecture = false; });
+}
+function fusionReponses(rs){
+  if(rs.length === 1) return rs[0];
+  const mots = {}, votes = [];
+  rs.forEach(r=>{
+    (r.mots || []).forEach(m=>{ const x = mots[m.cle] || (mots[m.cle] = { cle:m.cle, texte:m.texte, n:0 }); x.n += m.n; });
+    (r.votes || []).forEach((c, k)=>{ if(!c) return; const t = votes[k] || (votes[k] = []); c.forEach((n, j)=>{ if(n) t[j] = (t[j] || 0) + n; }); });
+  });
+  return { maintenant: Math.max(...rs.map(r=>r.maintenant || 0)), repondants: rs.reduce((a, r)=>a + (r.repondants || 0), 0),
+    mots: Object.values(mots).sort((a, b)=>b.n - a.n || a.cle.localeCompare(b.cle)), votes };
 }
 
 function chrono(){
