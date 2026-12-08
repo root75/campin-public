@@ -39,7 +39,11 @@ const MISSION = '<aside class="repere"><b>Ta mission : un message en copie cach�
  + '<li><b>Cci</b> : le camarade tiré au sort (encadré 🎲 ci-dessous) et ton voisin de table</li>'
  + '<li><b>Objet</b> : Essai de copie cachée</li>'
  + '<li><b>Texte</b> : « Bonjour, ceci est un essai de copie cachée. », puis ton prénom</li>'
- + '<li><b>Ensuite</b> : ton voisin ouvre ton message et vérifie qu’il ne voit pas l’adresse de l’autre camarade.</li></ul></aside>';
+ + '<li><b>Ensuite</b> : ton voisin ouvre ton message et vérifie qu’il ne voit pas l’adresse de l’autre camarade.</li></ul>'
+ + '<p><b>Ce message est coté sur 5</b>, un point par élément :</p><ol>'
+ + '<li>M. Louviaux dans <b>À</b></li><li>le camarade tiré au sort dans <b>Cci</b></li><li>ton voisin dans <b>Cci</b></li>'
+ + '<li>l’objet <b>Essai de copie cachée</b></li><li>le texte, avec ton prénom</li></ol>'
+ + '<p>Pas de message reçu par M. Louviaux : 0 sur 5. Les deux points Cci se vérifient avec la preuve du bloc 2 : complète-la.</p></aside>';
 
 const BLOCS = [
  {partie:'À toi', titre:'Écrire un message en copie cachée', min:8, ensembles:[[1,2],[3,4,5],[6]],

@@ -807,7 +807,7 @@
      "Un message s’affiche : tu choisis seul, sur ton poste.",
      "Tu peux changer d’avis tant que le vote est ouvert.",
      "Le site tire un nom : cet élève explique son choix.",
-     "Rien n’est coté : c’est pour apprendre à repérer les pièges."
+     "Les votes ne sont pas cotés : c’est pour apprendre à repérer les pièges. Le message en copie cachée, lui, est coté sur 5."
     ],
     "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand. Suivant ouvre la première manche."
    },
