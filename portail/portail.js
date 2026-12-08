@@ -32,7 +32,10 @@ function affiche(d){
   if(!d || !d.email){ mathsAnnee(""); return; }   // compte hors école : la page reste dans son état public
   $("non-connecte").hidden = true;
   $("bonjour").textContent = "Bonjour " + (d.prenom || "") + ", par où commences-tu ?";
-  $("compte").replaceChildren("Connecté avec ", gras(d.email), d.prof ? " · professeur" : d.classe ? " · classe " : " · classe à choisir dans « Mes cours »", d.prof || !d.classe ? "" : gras(d.classe));
+  /* Élève sans classe (Vincent, 08/12/2026 : Abdiqani ne trouvait pas où la choisir) : le lien est ici, en haut, en clair. */
+  let choisir = "classe à choisir";
+  if(!d.prof && !d.classe && d.mesCours){ choisir = document.createElement("a"); choisir.href = d.mesCours; choisir.target = "_top"; choisir.textContent = "Choisir ma classe ▸"; }
+  $("compte").replaceChildren("Connecté avec ", gras(d.email), d.prof ? " · professeur" : d.classe ? " · classe " : " · ", d.prof ? "" : d.classe ? gras(d.classe) : choisir);
   if(d.apercu) $("compte").replaceChildren("Aperçu : tu vois le portail comme un élève de ", gras(d.apercu), " (rien n'est enregistré)");
   $("compte").hidden = false;
   voirEnTantQue(d);
