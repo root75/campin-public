@@ -24,7 +24,7 @@ const etat=bout('function dessineEtatSeq','function finRepetition');
 assert.match(etat,/else b\("Projeter le déroulé", "", repeter\);/,'un seul déroulé : un seul bouton, qui ne passe pas par le serveur');
 assert.match(etat,/SEQ\.deroules\.forEach\(\(d, k\) => b\("Projeter · " \+ d\.nom, [^)]*\(\) => \{ choisitDeroule\(k\); repeter\(\); \}\)\)/,'plusieurs déroulés : un bouton par déroulé, à son nom');
 assert.match(etat,/function repeter\(i\)\{\s*SEQ\.reel = SEQ\.etat; SEQ\.apercu = true;/,'la projection part du chemin local');
-assert.ok(etat.indexOf('if(SEQ.contenu.projete){')<etat.indexOf('"Lancer le cours collectif"'),'ni « Lancer le cours collectif » ni « Répéter » pour ce conducteur');
+assert.ok(etat.indexOf('if(SEQ.contenu.projete){')<etat.indexOf('"Répéter sans les élèves"'),'ni « Pour commencer » ni « Répéter » pour ce conducteur');
 assert.match(etat,/"Projection en cours, rien sur les postes"/);
 assert.match(js,/const PILOTAGE = \["piloter", "reprendreSequence", "arreterSequence", "reponses", "partagerCommun"\]/,'en projection seule, rien de cela ne part au serveur');
 assert.match(js,/\(c\.projete \? "À projeter — " : "Cours collectif — "\) \+ c\.titre/);
@@ -101,7 +101,7 @@ for(const [id,c] of Object.entries(S)){
     (c.deroules||[c]).forEach(d=>assert.equal(d.moments.reduce((n,m)=>n+m.min,0),50,id+' · '+(d.nom||c.titre)+' : une période'));
   }
 }
-// Vincent, 07/12/2026 : la révision est le cours collectif de la leçon (« Lancer le cours collectif »), le Bilan se projette à côté.
+// Vincent, 07/12/2026 : la révision est le cours collectif de la leçon (son moment 1 se clique dans le déroulé), le Bilan se projette à côté.
 const C=S['rat-de-ville-6'];
 assert.ok(C&&!C.projete&&!C.ecransSurPostes&&Array.isArray(C.moments),'la révision est le cours collectif ordinaire de Mise en forme 03');
 // Vincent, 08/12/2026 : le Bilan est la dernière partie de la séquence, après les étapes collectives, pas un bouton à part.

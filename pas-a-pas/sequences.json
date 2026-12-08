@@ -778,7 +778,7 @@
   "objectif": "Le contenu de Messagerie 03 en jeu, pour une classe qui bute sur les manipulations dans le navigateur : la classe juge des messages et des situations, chacun vote seul sur son poste, un élève tiré au sort justifie, puis la bonne réponse s’affiche. Un seul passage dans Outlook : le message en copie cachée, au camarade tiré au sort par le site et au voisin de table, qui vérifie. Environ 55 min : à la sonnerie, on reprend au même moment.",
   "ecransSurPostes": true,
   "preparation": [
-   "Tableau professeur → Cours : Messagerie 03 — Clic ou piège ?. Ouvrir pour une classe… → la classe, puis Lancer le cours collectif.",
+   "Tableau professeur → Cours : Messagerie 03 — Clic ou piège ?. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
    "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
    "Pour chaque manche : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui justifie son choix, puis Montrer la bonne réponse.",
    "Le message en copie cachée : chacun écrit au camarade tiré au sort par le site et à son voisin de table. C’est le voisin qui vérifie : personne ne se déplace.",
@@ -1079,7 +1079,7 @@
   "objectif": "Un vrai échange de messages entre élèves, au cours qui suit « Clic ou piège ? ». Le site tire le camarade à qui écrire et donne à chacun une carte secrète, honnête ou imposteur. Chacun écrit depuis son propre compte ; l’imposteur glisse deux indices d’un message piège. Le destinataire juge le message reçu, fiable ou piège, nomme l’indice, et le site lui dit s’il a vu juste. Environ 25 min.",
   "ecransSurPostes": true,
   "preparation": [
-   "Tableau professeur → Cours : Messagerie 03 — L’imposteur. Ouvrir pour une classe… → la classe, puis Lancer le cours collectif.",
+   "Tableau professeur → Cours : Messagerie 03 — L’imposteur. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
    "Réécrire les heures d’« Aujourd’hui » avant chaque cours.",
    "Un élève par poste et par compte : personne n’écrit depuis le compte d’un autre.",
    "Ne passer au moment « Fiable ou piège ? » que quand tout le monde a envoyé : bouton Tableau ▸ « Où est la classe ».",
@@ -1613,7 +1613,7 @@
   "titre": "Python 01 et 02 — Révision express",
   "objectif": "Revoir ensemble, en cinq questions, la trace, l'affectation, print() et le message NameError.",
   "competences": ["S3M10.3 — Reconnaître et manipuler des variables, des constantes et des types d'affectation.","S3M10.4 — Appliquer les instructions d'entrée et de sortie.","S3M10.5 — Traduire un algorithme dans un langage informatique structuré."],
-  "preparation": ["Tableau professeur → Cours : Python 01 et 02 — Révision express. Ouvrir pour une classe… → la classe.","Lancer le cours collectif tout de suite : les postes n'affichent plus que le moment en cours.","Pour chaque question : laisser voter, Clore le vote, faire expliquer, puis Montrer la bonne réponse."],
+  "preparation": ["Tableau professeur → Cours : Python 01 et 02 — Révision express. Ouvrir pour une classe… → la classe.","Cliquer tout de suite le moment 1 du déroulé : les postes n'affichent plus que le moment en cours.","Pour chaque question : laisser voter, Clore le vote, faire expliquer, puis Montrer la bonne réponse."],
   "moments": [
    {"type":"ecran","titre":"Cinq questions, ensemble","min":1,"methode":"Collectif","lignes":["Cinq questions, une à la fois.","Tu votes seul sur ton poste. Ensuite, on corrige ensemble.","Rien n'est coté."],"repere":"Suivant ouvre la première question. Pour chacune : laisser voter, Clore le vote, faire expliquer les choix, puis Montrer la bonne réponse."},
    {"type":"vote","titre":"Question 1 — La trace","min":2,"methode":"Voter seul sur son poste, expliquer, puis corriger ensemble","question":"Qu'affiche ce programme ?","choix":["20","5","26","7"],"situations":[{"texte":"total = 7\ntotal = total - 2\ntotal = total * 4\nprint(total)","bonne":0,"explication":"La trace : total vaut 7, puis 5, puis 20. print(total) affiche le contenu de la boîte : 20."}],"repere":"Vote clos : « Qui a choisi 5 ? Que fait la 3e ligne ? » « Qui a choisi 26 ? Dans quel ordre Python lit-il les lignes ? » Faire dire la valeur de total après chaque ligne avant de montrer la bonne réponse."},
@@ -1653,7 +1653,7 @@
    "S3M4.4 « Utiliser l’interface du système d’exploitation et les périphériques »"
   ],
   "preparation": [
-   "Tableau professeur → Cours : Labo 07 — Révision avant l’interro. Ouvrir pour une classe… → la classe, puis Lancer le cours collectif.",
+   "Tableau professeur → Cours : Labo 07 — Révision avant l’interro. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
    "Pour chaque question : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui explique son choix, puis Montrer la bonne réponse.",
    "Les douze questions sont celles de la feuille de révision, dans le même ordre, avec les mêmes réponses a, b, c, d : chacun corrige sa feuille.",
    "Un poste bloqué n’arrête pas la classe : l’élève suit au tableau et répond sur sa feuille.",
