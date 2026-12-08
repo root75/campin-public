@@ -95,11 +95,15 @@ boite.innerHTML = `<button class="applis-bouton" id="applis" type="button" aria-
 <ul class="applis-ecole autres" aria-label="Autres">${AUTRES.map(ligne).join("")}</ul></div>`;
 (ici || document.body).appendChild(boite);
 
-/* Sur une page de cours, la cloche 🔔 tient déjà le coin : le lanceur se range à sa gauche, centré sur elle. */
+/* Sur une page de cours, la cloche 🔔 tient déjà le coin : le lanceur se range à sa gauche, centré sur elle.
+   Mesuré sur le bouton rond de la cloche, pas sur toute la zone d'aide (Vincent, 08/12/2026 : « le menu gaufre se
+   déplace de gauche à droite ») : la bulle « Tu as relu… » qui s'affiche au survol ou cloche allumée élargissait la zone
+   et poussait la grille vers la gauche. Cloche cachée un moment : la grille garde sa dernière place. */
 function range(){
   if (ici) return;
-  const a = document.getElementById("aide"), r = a && getComputedStyle(a).position === "fixed" ? a.getBoundingClientRect() : null;
-  if (r && r.width) { boite.style.right = (innerWidth - r.left + 8) + "px"; boite.style.top = Math.max(4, r.top + (Math.min(r.height, 58) - 48) / 2) + "px"; }
+  const a = document.getElementById("aide"), b = document.getElementById("aide-btn") || a;
+  const r = a && b && getComputedStyle(a).position === "fixed" ? b.getBoundingClientRect() : null;
+  if (r && r.width) { boite.style.right = Math.round(innerWidth - r.left + 8) + "px"; boite.style.top = Math.round(Math.max(4, r.top + (r.height - 48) / 2)) + "px"; }
 }
 range(); addEventListener("resize", range); addEventListener("load", range);
 { const a = document.getElementById("aide"); if (a && typeof ResizeObserver === "function") new ResizeObserver(range).observe(a); }
