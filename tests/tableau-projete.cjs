@@ -104,24 +104,30 @@ for(const [id,c] of Object.entries(S)){
 // Vincent, 07/12/2026 : la révision est le cours collectif de la leçon (« Lancer le cours collectif »), le Bilan se projette à côté.
 const C=S['rat-de-ville-6'];
 assert.ok(C&&!C.projete&&!C.ecransSurPostes&&Array.isArray(C.moments),'la révision est le cours collectif ordinaire de Mise en forme 03');
-assert.deepEqual(C.projetes.map(d=>d.nom),['Bilan mise en forme'],'le Bilan, projeté seulement, à côté');
+// Vincent, 08/12/2026 : le Bilan est la dernière partie de la séquence, après les étapes collectives, pas un bouton à part.
+assert.ok(!C.projetes,'le Bilan est dans la séquence, pas à côté');
 // Vincent, 07/12/2026 : une ouverture (déroulé, but), l'atelier des blocs 1 à 6, puis la révision.
 assert.deepEqual(C.moments.slice(0,3).map(m=>m.type),['ecran','ecran','atelier'],'l’ouverture, puis la fiche');
 assert.deepEqual(C.moments[2].blocs,[1,6],'l’atelier ouvre les six blocs de la fiche');
 const debutRevision=C.moments.findIndex(m=>m.titre==='Aujourd’hui : la révision');
 assert.ok(debutRevision>2,'la révision suit l’atelier');
-assert.equal(C.moments.slice(debutRevision).reduce((n,m)=>n+m.min,0),50,'la révision tient une période');
-const B=C.projetes[0];
+const debutBilan=C.moments.findIndex(m=>m.titre==='Bilan — Aujourd’hui');
+assert.equal(debutBilan,C.moments.length-2,'le Bilan termine la séquence, en deux écrans');
+assert.equal(C.moments.slice(debutRevision,debutBilan).reduce((n,m)=>n+m.min,0),50,'la révision tient une période');
+const B={moments:C.moments.slice(debutBilan)};
+assert.ok(B.moments.every(m=>m.type==='ecran'&&!m.reponse),'le Bilan : des écrans seulement');
+assert.equal(B.moments.reduce((n,m)=>n+m.min,0),50,'le Bilan tient une période');
+assert.ok(!B.moments.flatMap(m=>m.lignes).some(l=>/\d{1,2} h( \d\d)?\b|\b20\d{6}\b/.test(l)),'ni heure ni date écrites');
 const [auj,nom]=B.moments;
 assert.equal(B.moments.length,2);
-assert.equal(auj.titre,'Aujourd’hui');
+assert.equal(auj.titre,'Bilan — Aujourd’hui');
 assert.equal(auj.lignes.length,4,'un titre et trois lignes');
 assert.ok(auj.lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
 assert.match(nom.lignes[0],/^\{date\} Bilan mise en forme – Prénom Nom$/,'le nom du document, à la date du jour');
 // Une sommative : ni icône ni raccourci, ni nom de bouton pour les gestes évalués.
 assert.ok(!B.moments.flatMap(m=>m.lignes).some(l=>/Ctrl|Shift|bouton|icône|aligne|centr|police|taille|puce/i.test(l)),'le déroulé ne souffle aucun geste évalué');
 // La révision : le déroulé du jour, la feuille seul, puis les cinq questions de la fiche imprimée, une à la fois.
-const R={moments:C.moments.slice(debutRevision)},Q=R.moments.filter(m=>m.reponse);
+const R={moments:C.moments.slice(debutRevision,debutBilan)},Q=R.moments.filter(m=>m.reponse);
 assert.equal(R.moments[0].titre,'Aujourd’hui : la révision');
 assert.equal(R.moments[0].lignes.length,4,'un titre et trois lignes');
 assert.ok(R.moments[0].lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
