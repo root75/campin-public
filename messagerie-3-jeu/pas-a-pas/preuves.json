@@ -4,11 +4,11 @@
   [
    {
     "type": "saisie",
-    "q": "Dans ton message, sur quelle ligne as-tu mis ta propre adresse ? Écris le nom de la ligne.",
+    "q": "Dans ton message, sur quelle ligne as-tu mis l’adresse de M. Louviaux ? Écris le nom de la ligne.",
     "regle": {
      "motif": "^(dans |sur )?(la )?(ligne |champ )?a$"
     },
-    "faux": "Regarde ton message : la première ligne, tout en haut, porte ton adresse.",
+    "faux": "Regarde ton message : la première ligne, tout en haut, porte l’adresse de M. Louviaux.",
     "aide": "Regarde les lignes de ton message, tout en haut."
    },
    {

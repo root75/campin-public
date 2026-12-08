@@ -12,7 +12,7 @@ const COURS = 'messagerie-3-jeu';
 const VERSION_PARCOURS = 'v1';
 const PRESENTATION = 'missions';
 const ECRAN_LEGER = true;
-const PREUVES = 'https://root75.github.io/campin-public/messagerie-3-jeu/pas-a-pas/preuves.json?v=20261203';
+const PREUVES = 'https://root75.github.io/campin-public/messagerie-3-jeu/pas-a-pas/preuves.json?v=20261208';
 const HORS_SUIVI = 'Entraînement libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 
 const REEL = '<p class="reel"><span>Ici, <b>tout est réel</b> : tu travailles dans Outlook. Garde deux onglets : cette fiche et Courrier.</span> <a class="btn vide" data-a-cote href="https://outlook.cloud.microsoft/mail/" target="_blank" rel="noopener">Ouvrir Courrier ↗</a></p><details class="cote"><summary>🪟 Mettre le cours et Courrier côte à côte</summary><ol class="etapes"><li>Clique sur l’onglet de <b>ce cours</b>, en haut de Chrome.</li><li><span class="droit">🖱️ clic <b>DROIT</b></span> sur l’onglet de <b>Courrier</b> ▸ <b>Ajouter l’onglet à une nouvelle vue fractionnée</b>.</li><li>Le cours et Courrier s’affichent côte à côte, dans la même fenêtre. Clique dans Courrier pour y travailler.</li></ol></details>';
@@ -32,20 +32,29 @@ function correspondant(api, essai){
 }
 const TIRE = '<aside class="repere correspondant"><b>🎲 Le camarade tiré au sort</b><p class="corr-nom"><span data-rappel="corrNom">Pas encore de nom : le tirage se fait en classe, pendant la séance. Rien ne s’affiche après quelques secondes ? Demande à ton professeur à qui écrire.</span></p><p class="corr-adresse"><span data-rappel="corrAdresse"></span></p><p class="note">Un autre camarade a tiré ton nom : toi aussi, tu vas recevoir un message en copie cachée.</p></aside>';
 
+/* La mission en tête du bloc 1 (Vincent, 08/12/2026 : la consigne n'était pas claire ; et le professeur en À, pour voir
+   qui l'a vraiment fait, dans une classe difficile). */
+const MISSION = '<aside class="repere"><b>Ta mission : un message en copie cachée</b><ul>'
+ + '<li><b>À</b> : M. Louviaux (vlouviaux@arcampin.be)</li>'
+ + '<li><b>Cci</b> : le camarade tiré au sort (encadré 🎲 ci-dessous) et ton voisin de table</li>'
+ + '<li><b>Objet</b> : Essai de copie cachée</li>'
+ + '<li><b>Texte</b> : « Bonjour, ceci est un essai de copie cachée. », puis ton prénom</li>'
+ + '<li><b>Ensuite</b> : ton voisin ouvre ton message et vérifie qu’il ne voit pas l’adresse de l’autre camarade.</li></ul></aside>';
+
 const BLOCS = [
  {partie:'À toi', titre:'Écrire un message en copie cachée', min:8, ensembles:[[1,2],[3,4,5],[6]],
-  veux:'Préparer un vrai message pour deux camarades, sans qu’ils voient l’adresse l’un de l’autre.',
-  avant:TIRE+REEL,
+  veux:'Envoyer un message en copie cachée à deux camarades.',
+  avant:MISSION+TIRE+REEL,
   arrive:api=>correspondant(api),
-  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, tape ton propre nom ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.','Au bout de la ligne À, à droite, clique sur <b>Cci</b> : une nouvelle ligne apparaît.','Dans <b>Cci</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 au-dessus), puis ton <b>voisin de table</b> : chaque fois, choisis la ligne en @arcampin.be.',{geste:'Dans <b>Ajouter un objet</b>, tape : Essai de copie cachée.',attention:'⚠️ N’envoie pas encore : tu écris le message au bloc suivant.'}],
-  vois:'Dans Outlook, avant d’envoyer : ton adresse dans À, le camarade tiré au sort et ton voisin dans Cci, l’objet « Essai de copie cachée ».',
+  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, tape <b>Louviaux</b> ▸ clique sur la ligne <b>vlouviaux@arcampin.be</b>.','Au bout de la ligne À, à droite, clique sur <b>Cci</b> : une nouvelle ligne apparaît.','Dans <b>Cci</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 au-dessus), puis ton <b>voisin de table</b> : chaque fois, choisis la ligne en @arcampin.be.',{geste:'Dans <b>Ajouter un objet</b>, tape : Essai de copie cachée.',attention:'⚠️ N’envoie pas encore : tu écris le message au bloc suivant.'}],
+  vois:'Dans Outlook, avant d’envoyer : M. Louviaux dans À, le camarade tiré au sort et ton voisin dans Cci, l’objet « Essai de copie cachée ».',
   demos:{'4':['cci'],'cote 1.2':['cote']},
   coince:['Je ne vois pas Cci : il est au bout de la ligne À, à droite. Clique dans la ligne À d’abord.','Outlook propose plusieurs lignes : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».','Pas de nom dans l’encadré 🎲 : attends quelques secondes, le site attend qu’un camarade arrive à ce bloc. Toujours rien ? Ton professeur te donne un nom.'],
   q:{serveur:true}},
  {partie:'À toi', titre:'Envoyer et vérifier avec ton voisin', min:6, ensembles:[[1,2],[3,4]],
-  veux:'Envoyer mon message, puis vérifier avec mon voisin que la copie cachée a marché.',
+  veux:'Envoyer mon message, puis vérifier avec mon voisin qu’il ne voit pas l’autre adresse.',
   gestes:['Dans le <b>corps</b> : « Bonjour, ceci est un essai de copie cachée. », puis ton prénom.','Clique sur <b>Envoyer</b>.','À gauche, <b>Éléments envoyés</b> ▸ ouvre ton message.','Ton <b>voisin de table</b> ouvre ton message chez lui : <b>voit-il l’adresse</b> du camarade tiré au sort ?'],
-  vois:'Dans Outlook, ton message est dans Éléments envoyés : ton adresse dans À, tes deux camarades dans Cci.', stop:true,
+  vois:'Dans Outlook, ton message est dans Éléments envoyés : M. Louviaux dans À, tes deux camarades dans Cci.', stop:true,
   coince:['Mon voisin n’a rien reçu : vérifiez ensemble son adresse, lettre par lettre, dans ton message envoyé.','Mon message est dans Brouillons : il n’est pas parti. Ouvre-le, puis Envoyer.','Le message de mon voisin est arrivé chez moi : c’est normal, lui aussi t’a mis en Cci. Montre-lui ce que tu vois.'],
   q:{serveur:true}}
 ];
@@ -54,7 +63,7 @@ const BLOCS = [
    PREMIÈRE case de la vue. */
 const BUTS = {
   '1.1': 'Ouvre un nouveau message',
-  '1.3': 'Mets-toi en À et deux camarades en copie cachée',
+  '1.3': 'Mets M. Louviaux en À et deux camarades en copie cachée',
   '1.6': 'Donne un objet à ton message',
   '2.1': 'Écris ton message, puis envoie-le',
   '2.3': 'Vérifie avec ton voisin que la copie cachée a marché'
