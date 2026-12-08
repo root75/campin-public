@@ -27,7 +27,7 @@ assert.match(etat,/function repeter\(i\)\{\s*SEQ\.reel = SEQ\.etat; SEQ\.apercu 
 assert.ok(etat.indexOf('if(SEQ.contenu.projete){')<etat.indexOf('"Répéter sans les élèves"'),'ni « Pour commencer » ni « Répéter » pour ce conducteur');
 assert.match(etat,/"Projection en cours, rien sur les postes"/);
 assert.match(js,/const PILOTAGE = \["piloter", "reprendreSequence", "arreterSequence", "reponses", "partagerCommun"\]/,'en projection seule, rien de cela ne part au serveur');
-assert.match(js,/\(c\.projete \? "À projeter — " : "Cours collectif — "\) \+ c\.titre/);
+assert.match(js,/\(c\.projete \? "À projeter — " : "Séquence — "\) \+ c\.titre/);
 const scene=bout('function scene()','if(m.type === "mots")');
 assert.match(scene,/\$\("seq-partage"\)\.parentElement\.hidden = !!SEQ\.contenu\.projete/,'pas de case « Aussi sur les postes »');
 assert.match(scene,/SEQ\.apercu && !SEQ\.contenu\.projete \? \[txt\("b","apercu-marque"/,'pas de marque « Répétition » devant la classe');
