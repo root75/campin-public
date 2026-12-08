@@ -121,6 +121,8 @@
 ! ==============================================================================
 ! === BLOCAGE — Sites de jeux (non couverts par les regex) ===
 ! ==============================================================================
+! 2026-12-08 block — clients Minecraft téléchargés en EC1 le 08/12
+||silentclient.net^$important
 ! 2026-12-07 block — jeux en ligne joués en EC1 le 07/12
 ||arcade.online^$important
 ||arcadino.com^$important
