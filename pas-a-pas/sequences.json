@@ -775,7 +775,7 @@
  },
  "messagerie-3-jeu": {
   "titre": "Messagerie 03 — Clic ou piège ?",
-  "objectif": "Le contenu de Messagerie 03 en jeu, pour une classe qui bute sur les manipulations dans le navigateur : la classe juge des messages et des situations, chacun vote seul sur son poste, un élève tiré au sort justifie, puis la bonne réponse s’affiche. Un seul passage dans Outlook : le message en copie cachée, au camarade tiré au sort par le site et au voisin de table, qui vérifie. Environ 55 min : à la sonnerie, on reprend au même moment.",
+  "objectif": "Le contenu de Messagerie 03 en jeu, pour une classe qui bute sur les manipulations dans le navigateur : la classe évalue des messages et des situations, chacun vote seul sur son poste, un élève tiré au sort justifie, puis la bonne réponse s’affiche. Un seul passage dans Outlook : le message en copie cachée, au camarade tiré au sort par le site et au voisin de table, qui vérifie. Environ 55 min : à la sonnerie, reprise au même moment.",
   "ecransSurPostes": true,
   "preparation": [
    "Tableau professeur → Cours : Messagerie 03 — Clic ou piège ?. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
@@ -791,8 +791,8 @@
     "min": 2,
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
-     "Aujourd’hui, on joue : Clic ou piège ?",
-     "13 h 25 · On juge des messages : chacun vote, un élève tiré au sort explique.",
+     "Aujourd’hui : Clic ou piège ?",
+     "13 h 25 · Évaluer des messages : chacun vote, un élève tiré au sort explique.",
      "14 h 15 · Un vrai message en copie cachée dans Outlook, puis les dernières manches.",
      "14 h 50 · Je me situe, puis la feuille de révision, commencée ensemble.",
      "Et après : une courte évaluation sur Messagerie 03, pour montrer que tu sais déjouer les pièges."
@@ -807,7 +807,7 @@
      "Un message s’affiche : tu choisis seul, sur ton poste.",
      "Tu peux changer d’avis tant que le vote est ouvert.",
      "Le site tire un nom : cet élève explique son choix.",
-     "Rien n’est coté : on apprend à repérer les pièges."
+     "Rien n’est coté : c’est pour apprendre à repérer les pièges."
     ],
     "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand. Suivant ouvre la première manche."
    },
@@ -890,7 +890,7 @@
      {
       "texte": "Colis Express <suivi@colis-livraison24.info> — « Ton colis est bloqué : paie 1,99 € pour le recevoir »",
       "bonne": 2,
-      "explication": "Tu n’attends pas de colis, et on te demande de payer en ligne : hameçonnage. Je ne clique pas."
+      "explication": "Tu n’attends pas de colis, et le message te demande de payer en ligne : hameçonnage. Je ne clique pas."
      },
      {
       "texte": "Bibliothèque de l’école <bibliotheque@arcampin.be> — « Le livre que tu as réservé est arrivé »",
@@ -1024,9 +1024,9 @@
       "explication": "Entre amis, dans un chat, l’émoticône va très bien."
      },
      {
-      "texte": "Tu transfères à toute la classe le message d’un copain, pour qu’on rie de lui.",
+      "texte": "Tu transfères à toute la classe le message d’un copain, pour rire de lui.",
       "bonne": 1,
-      "explication": "Jamais : on ne transfère pas le message de quelqu’un sans son accord, et jamais pour se moquer."
+      "explication": "Jamais : ne pas transférer le message de quelqu’un sans son accord, et jamais pour se moquer."
      }
     ],
     "repere": "Vote clos : 🎲 (touche T), l’élève tiré justifie son choix. Le mot à retenir : la nétiquette. Puis Montrer la bonne réponse."
