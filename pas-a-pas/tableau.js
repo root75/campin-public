@@ -240,8 +240,8 @@ function dessinePlafond(){
   $("plafond-choix").value = MESSAGES_PLAFOND.includes($("plafond-message").value) ? $("plafond-message").value : "";
   $("plafond-message").hidden = !!$("plafond-choix").value;
   $("plafond-tout").hidden = dernier===n || !!atelier; $("plafond-tout").disabled = false;   // pendant un atelier, seul un numéro plus loin ouvre davantage
-  $("plafond-etat").textContent = atelier && dernier<n ? "🔒 Le cours collectif ouvre les blocs 1 à "+dernier+" ; les suivants portent un cadenas sur les postes. Un numéro plus loin les ouvre à la main, jusqu’au prochain moment."
-    : avancement && dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts : le cours collectif ouvre la suite, atelier après atelier. « Tout ouvrir » ou un numéro plus loin les ouvre à la main."
+  $("plafond-etat").textContent = atelier && dernier<n ? "🔒 Le déroulé ouvre les blocs 1 à "+dernier+" ; les suivants portent un cadenas sur les postes. Un numéro plus loin les ouvre à la main, jusqu’à la prochaine étape."
+    : avancement && dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts : le déroulé ouvre la suite, étape après étape. « Tout ouvrir » ou un numéro plus loin les ouvre à la main."
     : dernier<n ? "🔒 Blocs 1 à "+dernier+" ouverts ; les suivants portent un cadenas sur les postes."
     : "Tous les blocs sont ouverts. Clique sur un numéro pour fermer les blocs suivants (l’atelier d’une séquence le fait aussi).";
 }
@@ -926,7 +926,7 @@ function bandeauEnCours(z, enc, cours){
     const p = bouton("Passer à…", BD.passer ? "" : "vide", ()=>{ BD.passer = !BD.passer; dessineBandeau(true); }, "Une autre leçon dans la même heure : celle-ci se ferme, son avancement reste");
     p.setAttribute("aria-expanded", String(BD.passer)); z.append(p);
   }
-  z.append(bouton("Terminer", "vide", ()=>terminerTout(enc, cours), "Les élèves ne sont plus envoyés sur cette leçon ; le cadenas se lève. Rien n'est effacé."));
+  z.append(bouton("Fin de séance", "vide", ()=>terminerTout(enc, cours), "La séance est finie : l'étape atteinte est gardée, les blocs fermés le restent, les postes retournent sur le portail jusqu'à la sonnerie. Rien n'est effacé."));
   const outils = txt("span", "bd-outils"), voir = $("voir-cours");
   if(voir && !voir.hidden && voir.href){ const a = txt("a", "btn vide", "👁 Voir la leçon"); a.href = voir.href; a.target = "_blank"; a.rel = "noopener"; outils.append(a); }
   outils.append(bouton("🎲 Tirer un élève", "vide", ()=>ouvreTirage(), "Un élève de la classe affichée, au hasard, en grand"));
@@ -944,17 +944,29 @@ function bandeauEnCours(z, enc, cours){
     z.append(ligne);
   }
 }
+/* « Fin de séance » (Vincent, 08/12/2026 : « arrêter, pour moi, c'est la séance est finie, l'étape sauvegardée et ils
+   retournent à la page d'accueil ») : un seul bouton, à la place de « Terminer » et de « Arrêter ». Le déroulé s'arrête
+   (son repère, « Dernière fois : étape N », est gardé), la séance se termine (les blocs fermés le restent : atteintCours),
+   puis le cadenas d'accueil garde les postes sur le portail jusqu'à la sonnerie (modeCours sans leçon, comme l'accueil
+   du matin). Hors des heures de l'école, pas d'accueil : le cadenas se lève comme avant. */
 async function terminerTout(enc, cours){
-  if(!confirm("Terminer la séance " + enc.join(" + ") + " · " + court(cours) + " ? Les élèves ne seront plus envoyés sur cette leçon. Rien n'est effacé.")) return;
+  if(!confirm("Fin de séance " + enc.join(" + ") + " · " + court(cours) + " ? L'étape atteinte est gardée, les blocs fermés le restent, les postes retournent sur le portail. Rien n'est effacé.")) return;
   const seances = enc.map(c=>SEANCES.find((x, k)=>x.classe === c && derniere(x, k))).filter(s=>s && s.debut);
+  const f = typeof Rituel === "object" && Rituel.finDuCours ? Rituel.finDuCours(enc, Date.now()) : null;
+  const minutes = f && journeeDeClasse(Date.now()) ? Math.min(180, Math.max(5, Math.ceil((f.fin - Date.now()) / 60000))) : 0;
   if(!SUIVI){
     remplitSeances(SEANCES.map(x=>seances.includes(x) ? Object.assign({}, x, { active:false }) : x), choisie().debut);
-    enc.forEach(c=>{ const d = DEMO_CL.d.derniers[c]; if(d) d.active = false; delete DEMO_CL.d.modes[c]; }); dessineClasses(DEMO_CL.d); return;
+    if(cours === $("cours").value){ DEMO_ETAT = null; SEQ.etat = null; dessineEtatSeq(); }
+    enc.forEach(c=>{ const d = DEMO_CL.d.derniers[c]; if(d) d.active = false; delete DEMO_CL.d.modes[c]; if(minutes) DEMO_CL.modeCours(c, "", minutes); });
+    dessineClasses(DEMO_CL.d); return;
   }
   try{
+    await Promise.all(enc.map(c=>serveur("arreterSequence", cours, c)));
+    if(cours === $("cours").value){ SEQ.etat = null; dessineEtatSeq(); }
     let l = null;
     for(const s of seances) l = await new Promise((ok, ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko).terminerSeance(cours, s.debut));
     if(l) remplitSeances(l, choisie().debut);
+    if(minutes) await Promise.all(enc.map(c=>serveurCl("modeCours", c, "", minutes)));
     chargeClasses();
   }catch(e){ erreur(e); }
 }
@@ -1052,17 +1064,16 @@ function dessineEtatSeq(){
     return;
   }
   if(SEQ.etat){
-    z.append(txt("span","maj","Cours collectif en cours · moment "+(SEQ.etat.i+1)+" / "+SEQ.contenu.moments.length));
-    b("Reprendre le cours collectif", "", ()=>serveur("reprendreSequence", $("cours").value, choisie().classe).then(e=>{ SEQ.etat = e; ouvreProjection(); }).catch(erreur));
-    b("Arrêter", "vide", ()=>{ const cours = $("cours").value; classesSuivies().forEach(c=>serveur("arreterSequence", cours, c).catch(erreur));
-      serveur("arreterSequence", cours, choisie().classe).then(()=>{ SEQ.etat = null; dessineEtatSeq(); }).catch(erreur); });
+    z.append(txt("span","maj","Étape "+(SEQ.etat.i+1)+" / "+SEQ.contenu.moments.length+" en cours"));
+    b("Reprendre à l’étape "+(SEQ.etat.i+1), "", ()=>serveur("reprendreSequence", $("cours").value, choisie().classe).then(e=>{ SEQ.etat = e; ouvreProjection(); }).catch(erreur));
+    // Plus d'« Arrêter » ici (08/12/2026) : « Fin de séance », dans le bandeau, arrête le déroulé et la séance ensemble.
   } else if(SEANCES.length){
     /* Le repère, en texte seulement (Vincent : pas un bouton de plus) ; on reprend en cliquant le moment du déroulé. */
     const k = repereAtteint();
-    if(k >= 0) z.append(txt("span","maj","Dernière fois : moment "+(k+1)+" / "+SEQ.contenu.moments.length+(SEQ.repere.quand ? " · "+jourRepere() : "")));
+    if(k >= 0) z.append(txt("span","maj","Dernière fois : étape "+(k+1)+" / "+SEQ.contenu.moments.length+(SEQ.repere.quand ? " · "+jourRepere() : "")));
     /* Plus de bouton « Lancer le cours collectif » (Vincent, 08/12/2026 : doublon) : cliquer un moment du déroulé lance
        le cours collectif à ce moment-là, le moment 1 pour commencer. */
-    else if(ouverte) z.append(txt("span","maj","Pour commencer : cliquer le moment 1 du déroulé, plus bas"));
+    else if(ouverte) z.append(txt("span","maj","Pour commencer : cliquer l’étape 1 du déroulé, plus bas"));
     // Séance ouverte : le déroulé se déplie une fois par séance, le moment voulu est à un clic ; replié à la main, il le reste.
     const cle = $("cours").value + "|" + (SEANCES[Number($("seance").value)] || {}).debut;
     if(ouverte && SEQ.deplie !== cle && $("conducteur-details")){ SEQ.deplie = cle; $("conducteur-details").open = true; }
@@ -1118,7 +1129,7 @@ function dessineConducteur(){
      (case Cours collectif du bandeau) reste caché au repos, comme décidé le 06/12. */
   panneau.hidden = !c;
   if(panneau.hidden) return;
-  $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Cours collectif — ") + c.titre;
+  $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Séquence — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
   $("conducteur-objectif").textContent = (c.objectif || "") + " · Environ " + duree + " min, à adapter au groupe.";
   const prep = $("conducteur-preparation"); prep.replaceChildren();
@@ -1138,7 +1149,7 @@ function dessineConducteur(){
     b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
     if(i === enCoursI) li.append(txt("span","repere-ici","← en cours"));
     else if(i === atteint && enCoursI < 0) li.append(txt("span","repere-ici","← arrêté ici"+(SEQ.repere.quand ? " · "+jourRepere() : "")));
-    if(m.type === "atelier") li.append(txt("p","atelier-note","Fiches accessibles pendant ce moment."));
+    if(m.type === "atelier") li.append(txt("p","atelier-note","Les élèves travaillent seuls dans leur fiche pendant cette étape."));
     (m.lignes || []).forEach(t=>li.append(txt("p",null,duJour(t))));
     if(m.reponse) li.append(txt("p","astuce","Réponse : "+m.reponse));
     (m.questions || []).forEach(t=>li.append(txt("p",null,"À demander : "+t)));

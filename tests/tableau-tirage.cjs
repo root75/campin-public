@@ -44,7 +44,12 @@ const a=bout(js,'const classesSuivies','function ouvreProjection');
 assert.match(a,/SEQ\.apercu \|\| !SUIVI \? \[\]/,'jamais en répétition ni dans l’aperçu fictif');
 assert.match(a,/!s\.sansSeance && enCours\(s, SEANCES\.indexOf\(s\)\)/,'seulement une classe dont la séance de ce cours est en cours');
 assert.match(a,/classesSuivies\(\)\.forEach\(c=>serveur\("piloter", cours, i, phase \|\| "", !!nouvelle, c\)/);
-assert.match(js,/classesSuivies\(\)\.forEach\(c=>serveur\("arreterSequence", cours, c\)/,'« Arrêter » arrête aussi ces classes');
+// 08/12/2026 : « Fin de séance » (bandeau) arrête le déroulé de chaque classe de la séance, puis la termine et pose l'accueil.
+{ const f=js.slice(js.indexOf('async function terminerTout'),js.indexOf('function bandeauSuitLaSeance'));
+  assert.match(f,/enc\.map\(c=>serveur\("arreterSequence", cours, c\)\)/,'« Fin de séance » arrête le déroulé de toutes les classes de la séance');
+  assert.match(f,/terminerSeance\(cours, s\.debut\)/,'… termine la séance');
+  assert.match(f,/serveurCl\("modeCours", c, "", minutes\)/,'… et garde les postes sur le portail jusqu’à la sonnerie');
+  assert.doesNotMatch(js,/b\("Arrêter", "vide"/,'plus de bouton « Arrêter » dans le déroulé'); }
 assert.match(js,/classesSuivies\(\)\.forEach\(c=>serveur\("partagerCommun", \$\("cours"\)\.value, c, snap\)/,'« Aussi sur les postes » pour elles aussi');
 assert.match(html,/tableau\.js\?v=[a-z]+-\d{8}/,'la page charge le script avec sa version');
 console.log('Tableau : « 🎲 Tirer un élève » — ronde sans redite, absents, plein écran ; cours collectif pour les classes de « Voir aussi ».');

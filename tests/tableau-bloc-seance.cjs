@@ -25,7 +25,7 @@ assert.match(etat,/\$\("nouvelle"\)\.classList\.add\("vide"\)/,'« Ouvrir pour u
 assert.match(etat,/dessineBandeau\(\);/,'l’état de la séance redessine le bandeau');
 // Vincent, 08/12/2026 : plus de bouton « Lancer le cours collectif », doublon du moment 1 du déroulé.
 assert.doesNotMatch(bout('function dessineEtatSeq','function repeter'),/b\("Lancer le cours collectif"/,'plus de bouton « Lancer »');
-assert.match(bout('function dessineEtatSeq','function repeter'),/else if\(ouverte\) z\.append\(txt\("span","maj","Pour commencer : cliquer le moment 1 du déroulé, plus bas"\)\)/,'le geste, dit en texte');
+assert.match(bout('function dessineEtatSeq','function repeter'),/else if\(ouverte\) z\.append\(txt\("span","maj","Pour commencer : cliquer l’étape 1 du déroulé, plus bas"\)\)/,'le geste, dit en texte');
 // Mode cours et chat de la classe de la séance.
 const bloc=bout('function dessineBlocSeance','/* Les devoirs Classroom');
 assert.match(bloc,/classList\.contains\("vue-onglet"\) \|\| !\$\("bande"\)/,'pas sur les autres onglets (les cartes y gardent le fil du chat), ni sur une page en cache');

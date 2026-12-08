@@ -299,7 +299,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
       <div class="case" id="case-mode" hidden><span class="cl-etiquette">Mode cours</span><div class="cl-actions" id="bloc-seance-modes"></div></div>
       <div class="case" id="case-chat" hidden><span class="cl-etiquette">Chat de la classe</span><span class="chat-seance" id="chat-seance" hidden></span><div class="cl-actions" id="bloc-seance-chats"></div></div>
       <div class="case" id="case-lien" hidden><span class="cl-etiquette">Ouvrir un lien</span><div class="cl-actions" id="bloc-seance-liens"></div></div>
-      <div class="case" id="case-collectif" hidden><span class="cl-etiquette">Cours collectif</span><span class="seq-etat" id="seq-etat" hidden></span></div>
+      <div class="case" id="case-collectif" hidden><span class="cl-etiquette">Déroulé</span><span class="seq-etat" id="seq-etat" hidden></span></div>
     </div>
   </header>
   <section class="panneau" id="chat-seance-fil" hidden></section>
@@ -307,11 +307,11 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   <p class="demo" id="demo" hidden>APERÇU FICTIF — aucune donnée réelle, aucune commande enregistrée. Le vrai tableau s'ouvre par l'adresse Apps Script, suivie de <b>?vue=prof</b>.</p>
 
   <section class="panneau" id="conducteur" hidden>
-    <div class="entete-panneau"><h2 id="conducteur-titre">Cours collectif — déroulé à projeter</h2><button class="btn discret" type="button" id="conducteur-actualiser" title="Recharger les consignes et les temps, sans réinitialiser les élèves">Actualiser le déroulé</button></div>
+    <div class="entete-panneau"><h2 id="conducteur-titre">Séquence — déroulé à projeter</h2><button class="btn discret" type="button" id="conducteur-actualiser" title="Recharger les consignes et les temps, sans réinitialiser les élèves">Actualiser le déroulé</button></div>
     <p id="conducteur-objectif"></p>
     <details><summary>Avant le cours et compétences</summary><div id="conducteur-preparation"></div></details>
     <details id="conducteur-details"><summary>Toutes les étapes, questions et repères professeur</summary><ol class="conducteur-liste" id="conducteur-liste"></ol></details>
-    <p class="astuce">Chaque bouton ouvre le moment choisi et pilote les postes. Les moments de travail autonome libèrent les fiches ; les moments collectifs les mettent en attente. Cela ne crée aucune nouvelle séance et ne remet pas les blocs à zéro.</p>
+    <p class="astuce">Chaque bouton ouvre l’étape choisie et pilote les postes. Les étapes en autonomie ouvrent les fiches ; les étapes ensemble les mettent en attente. Cela ne crée aucune nouvelle séance et ne remet pas les blocs à zéro.</p>
   </section>
   <div class="chiffres" id="chiffres"></div>
 
@@ -368,12 +368,12 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
 <section class="projection" id="projection" hidden aria-label="Cours collectif à projeter">
   <div class="scene" id="scene" aria-live="polite"></div>
   <div class="commande">
-    <button class="btn vide" type="button" id="seq-prec" title="Moment précédent (←)">◀</button>
+    <button class="btn vide" type="button" id="seq-prec" title="Étape précédente (←)">◀</button>
     <span class="ou" id="seq-ou"></span>
     <span class="chrono" id="seq-chrono"></span>
     <span class="pastille aide" id="seq-cloches" hidden></span>
     <button class="btn" type="button" id="seq-action" hidden></button>
-    <button class="btn" type="button" id="seq-suiv" title="Moment suivant (→, Espace)">Suivant ▶</button>
+    <button class="btn" type="button" id="seq-suiv" title="Étape suivante (→, Espace)">Suivant ▶</button>
     <button class="btn vide" type="button" id="seq-plein" title="Plein écran (F)">⛶</button>
     <button class="btn vide" type="button" id="seq-tableau" title="Retour au tableau de bord : la séquence continue">Tableau</button>
   </div>
@@ -398,7 +398,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=sanslancer-20261208"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=etapes-20261208"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=jdc2-20261207"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>
