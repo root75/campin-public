@@ -1060,7 +1060,12 @@ function dessineEtatSeq(){
     /* Le repère, en texte seulement (Vincent : pas un bouton de plus) ; on reprend en cliquant le moment du déroulé. */
     const k = repereAtteint();
     if(k >= 0) z.append(txt("span","maj","Dernière fois : moment "+(k+1)+" / "+SEQ.contenu.moments.length+(SEQ.repere.quand ? " · "+jourRepere() : "")));
-    b("Lancer le cours collectif", ouverte ? "" : "vide", ()=>allerA(0, "", true));
+    /* Plus de bouton « Lancer le cours collectif » (Vincent, 08/12/2026 : doublon) : cliquer un moment du déroulé lance
+       le cours collectif à ce moment-là, le moment 1 pour commencer. */
+    else if(ouverte) z.append(txt("span","maj","Pour commencer : cliquer le moment 1 du déroulé, plus bas"));
+    // Séance ouverte : le déroulé se déplie une fois par séance, le moment voulu est à un clic ; replié à la main, il le reste.
+    const cle = $("cours").value + "|" + (SEANCES[Number($("seance").value)] || {}).debut;
+    if(ouverte && SEQ.deplie !== cle && $("conducteur-details")){ SEQ.deplie = cle; $("conducteur-details").open = true; }
   }
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
   b("Répéter sans les élèves", "vide", repeter);
