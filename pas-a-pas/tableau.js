@@ -1255,7 +1255,8 @@ function rafraichitReponses(){
   const avant = SEQ.etat.i;
   SEQ.lecture = true;
   /* Cours commun (2B + 2E, Vincent 08/12/2026) : chaque classe a sa séance ; la mise en commun additionne leurs réponses. */
-  const cl = [choisie().classe, ...classesSuivies()].filter((x, k, l)=>x && l.indexOf(x) === k);
+  // La classe affichée d'abord, même vide (le serveur prend alors la classe pilotée), puis les autres classes de l'heure.
+  const ch = choisie().classe, cl = [ch, ...classesSuivies().filter((x, k, l)=>x && x !== ch && l.indexOf(x) === k)];
   Promise.all(cl.map((c, k)=>{ const p = serveur("reponses", $("cours").value, i, c); return k ? p.catch(()=>null) : p; }))   // une autre classe en panne ne bloque pas la première
     .then(rs=>{ rs = rs.filter(Boolean); if(SEQ.etat && SEQ.etat.i === avant){ SEQ.rep = fusionReponses(rs); scene(); } }).catch(erreur).finally(()=>{ SEQ.lecture = false; });
 }
