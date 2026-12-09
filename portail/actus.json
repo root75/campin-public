@@ -1,6 +1,12 @@
 {
- "maj": "2026-12-06",
+ "maj": "2026-12-09",
  "actus": [
+  {
+   "titre": "Qu’est-ce qui influence les prix des carburants? (vidéo)",
+   "lien": "https://www.lejde.be/monde/2026/12/08/quest-ce-qui-influence-les-prix-des-carburants-video-48009/",
+   "source": "Le JDE",
+   "date": "2026-12-08"
+  },
   {
    "titre": "Prochaine mission spatiale, objectif Lune, Mars : Thomas Pesquet répond à des questions d'enfants",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/prochaine-mission-spatiale-objectif-lune-mars-thomas-pesquet-repond-a-des-questions-d-enfants_8272826.html",
@@ -60,12 +66,6 @@
    "lien": "https://www.lejde.be/belgique/2026/11/25/a-gembloux-des-enfants-ont-decouvert-la-vie-denfants-resistants-chez-nous-video-47889/",
    "source": "Le JDE",
    "date": "2026-11-25"
-  },
-  {
-   "titre": "Si tu avais une baguette magique…",
-   "lien": "https://www.lejde.be/belgique/2026/11/23/si-tu-avais-une-baguette-magique-47885/",
-   "source": "Le JDE",
-   "date": "2026-11-23"
   },
   {
    "titre": "Comment le jeu vidéo \"Absolum\" a-t-il été créé ?",
