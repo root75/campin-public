@@ -32,6 +32,13 @@ function correspondant(api, essai){
 }
 const TIRE = '<aside class="repere correspondant"><b>🎲 Le camarade tiré au sort</b><p class="corr-nom"><span data-rappel="corrNom">Pas encore de nom : le tirage se fait en classe, pendant la séance. Rien ne s’affiche après quelques secondes ? Demande à ton professeur à qui écrire.</span></p><p class="corr-adresse"><span data-rappel="corrAdresse"></span></p><p class="note">Un autre camarade a tiré ton nom : toi aussi, tu vas recevoir un message en copie cachée.</p></aside>';
 
+/* La fenêtre « Nouveau message » d'Outlook, Cci entouré (capture de Vincent, 10/12/2026, pendant le cours de la 2F :
+   « ajoute les captures à l'étape 7 pour les élèves »). Montrée sur le poste à la manche « À, Cc ou Cci ? » et en tête
+   du bloc 1, là où l'élève cherche Cci. */
+const CAPTURE_CCI = 'https://root75.github.io/campin-public/messagerie-3-jeu/pas-a-pas/nouveau-message-cci.png?v=20261210';
+const FIGURE_CCI = '<figure class="capture-cci" style="margin:10px 0"><img src="' + CAPTURE_CCI + '" alt="Nouveau message dans Outlook : les lignes À et Cc à gauche ; Cci est au bout de la ligne À, à droite." style="display:block;width:100%;height:auto;border:1px solid #d5dce2;border-radius:8px;background:#fff"><figcaption style="font-size:.9rem;margin-top:4px">Dans Outlook : À et Cc à gauche, <b>Cci</b> au bout de la ligne À, à droite.</figcaption></figure>';
+const SEQUENCE = { ecrans: { "Manche 5 — À, Cc ou Cci ?": zone => { zone.insertAdjacentHTML('beforeend', FIGURE_CCI); return false; } } };
+
 /* La mission en tête du bloc 1 (Vincent, 08/12/2026 : la consigne n'était pas claire ; et le professeur en À, pour voir
    qui l'a vraiment fait, dans une classe difficile). */
 const MISSION = '<aside class="repere"><b>Ta mission : un message en copie cachée</b><ul>'
@@ -48,7 +55,7 @@ const MISSION = '<aside class="repere"><b>Ta mission : un message en copie cach�
 const BLOCS = [
  {partie:'À toi', titre:'Écrire un message en copie cachée', min:8, ensembles:[[1,2],[3,4,5],[6]],
   veux:'Envoyer un message en copie cachée à deux camarades.',
-  avant:MISSION+TIRE+REEL,
+  avant:MISSION+FIGURE_CCI+TIRE+REEL,
   arrive:api=>correspondant(api),
   gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, tape <b>Louviaux</b> ▸ clique sur la ligne <b>vlouviaux@arcampin.be</b>.','Au bout de la ligne À, à droite, clique sur <b>Cci</b> : une nouvelle ligne apparaît.','Dans <b>Cci</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 au-dessus), puis ton <b>voisin de table</b> : chaque fois, choisis la ligne en @arcampin.be.',{geste:'Dans <b>Ajouter un objet</b>, tape : Essai de copie cachée.',attention:'⚠️ N’envoie pas encore : tu écris le message au bloc suivant.'}],
   vois:'Dans Outlook, avant d’envoyer : M. Louviaux dans À, le camarade tiré au sort et ton voisin dans Cci, l’objet « Essai de copie cachée ».',
