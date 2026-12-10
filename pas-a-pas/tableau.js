@@ -1268,15 +1268,17 @@ const momentLu = () => { const m = momentCourant(); return m.type === "tri" ? m.
 
 /* Toutes les 3 s en projection, mais pas tant que la réponse précédente n'est pas revenue, ni onglet caché. */
 function rafraichitReponses(){
-  if(!SEQ.etat || $("projection").hidden || document.hidden || SEQ.lecture) return;
+  /* Une lecture sans réponse ne bloque pas les suivantes (2F, 10/12/2026 : le compteur restait sur « … » jusqu'au F5).
+     google.script.run n'a pas de délai : un appel perdu ne rappelle jamais. Passé 15 s, on relance ; la réponse
+     tardive de l'ancien appel est ignorée (jeton). */
+  if(!SEQ.etat || $("projection").hidden || document.hidden || (SEQ.lecture && Date.now() - SEQ.lecture < 15000)) return;
   const i = momentLu(); if(i == null) return;
-  const avant = SEQ.etat.i;
-  SEQ.lecture = true;
+  const avant = SEQ.etat.i, jeton = SEQ.lecture = Date.now();
   /* Cours commun (2B + 2E, Vincent 08/12/2026) : chaque classe a sa séance ; la mise en commun additionne leurs réponses. */
   // La classe affichée d'abord, même vide (le serveur prend alors la classe pilotée), puis les autres classes de l'heure.
   const ch = choisie().classe, cl = [ch, ...classesSuivies().filter((x, k, l)=>x && x !== ch && l.indexOf(x) === k)];
   Promise.all(cl.map((c, k)=>{ const p = serveur("reponses", $("cours").value, i, c); return k ? p.catch(()=>null) : p; }))   // une autre classe en panne ne bloque pas la première
-    .then(rs=>{ rs = rs.filter(Boolean); if(SEQ.etat && SEQ.etat.i === avant){ SEQ.rep = fusionReponses(rs); scene(); } }).catch(erreur).finally(()=>{ SEQ.lecture = false; });
+    .then(rs=>{ rs = rs.filter(Boolean); if(SEQ.lecture === jeton && SEQ.etat && SEQ.etat.i === avant){ SEQ.rep = fusionReponses(rs); scene(); } }).catch(e=>{ if(SEQ.lecture === jeton) erreur(e); }).finally(()=>{ if(SEQ.lecture === jeton) SEQ.lecture = 0; });
 }
 function fusionReponses(rs){
   if(rs.length === 1) return rs[0];
