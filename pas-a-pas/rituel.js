@@ -203,6 +203,24 @@ const Rituel = (() => {
     });
     return jours.filter(j => j.lignes.length);
   }
+  /* La page du JDC papier à côté de la date (Vincent, 10/12/2026 : « si on peut afficher avec, c'est mieux ») : l'élève
+     ouvre son journal à la bonne page. Seules les semaines RELEVÉES dans un vrai journal sont ici (lundi → page de
+     gauche) : on n'en déduit aucune autre, les congés et les pages intercalées décalent tout. 1re et 2e : lundi à
+     mercredi sur la page de gauche, jeudi et vendredi sur celle de droite. 3e : la double page de la semaine.
+     À compléter chaque année scolaire (JDC_RENTREE = l'année de septembre). */
+  const JDC_RENTREE = 2026;
+  const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54 }, "3": { "2026-12-07": 50 } };
+  const JDC_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  function pageJdc(date, troisieme){
+    const m = /(\d{1,2})(?:er)?\s*(?:\/\s*(\d{1,2})|\s+([a-zéû]+))/i.exec(String(date || "")); if(!m) return "";
+    const mois = m[2] ? +m[2] : JDC_MOIS.indexOf(String(m[3]).toLowerCase()) + 1; if(mois < 1 || mois > 12) return "";
+    const d = new Date(Date.UTC(JDC_RENTREE + (mois >= 9 ? 0 : 1), mois - 1, +m[1])), js = d.getUTCDay();
+    if(js === 0 || js === 6) return "";
+    const lundi = new Date(d.getTime() - (js - 1) * 86400000).toISOString().slice(0, 10);
+    const p = JDC_PAGES[troisieme ? "3" : "12"][lundi]; if(!p) return "";
+    return troisieme ? "p. " + p + "-" + (p + 1) : "p. " + (js <= 3 ? p : p + 1);
+  }
+  const teteDate = (date, troisieme) => { const th = txt("th", "jdc-date", date || "Prochain cours"), pp = pageJdc(date, troisieme); if(pp) th.append(txt("span", "jdc-page", pp)); return th; };
   // Le tableau du JDC papier, construit élément par élément (rien n'est lu comme du HTML).
   function enrichi(texte){
     const f = document.createDocumentFragment();
@@ -216,7 +234,7 @@ const Rituel = (() => {
     const z = txt("div", "jdc-papier");
     if(/^[3-7]/.test(String(classe || "")) || jours.some(j => j.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)))){
       jours.forEach(j => {
-        const t = txt("table", "jdc-jour jdc-3e"), tete = txt("tr"), th = txt("th", "jdc-date", j.date || "Prochain cours"); th.colSpan = 2;
+        const t = txt("table", "jdc-jour jdc-3e"), tete = txt("tr"), th = teteDate(j.date, true); th.colSpan = 2;
         tete.append(th); t.append(tete);
         j.lignes.forEach(x => {
           const tr = txt("tr"), n = txt("td", "jdc-num", (x.heure || "").replace(/H/gi, "").replace(/\s*[-–à]\s*/g, "-")), a = txt("td", "jdc-case");
@@ -230,7 +248,7 @@ const Rituel = (() => {
     }
     jours.forEach(j => {
       const t = txt("table", "jdc-jour"), tete = txt("tr");
-      tete.append(txt("th", "jdc-date", j.date || "Prochain cours"), txt("th", null, "J'étudie 📖"), txt("th", null, "Je prépare – Je réalise 📌"));
+      tete.append(teteDate(j.date, false), txt("th", null, "J'étudie 📖"), txt("th", null, "Je prépare – Je réalise 📌"));
       t.append(tete);
       j.lignes.forEach(x => {
         const tr = txt("tr"), m = txt("td", "jdc-matiere");
@@ -271,7 +289,7 @@ const Rituel = (() => {
       + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
       + ".jdc-papier{display:grid;gap:.6em}.jdc-jour{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#1f2a33}"
       + ".jdc-jour th,.jdc-jour td{border:1.5px solid #6b7680;padding:.3em .5em;vertical-align:top;text-align:left;overflow-wrap:anywhere}"
-      + ".jdc-jour th{background:#c9ced3;font-weight:700}.jdc-jour th:first-child,.jdc-jour td:first-child{width:22%}.jdc-jour .jdc-date{background:#1f2a33;color:#fff;font-weight:800}"
+      + ".jdc-jour th{background:#c9ced3;font-weight:700}.jdc-jour th:first-child,.jdc-jour td:first-child{width:22%}.jdc-jour .jdc-date{background:#1f2a33;color:#fff;font-weight:800}.jdc-page{display:inline-block;margin-left:.5em;padding:0 .45em;border-radius:6px;background:#fff;color:#1f2a33;font-size:.85em;white-space:nowrap}"
       + ".jdc-jour td.jdc-matiere{background:#e4e7ea;font-weight:700}.jdc-h{display:inline-block;margin-right:.35em;font-size:.8em;color:#1f2a33}.jdc-cours{color:var(--c,#1f2a33)}"
       + ".jdc-jour.jdc-3e{table-layout:auto}.rituel-journal.grand:has(.jdc-papier){width:min(100%,68rem)}.jdc-3e td.jdc-num,.jdc-3e td:first-child{width:1%;min-width:2.6em;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}"
       + ".jdc-jour tr:nth-child(odd) td.jdc-case{background:#f1f3f5}.jdc-case strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
@@ -458,7 +476,7 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, classeDuMoment, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour, jdcPapier, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
+  return { finDuCours, prochainCours, classeDuMoment, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour, jdcPapier, pageJdc, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
     activiteDuCours: () => finDuCoursActivite(), BASE,
     // La grille de mots croisés de la leçon (identifiant de grilles.json), ou null : « 🧩 Mots croisés ensemble ».
     grilleDuCoursId: () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []) || null };
