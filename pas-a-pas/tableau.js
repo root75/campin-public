@@ -669,7 +669,7 @@ $("nouvelle").addEventListener("click", async()=>{
     zone.replaceChildren(txt("legend",null,"Classes"),...noms.map(n=>{
       const lab=txt("label","filtre-aide"),cb=txt("input");
       cb.type="checkbox";cb.name="classe";cb.value=n;lab.append(cb,txt("span",null,n));return lab;}));
-    if($("dlg-chat"))$("dlg-chat").checked=true;
+    if($("dlg-chat"))$("dlg-chat").checked=false;
     reglageCadenas();
     $("dlg").returnValue="";$("dlg").showModal();zone.querySelector("input").focus();
   }finally{bouton.disabled=false;}
@@ -729,7 +729,7 @@ $("dlg").addEventListener("close", async()=>{
   if(!choix.length){erreur(Error("Coche au moins une classe."));return;}
   const zero=quoi==="zero", qui=choix.join(" et ");
   if(zero&&!confirm("Recommencer à zéro pour "+qui+" ? Les élèves repartent du bloc 1. Rien n'est effacé : l'ancienne séance reste dans la liste."))return;
-  /* Le chat de la classe s'ouvre avec la séance, sauf case décochée (une évaluation, par exemple). */
+  /* Le chat se ferme tout seul au démarrage du cours (Vincent, 10/12/2026) ; case cochée, il s'ouvre avec la séance. */
   const sansChat=!!$("dlg-chat")&&!$("dlg-chat").checked;
   /* Le cadenas : nombre d'heures de cours choisi, 0 pour aucun. Ligne cachée (serveur antérieur) : rien n'est envoyé. */
   const cadenas=$("dlg-cadenas-ligne")&&!$("dlg-cadenas-ligne").hidden?Number($("dlg-cadenas").value):null;
@@ -737,7 +737,7 @@ $("dlg").addEventListener("close", async()=>{
 });
 /* Ouvrir (reprendre) la séance de ce cours pour ces classes : le dialogue « Ouvrir pour une classe… » et « ▶ Commencer
    le cours » passent par ici. La première classe est la séance affichée ; les autres s'ajoutent à « Voir aussi ». */
-async function ouvrirPour(cours,choix,{zero=false,sansChat=false,cadenas=null,bouton=null}={}){
+async function ouvrirPour(cours,choix,{zero=false,sansChat=true,cadenas=null,bouton=null}={}){
   const qui=choix.join(" et ");
   const affiche=liste=>{
     if(choix.length>1){classesVues=classesVues.filter(c=>!choix.includes(c)).concat(choix.slice(1));
@@ -1713,7 +1713,7 @@ let filChat = null;
 function chargeChat(){
   if(window.CampinChat) return Promise.resolve();
   return new Promise((ok, ko) => { const s = document.createElement("script");
-    s.src = "https://root75.github.io/campin-public/chat/chat.js?v=ferme-20261124"; s.onload = ok; s.onerror = ko; document.head.append(s); });
+    s.src = "https://root75.github.io/campin-public/chat/chat.js?v=filtre-20261210"; s.onload = ok; s.onerror = ko; document.head.append(s); });
 }
 /* Vue cours : le chat suit la séance (Vincent, 24/11/2026). Ouvrir ou rouvrir une séance ouvre le chat de sa classe ;
    l'interrupteur est ici, à côté de « Terminer la séance », avec « Lire et modérer ». Une ligne par classe affichée.

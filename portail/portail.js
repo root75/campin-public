@@ -206,7 +206,7 @@ function chatPortail(d){
     charge = charge || new Promise((ok, ko) => {
       if(window.CampinChat) return ok();
       const s = document.createElement("script");
-      s.src = SITE + "chat/chat.js?v=ferme-20261124"; s.onload = ok; s.onerror = ko;
+      s.src = SITE + "chat/chat.js?v=filtre-20261210"; s.onload = ok; s.onerror = ko;
       document.head.append(s);
     });
     charge.then(() => { if(!bulle){ bulle = window.CampinChat.bulle({ appel, surFerme: retire }); bulle.signale(dernier); } }, () => { charge = null; });
