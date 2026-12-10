@@ -14,7 +14,7 @@
        elle sait qu'il y a du nouveau, et le bouton porte une pastille.                                              */
 (function(racine){
   "use strict";
-  const RYTHME = 5000, LONGUEUR = 300, SMILEYS = ["🙂", "😀", "😅", "🤔", "👍", "👏", "🙏", "❤️"];
+  const RYTHME = 5000, LONGUEUR = 120, SMILEYS = ["🙂", "😀", "😅", "🤔", "👍", "👏", "🙏", "❤️"];
   /* Une couleur par prénom, toujours la même : on suit qui parle sans lire. Teintes lisibles sur fond clair et sombre. */
   const TEINTES = [200, 28, 150, 280, 340, 95, 230, 50, 175, 310];
   function teinte(nom){ let h = 0; for(const c of String(nom)) h = (h * 31 + c.codePointAt(0)) % 9973; return TEINTES[h % TEINTES.length]; }
@@ -28,6 +28,7 @@
     + ":root[data-theme=dark] .chat-fil b{color:hsl(var(--t,200) 80% 72%)}:root[data-theme=light] .chat-fil b{color:hsl(var(--t,200) 70% 38%)}"
     + ".chat-fil .moi{background:rgba(128,128,128,.16)}.chat-fil .prof{border-left:3px solid currentColor}.chat-fil .prof b{color:inherit}"
     + ".chat-fil .masque .chat-texte{text-decoration:line-through;opacity:.6}"
+    + ".chat-fil .bloque{opacity:.7;border:1px dashed currentColor}.chat-fil .bloque .chat-texte{font-style:italic}"
     + ".chat-fil .info{opacity:.75;font-style:italic;font-size:.85rem;text-align:center}"
     + ".chat-fil button,.chat-muets button{font:inherit;font-size:.8rem;margin-left:.5em;padding:1px 6px;cursor:pointer}"
     + ".chat-saisie{display:flex;gap:6px;flex-wrap:wrap}.chat-saisie input{flex:1 1 12rem;min-width:0;font:inherit;padding:8px 12px;border-radius:20px;border:1px solid rgba(128,128,128,.6)}"
@@ -63,8 +64,8 @@
       b.addEventListener("click", () => { if(champ.disabled) return; champ.value = (champ.value + s).slice(0, LONGUEUR); champ.focus(); }); smileys.append(b); });
     saisie.append(champ, envoyer);
     const note = el("p", "chat-note", prof
-      ? "Les élèves voient ton message sous le nom « Le professeur ». Un message masqué reste dans la feuille « Chat »."
-      : "Ton prénom est affiché à côté de chaque message. Tout ce qui s'écrit ici est enregistré, et ton professeur le lit.");
+      ? "Les élèves voient ton message sous le nom « Le professeur ». Un message masqué ou bloqué (🚫 mot interdit) reste dans la feuille « Chat »."
+      : "Ton prénom est affiché à côté de chaque message. Tout ce qui s'écrit ici est enregistré, et ton professeur le lit. Pas d'insulte, pas de lettres répétées, 5 smileys au plus : un avertissement, puis tu ne peux plus écrire.");
     boite.classList.add("chat");
     boite.replaceChildren(fil, smileys, saisie, etat, ...(prof ? [muets] : []), note);
 
@@ -75,12 +76,14 @@
     }
     function dessine(m){
       const duProf = m.nom === "Le professeur";
-      const li = el("li", (m.moi ? "moi " : "") + (duProf ? "prof " : "") + (m.masque ? "masque" : ""));
+      const li = el("li", (m.moi ? "moi " : "") + (duProf ? "prof " : "") + (m.masque ? "masque " : "") + (m.bloque ? "bloque" : ""));
       const t = el("time", null, heure(m.t)), qui = el("b", null, m.nom), texte = el("span", "chat-texte", m.texte);
       qui.style.setProperty("--t", teinte(m.nom));
       li.append(t, qui, texte);
+      /* Mot interdit (10/12/2026) : le serveur n'envoie ce message qu'au professeur ; la classe ne l'a jamais vu. */
+      if(m.bloque){ texte.before(el("span", "chat-bloque", "🚫 bloqué, la classe ne le voit pas : ")); li.title = "Mot interdit : message non envoyé à la classe."; }
       if(prof){
-        li.append(bouton(m.masque ? "Réafficher" : "Masquer", (m.masque ? "Réafficher" : "Masquer") + " le message de " + m.nom, ["chatMasquer", classe, m.id, !m.masque]));
+        if(!m.bloque) li.append(bouton(m.masque ? "Réafficher" : "Masquer", (m.masque ? "Réafficher" : "Masquer") + " le message de " + m.nom, ["chatMasquer", classe, m.id, !m.masque]));
         if(!m.moi && m.email) li.append(bouton("Couper la parole", "Couper la parole à " + m.nom, ["chatParole", classe, m.email, true]));
       }
       return li;
@@ -121,7 +124,7 @@
         muets.replaceChildren(...((r.muets || []).length ? ["Parole coupée : "] : []),
           ...(r.muets || []).map(e => { const s = el("span", null, e.split("@")[0]); s.append(bouton("Rendre la parole", "Rendre la parole à " + e, ["chatParole", classe, e, false])); return s; }));
       }
-      verrou(!!r.muet, "Ton professeur t'a coupé la parole. Tu peux toujours lire.");
+      verrou(!!r.muet, "Tu ne peux plus écrire jusqu'au prochain cours. Tu peux toujours lire.");
       if(bas) fil.scrollTop = fil.scrollHeight;
     }
     function lis(){
@@ -135,7 +138,10 @@
       if(!texte || champ.disabled) return;
       envoyer.disabled = true; etat.textContent = "";
       appel("chatEcrire", texte, dernier, classe).then(r => { champ.value = ""; envoyer.disabled = false; recoit(r); fil.scrollTop = fil.scrollHeight; champ.focus(); },
-        err => { envoyer.disabled = champ.disabled; dit(err); });
+        err => { envoyer.disabled = champ.disabled; dit(err);
+          /* Avertissement ou parole coupée (mot interdit, flood) : le message refusé ne reste pas dans le champ,
+             et le fil est relu tout de suite, pour verrouiller la saisie si la parole vient d'être coupée. */
+          if(/^(Error: )?(⚠️|🚫)/.test(String(err && err.message || err))){ champ.value = ""; lis(); } });
     });
     const visible = () => { if(!document.hidden) lis(); };
     document.addEventListener("visibilitychange", visible);
