@@ -85,4 +85,5 @@ console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), pr
   const js = fs.readFileSync(__dirname + '/../pas-a-pas/tableau.js', 'utf8'), html = fs.readFileSync(__dirname + '/../pas-a-pas/tableau.html', 'utf8');
   assert.ok(/classList\.toggle\("sans-classe", sansClasse\(\)\)/.test(js), 'le tableau sans classe choisie se replie');
   assert.ok(/body\.sans-classe:not\(\.vue-onglet\) \.page> :not\(header\)/.test(html) && /\.go-classe\.suggere/.test(html));
+  assert.ok(!/sans-classe[^{]*#bande/.test(html), 'sans classe choisie, les cases du haut (chat) restent comme avant');
 }
