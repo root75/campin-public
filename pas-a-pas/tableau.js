@@ -877,17 +877,33 @@ function leverAccueil(l){
   const a = l.filter(c=>CL?.modes?.[c] && !CL.modes[c].seance && !(CL?.derniers?.[c]?.active === true));
   if(a.length) Promise.all(a.map(c=>serveurCl("arreterModeCours", c))).then(r=>{ dessineClasses(r[r.length-1]); dessineBandeau(true); }, erreur);
 }
+/* Aucune classe choisie (Vincent, 10/12/2026 : « on voit des chiffres, 48 élèves, alors qu'il n'y a aucune séquence en
+   cours ni aucun cours sélectionné ») : le tableau ne montre que les puces des classes, et l'horaire (rituel.js) entoure
+   celle du moment ou la prochaine du jour. Rien n'est choisi à sa place : aucun cadenas ne se pose sans qu'il touche la
+   puce. La séquence, le chat, les chiffres et les panneaux reviennent dès qu'une classe est touchée, qu'une séance
+   tourne, ou en ouvrant « Revoir une autre leçon ou une ancienne séance… ». */
+const heureFr = h => Number(h.slice(0, 2)) + " h " + h.slice(3);
+function classeSuggeree(){
+  const s = typeof Rituel !== "undefined" && Rituel.classeDuMoment ? Rituel.classeDuMoment(Date.now()) : null;
+  return s && nomsClasses().includes(s.classe) ? s : null;
+}
+const sansClasse = () => !!CL && !SEQ.apercu && !classesEnCours().length && !BD.classes.some(c=>nomsClasses().includes(c)) && !($("autre-seance") && $("autre-seance").open);
 function bandeauAvant(z){
   const noms = nomsClasses(), l = BD.classes.filter(c=>noms.includes(c)), communs = coursCommuns(l);
   if(BD.cours && !communs.includes(BD.cours)) Object.assign(BD, leconProposee(l));
-  const chips = txt("div", "bd-grp");
+  const chips = txt("div", "bd-grp"), sugg = l.length ? null : classeSuggeree();
   chips.append(...noms.map(c=>{ const b = txt("button", "go-classe", c); b.type = "button"; b.setAttribute("aria-pressed", String(l.includes(c)));
+    if(sugg && sugg.classe === c){ b.classList.add("suggere"); b.title = "D'après l'horaire : " + (sugg.enCours ? "en ce moment" : "prochaine séance, à " + heureFr(sugg.de)); }
     b.addEventListener("click", ()=>{ const ajoute = !l.includes(c); BD.classes = l.includes(c) ? l.filter(x=>x!==c) : l.concat(c); Object.assign(BD, leconProposee(BD.classes)); dessineBandeau(true); bandeauMontre();
       if(ajoute && !BD.libre) accueillir([c]); else if(!ajoute) leverAccueil([c]); });
     return b; }));
   if(!noms.length) chips.append(txt("span", "bd-note", "Aucune classe : onglet « Cours et classes »."));
   z.append(etiquette("Classes devant moi", chips));
-  if(!l.length){ z.append(txt("span", "bd-note", "Touche la classe devant toi (deux si elles sont ensemble).")); return; }
+  if(!l.length){
+    const note = txt("span", "bd-note");
+    if(sugg){ note.append(txt("b", null, (sugg.enCours ? "En ce moment d'après l'horaire : " + sugg.classe : "Prochaine séance d'après l'horaire : " + sugg.classe + " à " + heureFr(sugg.de))),
+      " (" + sugg.matiere + ", jusqu'à " + heureFr(sugg.a) + "). "); }
+    note.append("Touche la classe devant toi (deux si elles sont ensemble)."); z.append(note); return; }
   if(!communs.length){ z.append(etiquette("Leçon", txt("span", "bd-note", "Aucune leçon ouverte " + (l.length > 1 ? "à la fois pour " + l.join(" + ") : "pour la " + l[0]) + " : onglet « Cours et classes »."))); return; }
   const sel = txt("select"); sel.setAttribute("aria-label", "Leçon");
   sel.replaceChildren(...communs.map(k=>{ const o = txt("option", null, titreCours(k)); o.value = k; return o; })); sel.value = BD.cours;
@@ -986,7 +1002,9 @@ function bandeauSuitLaSeance(){
 function dessineBandeau(force){
   const z = $("bandeau"); if(!z) return;
   const enc = classesEnCours(), cours = $("cours").value;
-  const sig = JSON.stringify([enc, cours, BD, CL && [CL.classes, CL.listes, CL.derniers, modesValides(enc.length ? enc : BD.classes).map(m=>[m.cours, m.jusqua])], $("voir-cours") && $("voir-cours").href]);
+  document.body.classList.toggle("sans-classe", sansClasse());
+  const sugg = !enc.length && CL ? classeSuggeree() : null;
+  const sig = JSON.stringify([enc, cours, BD, sugg && [sugg.classe, sugg.enCours], CL && [CL.classes, CL.listes, CL.derniers, modesValides(enc.length ? enc : BD.classes).map(m=>[m.cours, m.jusqua])], $("voir-cours") && $("voir-cours").href]);
   if(!force && sig === signatureBandeau) return;
   signatureBandeau = sig;
   z.replaceChildren(); z.classList.toggle("cours", enc.length > 0);
@@ -2359,4 +2377,4 @@ function choisirEtape(qui, n, atteint){
   return new Promise(ok => { d.onclose = () => ok(d.returnValue==="ok" ? Number(sel.value) : 0); d.returnValue = ""; d.showModal(); });
 }
 /* « Revoir une autre leçon… » ouvert ou refermé : le tableau au repos montre ou cache le lien et le cours collectif. */
-if($("autre-seance")) $("autre-seance").addEventListener("toggle", ()=>{ dessineEtatSeq(); dessineBlocSeance(); });
+if($("autre-seance")) $("autre-seance").addEventListener("toggle", ()=>{ document.body.classList.toggle("sans-classe", sansClasse()); dessineEtatSeq(); dessineBlocSeance(); });

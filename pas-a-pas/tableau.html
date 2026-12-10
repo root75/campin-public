@@ -243,6 +243,9 @@ tr.vise{outline:3px solid var(--encre-bouton);outline-offset:-3px}
 .vue-onglet .page> :not(header):not(.onglet-actif):not(#demo){display:none!important}
 .vue-onglet .page>header>:not(.onglets){display:none!important}
 body:not(.vue-onglet) #panneau-classes,body:not(.vue-onglet) #gestion-eleves{display:none!important}
+/* Aucune classe choisie : seules les puces restent ; l'horaire entoure la classe du moment (tableau.js, sansClasse). */
+body.sans-classe:not(.vue-onglet) .page> :not(header):not(#demo),body.sans-classe:not(.vue-onglet) #bande{display:none!important}
+.go-classe.suggere[aria-pressed=false]{box-shadow:0 0 0 4px #f2c14e;background:#fff8e1}
 /* Le haut du tableau : onglets, puis « quoi et qui », puis une case par geste de séance, chacune avec son état. */
 header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
 .onglets{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;border-bottom:2px solid var(--trait)}
@@ -398,9 +401,9 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=commun-20261208b"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=sansclasse-20261210"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
-<script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=jdc2-20261207"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=horaire-20261210"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/planning.js?v=20261207b"></script>
 </body>
