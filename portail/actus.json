@@ -1,6 +1,30 @@
 {
- "maj": "2026-12-09",
+ "maj": "2026-12-10",
  "actus": [
+  {
+   "titre": "Le ski et le réchauffement climatique",
+   "lien": "https://www.lejde.be/agence-kids/2026/12/09/le-ski-et-le-rechauffement-climatique-48069/",
+   "source": "Le JDE",
+   "date": "2026-12-09"
+  },
+  {
+   "titre": "Une prisonnière s’est évadée avec l’aide de ses filles",
+   "lien": "https://www.lejde.be/belgique/2026/12/09/une-prisonniere-sest-evadee-avec-laide-de-ses-filles-48052/",
+   "source": "Le JDE",
+   "date": "2026-12-09"
+  },
+  {
+   "titre": "C’est quoi un conclave ?",
+   "lien": "https://www.lejde.be/belgique/2026/12/09/cest-quoi-un-conclave-48051/",
+   "source": "Le JDE",
+   "date": "2026-12-09"
+  },
+  {
+   "titre": "Yaël Nazé, spécialiste des étoiles, a répondu aux questions d’une classe de l’école Les Érables, à Liège (vidéo)",
+   "lien": "https://www.lejde.be/science/2026/12/09/yael-naze-specialiste-des-etoiles-a-repondu-aux-questions-dune-classe-de-lecole-les-erables-a-liege-video-47904/",
+   "source": "Le JDE",
+   "date": "2026-12-09"
+  },
   {
    "titre": "Qu’est-ce qui influence les prix des carburants? (vidéo)",
    "lien": "https://www.lejde.be/monde/2026/12/08/quest-ce-qui-influence-les-prix-des-carburants-video-48009/",
@@ -32,40 +56,16 @@
    "date": "2026-12-02"
   },
   {
-   "titre": "Ran Ran, la nouvelle femelle panda géant de Pairi Daiza, est bien arrivée (vidéo)",
-   "lien": "https://www.lejde.be/belgique/2026/11/30/ran-ran-la-nouvelle-femelle-panda-geant-de-pairi-daiza-est-bien-arrivee-video-47931/",
-   "source": "Le JDE",
-   "date": "2026-11-30"
-  },
-  {
    "titre": "Que va étudier la mission BepiColombo autour de la planète Mercure ?",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/que-va-etudier-la-mission-bepicolombo-autour-de-la-planete-mercure_8250550.html",
    "source": "franceinfo junior",
    "date": "2026-11-29"
   },
   {
-   "titre": "Marc Marquez arrête sa carrière en MotoGP",
-   "lien": "https://www.lejde.be/sports/2026/11/27/marc-marquez-arrete-sa-carriere-en-motogp-47921/",
-   "source": "Le JDE",
-   "date": "2026-11-27"
-  },
-  {
    "titre": "Mortelle Adèle et le plaisir de la lecture chez les enfants",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/mortelle-adele-et-le-plaisir-de-la-lecture-chez-les-enfants_8250553.html",
    "source": "franceinfo junior",
    "date": "2026-11-26"
-  },
-  {
-   "titre": "Eddy Merckx a été reçu par le pape Léon XIV au Vatican",
-   "lien": "https://www.lejde.be/monde/2026/11/25/eddy-merckx-a-ete-recu-par-le-pape-leon-xiv-au-vatican-47901/",
-   "source": "Le JDE",
-   "date": "2026-11-25"
-  },
-  {
-   "titre": "À Gembloux, des enfants ont découvert la vie d’enfants résistants chez nous (Vidéo)",
-   "lien": "https://www.lejde.be/belgique/2026/11/25/a-gembloux-des-enfants-ont-decouvert-la-vie-denfants-resistants-chez-nous-video-47889/",
-   "source": "Le JDE",
-   "date": "2026-11-25"
   },
   {
    "titre": "Comment le jeu vidéo \"Absolum\" a-t-il été créé ?",
