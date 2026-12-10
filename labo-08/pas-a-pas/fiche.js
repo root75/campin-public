@@ -331,7 +331,7 @@ const BLOCS = [
    "Grille <b>⋮⋮⋮</b> ▸ <b>Docs</b> ▸ <b>Vierge</b> ▸ nomme-le <b>AAAAMMJJ Mon niveau, rapport – Prénom Nom</b>.",
    "<b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
    "Sous l’image, écris <b>trois phrases</b> : « Ma carte mesure … cases sur …, soit … × … pixels. » « Le passage le plus difficile est … » « Pour gagner, il faut … »",
-   "Classroom ▸ le devoir <b>Labo 08 — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
+   "Classroom ▸ le devoir <b>Labo 08 (1/2) — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
    "<b>Ne clique pas encore sur Rendre</b> : le jeu s’ajoutera au même devoir."
   ],
   "coince": [
@@ -563,7 +563,7 @@ const BLOCS = [
    "Dessine ton héros avec le <b>pinceau</b> et le <b>rectangle</b>, sans sortir du rectangle bleu : plus grand, il resterait coincé.",
    "Drapeau vert : rejoue ton niveau avec ton <b>héros</b>.",
    "Menu <b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ Documents ▸ <b>3F</b> ▸ <b>Labo 08</b> ▸ nom <b>AAAAMMJJ Mon niveau – Prénom Nom</b> ▸ <b>Enregistrer</b>.",
-   "Classroom ▸ le devoir <b>Labo 08 — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ <b>Parcourir</b> ▸ Documents ▸ 3F ▸ Labo 08 ▸ ton fichier .sb3 ▸ <b>Importer</b>.",
+   "Classroom ▸ le devoir <b>Labo 08 (1/2) — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ <b>Parcourir</b> ▸ Documents ▸ 3F ▸ Labo 08 ▸ ton fichier .sb3 ▸ <b>Importer</b>.",
    "Ton rapport et ton jeu sont joints : <b>Rendre le devoir</b> ▸ <b>Rendre le devoir</b>."
   ],
   "coince": [
@@ -688,13 +688,13 @@ const BLOCS = [
   "partie": "Mission 4 — Seul sur mon niveau",
   "titre": "Je modifie mon niveau, seul",
   "min": 20,
-  "veux": "Ton niveau changé de trois façons, rejoué, et rendu dans le devoir « Labo 08 — Preuve ».",
+  "veux": "Ton niveau changé de trois façons, rejoué, et rendu dans le devoir « Labo 08 (2/2) — Preuve ».",
   "gestes": [
    "Dans ta feuille Sheets, ajoute : un <b>trou de 3 cases</b> de large, une <b>plateforme de 5 cases</b>, une case de <b>lave</b> de plus.",
    "Refais l’<b>image</b> : capture, Paint, Rogner, Redimensionner à 480 × 360, Enregistrer dans Documents ▸ 3F ▸ Labo 08, sous <b>niveau-modifie</b>, en PNG.",
    "TurboWarp : ouvre <b>ton</b> jeu ▸ <b>Importer un arrière-plan</b> ▸ niveau-modifie.png ▸ rejoue jusqu’à l’<b>arrivée</b>.",
    "<b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ Documents ▸ 3F ▸ Labo 08 ▸ <b>AAAAMMJJ Mon niveau modifié – Prénom Nom</b>.",
-   "Classroom ▸ le devoir <b>Labo 08 — Preuve</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ ton fichier ▸ <b>Rendre le devoir</b>."
+   "Classroom ▸ le devoir <b>Labo 08 (2/2) — Preuve</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ ton fichier ▸ <b>Rendre le devoir</b>."
   ],
   "coince": [
    "C’est une preuve individuelle : ton voisin peut t’expliquer, mais il ne touche pas ta souris ni ton clavier.",

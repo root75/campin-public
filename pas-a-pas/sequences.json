@@ -1963,7 +1963,7 @@
    "Le tableur sert d’outil de dessin : S3M6.7 (feuille de calcul) est de 4e, rien n’est coté à son titre."
   ],
   "preparation": [
-   "Deux devoirs Classroom, préparés par le professeur : « Labo 08 — Mon niveau » /10 (rapport Docs + fichier .sb3) et « Labo 08 — Preuve » /10 (le .sb3 modifié). Textes dans la fiche prof, consigne-classroom.md.",
+   "Deux devoirs Classroom, préparés par le professeur : « Labo 08 (1/2) — Mon niveau » /10 (rapport Docs + fichier .sb3) et « Labo 08 (2/2) — Preuve » /10 (le .sb3 modifié). Textes dans la fiche prof, consigne-classroom.md.",
    "Avant le premier bloc : ouvrir labo-08/squelette-niveau.sb3 dans TurboWarp sur un poste élève et jouer le niveau exemple jusqu’au « Gagné ! ».",
    "Vérifier sur un poste élève les chemins à l’écran : Sheets (Redimensionner, Mise en forme conditionnelle, Affichage ▸ Afficher ▸ Quadrillage), Paint (Rogner, Redimensionner ▸ Pixels), TurboWarp (Fichier ▸ Importer depuis votre ordinateur, Enregistrer sous..., Importer un arrière-plan).",
    "Le tournoi : après la remise du premier devoir, lancer le script de redistribution (fiche prof) ; publier dans Classroom le lien du dossier « Labo 08 — Niveaux », en lecture.",
@@ -2019,7 +2019,7 @@
     "lignes": [
      "Joue d’abord au niveau exemple.",
      "Capture, Paint, Redimensionner à 480 × 360, PNG : ta carte devient le décor.",
-     "Dessine ton héros, enregistre, rends le devoir « Labo 08 — Mon niveau »."
+     "Dessine ton héros, enregistre, rends le devoir « Labo 08 (1/2) — Mon niveau »."
     ],
     "blocs": [
      7,
@@ -2060,7 +2060,7 @@
     "methode": "Preuve individuelle : le voisin explique, il ne touche pas la souris",
     "lignes": [
      "Un trou de 3 cases, une plateforme de 5 cases, une case de lave de plus.",
-     "Refais l’image, rejoue, rends le devoir « Labo 08 — Preuve »."
+     "Refais l’image, rejoue, rends le devoir « Labo 08 (2/2) — Preuve »."
     ],
     "blocs": [
      12,
