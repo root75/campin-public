@@ -243,8 +243,8 @@ tr.vise{outline:3px solid var(--encre-bouton);outline-offset:-3px}
 .vue-onglet .page> :not(header):not(.onglet-actif):not(#demo){display:none!important}
 .vue-onglet .page>header>:not(.onglets){display:none!important}
 body:not(.vue-onglet) #panneau-classes,body:not(.vue-onglet) #gestion-eleves{display:none!important}
-/* Aucune classe choisie : seules les puces restent ; l'horaire entoure la classe du moment (tableau.js, sansClasse). */
-body.sans-classe:not(.vue-onglet) .page> :not(header):not(#demo),body.sans-classe:not(.vue-onglet) #bande{display:none!important}
+/* Aucune classe choisie : le haut reste comme avant (puces, chat) ; la séquence, les chiffres et les panneaux se cachent ; l'horaire entoure la classe du moment (tableau.js, sansClasse). */
+body.sans-classe:not(.vue-onglet) .page> :not(header):not(#demo):not(#chat-seance-fil):not(#chat-classe-fil){display:none!important}
 .go-classe.suggere[aria-pressed=false]{box-shadow:0 0 0 4px #f2c14e;background:#fff8e1}
 /* Le haut du tableau : onglets, puis « quoi et qui », puis une case par geste de séance, chacune avec son état. */
 header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
