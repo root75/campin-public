@@ -43,9 +43,9 @@ const SEQUENCE = { ecrans: { "Manche 5 — À, Cc ou Cci ?": zone => { zone.inse
    qui l'a vraiment fait, dans une classe difficile). */
 const MISSION = '<aside class="repere"><b>Ta mission : un message en copie cachée</b><ul>'
  + '<li><b>À</b> : M. Louviaux (vlouviaux@arcampin.be)</li>'
- + '<li><b>Cci</b> : le camarade tiré au sort (encadré 🎲 ci-dessous) et ton voisin de table</li>'
+ + '<li><b>Cci</b> : <mark><b>2 élèves</b></mark>, pas un seul : ① le camarade tiré au sort (encadré 🎲 ci-dessous) <b>ET</b> ② ton voisin de table</li>'
  + '<li><b>Objet</b> : Essai de copie cachée</li>'
- + '<li><b>Texte</b> : « Bonjour, ceci est un essai de copie cachée. », puis ton prénom</li>'
+ + '<li><b>Texte</b>, sur trois lignes : « Bonjour, » ▸ touche Enter (à la ligne) ▸ « Ceci est un essai de copie cachée. » ▸ touche Enter ▸ ton prénom</li>'
  + '<li><b>Ensuite</b> : ton voisin ouvre ton message et vérifie qu’il ne voit pas l’adresse de l’autre camarade.</li></ul>'
  + '<p><b>Ce message est coté sur 5</b>, un point par élément :</p><ol>'
  + '<li>M. Louviaux dans <b>À</b></li><li>le camarade tiré au sort dans <b>Cci</b></li><li>ton voisin dans <b>Cci</b></li>'
@@ -57,14 +57,14 @@ const BLOCS = [
   veux:'Envoyer un message en copie cachée à deux camarades.',
   avant:MISSION+FIGURE_CCI+TIRE+REEL,
   arrive:api=>correspondant(api),
-  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, tape <b>Louviaux</b> ▸ clique sur la ligne <b>vlouviaux@arcampin.be</b>.','Au bout de la ligne À, à droite, clique sur <b>Cci</b> : une nouvelle ligne apparaît.','Dans <b>Cci</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 au-dessus), puis ton <b>voisin de table</b> : chaque fois, choisis la ligne en @arcampin.be.',{geste:'Dans <b>Ajouter un objet</b>, tape : Essai de copie cachée.',attention:'⚠️ N’envoie pas encore : tu écris le message au bloc suivant.'}],
-  vois:'Dans Outlook, avant d’envoyer : M. Louviaux dans À, le camarade tiré au sort et ton voisin dans Cci, l’objet « Essai de copie cachée ».',
+  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, tape <b>Louviaux</b> ▸ clique sur la ligne <b>vlouviaux@arcampin.be</b>.','Au bout de la ligne À, à droite, clique sur <b>Cci</b> : une nouvelle ligne apparaît.','Dans <b>Cci</b>, ajoute <b>2 élèves</b> : ① le <b>camarade tiré au sort</b> (encadré 🎲 au-dessus), puis ② ton <b>voisin de table</b>. Chaque fois, choisis la ligne en @arcampin.be.',{geste:'Dans <b>Ajouter un objet</b>, tape : Essai de copie cachée.',attention:'⚠️ N’envoie pas encore : tu écris le message au bloc suivant.'}],
+  vois:'Dans Outlook, avant d’envoyer : M. Louviaux dans À, 2 élèves dans Cci (le camarade tiré au sort et ton voisin), l’objet « Essai de copie cachée ».',
   demos:{'4':['cci'],'cote 1.2':['cote']},
   coince:['Je ne vois pas Cci : il est au bout de la ligne À, à droite. Clique dans la ligne À d’abord.','Outlook propose plusieurs lignes : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».','Pas de nom dans l’encadré 🎲 : attends quelques secondes, le site attend qu’un camarade arrive à ce bloc. Toujours rien ? Ton professeur te donne un nom.'],
   q:{serveur:true}},
  {partie:'À toi', titre:'Envoyer et vérifier avec ton voisin', min:6, ensembles:[[1,2],[3,4]],
   veux:'Envoyer mon message, puis vérifier avec mon voisin qu’il ne voit pas l’autre adresse.',
-  gestes:['Dans le <b>corps</b> : « Bonjour, ceci est un essai de copie cachée. », puis ton prénom.','Clique sur <b>Envoyer</b>.','À gauche, <b>Éléments envoyés</b> ▸ ouvre ton message.','Ton <b>voisin de table</b> ouvre ton message chez lui : <b>voit-il l’adresse</b> du camarade tiré au sort ?'],
+  gestes:['Dans le <b>corps</b>, sur trois lignes : « Bonjour, » ▸ touche <b>Enter</b> (à la ligne) ▸ « Ceci est un essai de copie cachée. » ▸ touche <b>Enter</b> ▸ ton prénom.','Clique sur <b>Envoyer</b>.','À gauche, <b>Éléments envoyés</b> ▸ ouvre ton message.','Ton <b>voisin de table</b> ouvre ton message chez lui : <b>voit-il l’adresse</b> du camarade tiré au sort ?'],
   vois:'Dans Outlook, ton message est dans Éléments envoyés : M. Louviaux dans À, tes deux camarades dans Cci.', stop:true,
   coince:['Mon voisin n’a rien reçu : vérifiez ensemble son adresse, lettre par lettre, dans ton message envoyé.','Mon message est dans Brouillons : il n’est pas parti. Ouvre-le, puis Envoyer.','Le message de mon voisin est arrivé chez moi : c’est normal, lui aussi t’a mis en Cci. Montre-lui ce que tu vois.'],
   q:{serveur:true}}
