@@ -123,7 +123,7 @@
 #sq-journal .jdc-papier{display:grid;gap:12px;text-align:left;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.4}
 #sq-journal .jdc-jour{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#1f2a33}
 #sq-journal .jdc-jour th,#sq-journal .jdc-jour td{border:1.5px solid #6b7680;padding:.3em .5em;vertical-align:top;text-align:left;overflow-wrap:anywhere}
-#sq-journal .jdc-jour th{background:#c9ced3}#sq-journal .jdc-jour th:first-child,#sq-journal .jdc-jour td:first-child{width:22%}#sq-journal .jdc-date{background:#1f2a33;color:#fff;font-weight:800}
+#sq-journal .jdc-jour th{background:#c9ced3}#sq-journal .jdc-jour th:first-child,#sq-journal .jdc-jour td:first-child{width:22%}#sq-journal .jdc-date{background:#1f2a33;color:#fff;font-weight:800}#sq-journal .jdc-page{display:inline-block;margin-left:.5em;padding:0 .45em;border-radius:6px;background:#fff;color:#1f2a33;font-size:.85em;white-space:nowrap}
 #sq-journal td.jdc-matiere{background:#e4e7ea;font-weight:700}#sq-journal .jdc-h{margin-right:.35em;font-size:.8em;color:#1f2a33}#sq-journal .jdc-cours{color:var(--c,#1f2a33);font-weight:700}
 #sq-journal .jdc-jour.jdc-3e{table-layout:auto}#sq-journal .jdc-3e td:first-child{width:1%;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}
 #sq-journal .jdc-case strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
@@ -304,6 +304,24 @@
       return jours.filter(j => j.lignes.length);
     }
 
+    /* Copie de rituel.js ▸ pageJdc (garder les deux pareils).
+       La page du JDC papier à côté de la date (Vincent, 10/12/2026 : « si on peut afficher avec, c'est mieux ») : l'élève
+       ouvre son journal à la bonne page. Seules les semaines RELEVÉES dans un vrai journal sont ici (lundi → page de
+       gauche) : on n'en déduit aucune autre, les congés et les pages intercalées décalent tout. 1re et 2e : lundi à
+       mercredi sur la page de gauche, jeudi et vendredi sur celle de droite. 3e : la double page de la semaine.
+       À compléter chaque année scolaire (JDC_RENTREE = l'année de septembre). */
+    const JDC_RENTREE = 2026;
+    const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54 }, "3": { "2026-12-07": 50 } };
+    const JDC_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+    function pageJdc(date, troisieme){
+      const m = /(\d{1,2})(?:er)?\s*(?:\/\s*(\d{1,2})|\s+([a-zéû]+))/i.exec(String(date || "")); if(!m) return "";
+      const mois = m[2] ? +m[2] : JDC_MOIS.indexOf(String(m[3]).toLowerCase()) + 1; if(mois < 1 || mois > 12) return "";
+      const d = new Date(Date.UTC(JDC_RENTREE + (mois >= 9 ? 0 : 1), mois - 1, +m[1])), js = d.getUTCDay();
+      if(js === 0 || js === 6) return "";
+      const lundi = new Date(d.getTime() - (js - 1) * 86400000).toISOString().slice(0, 10);
+      const p = JDC_PAGES[troisieme ? "3" : "12"][lundi]; if(!p) return "";
+      return troisieme ? "p. " + p + "-" + (p + 1) : "p. " + (js <= 3 ? p : p + 1);
+    }
     const COULEURS_JDC = { "Log. & Prog.":"#1f5fa8", "Info & Labo":"#2e7d4f", "Form. Num.":"#7b3fa0", "Act. Info":"#b2532a" };
     function enrichiJdc(texte){
       const f = document.createDocumentFragment();
@@ -317,7 +335,7 @@
       const z = el("div", "jdc-papier");
       jours.forEach(j => {
         const t = el("table", "jdc-jour" + (troisieme ? " jdc-3e" : "")), tete = el("tr");
-        const th = el("th", "jdc-date", j.date || "Prochain cours");
+        const th = el("th", "jdc-date", j.date || "Prochain cours"); const pp = pageJdc(j.date, troisieme); if(pp) th.append(el("span", "jdc-page", pp));
         if(troisieme){ th.colSpan = 2; tete.append(th); } else tete.append(th, el("th", null, "J'étudie 📖"), el("th", null, "Je prépare – Je réalise 📌"));
         t.append(tete);
         j.lignes.forEach(x => {

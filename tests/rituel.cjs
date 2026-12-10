@@ -87,3 +87,8 @@ console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), pr
   assert.ok(/body\.sans-classe:not\(\.vue-onglet\) \.page> :not\(header\)/.test(html) && /\.go-classe\.suggere/.test(html));
   assert.ok(!/sans-classe[^{]*#bande/.test(html), 'sans classe choisie, les cases du haut (chat) restent comme avant');
 }
+// La page du JDC papier (Vincent, 10/12/2026 : jeudi 17/12 = p. 55) : seulement les semaines relevées, rien de déduit.
+assert.equal(R.pageJdc('Jeudi 17 décembre', false), 'p. 55'); assert.equal(R.pageJdc('lundi 14/12', false), 'p. 54');
+assert.equal(R.pageJdc('Mercredi 9 décembre', false), 'p. 52'); assert.equal(R.pageJdc('Vendredi 11 décembre', false), 'p. 53');
+assert.equal(R.pageJdc('Vendredi 11 décembre', true), 'p. 50-51');
+assert.equal(R.pageJdc('Lundi 4 janvier', false), '', 'semaine non relevée : pas de page'); assert.equal(R.pageJdc('Lundi 14 décembre', true), '');
