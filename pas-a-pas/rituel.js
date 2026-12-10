@@ -22,12 +22,12 @@ const Rituel = (() => {
   const PERIODES = { 1:["08:10","09:00"], 2:["09:00","09:50"], 3:["09:50","10:40"], 4:["11:00","11:50"],
     5:["11:50","12:40"], 6:["13:25","14:15"], 7:["14:15","15:05"], 8:["15:05","15:55"], 9:["15:55","16:45"] };
   const HORAIRE = [
-    { jour:1, de:1, a:2, classe:"3F" }, { jour:1, de:4, a:4, classe:"1B" }, { jour:1, de:5, a:5, classe:"1C" },
-    { jour:1, de:6, a:7, classe:"3F" }, { jour:1, de:8, a:8, classe:"1E" },
-    { jour:2, de:1, a:1, classe:"1B" }, { jour:2, de:2, a:2, classe:"3F" }, { jour:2, de:6, a:7, classe:"2B" },
-    { jour:3, de:3, a:3, classe:"1C" }, { jour:3, de:4, a:4, classe:"1E" }, { jour:3, de:5, a:5, classe:"1D" },
-    { jour:4, de:6, a:7, classe:"2F" },
-    { jour:5, de:1, a:2, classe:"3F" }, { jour:5, de:3, a:3, classe:"1D" }
+    { jour:1, de:1, a:2, classe:"3F", matiere:"Log. & Prog." }, { jour:1, de:4, a:4, classe:"1B", matiere:"Form. Num." }, { jour:1, de:5, a:5, classe:"1C", matiere:"Form. Num." },
+    { jour:1, de:6, a:7, classe:"3F", matiere:"Info & Labo" }, { jour:1, de:8, a:8, classe:"1E", matiere:"Form. Num." },
+    { jour:2, de:1, a:1, classe:"1B", matiere:"Form. Num." }, { jour:2, de:2, a:2, classe:"3F", matiere:"Log. & Prog." }, { jour:2, de:6, a:7, classe:"2B", matiere:"Act. Info" },
+    { jour:3, de:3, a:3, classe:"1C", matiere:"Form. Num." }, { jour:3, de:4, a:4, classe:"1E", matiere:"Form. Num." }, { jour:3, de:5, a:5, classe:"1D", matiere:"Form. Num." },
+    { jour:4, de:6, a:7, classe:"2F", matiere:"Act. Info" },
+    { jour:5, de:1, a:2, classe:"3F", matiere:"Info & Labo" }, { jour:5, de:3, a:3, classe:"1D", matiere:"Form. Num." }
   ];
   const RITUEL_HEURE = 5, RITUEL_BLOC = 10;   // minutes
   const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -56,6 +56,15 @@ const Rituel = (() => {
     }
     const p = Object.values(PERIODES).find(([de, a]) => enMinutes(de) <= b.minute && b.minute < enMinutes(a));
     return p ? { fin: aMinute(t, enMinutes(p[1])), minutes: RITUEL_HEURE, bloc: false, horaire: false } : null;
+  }
+  /* La classe du moment d'après l'horaire (Vincent, 10/12/2026 : « comme tu as mon horaire, une suggestion de quelle
+     classe ») : le bloc qui tourne à l'instant t, sinon le prochain du jour ; rien le soir, le week-end ni un jour sans
+     cours. Les congés n'y sont pas : ce n'est qu'une suggestion, le tableau entoure la puce sans la choisir.
+     Rend { classe, matiere, de « 13:25 », a « 15:05 », enCours } ou null. */
+  function classeDuMoment(t){
+    const b = bruxelles(t);
+    const h = HORAIRE.filter(x => x.jour === b.jour && b.minute < enMinutes(PERIODES[x.a][1])).sort((x, y) => x.de - y.de)[0];
+    return h ? { classe: h.classe, matiere: h.matiere, de: PERIODES[h.de][0], a: PERIODES[h.a][1], enCours: enMinutes(PERIODES[h.de][0]) <= b.minute } : null;
   }
   /* Le prochain cours de la classe après t, d'après l'horaire seul (les congés n'y sont pas : la ligne « Pour le » de
      la feuille, quand elle est remplie, l'emporte). Rend { t (ms, minuit), texte « jeudi 10/12 » } ou null. */
@@ -449,7 +458,7 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour, jdcPapier, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
+  return { finDuCours, prochainCours, classeDuMoment, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour, jdcPapier, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
     activiteDuCours: () => finDuCoursActivite(), BASE,
     // La grille de mots croisés de la leçon (identifiant de grilles.json), ou null : « 🧩 Mots croisés ensemble ».
     grilleDuCoursId: () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []) || null };

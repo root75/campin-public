@@ -68,3 +68,21 @@ console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), pr
   assert.equal(R.jdcPapier('Date limite : vendredi 11 décembre — H1-H2\nInfo & Labo - Évaluation - Labo 07 - Réviser.')[0].lignes[0].heure, 'H1-H2');
   assert.deepEqual(R.jdcPapier(''), []);
 }
+
+/* La classe du moment (10/12/2026) : le bloc qui tourne, sinon le prochain du jour ; rien après le dernier cours, le
+   week-end ni un jour sans cours. Le tableau entoure sa puce quand aucune classe n'est choisie. */
+{
+  let c = R.classeDuMoment(t(10, 12, 50));   // jeudi midi : la 2F de 13 h 25
+  assert.deepEqual(c, { classe: '2F', matiere: 'Act. Info', de: '13:25', a: '15:05', enCours: false });
+  c = R.classeDuMoment(t(10, 14, 30)); assert.equal(c.classe, '2F'); assert.equal(c.enCours, true);
+  assert.equal(R.classeDuMoment(t(10, 15, 5)), null);                 // la sonnerie passée
+  c = R.classeDuMoment(t(7, 7, 30)); assert.equal(c.classe, '3F'); assert.equal(c.matiere, 'Log. & Prog.'); assert.equal(c.de, '08:10'); assert.equal(c.a, '09:50');
+  c = R.classeDuMoment(t(7, 10, 0)); assert.equal(c.classe, '1B'); assert.equal(c.enCours, false);   // lundi H3 libre : la 1B de 11 h
+  c = R.classeDuMoment(t(7, 11, 50)); assert.equal(c.classe, '1C'); assert.equal(c.enCours, true);    // à la sonnerie, la suivante
+  c = R.classeDuMoment(t(7, 13, 30)); assert.equal(c.matiere, 'Info & Labo');
+  assert.equal(R.classeDuMoment(t(12, 10, 0)), null);                 // samedi
+  c = R.classeDuMoment(Date.UTC(2027, 3, 6, 11, 0)); assert.equal(c.classe, '2B'); assert.equal(c.enCours, false);   // heure d'été, mardi 13 h
+  const js = fs.readFileSync(__dirname + '/../pas-a-pas/tableau.js', 'utf8'), html = fs.readFileSync(__dirname + '/../pas-a-pas/tableau.html', 'utf8');
+  assert.ok(/classList\.toggle\("sans-classe", sansClasse\(\)\)/.test(js), 'le tableau sans classe choisie se replie');
+  assert.ok(/body\.sans-classe:not\(\.vue-onglet\) \.page> :not\(header\)/.test(html) && /\.go-classe\.suggere/.test(html));
+}
