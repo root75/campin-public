@@ -431,7 +431,20 @@
       }).catch(() => { boite.textContent = "La grille ne se charge pas sur ce poste : recharge la page (F5)."; });
     }
 
+    /* Le cadenas suit le professeur tout de suite (Vincent, 10/12/2026 : « on peut accélérer le mode libre / cadenas ? »).
+       C'est l'extension qui limite les sites, et elle ne reposait la question au serveur qu'à sa minuterie : 2 min au
+       pire vers Libre, 5 min vers Cadenas. Le serveur joint l'état du cadenas de la classe à moment() (m.cad, absent
+       sans cadenas) : dès qu'il change, la fiche prévient l'extension, qui relit ses sites. Elle ne relit qu'une fois
+       par 15 s : une seconde demande à 16 s rattrape un aller-retour rapide. Première réponse : rien à dire,
+       l'extension a déjà été prévenue au chargement de la fiche. */
+    let cadVu;
+    function cadenas(c){
+      c = typeof c === "string" ? c : "";
+      if(cadVu !== undefined && c !== cadVu){ extension("bonjour"); setTimeout(() => extension("bonjour"), 16000); }
+      cadVu = c;
+    }
     function recoit(m){
+      cadenas(m && m.cad);
       // Hors séance, le serveur le dit (« repos »). Après 15 min de repos sans interruption (poste resté ouvert après
       // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
       // qui démarre la séance avec les élèves déjà sur la fiche doit les voir suivre tout de suite.
@@ -677,7 +690,9 @@
     const pas = () => direct.branche && rythme === RYTHME ? DIRECT.calme : rythme;
     const tour = () => { if(Date.now() - dernier >= pas() - 250){ dernier = Date.now(); demande(); } };
     dernier = Date.now(); demande(); setInterval(tour, RYTHME);
-    ecouteDirect(() => { dernier = Date.now(); demande(); });
+    /* Onglet caché (élève en « Libre » sur un autre onglet) : pas de moment(), mais le signal du tableau est peut-être
+       un cadenas : l'extension relit ses sites, une question au serveur à la place de celle de la fiche (10/12/2026). */
+    ecouteDirect(() => { dernier = Date.now(); if(document.hidden) extension("bonjour"); else demande(); });
     if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden){ dernier = Date.now(); demande(); } });
   }
 
