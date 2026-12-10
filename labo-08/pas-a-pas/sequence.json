@@ -156,7 +156,7 @@
         "Grille <b>⋮⋮⋮</b> ▸ <b>Docs</b> ▸ <b>Vierge</b> ▸ nomme-le <b>AAAAMMJJ Mon niveau, rapport – Prénom Nom</b>.",
         "<b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
         "Sous l’image, écris <b>trois phrases</b> : « Ma carte mesure … cases sur …, soit … × … pixels. » « Le passage le plus difficile est … » « Pour gagner, il faut … »",
-        "Classroom ▸ le devoir du Labo 08 ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
+        "Classroom ▸ le devoir <b>Labo 08 — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
         "<b>Ne clique pas encore sur Rendre</b> : le jeu s’ajoutera au même devoir."
       ],
       "coince": [
@@ -257,7 +257,7 @@
         "Dessine ton héros avec le <b>pinceau</b> et le <b>rectangle</b>, sans sortir du rectangle bleu : plus grand, il resterait coincé.",
         "Drapeau vert : rejoue ton niveau avec ton <b>héros</b>.",
         "Menu <b>Fichier</b> ▸ <b>Enregistrer sous...</b> ▸ Documents ▸ <b>3F</b> ▸ <b>Labo 08</b> ▸ nom <b>AAAAMMJJ Mon niveau – Prénom Nom</b> ▸ <b>Enregistrer</b>.",
-        "Classroom ▸ le devoir du Labo 08 ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ <b>Parcourir</b> ▸ Documents ▸ 3F ▸ Labo 08 ▸ ton fichier .sb3 ▸ <b>Importer</b>.",
+        "Classroom ▸ le devoir <b>Labo 08 — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Fichier</b> ▸ <b>Parcourir</b> ▸ Documents ▸ 3F ▸ Labo 08 ▸ ton fichier .sb3 ▸ <b>Importer</b>.",
         "Ton rapport et ton jeu sont joints : <b>Rendre le devoir</b> ▸ <b>Rendre le devoir</b>."
       ],
       "coince": [
