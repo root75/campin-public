@@ -5,18 +5,18 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
 const R = require('../pas-a-pas/rituel.js');
 const t = (j, h, m) => Date.UTC(2026, 11, j, h - 1, m);   // décembre 2026, heure d'hiver : Bruxelles = UTC + 1
 const hm = ms => new Date(ms).toLocaleTimeString('fr-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit' });
-// Jeudi 03/12, 2F en H6-H7 : bloc de deux heures, sonnerie à 15 h 05, 10 minutes.
+// Jeudi 03/12, 2F en H6-H7 : bloc de deux heures, sonnerie à 15 h 05, 4 minutes (11/12/2026 : 4 minutes pour tous, blocs compris).
 let f = R.finDuCours(['2F'], t(3, 13, 40));
-assert.equal(hm(f.fin), '15:05'); assert.equal(f.minutes, 10); assert.ok(f.bloc && f.horaire);
-// Mardi 01/12, 3F en H2 seule : 9 h 50, 5 minutes ; 1B en H1 : 9 h 00.
-f = R.finDuCours(['3F'], t(1, 9, 10)); assert.equal(hm(f.fin), '09:50'); assert.equal(f.minutes, 5);
-f = R.finDuCours(['1B'], t(1, 8, 20)); assert.equal(hm(f.fin), '09:00'); assert.equal(f.minutes, 5);
+assert.equal(hm(f.fin), '15:05'); assert.equal(f.minutes, 4); assert.ok(f.bloc && f.horaire);
+// Mardi 01/12, 3F en H2 seule : 9 h 50, 4 minutes ; 1B en H1 : 9 h 00.
+f = R.finDuCours(['3F'], t(1, 9, 10)); assert.equal(hm(f.fin), '09:50'); assert.equal(f.minutes, 4);
+f = R.finDuCours(['1B'], t(1, 8, 20)); assert.equal(hm(f.fin), '09:00'); assert.equal(f.minutes, 4);
 // Lundi 30/11, 3F en H1-H2 : 9 h 50 dès 8 h 05 (le bloc commence dans les 15 minutes).
-f = R.finDuCours(['3F'], Date.UTC(2026, 10, 30, 7, 5)); assert.equal(hm(f.fin), '09:50'); assert.equal(f.minutes, 10);
+f = R.finDuCours(['3F'], Date.UTC(2026, 10, 30, 7, 5)); assert.equal(hm(f.fin), '09:50'); assert.equal(f.minutes, 4);
 // Deux classes ensemble : celle qui a cours décide.
 f = R.finDuCours(['2E', '2F'], t(3, 14, 30)); assert.equal(hm(f.fin), '15:05');
-// Hors de l'horaire de la classe : la fin de la période en cours, 5 minutes ; hors des heures de l'école : rien.
-f = R.finDuCours(['1C'], t(3, 10, 0)); assert.equal(hm(f.fin), '10:40'); assert.equal(f.minutes, 5); assert.equal(f.horaire, false);
+// Hors de l'horaire de la classe : la fin de la période en cours, 4 minutes ; hors des heures de l'école : rien.
+f = R.finDuCours(['1C'], t(3, 10, 0)); assert.equal(hm(f.fin), '10:40'); assert.equal(f.minutes, 4); assert.equal(f.horaire, false);
 assert.equal(R.finDuCours(['1C'], t(3, 18, 0)), null);
 // Heure d'été : la même grille à Bruxelles (UTC + 2), mardi 06/04/2027, 2B H6-H7.
 f = R.finDuCours(['2B'], Date.UTC(2027, 3, 6, 12, 0)); assert.equal(hm(f.fin), '15:05');
