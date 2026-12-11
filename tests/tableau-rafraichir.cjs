@@ -10,7 +10,7 @@ const setTimeout_=(f,ms)=>{minuteries.set(++id,{f,quand:t+ms});return id;};
 const clearTimeout_=k=>minuteries.delete(k);
 const avance=async ms=>{const fin=t+ms;for(;;){const p=[...minuteries].filter(([,m])=>m.quand<=fin).sort((x,y)=>x[1].quand-y[1].quand)[0];if(!p)break;t=p[1].quand;minuteries.delete(p[0]);p[1].f();for(let i=0;i<5;i++)await null;}t=fin;};
 const appels=[];const document={hidden:false};
-const c=vm.createContext({RAFRAICHIR:15000,document,setTimeout:setTimeout_,clearTimeout:clearTimeout_,Promise,
+const c=vm.createContext({RAFRAICHIR:15000,MAIN:{veille:false},document,setTimeout:setTimeout_,clearTimeout:clearTimeout_,Promise,
   charge:()=>new Promise(ok=>appels.push({ok,quand:t}))});
 vm.runInContext(source.slice(a,b),c);
 (async()=>{

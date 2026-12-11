@@ -24,7 +24,8 @@ assert.match(seq, /const DIRECT = \{ essayer: true, adresse: "https:\/\/direct\.
   const google = { script: { run: runner(null, null) } };
   const fetch = (url, o) => { envois.push([url, o.method]); return Promise.resolve({}); };
   const localStorage = { getItem: () => null };
-  new Function('google', 'fetch', 'localStorage', 'const SUIVI = google.script.run;\n' + bloc)(google, fetch, localStorage);
+  // Le bloc porte aussi « un seul tableau à la fois » (MAIN, tests/tableau-une-main.cjs) : ici sans canal ni prise de main.
+  new Function('google', 'fetch', 'localStorage', 'BroadcastChannel', 'const SUIVI = google.script.run;\n' + bloc)(google, fetch, localStorage, undefined);
   const attend = ms => new Promise(r => setTimeout(r, ms));
   const r1 = await new Promise(ok => google.script.run.withSuccessHandler(ok).withFailureHandler(() => ok('ko')).piloter('c', 1));
   assert.equal(r1, 'ok-piloter', 'le gestionnaire du tableau reçoit toujours la réponse');
