@@ -327,9 +327,9 @@ const BLOCS = [
   "min": 15,
   "veux": "Une page Docs : la capture de ta carte et trois phrases, jointe au devoir sans le rendre.",
   "gestes": [
-   "<b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ entoure ta grille, de A1 à AV36, sans les lettres ni les numéros.",
    "Grille <b>⋮⋮⋮</b> ▸ <b>Docs</b> ▸ <b>Vierge</b> ▸ nomme-le <b>AAAAMMJJ Mon niveau, rapport – Prénom Nom</b>.",
-   "<b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
+   "Reviens sur l’onglet de ta carte, dans Sheets ▸ <b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ entoure ta grille, de A1 à AV36, sans les lettres ni les numéros.",
+   "Reviens sur l’onglet de ton rapport ▸ clic dans la page ▸ <b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
    "Sous l’image, écris <b>trois phrases</b> : « Ma carte mesure … cases sur …, soit … × … pixels. » « Le passage le plus difficile est … » « Pour gagner, il faut … »",
    "Classroom ▸ le devoir <b>Labo 08 (1/2) — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
    "<b>Ne clique pas encore sur Rendre</b> : le jeu s’ajoutera au même devoir."
