@@ -451,7 +451,10 @@ const BLOCS = [
     "geste": "Groupe <b>Image</b> ▸ icône <b>Redimensionner et incliner</b> (le carré à droite du groupe, <b>Ctrl + W</b>) ▸ <b>Pixels</b> ▸ clic sur la <b>chaîne</b> 🔗 entre Horizontal et Vertical : elle devient grise ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
     "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-icone-redimensionner.png\" alt=\"Le groupe Image de Paint : Redimensionner et incliner (Ctrl+W)\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-redimensionner.png\" alt=\"La fenêtre Redimensionner et incliner : Pixels, chaîne grise, 480 et 360\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
-   "Menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>3F</b> ▸ <b>Labo 08</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>."
+   {
+    "geste": "💾 <b>Enregistre ton image, c’est le geste à ne pas oublier</b> : menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>3F</b> ▸ <b>Labo 08</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>.",
+    "sous": "<p style=\"margin:.3em 0;padding:.6em .8em;background:#fff3cd;border-left:6px solid #e0a800;border-radius:6px;color:#3a2f00\"><b>Sans ce fichier, pas de décor à l’étape suivante.</b> Vérifie : <b>Windows + E</b> ▸ Documents ▸ 3F ▸ Labo 08 ▸ tu vois <b>niveau.png</b>.</p>"
+   }
   ],
   "coince": [
    "Paint garde une grande page blanche à côté de ma capture (les deux tailles du bas sont différentes) : Ctrl + Z, puis recolle et clique Rogner tant que les pointillés entourent la capture.",
