@@ -14,5 +14,5 @@ assert.deepEqual(noms(f(null,null,['2B'])),[],'liste pas encore lue : rien');
 assert.equal(vm.runInContext('TITRE_PAS_CONNECTES',c),'Pas connectés','jamais « absents » : un élève peut travailler dans Docs seul');
 assert.match(source,/liste\.length \? \[tuileAbsents\] : \[\]/,'sans liste de classe, pas de compteur');
 const html=fs.readFileSync(require.resolve('../pas-a-pas/tableau.html'),'utf8');
-assert.match(html,/tableau\.js\?v=pasconnectes-20261211/,'le tableau charge la version qui porte le compteur');
+assert.match(html,/tableau\.js\?v=catalogue-20261211/,'le tableau charge la version qui porte le compteur');
 console.log('Pas connectés : liste de classe moins les élèves actifs, classes affichées, libellé vérifiés.');
