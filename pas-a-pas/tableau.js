@@ -34,10 +34,10 @@ const DIRECT = { essayer: true, adresse: "https://direct.louviaux.com:8443" };
 const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuve","mesCours","portail","mesDevoirs",
   "devoirsClasse","mesAnnonces","monProgres","progresClasse","listeCours","seances","donnees","classesEtCours","moment",
   "correspondant","expediteur","sequence","reponses","cloches","etatAide","interventionsEleves","chatLire",
-  "journalDeClasse","planningDeClasse"]);
+  "journalDeClasse","planningDeClasse","prendreMainTableau"]);
 let signalDirectPrevu = 0;
 function signalDirect(){
-  if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu) return;
+  if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu || MAIN.veille) return;
   // Plusieurs appels d'un même clic (une classe et ses classes suivies) : un seul signal.
   signalDirectPrevu = setTimeout(()=>{
     signalDirectPrevu = 0;
@@ -59,6 +59,53 @@ if(SUIVI && DIRECT.essayer && typeof Proxy === "function"){
     }});
     google.script.run = enveloppe(google.script.run, null);
   } catch(e){ /* le tableau garde l'appel d'origine : seul le direct est perdu */ }
+}
+
+/* Un seul tableau à la fois (Vincent, 11/12/2026 : « deux tableaux peuvent être ouverts en même temps, il faudrait
+   une sécurité »). Deux tableaux ouverts se gênent : celui qui n'a pas suivi renvoie une ancienne étape aux postes.
+   Règle : le DERNIER tableau ouvert a la main ; l'autre se met en veille (plus aucun appel au serveur, plus aucun
+   signal aux postes, un écran qui le dit). Pour reprendre la main sur un tableau en veille : le recharger (F5), il
+   redevient le dernier ouvert. Pas de bouton.
+   Deux canaux : entre onglets du même navigateur, un BroadcastChannel (immédiat, sans serveur) ; entre deux postes,
+   le serveur (prendreMainTableau à l'ouverture, puis « main » dans chaque réponse de donnees, toutes les 15 s).
+   Un serveur antérieur ne connaît ni l'un ni l'autre : seul le canal du navigateur joue. Hors Apps Script
+   (aperçu), rien : l'aperçu ne pilote aucun poste. */
+const MAIN = { id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10), ouvert: Date.now(), t: 0, veille: false, canal: null };
+const heureMain = t => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
+function mainPerdue(quand){
+  if(MAIN.veille) return;
+  MAIN.veille = true;
+  // Plus rien ne part : chaque appel au serveur devient un appel dans le vide, quelle que soit la minuterie qui le lance.
+  try {
+    const vide = new Proxy(function(){}, { get: () => vide, apply: () => vide });
+    google.script.run = vide;
+  } catch(e){}
+  try { if(MAIN.canal) MAIN.canal.close(); } catch(e){}
+  if(typeof document === "undefined") return;
+  const d = document.createElement("dialog");
+  d.id = "main-veille";
+  d.style.cssText = "max-width:34rem;padding:2rem 2.2rem;border:3px solid #b45309;border-radius:14px;font:1.15rem/1.5 system-ui,sans-serif;text-align:center;color:#1f2937;background:#fffbeb";
+  const p = (t, gras) => { const n = document.createElement("p"); n.textContent = t; if(gras) n.style.cssText = "font-size:1.5rem;font-weight:700;margin-top:0"; d.append(n); };
+  p("⏸ Ce tableau est en veille", true);
+  p("Un autre tableau a été ouvert" + (quand ? " à " + heureMain(quand) : "") + " : c'est lui qui pilote les postes. Deux tableaux ouverts en même temps se gênent.");
+  p("Pour piloter d'ici : touche F5. L'autre tableau se mettra en veille à son tour.");
+  d.addEventListener("cancel", e => e.preventDefault());   // Esc ne le referme pas
+  (document.body || document.documentElement).append(d);
+  try { d.showModal(); } catch(e){ d.setAttribute("open", ""); d.style.cssText += ";position:fixed;inset:0;margin:auto;z-index:2147483647;height:fit-content"; }
+  try { document.title = "⏸ En veille — " + document.title; } catch(e){}
+}
+/* Ce que le serveur dit de la main (donnees ▸ main) : un autre tableau, annoncé APRÈS le nôtre (heures du serveur). */
+function verifieMain(d){
+  if(!MAIN.veille && MAIN.t && d && d.main && d.main.id && d.main.id !== MAIN.id && d.main.t > MAIN.t) mainPerdue(d.main.t);
+  return MAIN.veille;
+}
+if(SUIVI){
+  try {
+    MAIN.canal = new BroadcastChannel("campin-tableau-main");
+    MAIN.canal.onmessage = e => { const m = e.data || {}; if(m.id && m.id !== MAIN.id && (m.ouvert > MAIN.ouvert || (m.ouvert === MAIN.ouvert && m.id > MAIN.id))) mainPerdue(m.ouvert); };
+    MAIN.canal.postMessage({ id: MAIN.id, ouvert: MAIN.ouvert });
+  } catch(e){}
+  try { google.script.run.withSuccessHandler(m => { if(m && m.t) MAIN.t = m.t; }).withFailureHandler(()=>{}).prendreMainTableau(MAIN.id); } catch(e){}
 }
 
 const $ = id => document.getElementById(id);
@@ -255,6 +302,7 @@ function signaleCloches(n){
   c.title = n + (n > 1 ? " élèves attendent" : " élève attend") + " de l’aide";
 }
 function dessine(d){
+  if(verifieMain(d)) return;
   dernieresDonnees = d;
   dessineChatSeance(d);
   signaleCloches((d.eleves||[]).filter(e=>e.aide).length);
@@ -621,9 +669,9 @@ function charge(){
    n'empile pas les appels. Onglet caché : plus aucun appel ; au retour, un tour tout de suite. Une réponse qui
    n'arrive pas en 60 s n'arrête pas la boucle. */
 let minuterieTableau=0,tourEnCours=false;
-function planifieCharge(){clearTimeout(minuterieTableau);minuterieTableau=document.hidden||tourEnCours?0:setTimeout(tourCharge,RAFRAICHIR);}
+function planifieCharge(){clearTimeout(minuterieTableau);minuterieTableau=document.hidden||tourEnCours||MAIN.veille?0:setTimeout(tourCharge,RAFRAICHIR);}
 function tourCharge(){
-  if(tourEnCours) return;
+  if(tourEnCours || MAIN.veille) return;
   clearTimeout(minuterieTableau);minuterieTableau=0;tourEnCours=true;
   Promise.race([Promise.resolve(charge()),new Promise(fin=>setTimeout(fin,60000))]).catch(()=>{}).finally(()=>{tourEnCours=false;planifieCharge();});
 }
