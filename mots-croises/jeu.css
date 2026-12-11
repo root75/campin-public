@@ -1,8 +1,9 @@
 /* Mots croisés — l'habillage du jeu (mots-croises/jeu.js), commun à la page mots-croises/ et au portail.
-   La page qui l'accueille donne ses couleurs par les variables --mc-* ; sans elles, celles-ci servent. */
+   La page qui l'accueille donne ses couleurs par les variables --mc-* ; sans elles, celles-ci servent.
+   --mc-mot se déduit du bouton et de la carte : une page hôte sans --mot reste lisible en clair comme en sombre. */
 .mc{--mc-carte:var(--carte,#fff);--mc-encre:var(--encre,#1f2a33);--mc-doux:var(--doux,#5b6873);--mc-trait:var(--trait,#d5dce2);
   --mc-bouton:var(--encre-bouton,#1d5a73);--mc-actif:var(--fromage,#e3a922);--mc-actif-pale:var(--fromage-pale,#fbf0d4);
-  --mc-mot:var(--mot,#dcecf3);--mc-juste:var(--juste,#1f7a4d);--mc-juste-pale:var(--juste-pale,#e2f3ea);
+  --mc-mot:var(--mot,color-mix(in srgb,var(--mc-bouton) 18%,var(--mc-carte)));--mc-juste:var(--juste,#1f7a4d);--mc-juste-pale:var(--juste-pale,#e2f3ea);
   --mc-faux:var(--faux,#b23a2e);--mc-faux-pale:var(--faux-pale,#f8e3e0);
   display:grid;gap:16px;color:var(--mc-encre);container-type:inline-size}
 .mc *{box-sizing:border-box}
