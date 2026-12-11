@@ -12,11 +12,11 @@ assert.equal(S.ecransSurPostes, true, 'les écrans collectifs partent aussi sur 
 const reference = tous['labo-07'].competences;
 S.competences.forEach(c => assert.ok(reference.includes(c), 'compétence citée mot pour mot, comme dans le Labo 07 : ' + c));
 
-// Bloc 0 « Aujourd'hui » : un titre et trois temps, chacun avec son heure.
+// Bloc 0 « Aujourd'hui » : un titre et trois temps, chacun avec sa durée.
 const [jour, regles] = S.moments, fin = S.moments[S.moments.length - 1];
 assert.equal(jour.type, 'ecran'); assert.equal(jour.titre, 'Aujourd’hui');
 assert.equal(jour.lignes.length, 4, 'un titre et trois lignes : le déroulé tient en trois temps');
-jour.lignes.slice(1).forEach(l => assert.ok(/^\d{1,2} h \d{2} · /.test(l), 'chaque temps commence par son heure : ' + l));
+jour.lignes.slice(1).forEach(l => assert.ok(/^\d+ min · /.test(l), 'chaque temps commence par sa durée : ' + l));
 assert.equal(regles.type, 'ecran'); assert.ok(/tiré au sort/.test(regles.lignes.join(' ')) && /🎲/.test(regles.repere), 'la règle du jeu : un élève tiré au sort');
 assert.ok(/corriges toi-même/.test(regles.lignes.join(' ')), 'chacun corrige sa feuille');
 

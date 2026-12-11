@@ -78,7 +78,16 @@ const brut=fs.readFileSync(__dirname+'/../pas-a-pas/sequences.json','utf8'),S=JS
 // Le serveur garde en cache le conducteur d'UN cours, plus le fichier entier (Code.gs, sequence_) : c'est lui qui reste sous 90 000.
 for(const [id,c] of Object.entries(S))assert.ok(JSON.stringify(c).length<90000,'conducteur '+id+' : '+JSON.stringify(c).length+' caractères, le serveur ne garde en cache que sous 90 000');
 const repere=/\{(h(\+\d+)?|date)\}/;
+// Vincent, 11/12/2026 : plus d'heure d'horloge dans un déroulé, ni écrite ni calculée ({h}) : elle devient fausse
+// dès qu'une autre classe ou un autre créneau lance la séquence. Chaque étape annonce sa durée (« 20 min · … »).
+const horloge=/\{h(\+\d+)?\}|\b\d{1,2} ?h ?\d\d\b|\b\d{1,2} h ·/,duree=/^(\d+ min|Ensuite) · /;
 for(const [id,c] of Object.entries(S)){
+  const tous=(c.moments||[]).concat((c.deroules||[]).flatMap(d=>d.moments),(c.projetes||[]).flatMap(d=>d.moments));
+  tous.forEach(m=>(m.lignes||[]).forEach(l=>assert.ok(!horloge.test(l),id+' · '+m.titre+' : une durée, pas une heure (« '+l+' »)')));
+  tous.filter(m=>/^(Bilan — )?Aujourd’hui/.test(m.titre||'')).forEach(m=>{
+    const etapes=m.lignes.slice(1).filter(l=>!/^Et après : /.test(l));
+    assert.ok(etapes.length>=2&&etapes.every(l=>duree.test(l)),id+' · '+m.titre+' : chaque étape commence par sa durée');
+  });
   assert.ok(Array.isArray(c.moments)!==Array.isArray(c.deroules),id+' : des moments, ou des déroulés, pas les deux');
   if(c.deroules) assert.ok(c.projete&&c.deroules.every(d=>d.nom&&Array.isArray(d.moments)&&d.moments.length),id+' : chaque déroulé a son nom et ses moments');
   const moments=c.moments||c.deroules.flatMap(d=>d.moments),lignes=moments.flatMap(m=>m.lignes||[]);
@@ -122,7 +131,8 @@ const [auj,nom]=B.moments;
 assert.equal(B.moments.length,2);
 assert.equal(auj.titre,'Bilan — Aujourd’hui');
 assert.equal(auj.lignes.length,4,'un titre et trois lignes');
-assert.ok(auj.lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
+assert.ok(auj.lignes.slice(1).every(l=>/^\d+ min · /.test(l)),'chaque ligne commence par sa durée');
+assert.equal(auj.lignes.slice(1).reduce((n,l)=>n+parseInt(l),0),50,'les trois durées font la période');
 assert.match(nom.lignes[0],/^\{date\} Bilan mise en forme – Prénom Nom$/,'le nom du document, à la date du jour');
 // Une sommative : ni icône ni raccourci, ni nom de bouton pour les gestes évalués.
 assert.ok(!B.moments.flatMap(m=>m.lignes).some(l=>/Ctrl|Shift|bouton|icône|aligne|centr|police|taille|puce/i.test(l)),'le déroulé ne souffle aucun geste évalué');
@@ -130,10 +140,10 @@ assert.ok(!B.moments.flatMap(m=>m.lignes).some(l=>/Ctrl|Shift|bouton|icône|alig
 const R={moments:C.moments.slice(debutRevision,debutBilan)},Q=R.moments.filter(m=>m.reponse);
 assert.equal(R.moments[0].titre,'Aujourd’hui : la révision');
 assert.equal(R.moments[0].lignes.length,4,'un titre et trois lignes');
-assert.ok(R.moments[0].lignes.slice(1).every(l=>/^\{h(\+\d+)?\} · /.test(l)),'chaque ligne commence par son heure');
-{ // les heures annoncées sont celles des moments
+assert.ok(R.moments[0].lignes.slice(1).every(l=>duree.test(l)),'chaque ligne commence par sa durée');
+{ // les durées annoncées sont celles des moments
   const debut=t=>{let n=0;for(const m of R.moments){if(m.titre===t)return n;n+=m.min;}};
-  assert.deepEqual(R.moments[0].lignes.slice(1).map(l=>Number((l.match(/^\{h\+(\d+)\}/)||[0,0])[1])),[0,debut('Question 1 sur 5'),debut('Et maintenant')]);
+  assert.deepEqual(R.moments[0].lignes.slice(1,3).map(l=>parseInt(l)),[debut('Question 1 sur 5'),debut('Et maintenant')-debut('Question 1 sur 5')]);
 }
 // Le cours suivant varie d'une classe à l'autre : la révision ne le nomme pas (Vincent, 07/12/2026).
 assert.ok(!R.moments.flatMap(m=>[m.titre,...(m.lignes||[])]).some(l=>/Messagerie|Python|Labo|Vie en ligne/.test(l)),'la révision n’annonce pas le cours suivant');

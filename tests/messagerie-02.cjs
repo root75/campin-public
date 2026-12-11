@@ -157,7 +157,7 @@ console.log('OK messagerie-2 : les mots croisés s’ouvrent à l’écran de fi
 const C=JSON.parse(brut)['messagerie-2'],FC=require('../messagerie-2/pas-a-pas/fiche.js'),M=C.moments;
 assertC.ok(C.ecransSurPostes===true&&Array.isArray(C.preparation)&&C.objectif,'conducteur messagerie-2 : écrans sur les postes, préparation en liste');
 assertC.equal(M[0].type,'ecran');assertC.equal(M[0].titre,'Aujourd’hui');
-assertC.ok(M[0].lignes.slice(1,4).every(l=>/^\d{1,2} h \d{2} · /.test(l)),'trois lignes avec leur heure');
+assertC.ok(M[0].lignes.slice(1,4).every(l=>/^\d+ min · /.test(l)),'trois lignes avec leur durée');
 assertC.ok(/^Et après : /.test(M[0].lignes[4]),'« Et après » : la séquence suivante');
 assertC.ok(!/\{h/.test(JSON.stringify(C)),'pas de {h} dans un cours aux écrans sur les postes');
 assertC.deepEqual(M.slice(1,3).map(m=>m.type),['ecran','vote'],'la règle et le vote, gardés');
