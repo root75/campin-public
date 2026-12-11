@@ -856,7 +856,10 @@ const titreCours = k => TITRES_COURS[k] || ((CL?.cours||[]).find(c=>c.cle===k)||
 const court = k => String(titreCours(k)).split(" — ")[0];
 const heureCourte2 = t => new Date(t).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
 /* Les leçons ouvertes pour TOUTES les classes cochées, dans l'ordre de la première. */
-const coursCommuns = l => l.length ? (CL?.classes?.[l[0]]||[]).filter(k=>l.every(c=>(CL.classes[c]||[]).includes(k))) : [];
+/* Seulement les leçons que le serveur connaît (CL.cours, son catalogue) : une leçon retirée du catalogue reste dans la
+   liste de la classe, et la démarrer donnait « Cours inconnu. » (11/12/2026, ouvrirSeances). */
+const leconConnue = k => !Array.isArray(CL?.cours) || CL.cours.some(c=>c.cle===k);
+const coursCommuns = l => l.length ? (CL?.classes?.[l[0]]||[]).filter(k=>leconConnue(k) && l.every(c=>(CL.classes[c]||[]).includes(k))) : [];
 /* true : la leçon a ses sites (cadenas possible) ; false : pas de cadenas ; null : serveur trop ancien pour le dire. */
 const aSesSites = k => Array.isArray(CL?.listes) ? CL.listes.includes(k) : null;
 function leconProposee(l){
