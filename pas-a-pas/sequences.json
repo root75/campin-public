@@ -314,7 +314,7 @@
  },
  "messagerie-1-eval": {
   "titre": "Messagerie 01 — Évaluation, en cours commun",
-  "objectif": "Ouvrir le cours par le déroulé du jour, corriger le devoir ensemble, puis lancer l’évaluation. Les trois lignes d’« Aujourd’hui » se réécrivent avant chaque cours.",
+  "objectif": "Ouvrir le cours par le déroulé du jour, corriger le devoir ensemble, puis lancer l’évaluation.",
   "ecransSurPostes": true,
   "moments": [
    {
@@ -324,9 +324,9 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui, en trois temps",
-     "13 h 25 · On corrige le devoir ensemble.",
-     "13 h 40 · Évaluation : un mail à ton professeur, puis les mots croisés.",
-     "14 h 15 · Messagerie 03 : on joue à « Clic ou piège ? »."
+     "15 min · On corrige le devoir ensemble.",
+     "35 min · Évaluation : un mail à ton professeur, puis les mots croisés.",
+     "50 min · Messagerie 03 : on joue à « Clic ou piège ? »."
     ]
    },
    {
@@ -374,9 +374,9 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui, on finit Messagerie 02 ensemble",
-     "13 h 25 · La règle, puis je me remets à jour : blocs 1 à 3.",
-     "13 h 45 · Blocs 4 à 11, tous ensemble, un bloc à la fois.",
-     "14 h 50 · Je me situe, puis les mots croisés.",
+     "20 min · La règle, puis je me remets à jour : blocs 1 à 3.",
+     "65 min · Blocs 4 à 11, tous ensemble, un bloc à la fois.",
+     "15 min · Je me situe, puis les mots croisés.",
      "Et après : Messagerie 03, le spam, Cc ou Cci, la nétiquette, pour écrire sans se faire piéger."
     ]
    },
@@ -792,9 +792,9 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui : Clic ou piège ?",
-     "13 h 25 · Évaluer des messages : chacun vote, un élève tiré au sort explique.",
-     "14 h 15 · Un vrai message en copie cachée dans Outlook, puis les dernières manches.",
-     "14 h 50 · Je me situe, puis la feuille de révision, commencée ensemble.",
+     "50 min · Évaluer des messages : chacun vote, un élève tiré au sort explique.",
+     "35 min · Un vrai message en copie cachée dans Outlook, puis les dernières manches.",
+     "15 min · Je me situe, puis la feuille de révision, commencée ensemble.",
      "Et après : une courte évaluation sur Messagerie 03, pour montrer que tu sais déjouer les pièges."
     ]
    },
@@ -1093,9 +1093,9 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui : l’imposteur.",
-     "13 h 25 · Ta carte secrète, puis un vrai message à un camarade.",
-     "13 h 40 · Fiable ou piège ? Tu juges le message que tu as reçu.",
-     "13 h 45 · On démasque les imposteurs.",
+     "15 min · Ta carte secrète, puis un vrai message à un camarade.",
+     "5 min · Fiable ou piège ? Tu juges le message que tu as reçu.",
+     "5 min · On démasque les imposteurs.",
      "Et après : une courte évaluation sur Messagerie 03, pour montrer que tu sais déjouer les pièges."
     ]
    },
@@ -1628,10 +1628,10 @@
   "titre": "Mise en forme 03 — La fable mise en forme, la révision, puis le Bilan",
   "objectif": "Ouvrir par le déroulé et le but, laisser chacun avancer dans la fiche (blocs 1 à 6, sur plusieurs heures), puis corriger ensemble la feuille de révision : chacun répond seul, un élève tiré au sort répond, la réponse s’affiche et chacun corrige sa feuille. Enfin, le Bilan : deux écrans au tableau, la consigne est sur la feuille.",
   "moments": [
-   {"type":"ecran","titre":"Aujourd’hui","min":2,"methode":"Déroulé projeté","lignes":["Aujourd’hui : on met une fable en forme","{h} · Ce qu’on va faire, ensemble.","{h+5} · Sur ton poste : la fiche, bloc par bloc.","Et après : la révision, puis le Bilan mise en forme."]},
+   {"type":"ecran","titre":"Aujourd’hui","min":2,"methode":"Déroulé projeté","lignes":["Aujourd’hui : on met une fable en forme","5 min · Ce qu’on va faire, ensemble.","Ensuite · Sur ton poste : la fiche, bloc par bloc.","Et après : la révision, puis le Bilan mise en forme."]},
    {"type":"ecran","titre":"Ce qu’on va faire","min":3,"methode":"Exposé bref, puis une question à un élève tiré au sort","lignes":["Mettre en forme une fable, comme un vrai document","1. Je crée et je nomme mon document.","2. Je recopie la fable.","3. Je mets en forme : titre, texte, auteur, une police par strophe.","4. Mes deux listes : à puces, puis numérotée.","5. J’explique en une phrase un geste de mise en forme.","6. Je vérifie avec la grille, je remets dans Classroom."],"repere":"La grille est à la fin de la fiche : la faire ouvrir avant de commencer. Les critères avec une étoile sont incontournables."},
    {"type":"atelier","titre":"À toi : les blocs 1 à 6","min":90,"methode":"Travail autonome, sur plusieurs heures","lignes":["À TOI — ouvre la fiche sur ton poste.","Un bloc à la fois. Coche chaque case quand c’est fait.","Tu bloques ? Relis la consigne, demande à ton voisin, puis sonne la cloche 🔔."],"blocs":[1,6]},
-   {"type":"ecran","titre":"Aujourd’hui : la révision","min":2,"methode":"Déroulé projeté","lignes":["Aujourd’hui : on révise pour le Bilan mise en forme","{h} · Seul, sur ta feuille : « Je me teste ».","{h+10} · On corrige ensemble. Un nom sort au tableau.","{h+30} · On passe à la suite du cours."]},
+   {"type":"ecran","titre":"Aujourd’hui : la révision","min":2,"methode":"Déroulé projeté","lignes":["Aujourd’hui : on révise pour le Bilan mise en forme","10 min · Seul, sur ta feuille : « Je me teste ».","20 min · On corrige ensemble. Un nom sort au tableau.","Ensuite · On passe à la suite du cours."]},
    {"type":"ecran","titre":"Je me teste","min":8,"methode":"Seul, par écrit, en silence","lignes":["Sur ta feuille : « 3. Je me teste »","Réponds par écrit aux cinq questions. Seul, en silence.","Lâche la souris et le clavier.","Ne tourne pas encore la feuille : les réponses sont en bas."]},
    {"type":"ecran","titre":"Question 1 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Je veux pousser le nom de l’auteur tout à droite. Que fais-je ?"],"reponse":"Je sélectionne l’auteur, puis je clique sur le bouton ≡ ▾ et sur « Aligner à droite ».","repere":"À demander ensuite : pourquoi le bouton, et pas la barre d’espace ?"},
    {"type":"ecran","titre":"Question 2 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Je veux mettre seulement la 3e strophe en Calibri 10. Que fais-je en premier ?"],"reponse":"Je sélectionne la 3e strophe, du premier mot au dernier."},
@@ -1640,13 +1640,13 @@
    {"type":"ecran","titre":"Question 5 sur 5","min":3,"methode":"Collectif · 🎲 Tirer un élève, puis « Montrer la réponse »","lignes":["Tu remets ton travail le 15 mars 2030. Quel est le bon nom ?"],"reponse":"20300315 Le rat de ville – Léa Dupont"},
    {"type":"ecran","titre":"Le Bilan mise en forme","min":5,"methode":"Collectif · la date se dicte","lignes":["Le Bilan mise en forme : note sa date au journal de classe","Seul, sur ton poste, avec une feuille de consignes.","Pour réviser : cette feuille, corrigée, et « Le rat de ville »."]},
    {"type":"ecran","titre":"Et maintenant","min":20,"methode":"Jusqu’à la sonnerie : la suite du cours, propre à chaque classe","lignes":["Range ta feuille corrigée : c’est elle qui te fait réviser le Bilan.","Regarde le tableau : on passe à la suite."]},
-   {"type":"ecran","titre":"Bilan — Aujourd’hui","min":3,"methode":"Déroulé projeté · le Bilan, sur feuille ; les postes affichent « Regarde le tableau »","lignes":["Aujourd’hui : le Bilan mise en forme","{h} · Reçois ta feuille. Crée et nomme ton document.","{h+8} · Recopie le poème. Mets en forme. Écris ton bloc-notes.","{h+46} · Relis ta checklist et rends le devoir."]},
-   {"type":"ecran","titre":"Bilan — Le nom de ton document","min":47,"methode":"Reste projeté jusqu’à la sonnerie","lignes":["{date} Bilan mise en forme – Prénom Nom","Travaille seul, en silence.","Tu bloques ? Entoure la case sur ta feuille, puis passe à la suite.","{h+46} · Relis ta checklist et rends le devoir."]}
+   {"type":"ecran","titre":"Bilan — Aujourd’hui","min":3,"methode":"Déroulé projeté · le Bilan, sur feuille ; les postes affichent « Regarde le tableau »","lignes":["Aujourd’hui : le Bilan mise en forme","8 min · Reçois ta feuille. Crée et nomme ton document.","38 min · Recopie le poème. Mets en forme. Écris ton bloc-notes.","4 min · Relis ta checklist et rends le devoir."]},
+   {"type":"ecran","titre":"Bilan — Le nom de ton document","min":47,"methode":"Reste projeté jusqu’à la sonnerie","lignes":["{date} Bilan mise en forme – Prénom Nom","Travaille seul, en silence.","Tu bloques ? Entoure la case sur ta feuille, puis passe à la suite.","Les 4 dernières minutes : relis ta checklist et rends le devoir."]}
   ]
  },
  "labo-07-revision": {
   "titre": "Labo 07 — Révision avant l’interro, en cours commun",
-  "objectif": "Ouvrir le cours par le déroulé du jour, revoir ensemble les douze questions de la feuille de révision, une à la fois, puis passer à l’interro. Les trois lignes d’« Aujourd’hui » se réécrivent avant chaque cours.",
+  "objectif": "Ouvrir le cours par le déroulé du jour, revoir ensemble les douze questions de la feuille de révision, une à la fois, puis passer à l’interro.",
   "ecransSurPostes": true,
   "competences": [
    "S3M4.1 « Différencier système d’exploitation et machine »",
@@ -1667,9 +1667,9 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui, en trois temps",
-     "8 h 10 · On révise ensemble : douze questions, une à la fois.",
-     "8 h 50 · Tu ranges ta feuille et tu fermes tes onglets.",
-     "9 h 00 · Interro : tu travailles seul, en silence."
+     "40 min · On révise ensemble : douze questions, une à la fois.",
+     "10 min · Tu ranges ta feuille et tu fermes tes onglets.",
+     "50 min · Interro : tu travailles seul, en silence."
     ]
    },
    {
@@ -1978,8 +1978,8 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui : tu dessines la carte d’un jeu de plateforme, dans le tableur.",
-     "13 h 25 · Une grille de 48 × 36 cases de 10 pixels, et trois couleurs qui se mettent toutes seules.",
-     "14 h 15 · Tu dessines ton niveau, puis une page de rapport avec sa capture.",
+     "50 min · Une grille de 48 × 36 cases de 10 pixels, et trois couleurs qui se mettent toutes seules.",
+     "50 min · Tu dessines ton niveau, puis une page de rapport avec sa capture.",
      "Et après : ta carte devient le décor d’un vrai jeu dans TurboWarp, puis la classe joue à vos niveaux."
     ]
    },
@@ -2006,8 +2006,8 @@
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
      "Aujourd’hui : ta carte devient un jeu, puis tu joues aux niveaux de la classe.",
-     "13 h 25 · L’image de ta carte à 480 × 360, ton héros, et la remise.",
-     "14 h 15 · Le tournoi : trois niveaux, trois avis. Puis tu modifies ton niveau, seul.",
+     "50 min · L’image de ta carte à 480 × 360, ton héros, et la remise.",
+     "50 min · Le tournoi : trois niveaux, trois avis. Puis tu modifies ton niveau, seul.",
      "Et après : des pages web, pour présenter ton jeu."
     ]
    },

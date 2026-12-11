@@ -83,7 +83,7 @@ assert.ok(/blocs\.js\?v=[^"]*grille-20261201[^"]*note-20261201[^"]*vue-20261201/
   assert.equal(seq.moments.length, 3);
   assert.equal(jour.type, 'ecran'); assert.equal(jour.titre, 'Aujourd’hui');
   assert.equal(jour.lignes.length, 4, 'un titre et trois lignes : le déroulé tient en trois temps');
-  jour.lignes.slice(1).forEach(l => assert.ok(/^\d{1,2} h \d{2} · /.test(l), 'chaque temps commence par son heure : ' + l));
+  jour.lignes.slice(1).forEach(l => assert.ok(/^\d+ min · /.test(l), 'chaque temps commence par sa durée : ' + l));
   assert.equal(correction.type, 'ecran'); assert.ok(/tiré au sort/.test(correction.lignes.join(' ')));
   assert.ok(!/bin[ôo]me|déplace|photo|smartphone/i.test(JSON.stringify(seq)), 'ni binôme dispersé, ni photo');
   assert.equal(evaluation.type, 'atelier'); assert.equal(evaluation.blocs, undefined, 'évaluation : la fiche reste libre jusqu’à l’écran de fin');
