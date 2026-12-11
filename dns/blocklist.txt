@@ -9,6 +9,7 @@
 ! === WHITELIST — Services Critiques, Éducation & Outils de Travail ===
 ! ==============================================================================
 @@||accounts.youtube.com^$important
+@@||algorea.org^$important
 @@||app.diagrams.net^$important
 @@||cdn.cookielaw.org^$important
 @@||cdpn.io^$important
@@ -21,6 +22,7 @@
 @@||draw.io^$important
 @@||e-classe.be^$important
 @@||fandom.com^$important
+@@||france-ioi.org^$important
 @@||ghcr.io^$important
 @@||github.com^$important
 @@||githubassets.com^$important
