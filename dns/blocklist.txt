@@ -395,3 +395,7 @@
 ||viverse.com^$important
 ||yandex.ru^$important
 ||yell0wsuit.page^$important
+! 2026-12-11 — Hack The Box (plateforme de piratage), ouvert d'EC1-PC-15 en Wi-Fi à 9h05 (demande de Vincent)
+||hackthebox.com^$important
+||hackthebox.eu^$important
+||htb.systems^$important
