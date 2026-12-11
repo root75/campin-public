@@ -152,9 +152,9 @@
       "min": 15,
       "but": "Une page Docs : la capture de ta carte et trois phrases, jointe au devoir sans le rendre.",
       "gestes": [
-        "<b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ entoure ta grille, de A1 à AV36, sans les lettres ni les numéros.",
         "Grille <b>⋮⋮⋮</b> ▸ <b>Docs</b> ▸ <b>Vierge</b> ▸ nomme-le <b>AAAAMMJJ Mon niveau, rapport – Prénom Nom</b>.",
-        "<b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
+        "Reviens sur l’onglet de ta carte, dans Sheets ▸ <b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ entoure ta grille, de A1 à AV36, sans les lettres ni les numéros.",
+        "Reviens sur l’onglet de ton rapport ▸ clic dans la page ▸ <b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
         "Sous l’image, écris <b>trois phrases</b> : « Ma carte mesure … cases sur …, soit … × … pixels. » « Le passage le plus difficile est … » « Pour gagner, il faut … »",
         "Classroom ▸ le devoir <b>Labo 08 (1/2) — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
         "<b>Ne clique pas encore sur Rendre</b> : le jeu s’ajoutera au même devoir."
@@ -177,7 +177,7 @@
       "min": 10,
       "but": "Le squelette du jeu ouvert dans TurboWarp, et le niveau exemple gagné.",
       "gestes": [
-        {"geste": "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>3F</b> ▸ touche <b>Enter</b> ▸ double-clic sur <b>3F</b> ▸ <b>Nouveau</b> ▸ <b>Dossier</b> ▸ tape <b>Labo 08</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dans Documents ▸ 3F ▸ Labo 08.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
+        {"geste": "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>3F</b> ▸ touche <b>Enter</b> ▸ double-clic sur <b>3F</b> ▸ <b>Nouveau</b> ▸ <b>Dossier</b> ▸ tape <b>Labo 08</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dans Documents ▸ 3F ▸ Labo 08.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"><p style=\"margin:.5em 0 .3em\">À la fin, la barre du haut de l’Explorateur montre ce chemin, avec ton prénom à la place de « Toi » :</p><img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-chemin-labo-08.png\" alt=\"L’Explorateur ouvert dans OneDrive ▸ Documents ▸ 3F ▸ Labo 08\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Clic sur <a href=\"https://louviaux.com/campin-public/labo-08/squelette-niveau.sb3\" download><b>le squelette du jeu</b></a> : il arrive dans Téléchargements.",
         {"geste": "Menu Démarrer ▸ <b>TurboWarp</b> ▸ menu <b>Fichier</b> ▸ <b>Importer depuis votre ordinateur</b> ▸ Téléchargements ▸ <b>squelette-niveau.sb3</b> ▸ <b>Ouvrir</b>.", "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/turbowarp-fichier.png\" alt=\"Le menu Fichier de TurboWarp : Importer depuis votre ordinateur, Enregistrer sous...\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"},
         "Clic sur le <b>drapeau vert</b>, au-dessus de la scène.",
