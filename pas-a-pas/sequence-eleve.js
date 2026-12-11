@@ -104,7 +104,7 @@
 #seq .sq-sous{font-weight:700;color:var(--doux)}#seq .sq-questions{margin:0;padding-left:1.2em;display:grid;gap:4px}
 #seq .sq-situation{margin:0;font-size:1.15rem;white-space:pre-line;text-align:left}#seq .sq-texte label{text-align:left;font-weight:700;margin-bottom:-6px}#seq .sq-texte input{text-align:left}
 #seq .sq-paires{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}#seq .sq-paires dt{font-weight:700}#seq .sq-paires dd{margin:0}
-.sq-lien{position:fixed;left:12px;bottom:12px;z-index:61;display:grid;gap:2px;max-width:min(17rem,calc(100vw - 24px));padding:8px 14px;border:2px solid var(--fromage,#e3a922);border-radius:12px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none;line-height:1.25}
+.sq-lien{position:fixed;left:12px;bottom:12px;z-index:61;display:grid;gap:2px;max-width:min(22rem,calc(100vw - 24px));padding:12px 18px;font-size:1.1rem;border:3px solid var(--fromage,#e3a922);border-radius:12px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none;line-height:1.25}
 .sq-lien small{font-size:.85rem;color:var(--doux,#5b6873)}.sq-lien b{overflow-wrap:anywhere}.sq-lien:hover b,.sq-lien:focus b{text-decoration:underline}
 .sq-lien.grand{left:50%;right:auto;top:14px;bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(36rem,calc(100vw - 24px));gap:6px;padding:16px 26px;border-width:4px;font-size:1.25rem;text-align:center;box-shadow:0 10px 36px rgba(0,0,0,.35)}
 .sq-lien.grand small{font-size:1rem;font-weight:700;color:var(--encre,#1f2a33)}.sq-lien.grand i{font-style:normal;font-size:1rem;color:var(--doux,#5b6873)}
@@ -173,7 +173,9 @@
        site s'ouvre une seule fois à côté du cours (le poste s'en souvient : un rechargement ne le rouvre pas) ; sous
        cadenas, le serveur a ajouté son domaine aux sites permis, et l'extension relit ses sites avant d'ouvrir.
        Tant que le lien court, une petite carte en bas à gauche le rouvre d'un clic (aussi sans extension, où un
-       onglet ne s'ouvre jamais sans clic). Lien fermé ou heure passée : la carte disparaît. */
+       onglet ne s'ouvre jamais sans clic). Lien fermé ou heure passée : la carte disparaît.
+       Rangée, elle reste bien lisible (11/12/2026, Vincent : « il faut vraiment qu'il reste visible ») ; le lien court
+       jusqu'à la fin du créneau de la classe (serveur), et le portail montre la même carte (portail/portail.js). */
     const ouverts = new Set();
     let carteLien = null, lienAffiche = "";
     const extension = (action, url) => new Promise(ok => {

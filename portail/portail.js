@@ -49,6 +49,7 @@ function affiche(d){
     $("devoirs-detail").textContent = "Ouvrir le Classroom de " + d.classe + " ▸";
   }
   if(d.seance) montreSeance(d.seance, d);
+  if(!d.prof && !d.apercu) lienPortail(d.lien);
   if(d.prof && d.tableau){ $("lien-prof").href = d.tableau; $("lien-prof").hidden = false; }
   const annee = /^[123]/.test(d.classe || "") ? d.classe[0] : "";
   // « Je révise », la seconde porte, et « Toutes les révisions », plus bas : l'année de la classe. (Une page servie
@@ -160,6 +161,7 @@ function guetteSeance(d){
     if(Date.now() - depart > GUET_SEANCE_MAX){ clearInterval(minuterie); return; }
     enCours = true;
     appelServeur("mesCours").then(r => {
+      if(r) lienPortail(r.lien);
       if(!r || !r.seance) return;
       clearInterval(minuterie);
       montreSeance(r.seance, d);
@@ -211,7 +213,7 @@ function chatPortail(d){
     });
     charge.then(() => { if(!bulle){ bulle = window.CampinChat.bulle({ appel, surFerme: retire }); bulle.signale(dernier); } }, () => { charge = null; });
   }
-  const regarde = () => { if(!document.hidden) appel("chatLire", 1e9).then(r => { if(r && r.ouvert) montre(r.dernier); else retire(); }, () => {}); };
+  const regarde = () => { if(!document.hidden) appel("chatLire", 1e9).then(r => { if(r) lienPortail(r.lien); if(r && r.ouvert) montre(r.dernier); else retire(); }, () => {}); };
   setInterval(regarde, GUET_CHAT);
   if(d.chat) montre(0);
 }
@@ -767,6 +769,57 @@ function chargeMaths(){
   fetch(MATHS).then(r => r.ok ? r.json() : Promise.reject()).then(t => { MATHS_T = mathsLues(t); peintMaths(); }).catch(() => {});
 }
 chargeMaths();
+
+/* ----- « Ouvrir un lien » du tableau, aussi sur le portail (Vincent, 11/12/2026 : « il faut vraiment qu'il reste visible
+   sur le portail et le cours ») -----
+   Avant, seule une fiche de cours ouverte recevait le lien : un élève resté sur le portail ne voyait rien. Le serveur le
+   joint maintenant à ce que le portail demande déjà (portail() à l'ouverture, puis mesCours ou chatLire : aucune question
+   de plus). La carte reste en bas à gauche, en grand, tant que le lien court : jusqu'à la fin du créneau de la classe, un
+   nouveau lien ou « Fermer » au tableau. Avec l'extension, le site s'ouvre une fois à côté (même mémoire que la fiche :
+   le cours ouvert ensuite ne le rouvre pas). Une fiche ouverte dans cet onglet porte sa propre carte : ici, plus rien. */
+const STYLE_LIEN = ".pt-lien{position:fixed;left:12px;bottom:12px;z-index:61;display:grid;gap:4px;max-width:min(26rem,calc(100vw - 24px));padding:14px 22px;border:4px solid #e3a922;border-radius:14px;background:#fff;color:#1f2a33;box-shadow:0 8px 28px rgba(0,0,0,.3);text-decoration:none;line-height:1.25;font-size:1.2rem}"
+  + ".pt-lien small{font-size:1rem;font-weight:700}.pt-lien b{overflow-wrap:anywhere}.pt-lien i{font-style:normal;font-size:1rem;color:#5b6873}.pt-lien:hover b,.pt-lien:focus b{text-decoration:underline}";
+let carteLien = null, lienMontre = "", finLien = 0;
+const demandeExtension = (action, url) => new Promise(ok => {
+  if(!document.documentElement.dataset.campinExtension || typeof postMessage !== "function") return ok({ ok: false });
+  const id = "lien-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  const fin = setTimeout(() => { removeEventListener("message", ecoute); ok({ ok: false }); }, 3000);
+  function ecoute(ev){
+    if(ev.source !== window || !ev.data || ev.data.campin !== "reponse" || ev.data.id !== id) return;
+    clearTimeout(fin); removeEventListener("message", ecoute); ok(ev.data);
+  }
+  addEventListener("message", ecoute);
+  postMessage({ campin: "demande", id, action, url }, "*");
+});
+function lienPortail(l){
+  if(seanceOuverte) return;
+  const bon = l && typeof l.url === "string" && /^https:\/\//.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now());
+  if(!bon){ if(carteLien){ carteLien.remove(); carteLien = null; } lienMontre = ""; return; }
+  const id = String(l.id);
+  if(lienMontre === id) return;
+  lienMontre = id;
+  if(carteLien) carteLien.remove();
+  if(!document.getElementById("style-pt-lien")){ const st = document.createElement("style"); st.id = "style-pt-lien"; st.textContent = STYLE_LIEN; document.head.append(st); }
+  const carte = carteLien = document.createElement("a"); carte.className = "pt-lien"; carte.href = l.url; carte.target = "_blank"; carte.rel = "noopener";
+  carte.setAttribute("role", "status");
+  const ligne = (balise, texte) => { const e = document.createElement(balise); e.textContent = texte; return e; };
+  carte.append(ligne("small", "Ton professeur t'ouvre ce site"), ligne("b", "🔗 " + (l.domaine || "Le site") + " ↗"), ligne("i", "Clique ici pour l'ouvrir."));
+  carte.addEventListener("click", ev => {
+    if(!document.documentElement.dataset.campinExtension) return;   // sans extension, le lien fait son travail
+    ev.preventDefault(); demandeExtension("ouvrir-a-cote", l.url);
+  });
+  document.body.append(carte);
+  // Il tombe seul à son heure, sans reposer de question au serveur.
+  clearTimeout(finLien);
+  const reste = Number(l.jusqua) - Date.now();
+  if(reste > 0 && reste < 4 * 3600000) finLien = setTimeout(() => { if(lienMontre === id) lienPortail(null); }, reste);
+  let vu = true;
+  try { vu = localStorage.getItem("campin-lien:" + id) === "1"; localStorage.setItem("campin-lien:" + id, "1"); } catch(e) { /* pas de mémoire : la carte suffit */ }
+  if(vu || !document.documentElement.dataset.campinExtension) return;
+  // Comme la fiche : l'extension relit ses sites (le cadenas) avant d'ouvrir, et une deuxième fois à 16 s.
+  demandeExtension("bonjour").then(() => setTimeout(() => demandeExtension("ouvrir-a-cote", l.url), 2500));
+  setTimeout(() => demandeExtension("bonjour"), 16000);
+}
 
 if(SUIVI){
   google.script.run.withSuccessHandler(affiche).withFailureHandler(() => mathsAnnee("")).portail((document.body && document.body.dataset && document.body.dataset.apercu) || "");
