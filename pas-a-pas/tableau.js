@@ -134,6 +134,15 @@ const FILTRES={
   inactif:{titre:"Inactifs > 8 min", garde:estInactif},
   fini:{titre:"Ont fini", garde:e=>e.fini}
 };
+/* « Pas connectés » (Vincent, 11/12/2026) : les élèves de la liste de classe (celle du tirage au sort) qui n'ont
+   rien fait sur la fiche pendant la séance. Jamais « absents » : un élève peut travailler dans Docs seul. Rien n'est
+   écrit nulle part ; c'est une aide pour l'appel. */
+const pasConnectes=(liste,connectes,classes)=>{
+  const vus=new Set((connectes||[]).map(e=>String(e.email||"").toLowerCase()));
+  return (liste||[]).filter(e=>classes.includes(e.classe) && !vus.has(String(e.email||"").toLowerCase()))
+    .sort((a,b)=>String(a.email).localeCompare(String(b.email)));
+};
+const TITRE_PAS_CONNECTES="Pas connectés";
 function filtreCompteur(cle){
   filtreEleves = filtreEleves===cle ? null : cle;
   if($("filtre-aide")) $("filtre-aide").checked = filtreEleves==="aide";
@@ -334,7 +343,16 @@ function dessine(d){
   // Un compteur se clique : la liste ne montre plus que ces élèves ; un second clic remet tout.
   // « Coincés sans sonner » n'apparaît qu'avec un serveur qui envoie depuisBloc.
   const cles = ["aide","bute"].concat(el.some(e=>e.depuisBloc) ? ["silencieux"] : [], ["inactif","fini"]);
-  $("chiffres").replaceChildren(txt("div","chiffre"), ...cles.map(cle=>{
+  // La liste de classe du tirage au sort, pour les classes affichées : sans elle (pas encore lue, classe sans élève classé), pas de compteur.
+  const devant = d._classes || [choisie().classe], liste = ((typeof CL !== "undefined" && CL && CL.eleves) || []).filter(e=>devant.includes(e.classe));
+  const manquants = pasConnectes(liste, el, devant);
+  if(filtreEleves==="absents" && !liste.length) filtreEleves = null;
+  const tuileAbsents = txt("button","chiffre"+(manquants.length ? " alerte" : "")); tuileAbsents.type = "button"; tuileAbsents.id = "pas-connectes";
+  tuileAbsents.setAttribute("aria-pressed", String(filtreEleves==="absents"));
+  tuileAbsents.title = filtreEleves==="absents" ? "Revoir toute la classe" : "Voir les noms : élèves de la liste de classe sans aucune action sur la fiche (pas forcément absents)";
+  tuileAbsents.append(txt("b",null,manquants.length), txt("span",null,TITRE_PAS_CONNECTES));
+  tuileAbsents.addEventListener("click",()=>filtreCompteur("absents"));
+  $("chiffres").replaceChildren(txt("div","chiffre"), ...(liste.length ? [tuileAbsents] : []), ...cles.map(cle=>{
     const v = compte(cle), x = txt("button","chiffre"+(v && cle!=="fini" ? " alerte" : ""));
     x.type = "button"; x.setAttribute("aria-pressed", String(filtreEleves===cle));
     x.title = filtreEleves===cle ? "Revoir toute la classe" : "Ne montrer que ces élèves";
@@ -345,9 +363,15 @@ function dessine(d){
   eff.append(txt("b",null,el.length), txt("span",null,"Élèves")); med.append(txt("b",null,median+" / "+n), txt("span",null,"Bloc médian validé"));
 
   const tb = $("lignes"); tb.replaceChildren();
-  if(!el.length){ const tr=txt("tr"); const td=txt("td","vide","Personne n'a encore ouvert la fiche sur cette période."); td.colSpan=8; tr.append(td); tb.append(tr); }
-  const vus = filtreEleves ? el.filter(e=>FILTRES[filtreEleves].garde(e,d)) : el;
-  if(el.length && !vus.length){ const tr=txt("tr"); const td=txt("td","vide","Personne dans « "+FILTRES[filtreEleves].titre+" ». Clique à nouveau sur le compteur pour revoir toute la classe."); td.colSpan=8; tr.append(td); tb.append(tr); }
+  if(!el.length && filtreEleves!=="absents"){ const tr=txt("tr"); const td=txt("td","vide","Personne n'a encore ouvert la fiche sur cette période."); td.colSpan=8; tr.append(td); tb.append(tr); }
+  const vus = filtreEleves==="absents" ? [] : filtreEleves ? el.filter(e=>FILTRES[filtreEleves].garde(e,d)) : el;
+  if(filtreEleves==="absents"){
+    if(!manquants.length){ const tr=txt("tr"); const td=txt("td","vide","Toute la liste de classe est connectée. Clique à nouveau sur le compteur pour revoir la classe."); td.colSpan=8; tr.append(td); tb.append(tr); }
+    manquants.forEach(e=>{ const tr=txt("tr"); tr.dataset.email=e.email; const n1=txt("td","nom",nom(e.email)); n1.title=e.email;
+      if(d._classes) n1.append(txt("span","qui"," · "+e.classe));
+      const td=txt("td","vide","Pas connecté : aucune action sur la fiche pendant cette séance"); td.colSpan=7; tr.append(n1,td); tb.append(tr); });
+  }
+  else if(el.length && !vus.length){ const tr=txt("tr"); const td=txt("td","vide","Personne dans « "+FILTRES[filtreEleves].titre+" ». Clique à nouveau sur le compteur pour revoir toute la classe."); td.colSpan=8; tr.append(td); tb.append(tr); }
   vus.forEach(e=>{
     const tr = txt("tr", e.aide ? "aide" : e.fini ? "fini" : ""); tr.dataset.email = e.email;
     const td = (cls,t) => { const c=txt("td",cls,t); tr.append(c); return c; };
