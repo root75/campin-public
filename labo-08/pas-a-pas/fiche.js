@@ -359,7 +359,7 @@ const BLOCS = [
   "gestes": [
    {
     "geste": "Prépare le dossier du projet : <b>Windows + E</b> ▸ <b>Documents</b>, à gauche ▸ bouton <b>Nouveau</b>, en haut à gauche ▸ <b>Dossier</b> ▸ tape <b>3F</b> ▸ touche <b>Enter</b> ▸ double-clic sur <b>3F</b> ▸ <b>Nouveau</b> ▸ <b>Dossier</b> ▸ tape <b>Labo 08</b> ▸ touche <b>Enter</b>. Tout ce que tu fabriques à partir d’ici va dans Documents ▸ 3F ▸ Labo 08.",
-    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-nouveau-dossier.png\" alt=\"L’Explorateur, Documents : bouton Nouveau ▸ Dossier\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"><p style=\"margin:.5em 0 .3em\">À la fin, la barre du haut de l’Explorateur montre ce chemin, avec ton prénom à la place de « Toi » :</p><img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/explorateur-chemin-labo-08.png\" alt=\"L’Explorateur ouvert dans OneDrive ▸ Documents ▸ 3F ▸ Labo 08\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
    "Clic sur <a href=\"https://louviaux.com/campin-public/labo-08/squelette-niveau.sb3\" download><b>le squelette du jeu</b></a> : il arrive dans Téléchargements.",
    {
