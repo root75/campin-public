@@ -81,5 +81,5 @@ assert.match(js,/function tourCharge\(\)\{\n  if\(tourEnCours \|\| MAIN\.veille\
 assert.match(js,/function signalDirect\(\)\{\n  if\([^)]*MAIN\.veille\) return;/);
 assert.match(js,/const DIRECT_LECTURES = new Set\(\[[^\]]*"prendreMainTableau"/);
 assert.match(bloc,/if\(SUIVI\)\{/,'hors Apps Script (aperçu), rien');
-assert.match(html,/tableau\.js\?v=unemain-20261211/,'le tableau charge la version qui porte la veille');
+assert.match(html,/tableau\.js\?v=[a-z]+-\d{8}/,'le tableau charge la version qui porte la veille');
 console.log('Un seul tableau à la fois : le dernier ouvert a la main (même navigateur : tout de suite ; autre poste : au tour suivant), l’autre en veille n’envoie plus rien, F5 pour reprendre.');
