@@ -1,8 +1,8 @@
 /* ===== Le rituel de fin de cours (Vincent, 03/12/2026) =====
    Les élèves aiment les étoiles, mais les petites activités de fin (mots croisés, défi) ne se faisaient jamais : on
    travaillait jusqu'à la sonnerie. Décidé avec Vincent, une chose à la fois :
-   - les dernières minutes sont fixes, quel que soit l'avancement : 5 min pour une heure seule, 10 min pour un bloc de
-     deux heures (2B, 2F, blocs de 3F) — l'horaire ci-dessous le dit, rien à régler ;
+   - les dernières minutes sont fixes, quel que soit l'avancement : 4 min pour tout le monde depuis le 11/12/2026, bloc de
+     deux heures compris, à la fin du bloc (avant : 5 min, et 10 pour un bloc) — l'horaire ci-dessous le dit ;
    - le journal de classe d'abord (il se note sur papier : la plupart des élèves n'ont ni École en ligne, ni
      ordinateur, ni connexion fiable), puis les mots croisés du cours (pas un « jeu » de plus : « le mot croisé, ça
      va très bien »), jusqu'à la sonnerie : « je déteste quand ils se lèvent deux ou
@@ -29,7 +29,9 @@ const Rituel = (() => {
     { jour:4, de:6, a:7, classe:"2F", matiere:"Act. Info" },
     { jour:5, de:1, a:2, classe:"3F", matiere:"Info & Labo" }, { jour:5, de:3, a:3, classe:"1D", matiere:"Form. Num." }
   ];
-  const RITUEL_HEURE = 5, RITUEL_BLOC = 10;   // minutes
+  // 4 minutes pour tout le monde, bloc de deux heures compris (Vincent, 11/12/2026 : 10 min perturbaient trop, et la
+  // sonnerie a une minute de retard) ; dans un bloc, seulement à la fin du bloc.
+  const RITUEL_HEURE = 4, RITUEL_BLOC = 4;   // minutes
   const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 
   /* L'heure à Bruxelles d'un instant : { jour (0 = dimanche), minute dans la journée, date AAAA-MM-JJ }. */
