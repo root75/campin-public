@@ -10,7 +10,8 @@
    apparaît ») : le plateau est caché au départ et se découvre case par case, là où la classe est arrivée ; des cases
    cadeau s'ouvrent quand on y arrive ; les confettis d'une bonne réponse, la porte qui s'ouvre en grand, le
    personnage qui gagne une étoile puis une couronne après chaque porte. Rien de tout cela ne change les points ni ne
-   fait attendre : ce n'est que du dessin, décidé d'après les cases que le serveur donne. */
+   fait attendre : ce n'est que du dessin, décidé d'après les cases que le serveur donne.
+   Les cases spéciales, elles (fusée, trou, dé de la chance, étoile, prison), sont jouées par le serveur. */
 (function(){
   const LECTURE = 6000, COLONNES = 8;
   const COULEURS = { "Énigme": "#7b4fc4", "Suite": "#1f6fb5", "Calcul malin": "#c9661a", "Culture": "#2e7d3a", "Mots": "#c2337a" };
@@ -28,6 +29,15 @@
     22: "Les manchots offrent parfois un galet à celui ou celle qu'ils aiment.",
     25: "Le cœur d'une baleine bleue est grand comme une petite voiture.",
     28: "Il y a plus d'arbres sur Terre que d'étoiles dans notre galaxie." };
+  // Les cases spéciales (Vincent, 13/12/2026 : « très ludique : des cases prison, plein de choses »). C'est le serveur
+  // qui les place (e.speciales) et qui les joue ; ici, leur dessin et ce qu'on en dit, à l'élève puis à la classe.
+  const SPECIALES = {
+    fusee: { i: "🚀", moi: () => "🚀 Une fusée ! Tu avances de 2 cases de plus.", tous: "décolle en fusée !" },
+    trou: { i: "🕳️", moi: () => "🕳️ Oups, un trou ! Tu recules de 2 cases.", tous: "tombe dans un trou…" },
+    de: { i: "🎲", moi: n => "🎲 Le dé de la chance fait " + n + " : tu avances de " + n + " case" + (n > 1 ? "s" : "") + " de plus.", tous: "lance le dé de la chance !" },
+    etoile: { i: "✨", moi: () => "✨ Case étoile : ta prochaine bonne réponse comptera double.", tous: "gagne une étoile double !" },
+    prison: { i: "⛓️", moi: () => "⛓️ Case prison ! Ta prochaine bonne réponse te libère, sans te faire avancer.", tous: "est en prison !" },
+    libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Et ta bonne réponse donne quand même une clé à la classe.", tous: "sort de prison !" } };
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** Des confettis qui tombent dans « dans » pendant deux secondes. Rien si l'élève a demandé moins d'animations. */
   function confettis(dans, n){
@@ -92,6 +102,17 @@
 .pl-retour.pl-ok{color:#2e6b34}.pl-retour.pl-non{color:#a33a1f}
 .pl-erreur{color:#a33a1f;font-weight:700}
 .pl-case .pl-decor{position:absolute;right:4px;bottom:2px;font-size:clamp(.9rem,1.6vw,1.4rem);opacity:.55}
+.pl-case.pl-speciale{background:#fff3c9;border-color:#e3a922}
+.pl-case .pl-decor.pl-icone{opacity:1;font-size:clamp(1.1rem,2vw,1.7rem)}
+.pl-fond:not(.pl-tableau) .pl-pion:not(.pl-moi){cursor:pointer}
+.pl-fond:not(.pl-tableau) .pl-pion:not(.pl-moi):hover{filter:drop-shadow(0 0 5px #c2337a)}
+.pl-mots{border:2px solid #c2337a;border-radius:12px;padding:10px 12px;background:#fff5fa}
+.pl-mots p{margin:0 0 8px;font-weight:700}
+.pl-mots button{font:inherit;font-weight:700;margin:3px 4px 3px 0;padding:6px 10px;border-radius:999px;border:2px solid #c2337a;background:#fff;color:#1f2a33;cursor:pointer}
+.pl-mots button:hover:not(:disabled){background:#ffe3f0}
+.pl-toasts{position:fixed;left:14px;bottom:14px;z-index:2800;display:grid;gap:8px;max-width:min(26rem,80vw)}
+.pl-toast{padding:10px 14px;border-radius:12px;background:#c2337a;color:#fff;font-weight:700;font-size:1.15rem;box-shadow:0 6px 20px #0005;animation:pl-glisse .5s ease-out}
+.pl-etat{margin:0;padding:8px 12px;border-radius:10px;background:#fff3c9;font-weight:700}
 .pl-case.pl-cachee{background:repeating-linear-gradient(45deg,#e9e3d0,#e9e3d0 8px,#f1ecdc 8px,#f1ecdc 16px);border-style:dashed}
 .pl-case.pl-cachee .pl-mystere{font-size:clamp(1.1rem,2.2vw,1.9rem);opacity:.45}
 .pl-case.pl-cadeau-ferme .pl-mystere{opacity:1;animation:pl-balance 1.6s ease-in-out infinite}
@@ -140,11 +161,14 @@
         c.append(el("span", "pl-mystere", CADEAUX[i] ? "🎁" : "❔"));
       } else {
         if(i > vuAvant && i <= vu) c.classList.add("pl-neuve");
-        if(DECOR[i] && !porte) c.append(el("span", "pl-decor", DECOR[i]));
+        const sp = SPECIALES[(e.speciales || {})[i]];
+        if(sp){ c.classList.add("pl-speciale"); c.append(el("span", "pl-decor pl-icone", sp.i)); }
+        else if(DECOR[i] && !porte) c.append(el("span", "pl-decor", DECOR[i]));
       }
       (parCase[i] || []).forEach(p => {
         const m = moi && p === moi && !moiPlace; if(m) moiPlace = true;
         const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
+        pion.dataset.p = p;
         if(ins) pion.append(el("sup", null, ins));
         c.append(pion);
       });
@@ -195,6 +219,33 @@
       corps.replaceChildren(...(message ? [el("p", "pl-erreur", message)] : []), grille);
       const premier = grille.querySelector("button:not(:disabled)"); if(premier) premier.focus();
     }
+    /* Les petits mots entre joueurs (Vincent, 13/12/2026 : « un petit message qui part à un camarade ») : un clic sur
+       le personnage d'un camarade, puis un mot tout fait. Ceux que je reçois glissent en bas de l'écran, signés d'un
+       personnage. Jamais de texte libre. */
+    const toasts = el("div", "pl-toasts"); toasts.setAttribute("aria-live", "polite"); fond.append(toasts);
+    const zoneMots = el("div"); let motsVus = 0, dernier = null;
+    function recus(e){
+      (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
+        const t = el("div", "pl-toast", "💌 " + m.de + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
+      });
+      (e.recus || []).forEach(m => { motsVus = Math.max(motsVus, m.t); });
+    }
+    corps.addEventListener("click", ev => {
+      const pion = ev.target.closest ? ev.target.closest(".pl-pion") : null, e = dernier;
+      if(!pion || pion.classList.contains("pl-moi") || !e || !e.perso || !(e.mots || []).length) return;
+      const a = pion.dataset.p, boite = el("div", "pl-mots");
+      boite.append(el("p", null, "Envoyer un mot à " + a + " :"));
+      e.mots.forEach((m, k) => {
+        const b = el("button", null, m); b.type = "button";
+        b.addEventListener("click", () => {
+          boite.querySelectorAll("button").forEach(x => { x.disabled = true; });
+          appel("plateauMot", o.cours, e.id, a, k).then(r => { boite.replaceChildren(el("p", null, r && r.ferme ? "La partie est finie." : "💌 Envoyé à " + a + " ! Il te reste " + r.reste + " mot" + (r.reste > 1 ? "s" : "") + ".")); },
+            err => { boite.replaceChildren(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); });
+        });
+        boite.append(b);
+      });
+      zoneMots.replaceChildren(boite);
+    });
     let vuPoste = null;   // { vu, moi, porte } du dessin précédent
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
@@ -203,7 +254,11 @@
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
       note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + ".";
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
+      dernier = e; recus(e); cote.append(zoneMots);
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
+      if(retour && retour.effet) cote.append(el("p", "pl-etat pl-effet", retour.effet));
+      else if(e.prison) cote.append(el("p", "pl-etat", "⛓️ Tu es en prison : ta prochaine bonne réponse te libère."));
+      else if(e.etoile) cote.append(el("p", "pl-etat", "✨ Ta prochaine bonne réponse compte double."));
       if(retour && retour.juste) confettis(fond);
       // La porte que la classe vient d'ouvrir, l'arrivée : en grand. La case cadeau où j'arrive : à ouvrir moi-même.
       if(avant && avant.porte && avant.porte !== porteCase) annonce(fond, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
@@ -233,8 +288,9 @@
             if(!vivant()) return;
             if(!r || r.ferme) return montre(r);
             if(r.deja) return montre(r.etat);
+            const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             montre(r.etat, r.juste
-              ? { juste: true, texte: r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
+              ? { juste: true, effet, texte: effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
@@ -247,10 +303,33 @@
         fin.append(el("h3", null, "Tes défis du jour sont joués"), el("p", null, "Regarde le plateau de la classe au tableau. La suite à la prochaine partie !"), b);
         cote.append(fin);
       }
-      cote.append(cartePorte(e));
-      grille.append(plateau(e, e.perso, avant), cote);
+      const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
+      cote.append(porte);
+      grille.append(dessin, cote);
       corps.replaceChildren(grille);
+      vivantes = { e, porte, dessin };
     }
+    /* Le plateau vit pendant que l'élève réfléchit (Vincent, 13/12/2026 : « que tout soit dynamique ») : toutes les
+       20 s environ, le poste relit la classe et redessine le plateau et la porte, sans toucher au défi en cours de
+       saisie. Les camarades avancent, les cases se découvrent, la porte s'ouvre sous ses yeux. */
+    let vivantes = null;
+    const relecture = setInterval(() => {
+      if(!vivant()){ clearInterval(relecture); return; }
+      if(!vivantes || fond.hidden || document.hidden) return;
+      const v = vivantes;
+      appel("plateauMoi", o.cours).then(e => {
+        if(!vivant() || vivantes !== v) return;
+        if(!e || e.ferme) return montre(e);
+        if(e.case !== v.e.case || e.perso !== v.e.perso || (e.defi ? e.defi.k : 0) !== (v.e.defi ? v.e.defi.k : 0)) return;   // mon état a bougé ailleurs : le prochain dessin complet s'en charge
+        dernier = e; recus(e);
+        const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
+        vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
+        if(avant && avant.porte && avant.porte !== porteCase) annonce(fond, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
+        const porte = cartePorte(e), dessin = plateau(e, e.perso, avant ? { vu: avant.vu, moi: e.case } : null);
+        v.porte.replaceWith(porte); v.dessin.replaceWith(dessin);
+        vivantes = { e, porte, dessin };
+      }, () => {});
+    }, o.relecture || 18000 + Math.round(Math.random() * 6000));
     appel("plateauMoi", o.cours).then(r => { if(vivant()) montre(r); }, panne);
   }
 
@@ -289,6 +368,11 @@
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
       (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
       if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)) confettis(z, 18);
+      if((e.evts || []).length){
+        const sur = el("div", "pl-carte"), l = el("ul", "pl-fil");
+        e.evts.slice(0, 5).forEach(x => { const sp = SPECIALES[x.type]; if(sp) l.append(el("li", null, sp.i + " " + x.p + " " + sp.tous)); });
+        sur.append(el("h3", null, "Sur le plateau"), l); cote.append(sur);
+      }
       const c = el("div", "pl-carte"); c.append(el("h3", null, "Ils ont trouvé"), (e.fil || []).length ? fil : el("p", null, "Le premier défi réussi s'affichera ici."));
       cote.append(c);
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
@@ -299,5 +383,5 @@
     return etat;
   }
 
-  window.Plateau = { eleve, tableau, ferme, plateau, CADEAUX, DECOR };
+  window.Plateau = { eleve, tableau, ferme, plateau, CADEAUX, DECOR, SPECIALES };
 })();

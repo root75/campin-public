@@ -3,7 +3,8 @@
    (une bonne réponse = une case, un seul essai, portes ouvertes par les clés de la classe), onze camarades imaginaires.
    Les défis d'ici ne sont que pour l'essai : ceux de la classe sont dans la feuille du professeur, jamais sur le site. */
 (function(){
-  const CLE = "plateau-essai", CASES = 30, PORTES = [{ c: 10, cles: 7 }, { c: 20, cles: 15 }], DEFIS_PARTIE = 3;
+  const CLE = "plateau-essai", CASES = 30, PORTES = [{ c: 10, cles: 7 }, { c: 20, cles: 15 }], DEFIS_PARTIE = 8;
+  const SPECIALES = { 4: "fusee", 15: "fusee", 24: "fusee", 7: "trou", 18: "trou", 27: "trou", 13: "prison", 23: "prison", 9: "de", 19: "de", 26: "de", 11: "etoile", 21: "etoile" };
   const PERSOS = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋","🐬","🦔","🦜","🐞","🦀","🦩","🐳","🦥","🦦","🐨","🐯","🐺"];
   const PRENOMS = ["Léa","Noah","Sami","Inès","Tom","Lina","Hugo","Maya","Adam","Zoé","Nina"];
   const DEFIS = [
@@ -15,47 +16,76 @@
     ["Énigme", "J'ai quatre pieds et un dossier, mais je ne marche pas. Qui suis-je ?", ["chaise", "une chaise"]],
     ["Suite", "Quelle lettre vient ensuite ? A, B, C, D, …", ["e"]],
     ["Calcul malin", "Combien de doigts ont deux mains ?", ["10", "dix"]],
-    ["Culture", "De quelle couleur est l'herbe ?", ["vert", "verte"]]
+    ["Culture", "De quelle couleur est l'herbe ?", ["vert", "verte"]],
+    ["Mots", "Remets les lettres en ordre pour trouver un animal : N O I L", ["lion"]],
+    ["Énigme", "Je tombe sans jamais me faire mal, surtout en hiver. Qui suis-je ?", ["neige", "la neige", "pluie", "la pluie"]],
+    ["Suite", "Quel nombre vient ensuite ? 2, 4, 6, 8, …", ["10", "dix"]],
+    ["Calcul malin", "Combien font 5 x 5 ?", ["25"]],
+    ["Culture", "Combien de roues a un vélo ?", ["2", "deux"]],
+    ["Mots", "Remets les lettres en ordre pour trouver une boisson : I L A T", ["lait"]],
+    ["Énigme", "J'ai un écran, un clavier et une souris. Qui suis-je ?", ["ordinateur", "un ordinateur", "pc", "un pc"]]
   ];
+  const MOTS = ["👏 Bravo !", "💪 Courage !", "👋 Coucou !", "🤝 On avance ensemble !", "🍀 Bonne chance !", "🎉 Trop fort !"];
   const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch(e){ return null; } };
   const ecris = s => { try { localStorage.setItem(CLE, JSON.stringify(s)); } catch(e){} };
-  const neuf = () => ({ perso: "", bonnes: 0, n: 0, g: 0, partie: 0, tour: 0,
+  const neuf = () => ({ perso: "", bonnes: 0, x: 0, pr: 0, dbl: 0, v: [], n: 0, g: 0, partie: 0, tour: 0, evts: [],
     autres: PRENOMS.map((prenom, k) => ({ prenom, p: PERSOS[k + 1], b: [8, 7, 6, 7, 5, 6, 8, 4, 7, 9, 6][k], g: 0 })) });
   const vue = new URLSearchParams(location.search);
   if(vue.has("zero")){ try { localStorage.removeItem(CLE); } catch(e){} history.replaceState(null, "", location.pathname); }
   let S = lis() || neuf();
+  if(!Array.isArray(S.v)) S = neuf();   // un essai commencé avant les cases spéciales : on repart de zéro
 
   function portes(){
     const tous = S.autres.map(a => a.b).concat(S.perso ? [S.bonnes] : []), cles = tous.reduce((a, x) => a + x, 0);
     for(const p of PORTES){ const besoin = p.cles * tous.length; if(cles < besoin) return { cles, limite: p.c, porte: { c: p.c, besoin } }; }
     return { cles, limite: CASES, porte: null };
   }
-  const place = (b, P) => Math.min(b, P.limite, CASES);
+  const place = (b, P, x) => Math.max(0, Math.min(b + (x || 0), P.limite, CASES));
   const defi = k => DEFIS[((Math.max(1, S.partie) - 1) * DEFIS_PARTIE + k - 1) % DEFIS.length];
   function etat(){
     const P = portes();
     return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
-      case: place(S.bonnes, P), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 1 ? "voisin" : "normal", double: false,
-      pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P) }] : []),
+      case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
+      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [],
+      pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x) }] : []),
       reste: DEFIS_PARTIE - S.n, defi: S.perso && S.n < DEFIS_PARTIE ? { k: S.n + 1, total: DEFIS_PARTIE, genre: defi(S.n + 1)[0], q: defi(S.n + 1)[1] } : null };
   }
   // À chaque défi joué, quelques camarades trouvent aussi : la classe avance pendant que tu joues.
-  function camarades(){ S.autres.forEach((a, k) => { if((k + S.tour) % 4 === 0){ a.b++; a.g++; } }); S.tour++; }
+  function camarades(){ S.autres.forEach((a, k) => { if((k + S.tour) % 6 === 0){ a.b++; a.g++; } }); S.tour++; }
   const serveur = {
     plateauMoi: () => etat(),
     plateauPerso: (c, p) => { if(S.autres.some(a => a.p === p)) throw new Error("Ce personnage vient d'être pris. Choisis-en un autre."); S.perso = p; ecris(S); return etat(); },
     plateauReponse: (c, id, k, rep) => {
       if(k !== S.n + 1 || S.n >= DEFIS_PARTIE) return { deja: true, etat: etat() };
-      const d = defi(k), juste = d[2].indexOf(norm(rep)) >= 0, avant = place(S.bonnes, portes());
-      S.n++; if(juste){ S.bonnes++; S.g++; } camarades(); ecris(S);
-      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, etat: e };
+      const d = defi(k), juste = d[2].indexOf(norm(rep)) >= 0, avant = place(S.bonnes, portes(), S.x);
+      let effet = null; S.n++;
+      if(juste){
+        const gain = 1 + (S.dbl ? 1 : 0); S.bonnes += gain; S.dbl = 0; S.g++;
+        if(S.pr){ S.pr = 0; S.x -= gain; effet = { type: "libre" }; }
+        else {
+          const ici = place(S.bonnes, portes(), S.x), sorte = ici > avant && S.v.indexOf(ici) < 0 ? SPECIALES[ici] : "";
+          if(sorte) S.v.push(ici);
+          if(sorte === "fusee"){ S.x += 2; effet = { type: sorte, n: 2 }; }
+          else if(sorte === "trou"){ S.x -= 2; effet = { type: sorte, n: 2 }; }
+          else if(sorte === "de"){ const n = 1 + Math.floor(Math.random() * 3); S.x += n; effet = { type: sorte, n }; }
+          else if(sorte === "etoile"){ S.dbl = 1; effet = { type: sorte }; }
+          else if(sorte === "prison"){ S.pr = 1; effet = { type: sorte }; }
+        }
+        if(effet) S.evts.unshift({ p: S.perso, type: effet.type, t: Date.now() });
+      }
+      // Un camarade imaginaire t'envoie un mot de temps en temps.
+      if(S.n % 2 === 0){ S.recus = (S.recus || []).concat([{ de: S.autres[S.n % S.autres.length].p, k: S.n % MOTS.length, t: Date.now() }]).slice(-5); }
+      camarades(); ecris(S);
+      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, effet, etat: e };
     },
     plateauClasse: () => { const P = portes();
       return { id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
-        presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa",
-        pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P) }] : []),
+        presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
+        evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
+        pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x) }] : []),
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
+    plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
     arreterPlateau: () => true
   };
   const appel = (fn, ...a) => new Promise((oui, non) => setTimeout(() => { try { oui(serveur[fn](...a)); } catch(e){ non(e); } }, 150));
@@ -63,7 +93,7 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : trois défis à nouveau, comme à la séance suivante.
-    S.partie++; S.n = 0; S.g = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
+    S.partie++; S.n = 0; S.g = 0; S.envois = 0; S.recus = []; S.autres.forEach(a => { a.g = 0; }); ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();
