@@ -83,6 +83,12 @@
       "etapes": 10
     },
     {
+      "id": "python-carte-voeux",
+      "titre": "Python 03 — La carte de vœux",
+      "chemin": "python-carte-voeux/pas-a-pas/",
+      "etapes": 7
+    },
+    {
       "id": "python-4",
       "titre": "Python 04 — Si… alors, sinon",
       "chemin": "python-4/pas-a-pas/",
