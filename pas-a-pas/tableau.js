@@ -34,7 +34,10 @@ const DIRECT = { essayer: true, adresse: "https://direct.louviaux.com:8443" };
 const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuve","mesCours","portail","mesDevoirs",
   "devoirsClasse","mesAnnonces","monProgres","progresClasse","listeCours","seances","donnees","classesEtCours","moment",
   "correspondant","expediteur","sequence","reponses","cloches","etatAide","interventionsEleves","chatLire",
-  "journalDeClasse","planningDeClasse","prendreMainTableau"]);
+  "journalDeClasse","planningDeClasse","prendreMainTableau",
+  // Les jeux relus au tableau toutes les 6 s (13/12/2026) : sans ça, chaque relecture renvoyait tous les postes vers
+  // Google (moment()) pendant toute la partie. Lancer, arrêter et prolonger un jeu envoient toujours leur signal.
+  "plateauClasse","motsCroisesClasse"]);
 let signalDirectPrevu = 0;
 function signalDirect(){
   if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu || MAIN.veille) return;
