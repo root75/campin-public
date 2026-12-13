@@ -61,22 +61,27 @@
      dessin, jamais dans le résultat. « Double ! » quand la réponse comptait double (étoile, tiré au sort). */
   const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-point"; de.append(p); } }
-  function lanceDe(dans, n, double){
+  function lanceDe(dans, des, avance, double){
     return new Promise(fin => {
-      if(!dans || !(n >= 1 && n <= 6)) return fin();
-      const z = el("div", "pl-des"), de = el("div", "pl-de"), mot = el("p", "pl-de-mot", "🎲 Le dé roule…");
-      z.setAttribute("role", "status"); z.append(de, mot); dans.append(z);
-      let tour = 0, autre = 1; const tours = calme() ? 0 : 12;
+      des = (des || []).filter(n => n >= 1 && n <= 6).slice(0, 2);
+      if(!dans || !des.length) return fin();
+      const z = el("div", "pl-des"), rang = el("div", "pl-des-rang"), faces = des.map(() => el("div", "pl-de")), mot = el("p", "pl-de-mot", "🎲 Les dés roulent…");
+      if(des.length === 1) mot.textContent = "🎲 Le dé roule…";
+      z.setAttribute("role", "status"); rang.append(...faces); z.append(rang, mot); dans.append(z);
+      let tour = 0; const tours = calme() ? 0 : 12, total = des.reduce((a, x) => a + x, 0), pareil = des.length === 2 && des[0] === des[1];
       const roule = () => {
-        if(tour < tours){ autre = 1 + (autre + Math.floor(Math.random() * 5)) % 6; face(de, autre); de.style.transform = "rotate(" + (tour % 2 ? -14 : 14) + "deg)"; tour++; return setTimeout(roule, 60 + tour * tour * 2); }
-        face(de, n); de.style.transform = "none"; de.classList.add("pl-de-pose");
-        mot.textContent = (double ? "Double ! " : "") + "Tu avances de " + n + " case" + (n > 1 ? "s" : "") + " !";
-        if(double) confettis(dans, 50);
-        setTimeout(() => { z.remove(); fin(); }, calme() ? 900 : 1300);
+        if(tour < tours){ faces.forEach((de, i) => { face(de, 1 + Math.floor(Math.random() * 6)); de.style.transform = "rotate(" + ((tour + i) % 2 ? -14 : 14) + "deg)"; }); tour++; return setTimeout(roule, 60 + tour * tour * 2); }
+        faces.forEach((de, i) => { face(de, des[i]); de.style.transform = "none"; de.classList.add("pl-de-pose"); });
+        const cases = n => n + " case" + (n > 1 ? "s" : "");
+        mot.textContent = (pareil ? "Double ! " : "") + (des.length === 2 ? des.join(" + ") + " = " + total + ". " : "")
+          + (avance >= total ? "Tu avances de " + cases(total) + " !" : avance > 0 ? "Tu avances de " + cases(avance) + " : la porte t'arrête." : "La porte t'arrête : ta clé aide la classe à l'ouvrir.");
+        if(pareil || double) confettis(dans, 50);
+        setTimeout(() => { z.remove(); fin(); }, calme() ? 1100 : 1700);
       };
       roule();
     });
   }
+
   /** Le personnage évolue : une étoile après la première porte, une couronne après la seconde. */
   const insigne = (c, portes) => { const n = (portes || []).filter(p => c > p).length; return n >= 2 ? "👑" : n === 1 ? "⭐" : ""; };
   const css = `
@@ -147,6 +152,7 @@
 .pl-confettis span{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:pl-tombe 2s linear forwards}
 @keyframes pl-tombe{to{transform:translateY(105vh) rotate(720deg)}}
 .pl-des{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
+.pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
 .pl-de span{border-radius:50%}.pl-de .pl-point{background:#c2337a}
 .pl-de.pl-de-pose{animation:pl-pose .35s ease-out}
@@ -253,20 +259,20 @@
     const zoneMots = el("div"); let motsVus = 0, dernier = null;
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
-        const t = el("div", "pl-toast", "💌 " + m.de + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
+        const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
       });
       (e.recus || []).forEach(m => { motsVus = Math.max(motsVus, m.t); });
     }
     corps.addEventListener("click", ev => {
       const pion = ev.target.closest ? ev.target.closest(".pl-pion") : null, e = dernier;
       if(!pion || pion.classList.contains("pl-moi") || !e || !e.perso || !(e.mots || []).length) return;
-      const a = pion.dataset.p, boite = el("div", "pl-mots");
-      boite.append(el("p", null, "Envoyer un mot à " + a + " :"));
+      const a = pion.dataset.p, boite = el("div", "pl-mots"), qui = ((e.pions || []).find(x => x.p === a) || {}).n || "", nom = a + (qui ? " " + qui : "");
+      boite.append(el("p", null, "Envoyer un mot à " + nom + " :"));
       e.mots.forEach((m, k) => {
         const b = el("button", null, m); b.type = "button";
         b.addEventListener("click", () => {
           boite.querySelectorAll("button").forEach(x => { x.disabled = true; });
-          appel("plateauMot", o.cours, e.id, a, k).then(r => { boite.replaceChildren(el("p", null, r && r.ferme ? "La partie est finie." : "💌 Envoyé à " + a + " ! Il te reste " + r.reste + " mot" + (r.reste > 1 ? "s" : "") + ".")); },
+          appel("plateauMot", o.cours, e.id, a, k).then(r => { boite.replaceChildren(el("p", null, r && r.ferme ? "La partie est finie." : "💌 Envoyé à " + nom + " ! Il te reste " + r.reste + " mot" + (r.reste > 1 ? "s" : "") + ".")); },
             err => { boite.replaceChildren(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); });
         });
         boite.append(b);
@@ -317,7 +323,7 @@
             if(r.deja) return montre(r.etat);
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
-            (r.juste && r.avance > 0 ? lanceDe(fond, r.avance, double) : Promise.resolve()).then(() => { if(vivant()) montre(r.etat, r.juste
+            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double) : Promise.resolve()).then(() => { if(vivant()) montre(r.etat, r.juste
               ? { juste: true, effet, texte: effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });

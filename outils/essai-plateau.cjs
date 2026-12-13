@@ -126,6 +126,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const essai = await nav.newPage({ viewport: { width: 1280, height: 800 } });
     const erreursEssai = []; essai.on('pageerror', e => erreursEssai.push(String(e)));
     await sert(essai, '');
+    await essai.addInitScript(() => { window.PL_DES = Array(60).fill(1); });   // des dés à 1 : les cases attendues restent sûres
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve');
     await essai.locator('#sq-pl .pl-persos button:not(:disabled)').first().click();
     for (const r of ['soleil', '50', '21']) {
@@ -141,6 +142,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Un petit mot à un camarade : un clic sur son personnage, un mot tout fait ; pas de champ de texte libre.
     await essai.locator('#sq-pl .pl-pion:not(.pl-moi)').first().click({ force: true });
     await essai.waitForSelector('#sq-pl .pl-mots button');
+    assert.match(await essai.locator('#sq-pl .pl-mots p').first().textContent(), /Envoyer un mot à \S+ [A-ZÉ][a-zé]+ :/);
     assert.equal(await essai.locator('#sq-pl .pl-mots button').count(), 6);
     assert.equal(await essai.locator('#sq-pl .pl-mots input, #sq-pl .pl-mots textarea').count(), 0);
     await essai.locator('#sq-pl .pl-mots button').nth(1).click();
@@ -152,7 +154,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
     // Un camarade (imaginaire) m'a écrit : le mot glisse en bas de l'écran, signé de son personnage.
     await essai.waitForSelector('#sq-pl .pl-toast');
-    assert.match(await essai.locator('#sq-pl .pl-toast').first().textContent(), /t'envoie : /);
+    assert.match(await essai.locator('#sq-pl .pl-toast').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-speciale').count() >= 1, true, 'la fusée découverte se voit sur sa case');
     await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
     await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');
