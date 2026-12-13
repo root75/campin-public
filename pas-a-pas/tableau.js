@@ -969,7 +969,7 @@ function bandeauAvant(z){
   const chips = txt("div", "bd-grp"), sugg = l.length ? null : classeSuggeree();
   chips.append(...noms.map(c=>{ const b = txt("button", "go-classe", c); b.type = "button"; b.setAttribute("aria-pressed", String(l.includes(c)));
     if(sugg && sugg.classe === c){ b.classList.add("suggere"); b.title = "D'après l'horaire : " + (sugg.enCours ? "en ce moment" : "prochaine séance, à " + heureFr(sugg.de)); }
-    b.addEventListener("click", ()=>{ const ajoute = !l.includes(c); BD.classes = l.includes(c) ? l.filter(x=>x!==c) : l.concat(c); Object.assign(BD, leconProposee(BD.classes)); dessineBandeau(true); bandeauMontre();
+    b.addEventListener("click", ()=>{ const ajoute = !l.includes(c); BD.classes = l.includes(c) ? l.filter(x=>x!==c) : l.concat(c); Object.assign(BD, leconProposee(BD.classes)); dessineBandeau(true); bandeauMontre(); dessineBlocSeance();
       if(ajoute && !BD.libre) accueillir([c]); else if(!ajoute) leverAccueil([c]); });
     return b; }));
   if(!noms.length) chips.append(txt("span", "bd-note", "Aucune classe : onglet « Cours et classes »."));
@@ -1940,7 +1940,12 @@ function dessineBlocSeance(){
   /* Un mode cours dont l'heure est passée est tombé seul : on ne l'affiche plus, sans attendre le serveur. */
   const d = CL ? Object.assign({}, CL, CL.modes ? { modes: Object.fromEntries(Object.entries(CL.modes).filter(([, m])=>Number(m.jusqua) > maintenant)) } : {},
     CL.liens ? { liens: Object.fromEntries(Object.entries(CL.liens).filter(([, l])=>Number(l.jusqua) > maintenant)) } : {}) : null;
-  const signature = JSON.stringify([cours, enSeance, repos, classes.map(c=>[c, d.classes[c], d.modes && d.modes[c], !enSeance && d.chats && d.chats[c], CHATS_VUS.has(c), d.liens && d.liens[c]])]);
+  /* Sans séance (Vincent, 13/12/2026 : « quand on n'a pas spécialement de séance de cours prévue […] imposer une
+     ouverture de lien, tout le monde en même temps ») : au repos, « Ouvrir un lien » revient pour les classes touchées
+     dans « Classes devant moi », et pour celles qui ont déjà un lien ouvert. Rien d'autre ne revient (06/12). */
+  const devant = repos && d ? BD.classes.filter(c=>d.classes[c]) : [];
+  const pourLiens = repos ? devant.concat(classes.filter(c=>!devant.includes(c) && d.liens && d.liens[c])) : classes;
+  const signature = JSON.stringify([cours, enSeance, repos, pourLiens.map(c=>[c, d.liens && d.liens[c]]), classes.map(c=>[c, d.classes[c], d.modes && d.modes[c], !enSeance && d.chats && d.chats[c], CHATS_VUS.has(c), d.liens && d.liens[c]])]);
   if(signature !== signatureBloc){
     signatureBloc = signature;
     /* La case porte déjà le titre : l'étiquette de chaque ligne ne dit plus que la classe, s'il y en a plusieurs. */
@@ -1950,7 +1955,7 @@ function dessineBlocSeance(){
       e.textContent = plusieurs ? c : ""; return boite; };
     $("bloc-seance-modes").replaceChildren(...classes.map(c=>{ const b = caseModeCours(c, d, cours); return b && nomme(b, c); }).filter(Boolean));
     $("bloc-seance-chats").replaceChildren(...(enSeance ? [] : classes.map(c=>{ const b = caseChat(c, d); return b && nomme(b, c); }).filter(Boolean)));
-    if($("bloc-seance-liens")) $("bloc-seance-liens").replaceChildren(...classes.filter(c=>!repos || (d.liens && d.liens[c])).map(c=>{ const b = caseLien(c, d); return b && nomme(b, c); }).filter(Boolean));
+    if($("bloc-seance-liens")) $("bloc-seance-liens").replaceChildren(...pourLiens.map(c=>{ const b = caseLien(c, d); if(b && repos){ nomme(b, c).querySelector(".cl-etiquette").textContent = c; return b; } return b && nomme(b, c); }).filter(Boolean));
     /* « Lire et modérer » hors séance : le fil prend toute la largeur, sous la bande, pas la case étroite. */
     const fil = $("bloc-seance-chats").querySelector(".cl-chat-fil"), large = $("chat-classe-fil");
     if(large){ large.hidden = !fil; large.replaceChildren(...(fil ? [txt("h2", null, "Chat de la classe " + filChat.classe), fil] : [])); }
