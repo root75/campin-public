@@ -1,0 +1,205 @@
+{
+ "note": "Drapeaux copiés de Wikimedia Commons (13/12/2026), rendus en PNG 320 px de large. La plupart sont dans le domaine public ; la licence de chaque fichier est sur sa page (lien source).",
+ "pays": [
+  {
+   "id": "france",
+   "nom": "France",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg"
+  },
+  {
+   "id": "belgique",
+   "nom": "Belgique",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg"
+  },
+  {
+   "id": "allemagne",
+   "nom": "Allemagne",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg"
+  },
+  {
+   "id": "italie",
+   "nom": "Italie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg"
+  },
+  {
+   "id": "espagne",
+   "nom": "Espagne",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg"
+  },
+  {
+   "id": "portugal",
+   "nom": "Portugal",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg"
+  },
+  {
+   "id": "pays-bas",
+   "nom": "Pays-Bas",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg"
+  },
+  {
+   "id": "luxembourg",
+   "nom": "Luxembourg",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Luxembourg.svg"
+  },
+  {
+   "id": "suisse",
+   "nom": "Suisse",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg"
+  },
+  {
+   "id": "royaume-uni",
+   "nom": "Royaume-Uni",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg"
+  },
+  {
+   "id": "irlande",
+   "nom": "Irlande",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg"
+  },
+  {
+   "id": "grece",
+   "nom": "Grèce",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg"
+  },
+  {
+   "id": "pologne",
+   "nom": "Pologne",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg"
+  },
+  {
+   "id": "suede",
+   "nom": "Suède",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg"
+  },
+  {
+   "id": "norvege",
+   "nom": "Norvège",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg"
+  },
+  {
+   "id": "danemark",
+   "nom": "Danemark",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg"
+  },
+  {
+   "id": "finlande",
+   "nom": "Finlande",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg"
+  },
+  {
+   "id": "turquie",
+   "nom": "Turquie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg"
+  },
+  {
+   "id": "maroc",
+   "nom": "Maroc",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg"
+  },
+  {
+   "id": "algerie",
+   "nom": "Algérie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Algeria.svg"
+  },
+  {
+   "id": "tunisie",
+   "nom": "Tunisie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Tunisia.svg"
+  },
+  {
+   "id": "senegal",
+   "nom": "Sénégal",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg"
+  },
+  {
+   "id": "rd-congo",
+   "nom": "RD Congo",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Democratic_Republic_of_the_Congo.svg"
+  },
+  {
+   "id": "cameroun",
+   "nom": "Cameroun",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg"
+  },
+  {
+   "id": "canada",
+   "nom": "Canada",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Canada.svg"
+  },
+  {
+   "id": "etats-unis",
+   "nom": "États-Unis",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg"
+  },
+  {
+   "id": "mexique",
+   "nom": "Mexique",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg"
+  },
+  {
+   "id": "bresil",
+   "nom": "Brésil",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg"
+  },
+  {
+   "id": "argentine",
+   "nom": "Argentine",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg"
+  },
+  {
+   "id": "japon",
+   "nom": "Japon",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg"
+  },
+  {
+   "id": "coree-du-sud",
+   "nom": "Corée du Sud",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg"
+  },
+  {
+   "id": "chine",
+   "nom": "Chine",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_People's_Republic_of_China.svg"
+  },
+  {
+   "id": "inde",
+   "nom": "Inde",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg"
+  },
+  {
+   "id": "australie",
+   "nom": "Australie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Australia.svg"
+  },
+  {
+   "id": "egypte",
+   "nom": "Égypte",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg"
+  },
+  {
+   "id": "ukraine",
+   "nom": "Ukraine",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg"
+  },
+  {
+   "id": "roumanie",
+   "nom": "Roumanie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg"
+  },
+  {
+   "id": "albanie",
+   "nom": "Albanie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Albania.svg"
+  },
+  {
+   "id": "rwanda",
+   "nom": "Rwanda",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Rwanda.svg"
+  },
+  {
+   "id": "jamaique",
+   "nom": "Jamaïque",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg"
+  }
+ ]
+}
