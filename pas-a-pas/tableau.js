@@ -1280,19 +1280,31 @@ function etapeRevisions(){
   }, "Ouvre les mots croisés de la leçon (sinon sa révision) sur chaque poste de la classe, à côté du cours, jusqu'à la sonnerie, comme « Ouvrir un lien »");
   // Vincent, 07/12/2026 : « qu'ils soient tous actifs ». Chacun remplit la grille sur son poste, le tableau montre celle
   // de la classe qui se remplit (pas-a-pas/mots-croises-ensemble.js).
-  const ens = b("🧩 Mots croisés ensemble", ()=>{
+  // Vincent, 13/12/2026 : le même bouton ouvre, une séance sur deux, le plateau de la classe (pas-a-pas/plateau.js) :
+  // chacun son personnage, des défis sans lien avec la matière, des portes que la classe ouvre ensemble. C'est le
+  // serveur qui alterne (finEnsemble) ; une leçon sans grille donne toujours le plateau. Pas de bouton de plus.
+  const ens = b("🎲 Le jeu de fin, ensemble", ()=>{
     const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
-    if(!g || !window.MotsCroisesEnsemble){ erreur(new Error("Pas de mots croisés pour cette leçon.")); return; }
     const cl = [choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
     if(!cl.length){ erreur(new Error("Choisis d'abord la séance de la classe.")); return; }
     ens.disabled = true;
-    serveurCl("motsCroisesEnsemble", cl, g).then(r=>{
+    // Serveur pas encore republié (finEnsemble absent) : les mots croisés, comme avant.
+    serveurCl("finEnsemble", cl, g || "").catch(e=>{
+      if(!/finEnsemble/.test(String(e && e.message || e)) || !g) throw e;
+      return serveurCl("motsCroisesEnsemble", cl, g).then(parties=>({ jeu:"mc", parties }));
+    }).then(r=>{
       ens.disabled = false;
-      const servies = Object.keys(r || {});
+      const servies = Object.keys(r && r.parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
-      MotsCroisesEnsemble.ouvre({ classes: servies, grille: g, base: R.BASE, serveur: serveurCl, erreur });
+      if(r.jeu === "plateau"){
+        if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
+        Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
+      } else {
+        if(!window.MotsCroisesEnsemble) throw new Error("Les mots croisés ne se sont pas chargés : recharge le tableau (F5).");
+        MotsCroisesEnsemble.ouvre({ classes: servies, grille: g, base: R.BASE, serveur: serveurCl, erreur });
+      }
     }).catch(e=>{ ens.disabled = false; erreur(e); });
-  }, "Chaque élève remplit la grille de la leçon sur son poste, par-dessus le cours ; au tableau, la grille de la classe se remplit et « Prénom a trouvé MOT » défile");
+  }, "Une séance sur deux : le plateau de la classe (chacun son personnage, des défis, des portes à ouvrir ensemble) ; l'autre : les mots croisés de la leçon, chacun sur son poste, la grille de la classe au tableau");
   return li;
 }
 function tableTrace(lignes){
@@ -1725,6 +1737,19 @@ const DEMO_CL = {
   mc: {},
   motsCroisesEnsemble(cl, g){ const r = {}; cl.forEach(c=>{ this.mc[c] = this.mc[c] || { id:String(Date.now()), grille:g, debut:Date.now() }; r[c] = this.mc[c].id; }); return r; },
   arreterMotsCroises(cl){ cl.forEach(c=>delete this.mc[c]); return true; },
+  // Démo du plateau : douze personnages qui avancent, une séance sur deux à la place des mots croisés.
+  pl: {}, finDernier: "",
+  finEnsemble(cl, g){ const jeu = this.finDernier || "plateau"; this.finDernier = jeu;
+    if(jeu === "mc" && g) return { jeu, parties: this.motsCroisesEnsemble(cl, g) };
+    const parties = {}; cl.forEach(c=>{ this.pl[c] = this.pl[c] || { id:String(Date.now()), debut:Date.now() }; parties[c] = this.pl[c].id; }); return { jeu:"plateau", parties }; },
+  arreterPlateau(cl){ cl.forEach(c=>delete this.pl[c]); return true; },
+  plateauClasse(c){ const p = this.pl[c]; if(!p) return { ferme:true };
+    const n = Math.floor((Date.now() - p.debut) / 6000), persos = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋"];
+    const bonnes = persos.map((x, k)=>3 + (k * 5) % 8 + (k < n ? 1 : 0)), cles = bonnes.reduce((a, x)=>a + x, 0), besoin = 7 * persos.length;
+    const limite = cles < besoin ? 10 : 20, prenoms = ["Léa","Noah","Sami","Inès","Tom","Lina"];
+    return { id:p.id, cases:30, portes:[10,20], cles, porte: cles < besoin ? { c:10, besoin } : { c:20, besoin: 15 * persos.length }, joueurs:persos.length, presents:persos.length,
+      carte:"tire", tire:"Léa", pions: persos.map((x, k)=>({ p:x, c:Math.min(bonnes[k], limite) })),
+      fil: prenoms.slice(0, Math.min(n, prenoms.length)).map((prenom, k)=>({ prenom, n:1, t:p.debut + k * 6000 })).reverse() }; },
   // Démo : trois élèves qui trouvent un mot de la grille toutes les 20 s à peu près.
   motsCroisesClasse(c){ const p = this.mc[c]; if(!p) return { ferme:true };
     const mots = (window.GrilleMotsCroises && DEMO_MC[p.grille]) || [], n = Math.floor((Date.now() - p.debut) / 7000);

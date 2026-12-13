@@ -433,6 +433,18 @@
       }).catch(() => { boite.textContent = "La grille ne se charge pas sur ce poste : recharge la page (F5)."; });
     }
 
+    /* Le plateau de la classe (Vincent, 13/12/2026) : l'étape de fin l'ouvre une séance sur deux, à la place des mots
+       croisés. Chacun son personnage, ses défis du jour (un essai par défi, corrigé par le serveur), et le plateau de
+       toute la classe. Le dessin et le jeu sont dans pas-a-pas/plateau.js, chargé au premier besoin. */
+    let plOutil = null, plVoulu = null;
+    function plateauClasse(pl){
+      plVoulu = pl && pl.id ? pl : null;
+      if(window.Plateau) return Plateau.eleve({ pl: plVoulu, cours: o.cours });
+      if(!plVoulu || plOutil) return;
+      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=20261213"; x.onload = oui; x.onerror = non; document.head.append(x); });
+      plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours }), () => { plOutil = null; });
+    }
+
     /* Le cadenas suit le professeur tout de suite (Vincent, 10/12/2026 : « on peut accélérer le mode libre / cadenas ? »).
        C'est l'extension qui limite les sites, et elle ne reposait la question au serveur qu'à sa minuterie : 2 min au
        pire vers Libre, 5 min vers Cadenas. Le serveur joint l'état du cadenas de la classe à moment() (m.cad, absent
@@ -457,6 +469,7 @@
       journal(m && m.journal);
       lien(m && m.lien);
       motsCroises(m && m.mc);
+      plateauClasse(m && m.pl);
       suite(m && m.suite);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);

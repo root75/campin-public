@@ -1,0 +1,23 @@
+/* Le plateau de la classe (Vincent, 13/12/2026) : ce qui le branche, sans navigateur. Le jeu lui-même est joué dans
+   Chromium par outils/essai-plateau.cjs, et les règles par outils/pas-a-pas/essai-plateau.cjs du dépôt privé. */
+const fs = require('node:fs'), assert = require('node:assert/strict');
+const lis = f => fs.readFileSync(require.resolve('../pas-a-pas/' + f), 'utf8');
+const js = lis('plateau.js'), fiche = lis('sequence-eleve.js'), tableau = lis('tableau.js'), html = lis('tableau.html');
+
+// La fiche charge plateau.js au premier besoin et lui passe la partie reçue de moment().
+assert.match(fiche, /plateauClasse\(m && m\.pl\);/);
+assert.match(fiche, /pas-a-pas\/plateau\.js\?v=/);
+// Le tableau charge plateau.js ; l'étape de fin garde ses trois boutons : pas un de plus (Vincent, 08/12/2026).
+assert.match(html, /pas-a-pas\/plateau\.js\?v=/);
+const etape = tableau.slice(tableau.indexOf('function etapeRevisions'), tableau.indexOf('function tableTrace'));
+assert.equal((etape.match(/\bb\("/g) || []).length, 3, 'trois boutons à l\'étape de fin, comme avant le plateau');
+assert.match(etape, /serveurCl\("finEnsemble", cl, g \|\| ""\)/);
+assert.match(etape, /motsCroisesEnsemble/, 'serveur pas encore republié : les mots croisés, comme avant');
+assert.match(etape, /Plateau\.tableau\(/); assert.match(etape, /MotsCroisesEnsemble\.ouvre\(/);
+// La démo du tableau sait jouer le plateau.
+['finEnsemble(', 'arreterPlateau(', 'plateauClasse('].forEach(f => assert.ok(tableau.includes('  ' + f), f));
+// Le dessin ne connaît aucune réponse : pas de défi écrit dans le site public.
+assert.ok(!/Qui suis-je/.test(js) && !/r:\s*\[/.test(js));
+// Une case par numéro, de 0 à e.cases ; le pion de l'élève n'est marqué qu'une fois.
+assert.match(js, /for\(let i = 0; i <= total; i\+\+\)/);
+console.log('plateau : OK');
