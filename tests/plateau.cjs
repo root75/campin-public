@@ -20,4 +20,9 @@ assert.match(etape, /Plateau\.tableau\(/); assert.match(etape, /MotsCroisesEnsem
 assert.ok(!/Qui suis-je/.test(js) && !/r:\s*\[/.test(js));
 // Une case par numéro, de 0 à e.cases ; le pion de l'élève n'est marqué qu'une fois.
 assert.match(js, /for\(let i = 0; i <= total; i\+\+\)/);
+// Les surprises ne sont que du dessin : un décor par case (0 à 30), des cases cadeau hors des portes et de l'arrivée.
+const decor = eval(js.match(/const DECOR = (\[.*?\]);/s)[1]); assert.equal(decor.length, 31);
+const cadeaux = [...js.matchAll(/^\s{4}(\d+): "/gm)].map(m => Number(m[1]));
+assert.ok(cadeaux.length >= 8 && cadeaux.every(c => c > 0 && c < 30 && c !== 10 && c !== 20), String(cadeaux));
+assert.match(js, /prefers-reduced-motion/);
 console.log('plateau : OK');
