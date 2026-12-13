@@ -132,11 +132,21 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case cadeau.png') });
     await essai.locator('#sq-pl .pl-cadeau button').click({ force: true });   // le cadeau se balance : jamais « stable »
     assert.match(await essai.locator('#sq-pl .pl-cadeau .pl-fait').textContent(), /pieuvre/);
+    // Un petit mot à un camarade : un clic sur son personnage, un mot tout fait ; pas de champ de texte libre.
+    await essai.locator('#sq-pl .pl-pion:not(.pl-moi)').first().click({ force: true });
+    await essai.waitForSelector('#sq-pl .pl-mots button');
+    assert.equal(await essai.locator('#sq-pl .pl-mots button').count(), 6);
+    assert.equal(await essai.locator('#sq-pl .pl-mots input, #sq-pl .pl-mots textarea').count(), 0);
+    await essai.locator('#sq-pl .pl-mots button').nth(1).click();
+    await essai.waitForFunction(() => /Envoyé à/.test((document.querySelector('#sq-pl .pl-mots') || {}).textContent || ''));
     // La suite de la partie : la fusée de la case 4 (deux cases de plus), puis le trou de la case 7 (deux en arrière).
     await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-effet');
     assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
+    // Un camarade (imaginaire) m'a écrit : le mot glisse en bas de l'écran, signé de son personnage.
+    await essai.waitForSelector('#sq-pl .pl-toast');
+    assert.match(await essai.locator('#sq-pl .pl-toast').first().textContent(), /t'envoie : /);
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-speciale').count() >= 1, true, 'la fusée découverte se voit sur sa case');
     await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
     await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');

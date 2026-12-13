@@ -25,6 +25,7 @@
     ["Mots", "Remets les lettres en ordre pour trouver une boisson : I L A T", ["lait"]],
     ["Énigme", "J'ai un écran, un clavier et une souris. Qui suis-je ?", ["ordinateur", "un ordinateur", "pc", "un pc"]]
   ];
+  const MOTS = ["👏 Bravo !", "💪 Courage !", "👋 Coucou !", "🤝 On avance ensemble !", "🍀 Bonne chance !", "🎉 Trop fort !"];
   const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch(e){ return null; } };
   const ecris = s => { try { localStorage.setItem(CLE, JSON.stringify(s)); } catch(e){} };
@@ -46,7 +47,7 @@
     const P = portes();
     return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
-      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl,
+      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [],
       pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x) }] : []),
       reste: DEFIS_PARTIE - S.n, defi: S.perso && S.n < DEFIS_PARTIE ? { k: S.n + 1, total: DEFIS_PARTIE, genre: defi(S.n + 1)[0], q: defi(S.n + 1)[1] } : null };
   }
@@ -73,6 +74,8 @@
         }
         if(effet) S.evts.unshift({ p: S.perso, type: effet.type, t: Date.now() });
       }
+      // Un camarade imaginaire t'envoie un mot de temps en temps.
+      if(S.n % 2 === 0){ S.recus = (S.recus || []).concat([{ de: S.autres[S.n % S.autres.length].p, k: S.n % MOTS.length, t: Date.now() }]).slice(-5); }
       camarades(); ecris(S);
       const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, effet, etat: e };
     },
@@ -82,6 +85,7 @@
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x) }] : []),
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
+    plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
     arreterPlateau: () => true
   };
   const appel = (fn, ...a) => new Promise((oui, non) => setTimeout(() => { try { oui(serveur[fn](...a)); } catch(e){ non(e); } }, 150));
@@ -89,7 +93,7 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : trois défis à nouveau, comme à la séance suivante.
-    S.partie++; S.n = 0; S.g = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
+    S.partie++; S.n = 0; S.g = 0; S.envois = 0; S.recus = []; S.autres.forEach(a => { a.g = 0; }); ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();

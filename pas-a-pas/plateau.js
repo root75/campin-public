@@ -104,6 +104,14 @@
 .pl-case .pl-decor{position:absolute;right:4px;bottom:2px;font-size:clamp(.9rem,1.6vw,1.4rem);opacity:.55}
 .pl-case.pl-speciale{background:#fff3c9;border-color:#e3a922}
 .pl-case .pl-decor.pl-icone{opacity:1;font-size:clamp(1.1rem,2vw,1.7rem)}
+.pl-fond:not(.pl-tableau) .pl-pion:not(.pl-moi){cursor:pointer}
+.pl-fond:not(.pl-tableau) .pl-pion:not(.pl-moi):hover{filter:drop-shadow(0 0 5px #c2337a)}
+.pl-mots{border:2px solid #c2337a;border-radius:12px;padding:10px 12px;background:#fff5fa}
+.pl-mots p{margin:0 0 8px;font-weight:700}
+.pl-mots button{font:inherit;font-weight:700;margin:3px 4px 3px 0;padding:6px 10px;border-radius:999px;border:2px solid #c2337a;background:#fff;color:#1f2a33;cursor:pointer}
+.pl-mots button:hover:not(:disabled){background:#ffe3f0}
+.pl-toasts{position:fixed;left:14px;bottom:14px;z-index:2800;display:grid;gap:8px;max-width:min(26rem,80vw)}
+.pl-toast{padding:10px 14px;border-radius:12px;background:#c2337a;color:#fff;font-weight:700;font-size:1.15rem;box-shadow:0 6px 20px #0005;animation:pl-glisse .5s ease-out}
 .pl-etat{margin:0;padding:8px 12px;border-radius:10px;background:#fff3c9;font-weight:700}
 .pl-case.pl-cachee{background:repeating-linear-gradient(45deg,#e9e3d0,#e9e3d0 8px,#f1ecdc 8px,#f1ecdc 16px);border-style:dashed}
 .pl-case.pl-cachee .pl-mystere{font-size:clamp(1.1rem,2.2vw,1.9rem);opacity:.45}
@@ -160,6 +168,7 @@
       (parCase[i] || []).forEach(p => {
         const m = moi && p === moi && !moiPlace; if(m) moiPlace = true;
         const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
+        pion.dataset.p = p;
         if(ins) pion.append(el("sup", null, ins));
         c.append(pion);
       });
@@ -210,6 +219,33 @@
       corps.replaceChildren(...(message ? [el("p", "pl-erreur", message)] : []), grille);
       const premier = grille.querySelector("button:not(:disabled)"); if(premier) premier.focus();
     }
+    /* Les petits mots entre joueurs (Vincent, 13/12/2026 : « un petit message qui part à un camarade ») : un clic sur
+       le personnage d'un camarade, puis un mot tout fait. Ceux que je reçois glissent en bas de l'écran, signés d'un
+       personnage. Jamais de texte libre. */
+    const toasts = el("div", "pl-toasts"); toasts.setAttribute("aria-live", "polite"); fond.append(toasts);
+    const zoneMots = el("div"); let motsVus = 0, dernier = null;
+    function recus(e){
+      (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
+        const t = el("div", "pl-toast", "💌 " + m.de + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
+      });
+      (e.recus || []).forEach(m => { motsVus = Math.max(motsVus, m.t); });
+    }
+    corps.addEventListener("click", ev => {
+      const pion = ev.target.closest ? ev.target.closest(".pl-pion") : null, e = dernier;
+      if(!pion || pion.classList.contains("pl-moi") || !e || !e.perso || !(e.mots || []).length) return;
+      const a = pion.dataset.p, boite = el("div", "pl-mots");
+      boite.append(el("p", null, "Envoyer un mot à " + a + " :"));
+      e.mots.forEach((m, k) => {
+        const b = el("button", null, m); b.type = "button";
+        b.addEventListener("click", () => {
+          boite.querySelectorAll("button").forEach(x => { x.disabled = true; });
+          appel("plateauMot", o.cours, e.id, a, k).then(r => { boite.replaceChildren(el("p", null, r && r.ferme ? "La partie est finie." : "💌 Envoyé à " + a + " ! Il te reste " + r.reste + " mot" + (r.reste > 1 ? "s" : "") + ".")); },
+            err => { boite.replaceChildren(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); });
+        });
+        boite.append(b);
+      });
+      zoneMots.replaceChildren(boite);
+    });
     let vuPoste = null;   // { vu, moi, porte } du dessin précédent
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
@@ -218,6 +254,7 @@
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
       note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + ".";
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
+      dernier = e; recus(e); cote.append(zoneMots);
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
       if(retour && retour.effet) cote.append(el("p", "pl-etat pl-effet", retour.effet));
       else if(e.prison) cote.append(el("p", "pl-etat", "⛓️ Tu es en prison : ta prochaine bonne réponse te libère."));
@@ -284,6 +321,7 @@
         if(!vivant() || vivantes !== v) return;
         if(!e || e.ferme) return montre(e);
         if(e.case !== v.e.case || e.perso !== v.e.perso || (e.defi ? e.defi.k : 0) !== (v.e.defi ? v.e.defi.k : 0)) return;   // mon état a bougé ailleurs : le prochain dessin complet s'en charge
+        dernier = e; recus(e);
         const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
         vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
         if(avant && avant.porte && avant.porte !== porteCase) annonce(fond, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
