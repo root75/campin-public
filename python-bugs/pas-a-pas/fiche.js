@@ -4,7 +4,7 @@
    Un cours de pratique, entre « Texte, nombre et input() » et « Si… alors, sinon » : rien de nouveau à
    apprendre, des programmes du jeu à réparer. Notions utilisées : print( ), variables, calculs,
    commentaires, texte ou nombre, int(input( )). Aucun if.
-   Il se fait À DEUX, chacun sur son poste et son compte : le binôme lit le message et regarde l'écran,
+   Il se fait À DEUX, chacun sur son poste et son compte (plus de case « montre ton écran », Vincent 13/12 : la correction croisée est la partie C) ;
    il ne touche ni la souris ni le clavier de l'autre. Chaque élève a SA version de chaque bug.
    Trois parties : A les bugs qui crient (message rouge), B les bugs silencieux (pas de message),
    C « je piège, tu répares » dans Thonny, puis le fichier rendu dans Classroom, coté sur 5.
