@@ -1319,7 +1319,8 @@ function jeuxPrets(classes, cours){
   const dela = R && R.grilleDe && cours ? R.grilleDe(cours, ids) : "";
   const mc = ids.filter(k=>!niv || Number(g[k].niveau) === niv).sort((a, b)=>(b === dela) - (a === dela))
     .map(k=>({ type:"mc", id:k, titre:g[k].titre, icone:"🧩", note:"Mots croisés · " + (g[k].sujet || "") + (k === dela ? " · la leçon du jour" : "") }));
-  const autres = (JEUX.liste || []).filter(j=>j.pret).map(j=>({ type:j.id, id:j.id, titre:j.titre, icone:j.icone || "🎲", note:j.titre + " · " + (j.duree || "") }));
+  const autres = (JEUX.liste || []).filter(j=>j.pret).map(j=>({ type:j.lien ? "lien" : j.id, id:j.id, titre:j.titre, icone:j.icone || "🎲",
+    lien: j.lien ? (/^https:\/\//.test(j.lien) ? j.lien : SITE_JEUX + j.lien) : "", note:j.titre + " · " + (j.duree || "") + (j.lien ? " · s'ouvre sur les postes comme « Ouvrir un lien »" : "") }));
   return { mc, autres, dela };
 }
 /* La liste, au bandeau ou dans la fenêtre du déroulé. lancer(jeu, bouton) fait le reste. */
@@ -1352,7 +1353,14 @@ async function lanceJeu(j, classes, b, avant){
     if(enc.length){
       if(SUIVI) await Promise.all(enc.map(c=>serveur("arreterSequence", cours, c)));
       SEQ.etat = null; dessineEtatSeq();
-    } else if(avant) await avant();
+    } else if(avant && j.type !== "lien") await avant();
+    // Un jeu qui est une page (« lien » dans jeux.json) : « Ouvrir un lien » sur chaque classe, rien d'autre. La page se
+    // charge seulement sur les postes, au lancement ; le tableau n'en porte que le nom.
+    if(j.type === "lien"){
+      await Promise.all(cl.map(c=>serveurCl("ouvrirLien", c, j.lien)));
+      if(b) b.textContent = "✓ " + j.icone + " " + j.titre + " ouvert sur les postes (" + cl.join(", ") + ")";
+      fermeJeux(); return;
+    }
     // Un seul jeu à la fois sur les postes.
     await serveurCl(j.type === "mc" ? "arreterPlateau" : "arreterMotsCroises", cl).catch(()=>{});
     if(window.Plateau) Plateau.ferme();

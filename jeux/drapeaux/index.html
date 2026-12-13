@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le tour du monde des drapeaux</title>
+<style>
+/* Le tour du monde des drapeaux (Vincent, 13/12/2026 : « des drapeaux, des images, de la culture »). Un jeu de l'espace
+   jeux du tableau : chacun joue de son côté, la même série pour toute la classe ce jour-là (on peut en parler
+   ensemble), puis mise en commun d'une minute. Rien n'est envoyé : tout reste dans ce navigateur. Les drapeaux sont
+   copiés en petit sur le site (pays.json : source Wikimedia Commons de chaque fichier). */
+:root{--papier:#f3f5f7;--carte:#fff;--encre:#1f2a33;--doux:#5b6873;--trait:#d5dce2;--bouton:#1d5a73;--fromage:#e3a922;
+  --juste:#1f7a4d;--juste-pale:#e2f3ea;--faux:#b23a2e;--faux-pale:#f8e3e0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--papier);color:var(--encre);font-family:"Atkinson Hyperlegible","Segoe UI",Arial,sans-serif;font-size:1.1rem;line-height:1.45}
+main{max-width:56rem;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.2em 0}
+.barre{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--doux);font-weight:700}
+.points{font-size:1.3rem;color:var(--encre)}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:20px;margin-top:12px;display:grid;gap:16px;justify-items:center;text-align:center}
+.question{font-size:clamp(1.25rem,3.4vw,1.7rem);font-weight:700;margin:0}
+.drapeau{display:block;max-width:min(320px,80vw);height:auto;border:1px solid var(--trait);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.choix button{font:inherit;font-weight:700;padding:14px 10px;border-radius:12px;border:2px solid var(--bouton);background:var(--carte);color:var(--bouton);cursor:pointer;min-height:3.4rem}
+.choix button img{display:block;margin:0 auto;max-width:100%;max-height:7.5rem;height:auto;border:1px solid var(--trait)}
+.choix button.juste{background:var(--juste-pale);border-color:var(--juste);color:var(--juste)}
+.choix button.faux{background:var(--faux-pale);border-color:var(--faux);color:var(--faux)}
+.choix button:disabled{cursor:default}
+.retour{min-height:1.6em;font-weight:700;margin:0}
+.suite,.rejouer{font:inherit;font-weight:700;font-size:1.15rem;padding:12px 26px;border-radius:12px;border:0;background:var(--bouton);color:#fff;cursor:pointer}
+.fin{font-size:clamp(1.6rem,5vw,2.6rem);font-weight:800;margin:0}
+.note{color:var(--doux);margin:0;font-size:.95rem}
+.etoiles{font-size:2rem;letter-spacing:.2em}
+</style>
+</head>
+<body>
+<main>
+  <div class="barre"><h1>🌍 Le tour du monde des drapeaux</h1><span><span id="num">1</span> / <span id="total">15</span> · <span class="points">⭐ <span id="points">0</span></span></span></div>
+  <section class="carte" id="jeu" aria-live="polite">
+    <p class="note">Chargement des drapeaux…</p>
+  </section>
+  <p class="note" style="margin-top:12px">Tout le monde a la même série aujourd'hui : chacun joue de son côté, on en parle à la fin. Drapeaux : Wikimedia Commons.</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  const TOTAL = 15, $ = id => document.getElementById(id);
+  const el = (t, c, x) => { const n = document.createElement(t); if(c) n.className = c; if(x != null) n.textContent = x; return n; };
+  // Le même tirage pour toute la classe ce jour-là ; « Nouvelle série » change de graine.
+  const params = new URLSearchParams(location.search);
+  let graine = params.get("serie") || new Date().toLocaleDateString("fr-BE", { timeZone: "Europe/Brussels" });
+  function hasard(s){ let h = 2166136261; for(const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const melange = (l, r) => { const a = l.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const img = p => { const i = el("img"); i.src = "img/" + p.id + ".png"; i.alt = ""; i.loading = "eager"; return i; };
+  let PAYS = [], serie = [], k = 0, points = 0;
+
+  function prepare(){
+    const r = hasard(graine);
+    serie = melange(PAYS, r).slice(0, TOTAL).map((p, i) => {
+      const autres = melange(PAYS.filter(x => x.id !== p.id), r).slice(0, 3);
+      // Une question sur trois à l'envers : le nom est donné, on choisit le drapeau.
+      return { p, envers: i % 3 === 2, choix: melange([p, ...autres], r) };
+    });
+    k = 0; points = 0; $("total").textContent = TOTAL; montre();
+  }
+  function montre(){
+    const z = $("jeu"); z.replaceChildren();
+    $("num").textContent = Math.min(k + 1, TOTAL); $("points").textContent = points;
+    if(k >= TOTAL) return fin(z);
+    const q = serie[k], choix = el("div", "choix"), retour = el("p", "retour");
+    z.append(el("p", "question", q.envers ? "Quel est le drapeau : " + q.p.nom + " ?" : "Quel est ce pays ?"));
+    if(!q.envers){ const d = img(q.p); d.className = "drapeau"; z.append(d); }
+    q.choix.forEach(c => {
+      const b = el("button"); b.type = "button";
+      if(q.envers){ b.append(img(c)); b.setAttribute("aria-label", "drapeau " + (q.choix.indexOf(c) + 1)); } else b.textContent = c.nom;
+      b.addEventListener("click", () => {
+        const ok = c.id === q.p.id;
+        choix.querySelectorAll("button").forEach((x, i) => { x.disabled = true; if(q.choix[i].id === q.p.id) x.classList.add("juste"); });
+        if(!ok) b.classList.add("faux"); else points++;
+        $("points").textContent = points;
+        retour.textContent = ok ? "✓ Bravo !" : "✗ C'était : " + q.p.nom;
+        const s = el("button", "suite", k + 1 < TOTAL ? "Drapeau suivant ▸" : "Voir mon score ▸"); s.type = "button";
+        s.addEventListener("click", () => { k++; montre(); }); z.append(s); s.focus();
+      });
+      choix.append(b);
+    });
+    z.append(choix, retour);
+  }
+  function fin(z){
+    const n = points, etoiles = n >= 14 ? 3 : n >= 10 ? 2 : n >= 6 ? 1 : 0;
+    z.append(el("p", "fin", n + " / " + TOTAL), el("p", "etoiles", "⭐".repeat(etoiles) + "☆".repeat(3 - etoiles)),
+      el("p", "note", "Garde ton score en tête pour la mise en commun. Tu peux rejouer une autre série en attendant."));
+    const b = el("button", "rejouer", "🔄 Une autre série"); b.type = "button";
+    b.addEventListener("click", () => { graine = graine + "+"; prepare(); });
+    z.append(b);
+  }
+  fetch("pays.json").then(r => r.json()).then(d => { PAYS = d.pays || []; prepare(); })
+    .catch(() => { $("jeu").replaceChildren(el("p", "note", "Les drapeaux ne se chargent pas : recharge la page (F5).")); });
+})();
+</script>
+</body>
+</html>
