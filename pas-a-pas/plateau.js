@@ -363,7 +363,7 @@
 
   /* ===== Au tableau du professeur ===== */
   let ouvert = null;
-  function ferme(){ if(!ouvert) return; clearInterval(ouvert.minuterie); ouvert.z.remove(); ouvert = null; }
+  function ferme(){ if(!ouvert) return; clearInterval(ouvert.minuterie); clearInterval(ouvert.prolonge); ouvert.z.remove(); ouvert = null; }
   function tableau(o){
     ferme(); style();
     const z = el("section", "pl-fond pl-tableau"); z.id = "pl-ensemble"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Le plateau de la classe");
@@ -372,6 +372,13 @@
     const etat = ouvert = { z, classe: o.classes[0], minuterie: 0 };
     const b = (t, vide, f) => { const x = el("button", "pl-b" + (vide ? " pl-vide" : ""), t); x.type = "button"; x.addEventListener("click", f); boutons.append(x); return x; };
     if(o.classes.length > 1) o.classes.forEach(c => { const x = b(c, c !== etat.classe, () => { etat.classe = c; boutons.querySelectorAll("[data-classe]").forEach(y => y.classList.toggle("pl-vide", y.dataset.classe !== c)); lit(); }); x.dataset.classe = c; });
+    /* Une nouvelle manche : de nouveaux défis pour chacun, les personnages gardent leur case (Vincent, 13/12/2026 :
+       « 15 minutes, ça peut être court avec des grands groupes »). */
+    const manche = b("🔄 Nouvelle manche", true, () => {
+      manche.disabled = true;
+      o.serveur("arreterPlateau", o.classes).then(() => o.serveur("plateauEnsemble", o.classes))
+        .then(() => { manche.disabled = false; annonce(z, "🔄 Nouvelle manche : de nouveaux défis pour tout le monde !"); lit(); }, e => { manche.disabled = false; o.erreur(e); });
+    });
     b("Arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
     b("Fermer (Esc)", true, ferme);
     tete.append(titre, note, boutons); z.append(tete, corps); document.body.append(z);
@@ -408,6 +415,9 @@
     }
     function lit(){ o.serveur("plateauClasse", etat.classe).then(dessine, e => { if(ouvert === etat) note.textContent = "Lecture impossible, nouvel essai dans 6 s."; }); }
     lit(); etat.minuterie = setInterval(lit, LECTURE);
+    /* Tant que le plateau est ouvert au tableau, la partie reste ouverte sur les postes : le serveur la ferme d'elle-même
+       après quinze minutes, le tableau la prolonge toutes les dix (même partie, mêmes défis). */
+    etat.prolonge = setInterval(() => { if(ouvert === etat) o.serveur("plateauEnsemble", o.classes).catch(() => {}); }, 10 * 60000);
     return etat;
   }
 

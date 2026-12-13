@@ -1280,31 +1280,41 @@ function etapeRevisions(){
   }, "Ouvre les mots croisés de la leçon (sinon sa révision) sur chaque poste de la classe, à côté du cours, jusqu'à la sonnerie, comme « Ouvrir un lien »");
   // Vincent, 07/12/2026 : « qu'ils soient tous actifs ». Chacun remplit la grille sur son poste, le tableau montre celle
   // de la classe qui se remplit (pas-a-pas/mots-croises-ensemble.js).
-  // Vincent, 13/12/2026 : le même bouton ouvre, une séance sur deux, le plateau de la classe (pas-a-pas/plateau.js) :
-  // chacun son personnage, des défis sans lien avec la matière, des portes que la classe ouvre ensemble. C'est le
-  // serveur qui alterne (finEnsemble) ; une leçon sans grille donne toujours le plateau. Pas de bouton de plus.
-  const ens = b("🎲 Le jeu de fin, ensemble", ()=>{
-    const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
-    const cl = [choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
+  // Vincent, 13/12/2026 : le même bouton ouvre le plateau de la classe (pas-a-pas/plateau.js) : chacun son personnage,
+  // des défis sans lien avec la matière, des portes que la classe ouvre ensemble. Plus d'alternance décidée par le
+  // serveur (Vincent, 13/12/2026 au soir : « moi je clique sur quel jeu on lance », mots croisés puis plateau dans la
+  // même séance si on veut) : le bouton déplie le choix des jeux, sous lui. Pas de bouton de plus sur l'étape.
+  const choixJeux = txt("span","jeux-fin"); choixJeux.hidden = true;
+  const classesFin = ()=>[choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
+  const jeu = (t, titre, f) => { const x = txt("button","btn",t); x.type = "button"; x.title = titre; x.addEventListener("click", ()=>{
+    const cl = classesFin();
     if(!cl.length){ erreur(new Error("Choisis d'abord la séance de la classe.")); return; }
-    ens.disabled = true;
-    // Serveur pas encore republié (finEnsemble absent) : les mots croisés, comme avant.
-    serveurCl("finEnsemble", cl, g || "").catch(e=>{
-      if(!/finEnsemble/.test(String(e && e.message || e)) || !g) throw e;
-      return serveurCl("motsCroisesEnsemble", cl, g).then(parties=>({ jeu:"mc", parties }));
-    }).then(r=>{
-      ens.disabled = false;
-      const servies = Object.keys(r && r.parties || {});
+    x.disabled = true;
+    Promise.resolve().then(()=>f(cl)).then(()=>{ x.disabled = false; choixJeux.hidden = true; }, e=>{ x.disabled = false; erreur(e); });
+  }); choixJeux.append(x, " "); return x; };
+  jeu("🎲 Le plateau de la classe", "Chacun son personnage et ses défis, des portes que la classe ouvre ensemble", cl=>
+    serveurCl("plateauEnsemble", cl).then(r=>{
+      const servies = Object.keys(r || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
-      if(r.jeu === "plateau"){
-        if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
-        Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
-      } else {
-        if(!window.MotsCroisesEnsemble) throw new Error("Les mots croisés ne se sont pas chargés : recharge le tableau (F5).");
-        MotsCroisesEnsemble.ouvre({ classes: servies, grille: g, base: R.BASE, serveur: serveurCl, erreur });
-      }
-    }).catch(e=>{ ens.disabled = false; erreur(e); });
-  }, "Une séance sur deux : le plateau de la classe (chacun son personnage, des défis, des portes à ouvrir ensemble) ; l'autre : les mots croisés de la leçon, chacun sur son poste, la grille de la classe au tableau");
+      if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
+      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
+    }));
+  const mc = jeu("🧩 Les mots croisés, ensemble", "Chacun remplit la grille de la leçon sur son poste, la grille de la classe se remplit au tableau", cl=>{
+    const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
+    if(!g) throw new Error("Pas de mots croisés pour cette leçon : lance le plateau.");
+    return serveurCl("motsCroisesEnsemble", cl, g).then(parties=>{
+      const servies = Object.keys(parties || {});
+      if(!servies.length) throw new Error("Aucune classe servie.");
+      if(!window.MotsCroisesEnsemble) throw new Error("Les mots croisés ne se sont pas chargés : recharge le tableau (F5).");
+      MotsCroisesEnsemble.ouvre({ classes: servies, grille: g, base: R.BASE, serveur: serveurCl, erreur });
+    });
+  });
+  b("🎲 Le jeu de fin, ensemble", ()=>{
+    const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
+    mc.disabled = !g; mc.title = g ? "Chacun remplit la grille de la leçon sur son poste, la grille de la classe se remplit au tableau" : "Pas de mots croisés pour cette leçon";
+    choixJeux.hidden = !choixJeux.hidden;
+  }, "Choisis le jeu : le plateau de la classe ou les mots croisés de la leçon, ensemble");
+  li.append(choixJeux);
   return li;
 }
 function tableTrace(lignes){
@@ -1742,6 +1752,7 @@ const DEMO_CL = {
   finEnsemble(cl, g){ const jeu = this.finDernier || "plateau"; this.finDernier = jeu;
     if(jeu === "mc" && g) return { jeu, parties: this.motsCroisesEnsemble(cl, g) };
     const parties = {}; cl.forEach(c=>{ this.pl[c] = this.pl[c] || { id:String(Date.now()), debut:Date.now() }; parties[c] = this.pl[c].id; }); return { jeu:"plateau", parties }; },
+  plateauEnsemble(cl){ const r = {}; cl.forEach(c=>{ this.pl[c] = this.pl[c] || { id:String(Date.now()), debut:Date.now() }; r[c] = this.pl[c].id; }); return r; },
   arreterPlateau(cl){ cl.forEach(c=>delete this.pl[c]); return true; },
   plateauClasse(c){ const p = this.pl[c]; if(!p) return { ferme:true };
     const n = Math.floor((Date.now() - p.debut) / 6000), persos = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋"];

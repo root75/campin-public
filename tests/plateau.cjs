@@ -11,11 +11,14 @@ assert.match(fiche, /pas-a-pas\/plateau\.js\?v=/);
 assert.match(html, /pas-a-pas\/plateau\.js\?v=/);
 const etape = tableau.slice(tableau.indexOf('function etapeRevisions'), tableau.indexOf('function tableTrace'));
 assert.equal((etape.match(/\bb\("/g) || []).length, 3, 'trois boutons à l\'étape de fin, comme avant le plateau');
-assert.match(etape, /serveurCl\("finEnsemble", cl, g \|\| ""\)/);
-assert.match(etape, /motsCroisesEnsemble/, 'serveur pas encore republié : les mots croisés, comme avant');
+// Le bouton de fin déplie le choix des jeux (Vincent, 13/12/2026 : « moi je clique sur quel jeu on lance ») : plus d'alternance.
+assert.match(etape, /serveurCl\("plateauEnsemble", cl\)/); assert.match(etape, /serveurCl\("motsCroisesEnsemble", cl, g\)/);
+assert.ok(!/finEnsemble/.test(etape), 'plus d\'alternance décidée par le serveur');
+// Au tableau du plateau : une nouvelle manche, et la partie prolongée tant que le plateau est ouvert.
+assert.match(js, /Nouvelle manche/); assert.match(js, /etat\.prolonge = setInterval/); assert.match(js, /clearInterval\(ouvert\.prolonge\)/);
 assert.match(etape, /Plateau\.tableau\(/); assert.match(etape, /MotsCroisesEnsemble\.ouvre\(/);
 // La démo du tableau sait jouer le plateau.
-['finEnsemble(', 'arreterPlateau(', 'plateauClasse('].forEach(f => assert.ok(tableau.includes('  ' + f), f));
+['plateauEnsemble(', 'arreterPlateau(', 'plateauClasse('].forEach(f => assert.ok(tableau.includes('  ' + f), f));
 // Le dessin ne connaît aucune réponse : pas de défi écrit dans le site public.
 assert.ok(!/Qui suis-je/.test(js) && !/r:\s*\[/.test(js));
 // Une case par numéro, de 0 à e.cases ; le pion de l'élève n'est marqué qu'une fois.
