@@ -67,7 +67,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await poste.locator('#sq-pl .pl-defi button').click();
     assert.equal((await poste.evaluate(() => window.appels)).length, 1);
     await poste.fill('#sq-pl .pl-defi input', 'Feu'); await poste.keyboard.press('Enter');
+    // Le dé roule d'abord (suspense), puis tombe sur le vrai nombre de cases donné par le serveur.
+    await poste.waitForSelector('#sq-pl .pl-des .pl-de');
+    await poste.waitForFunction(() => /Tu avances de 1 case !/.test((document.querySelector('#sq-pl .pl-des') || {}).textContent || ''));
+    assert.equal(await poste.locator('#sq-pl .pl-des .pl-point').count(), 1, 'le dé posé montre un point');
+    if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - le de.png') });
     await poste.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    assert.equal(await poste.locator('#sq-pl .pl-des').count(), 0, 'le dé s\'efface tout seul');
     assert.match(await poste.locator('#sq-pl .pl-retour.pl-ok').textContent(), /avances de 1 case/);
     assert.equal(await poste.locator('.pl-confettis').count(), 1, 'une bonne réponse : des confettis');
     assert.equal(await poste.locator('#sq-pl .pl-pion.pl-moi.pl-arrive').count(), 1, 'le pion saute sur sa nouvelle case');

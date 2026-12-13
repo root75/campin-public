@@ -56,6 +56,27 @@
     const a = el("div", "pl-annonce", texte); a.setAttribute("role", "status");
     dans.append(a); confettis(dans, 70); setTimeout(() => a.remove(), 4200);
   }
+  /** Le dé qui roule après une bonne réponse (Vincent, 13/12/2026 : « on lance les dés, un peu de suspense, j'ai fait
+     un double »). Il tombe toujours sur le vrai nombre de cases que le serveur a donné : le suspense est dans le
+     dessin, jamais dans le résultat. « Double ! » quand la réponse comptait double (étoile, tiré au sort). */
+  const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-point"; de.append(p); } }
+  function lanceDe(dans, n, double){
+    return new Promise(fin => {
+      if(!dans || !(n >= 1 && n <= 6)) return fin();
+      const z = el("div", "pl-des"), de = el("div", "pl-de"), mot = el("p", "pl-de-mot", "🎲 Le dé roule…");
+      z.setAttribute("role", "status"); z.append(de, mot); dans.append(z);
+      let tour = 0, autre = 1; const tours = calme() ? 0 : 12;
+      const roule = () => {
+        if(tour < tours){ autre = 1 + (autre + Math.floor(Math.random() * 5)) % 6; face(de, autre); de.style.transform = "rotate(" + (tour % 2 ? -14 : 14) + "deg)"; tour++; return setTimeout(roule, 60 + tour * tour * 2); }
+        face(de, n); de.style.transform = "none"; de.classList.add("pl-de-pose");
+        mot.textContent = (double ? "Double ! " : "") + "Tu avances de " + n + " case" + (n > 1 ? "s" : "") + " !";
+        if(double) confettis(dans, 50);
+        setTimeout(() => { z.remove(); fin(); }, calme() ? 900 : 1300);
+      };
+      roule();
+    });
+  }
   /** Le personnage évolue : une étoile après la première porte, une couronne après la seconde. */
   const insigne = (c, portes) => { const n = (portes || []).filter(p => c > p).length; return n >= 2 ? "👑" : n === 1 ? "⭐" : ""; };
   const css = `
@@ -125,6 +146,12 @@
 .pl-confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3000}
 .pl-confettis span{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:pl-tombe 2s linear forwards}
 @keyframes pl-tombe{to{transform:translateY(105vh) rotate(720deg)}}
+.pl-des{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
+.pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
+.pl-de span{border-radius:50%}.pl-de .pl-point{background:#c2337a}
+.pl-de.pl-de-pose{animation:pl-pose .35s ease-out}
+@keyframes pl-pose{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pl-de-mot{margin:0;font-weight:800;font-size:clamp(1.3rem,3vw,2.2rem);text-align:center}
 .pl-annonce{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2900;padding:18px 28px;border-radius:18px;background:#1f2a33;color:#fff;font-weight:800;font-size:clamp(1.6rem,4vw,3.2rem);text-align:center;box-shadow:0 10px 40px #0006;animation:pl-annonce 4.2s ease-in-out forwards}
 @keyframes pl-annonce{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
 .pl-cadeau{border:3px dashed #c2337a;border-radius:14px;padding:12px 14px;background:#fff5fa;text-align:center}
@@ -289,9 +316,10 @@
             if(!r || r.ferme) return montre(r);
             if(r.deja) return montre(r.etat);
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
-            montre(r.etat, r.juste
+            const double = r.juste && (e.double || e.etoile);
+            (r.juste && r.avance > 0 ? lanceDe(fond, r.avance, double) : Promise.resolve()).then(() => { if(vivant()) montre(r.etat, r.juste
               ? { juste: true, effet, texte: effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
-              : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." });
+              : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
         d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total + " · un seul essai"), el("p", "pl-q", e.defi.q), f);
