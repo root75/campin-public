@@ -17,6 +17,11 @@ const bloc=bout(js,'function dessineBlocSeance','/* Les devoirs Classroom');
 assert.match(bloc,/Number\(l\.jusqua\) > maintenant/,'un lien dont l’heure est passée ne s’affiche plus');
 assert.match(bloc,/d\.liens && d\.liens\[c\]\]\)\]\)/,'la signature suit les liens : pas de redessin pendant la saisie');
 assert.match(bloc,/caseLien\(c, d\)/);
+// Sans séance (13/12/2026) : au repos, le lien revient pour les classes touchées dans « Classes devant moi ».
+assert.match(bloc,/const devant = repos && d \? BD\.classes\.filter\(c=>d\.classes\[c\]\) : \[\];/,'au repos : les classes touchées');
+assert.match(bloc,/const pourLiens = repos \? devant\.concat\(classes\.filter\(c=>!devant\.includes\(c\) && d\.liens && d\.liens\[c\]\)\) : classes;/,'et celles qui ont déjà un lien');
+assert.match(bloc,/pourLiens\.map\(c=>\[c, d\.liens && d\.liens\[c\]\]\)/,'la signature suit les classes touchées');
+assert.match(js,/bandeauMontre\(\); dessineBlocSeance\(\);/,'toucher une classe redessine la case tout de suite');
 // Démo : le faux serveur sait ouvrir et fermer, et refuse une adresse sans https.
 assert.match(js,/liens:\{\}/); assert.match(js,/ouvrirLien\(c, u\)\{/); assert.match(js,/fermerLien\(c\)\{/);
 // Fiche : le lien arrive avec moment(), s'ouvre une fois par poste, sans extension seulement par un clic.
