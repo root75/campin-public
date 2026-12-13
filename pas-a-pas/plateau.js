@@ -5,11 +5,49 @@
      choisit son personnage, puis joue ses défis : un seul essai par défi, une bonne réponse = une case.
    - Plateau.tableau({ classes, serveur, erreur }) : au tableau du professeur, le plateau de la classe relu toutes les
      6 s. Les personnages sans les noms ; « Prénom a trouvé » pour les réussites.
-   Les portes gardent le groupe ensemble : elles s'ouvrent avec les bonnes réponses de toute la classe (les clés). */
+   Les portes gardent le groupe ensemble : elles s'ouvrent avec les bonnes réponses de toute la classe (les clés).
+   Les surprises (Vincent, 13/12/2026 : « un maximum d'effets, de surprises ; quelque chose qui se découvre, qui
+   apparaît ») : le plateau est caché au départ et se découvre case par case, là où la classe est arrivée ; des cases
+   cadeau s'ouvrent quand on y arrive ; les confettis d'une bonne réponse, la porte qui s'ouvre en grand, le
+   personnage qui gagne une étoile puis une couronne après chaque porte. Rien de tout cela ne change les points ni ne
+   fait attendre : ce n'est que du dessin, décidé d'après les cases que le serveur donne. */
 (function(){
   const LECTURE = 6000, COLONNES = 8;
   const COULEURS = { "Énigme": "#7b4fc4", "Suite": "#1f6fb5", "Calcul malin": "#c9661a", "Culture": "#2e7d3a", "Mots": "#c2337a" };
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
+  // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
+  const DECOR = ["🏡","🌱","🌼","🍄","🌳","🦆","🌉","🏕️","🌲","⛰️","🚪","🌵","🐫","🏜️","🌴","🏝️","🐚","⛵","🌊","🐠","🚪","❄️","⛄","🏔️","🌋","🚀","🪐","🌙","⭐","🌈","🏰"];
+  // Les cases cadeau : une surprise à ouvrir quand on y arrive. Des faits étonnants, rien à savoir ni à retenir.
+  const CADEAUX = {
+    3: "Une pieuvre a trois cœurs et le sang bleu.",
+    6: "Le miel ne se périme jamais : on en a retrouvé de bon à manger dans des tombes vieilles de 3 000 ans.",
+    8: "Les loutres de mer se tiennent par la patte pour dormir, pour ne pas dériver.",
+    12: "Un éclair est cinq fois plus chaud que la surface du Soleil.",
+    14: "Les bananes sont légèrement radioactives. Il en faudrait des millions pour que ça compte.",
+    17: "Une journée sur Vénus dure plus longtemps qu'une année sur Vénus.",
+    22: "Les manchots offrent parfois un galet à celui ou celle qu'ils aiment.",
+    25: "Le cœur d'une baleine bleue est grand comme une petite voiture.",
+    28: "Il y a plus d'arbres sur Terre que d'étoiles dans notre galaxie." };
+  const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Des confettis qui tombent dans « dans » pendant deux secondes. Rien si l'élève a demandé moins d'animations. */
+  function confettis(dans, n){
+    if(calme() || !dans) return;
+    const z = el("div", "pl-confettis"); z.setAttribute("aria-hidden", "true");
+    const couleurs = ["#e3a922","#2e7d3a","#1f6fb5","#c2337a","#7b4fc4","#c9661a"];
+    for(let i = 0; i < (n || 40); i++){
+      const c = el("span"); c.style.left = Math.round(Math.random() * 100) + "%"; c.style.background = couleurs[i % couleurs.length];
+      c.style.animationDelay = (Math.random() * .5).toFixed(2) + "s"; c.style.animationDuration = (1.4 + Math.random()).toFixed(2) + "s";
+      z.append(c);
+    }
+    dans.append(z); setTimeout(() => z.remove(), 3200);
+  }
+  /** Une annonce en grand au milieu de l'écran, qui s'efface seule (la porte qui s'ouvre, l'arrivée). */
+  function annonce(dans, texte){
+    const a = el("div", "pl-annonce", texte); a.setAttribute("role", "status");
+    dans.append(a); confettis(dans, 70); setTimeout(() => a.remove(), 4200);
+  }
+  /** Le personnage évolue : une étoile après la première porte, une couronne après la seconde. */
+  const insigne = (c, portes) => { const n = (portes || []).filter(p => c > p).length; return n >= 2 ? "👑" : n === 1 ? "⭐" : ""; };
   const css = `
 .pl-fond{position:fixed;inset:0;z-index:90;overflow:auto;background:#fffdf7;color:#1f2a33;padding:14px clamp(10px,2vw,28px) 24px;font-family:inherit}
 .pl-fond.pl-tableau{z-index:1000}
@@ -52,15 +90,41 @@
 .pl-fond .pl-b.pl-vide{background:#fff;color:#1f2a33}
 .pl-retour{margin:8px 0 0;font-weight:700}
 .pl-retour.pl-ok{color:#2e6b34}.pl-retour.pl-non{color:#a33a1f}
-.pl-erreur{color:#a33a1f;font-weight:700}`;
+.pl-erreur{color:#a33a1f;font-weight:700}
+.pl-case .pl-decor{position:absolute;right:4px;bottom:2px;font-size:clamp(.9rem,1.6vw,1.4rem);opacity:.55}
+.pl-case.pl-cachee{background:repeating-linear-gradient(45deg,#e9e3d0,#e9e3d0 8px,#f1ecdc 8px,#f1ecdc 16px);border-style:dashed}
+.pl-case.pl-cachee .pl-mystere{font-size:clamp(1.1rem,2.2vw,1.9rem);opacity:.45}
+.pl-case.pl-cadeau-ferme .pl-mystere{opacity:1;animation:pl-balance 1.6s ease-in-out infinite}
+.pl-case.pl-neuve{animation:pl-decouvre .9s ease-out}
+@keyframes pl-decouvre{0%{transform:rotateY(90deg) scale(.8);background:#ffd54d}60%{transform:rotateY(0) scale(1.08);background:#ffe9a8}100%{transform:none}}
+@keyframes pl-balance{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.pl-pion sup{font-size:.55em;margin-left:-.35em}
+.pl-pion.pl-arrive{animation:pl-bond .8s ease-out}
+@keyframes pl-bond{0%{transform:translateY(-26px) scale(1.5)}60%{transform:translateY(3px) scale(.95)}100%{transform:none}}
+.pl-confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3000}
+.pl-confettis span{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:pl-tombe 2s linear forwards}
+@keyframes pl-tombe{to{transform:translateY(105vh) rotate(720deg)}}
+.pl-annonce{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2900;padding:18px 28px;border-radius:18px;background:#1f2a33;color:#fff;font-weight:800;font-size:clamp(1.6rem,4vw,3.2rem);text-align:center;box-shadow:0 10px 40px #0006;animation:pl-annonce 4.2s ease-in-out forwards}
+@keyframes pl-annonce{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+.pl-cadeau{border:3px dashed #c2337a;border-radius:14px;padding:12px 14px;background:#fff5fa;text-align:center}
+.pl-cadeau button{font-size:2.6rem;background:none;border:0;cursor:pointer;animation:pl-balance 1.2s ease-in-out infinite}
+.pl-cadeau p{margin:6px 0;font-weight:700}
+.pl-cadeau .pl-fait{font-size:1.15rem;animation:pl-decouvre .9s ease-out}
+.pl-fil li.pl-neuf{animation:pl-glisse .7s ease-out}
+@keyframes pl-glisse{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pl-case.pl-neuve,.pl-pion.pl-arrive,.pl-cadeau button,.pl-cadeau .pl-fait,.pl-case.pl-cadeau-ferme .pl-mystere,.pl-fil li.pl-neuf{animation:none}.pl-annonce{animation:none}}`;
   function style(){ if(!document.getElementById("pl-style")){ const s = el("style"); s.id = "pl-style"; s.textContent = css; document.head.append(s); } }
 
   /** Le plateau : cases 0 (départ) à e.cases (arrivée), en serpent. e : { cases, portes, porte, pions: [{ p, c }] }. */
-  function plateau(e, moi){
+  function plateau(e, moi, avant){
     const z = el("div", "pl-plateau"); z.setAttribute("role", "img");
     const total = Number(e.cases) || 30, fermee = e.porte ? Number(e.porte.c) : 0, parCase = {};
     let moiPlace = false;
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
+    // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
+    // précédent, pour animer les cases qui viennent d'apparaître et le pion qui vient d'arriver.
+    const vu = (e.pions || []).reduce((m, p) => Math.max(m, p.c), 0), vuAvant = avant ? avant.vu : vu;
+    z.dataset.vu = String(vu);
     z.setAttribute("aria-label", "Plateau de la classe : " + (e.pions || []).length + " personnages, cases 0 à " + total +
       (fermee ? ", porte fermée à la case " + fermee : ", toutes les portes ouvertes"));
     for(let i = 0; i <= total; i++){
@@ -70,9 +134,19 @@
         (porte ? " pl-porte" + (ouverte ? " pl-ouverte" : "") : "") + (fermee && i > fermee ? " pl-apres" : ""));
       c.style.gridRow = String(rang + 1); c.style.gridColumn = String(col + 1);
       c.append(el("span", "pl-num", i === 0 ? "Départ" : i === total ? "🏁 " + i : porte ? (ouverte ? "🔓 " : "🔒 ") + i : String(i)));
+      const cachee = i > vu && !porte && i !== total;
+      if(cachee){
+        c.classList.add("pl-cachee"); if(CADEAUX[i]) c.classList.add("pl-cadeau-ferme");
+        c.append(el("span", "pl-mystere", CADEAUX[i] ? "🎁" : "❔"));
+      } else {
+        if(i > vuAvant && i <= vu) c.classList.add("pl-neuve");
+        if(DECOR[i] && !porte) c.append(el("span", "pl-decor", DECOR[i]));
+      }
       (parCase[i] || []).forEach(p => {
         const m = moi && p === moi && !moiPlace; if(m) moiPlace = true;
-        c.append(el("span", "pl-pion" + (m ? " pl-moi" : ""), p));
+        const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
+        if(ins) pion.append(el("sup", null, ins));
+        c.append(pion);
       });
       z.append(c);
     }
@@ -121,12 +195,28 @@
       corps.replaceChildren(...(message ? [el("p", "pl-erreur", message)] : []), grille);
       const premier = grille.querySelector("button:not(:disabled)"); if(premier) premier.focus();
     }
+    let vuPoste = null;   // { vu, moi, porte } du dessin précédent
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
+      const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
+      vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
       note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + ".";
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
+      if(retour && retour.juste) confettis(fond);
+      // La porte que la classe vient d'ouvrir, l'arrivée : en grand. La case cadeau où j'arrive : à ouvrir moi-même.
+      if(avant && avant.porte && avant.porte !== porteCase) annonce(fond, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
+      else if(avant && avant.moi < e.cases && e.case >= e.cases) annonce(fond, "🏁 " + e.perso + " Tu es arrivé au bout du plateau !");
+      if(avant && e.case > avant.moi){
+        let k = 0; for(let i = avant.moi + 1; i <= e.case; i++) if(CADEAUX[i]) k = i;
+        if(k){
+          const cad = el("div", "pl-cadeau"), ouvre = el("button", null, "🎁"); ouvre.type = "button"; ouvre.setAttribute("aria-label", "Ouvrir le cadeau de la case " + k);
+          ouvre.addEventListener("click", () => { cad.replaceChildren(el("p", null, "Le savais-tu ?"), el("p", "pl-fait", CADEAUX[k])); confettis(fond, 25); });
+          cad.append(el("p", null, "Case cadeau ! Clique pour l'ouvrir."), ouvre);
+          cote.append(cad);
+        }
+      }
       if(e.double) cote.append(el("p", "pl-retour pl-ok", "🎲 Tu es tiré au sort : ta bonne réponse compte double !"));
       else if(CARTES[e.carte]) cote.append(el("p", null, CARTES[e.carte]));
       if(e.defi){
@@ -158,7 +248,7 @@
         cote.append(fin);
       }
       cote.append(cartePorte(e));
-      grille.append(plateau(e, e.perso), cote);
+      grille.append(plateau(e, e.perso, avant), cote);
       corps.replaceChildren(grille);
     }
     appel("plateauMoi", o.cours).then(r => { if(vivant()) montre(r); }, panne);
@@ -179,9 +269,16 @@
     b("Fermer (Esc)", true, ferme);
     tete.append(titre, note, boutons); z.append(tete, corps); document.body.append(z);
     z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); ferme(); } }); z.focus();
+    let vuTableau = null, filVu = null;
     function dessine(e){
       if(ouvert !== etat) return;
       if(!e || e.ferme){ note.textContent = "Le plateau est refermé sur les postes."; return; }
+      const avant = vuTableau && vuTableau.classe === etat.classe ? vuTableau : null, porteCase = e.porte ? e.porte.c : 0;
+      const vu = (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0);
+      vuTableau = { classe: etat.classe, vu, porte: porteCase };
+      if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
+      else if(avant && vu > avant.vu && CADEAUX[vu]) annonce(z, "🎁 Case cadeau découverte !");
+      const dejaVus = avant && filVu ? filVu : null; filVu = {};
       titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "");
       note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés";
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
@@ -189,10 +286,12 @@
       else if(e.carte === "voisin") cote.append(el("div", "pl-carte", "🤝 Case entraide : on peut demander à son voisin. Il explique, il ne touche ni la souris ni le clavier."));
       cote.append(cartePorte(e));
       const fil = el("ul", "pl-fil");
-      (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
+      (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
+      (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
+      if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)) confettis(z, 18);
       const c = el("div", "pl-carte"); c.append(el("h3", null, "Ils ont trouvé"), (e.fil || []).length ? fil : el("p", null, "Le premier défi réussi s'affichera ici."));
       cote.append(c);
-      grille.append(plateau(e), cote);
+      grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
       corps.replaceChildren(grille);
     }
     function lit(){ o.serveur("plateauClasse", etat.classe).then(dessine, e => { if(ouvert === etat) note.textContent = "Lecture impossible, nouvel essai dans 6 s."; }); }
@@ -200,5 +299,5 @@
     return etat;
   }
 
-  window.Plateau = { eleve, tableau, ferme, plateau };
+  window.Plateau = { eleve, tableau, ferme, plateau, CADEAUX, DECOR };
 })();

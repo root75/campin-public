@@ -57,6 +57,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Énigme/);
     assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /entraide/);
     assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /16 clés sur 28/);
+    // Le plateau se découvre : au-delà du personnage le plus avancé de la classe (case 10), les cases sont cachées,
+    // les cases cadeau se devinent ; les portes et l'arrivée restent visibles.
+    assert.equal(await poste.locator('#sq-pl .pl-case.pl-cachee').count(), 18, 'cases 11 à 29, sans la porte de la case 20');
+    assert.equal(await poste.locator('#sq-pl .pl-case.pl-cadeau-ferme').count(), 6);
+    assert.equal(await poste.locator('#sq-pl .pl-case.pl-cachee .pl-pion').count(), 0);
     if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - un defi.png') });
     // Un champ vide ne part pas ; une bonne réponse fait avancer ; la mauvaise montre la réponse attendue.
     await poste.locator('#sq-pl .pl-defi button').click();
@@ -64,6 +69,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await poste.fill('#sq-pl .pl-defi input', 'Feu'); await poste.keyboard.press('Enter');
     await poste.waitForSelector('#sq-pl .pl-retour.pl-ok');
     assert.match(await poste.locator('#sq-pl .pl-retour.pl-ok').textContent(), /avances de 1 case/);
+    assert.equal(await poste.locator('.pl-confettis').count(), 1, 'une bonne réponse : des confettis');
+    assert.equal(await poste.locator('#sq-pl .pl-pion.pl-moi.pl-arrive').count(), 1, 'le pion saute sur sa nouvelle case');
     assert.match(await poste.locator('#sq-pl .pl-note').textContent(), /case 1 sur 30/);
     assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Suite/);
     await poste.fill('#sq-pl .pl-defi input', '31'); await poste.keyboard.press('Enter');
@@ -108,6 +115,29 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await tableau.locator('#pl-ensemble .pl-b', { hasText: 'Arrêter sur les postes' }).click();
     await tableau.waitForSelector('#pl-ensemble', { state: 'detached' });
     assert.deepEqual((await tableau.evaluate(() => window.appels)).pop(), ['arreterPlateau', ['1C']]);
+
+    /* ----- La page d'essai (plateau/) : trois bonnes réponses mènent à la case cadeau n° 3, qui s'ouvre au clic ----- */
+    const essai = await nav.newPage({ viewport: { width: 1280, height: 800 } });
+    const erreursEssai = []; essai.on('pageerror', e => erreursEssai.push(String(e)));
+    await sert(essai, '');
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve');
+    await essai.locator('#sq-pl .pl-persos button:not(:disabled)').first().click();
+    for (const r of ['soleil', '50', '21']) {
+      await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
+      await essai.fill('#sq-pl .pl-defi input', r); await essai.keyboard.press('Enter');
+      await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    }
+    await essai.waitForSelector('#sq-pl .pl-cadeau button');
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 3 sur 30/);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case cadeau.png') });
+    await essai.locator('#sq-pl .pl-cadeau button').click({ force: true });   // le cadeau se balance : jamais « stable »
+    assert.match(await essai.locator('#sq-pl .pl-cadeau .pl-fait').textContent(), /pieuvre/);
+    // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
+    await essai.waitForSelector('#pl-ensemble .pl-pion');
+    assert.ok(await essai.locator('#pl-ensemble .pl-case.pl-cachee').count() > 5);
+    assert.ok(await essai.locator('#pl-ensemble .pl-decor').count() > 5);
+    assert.deepEqual(erreursEssai, []);
     console.log('essai-plateau : OK');
   } finally { await nav.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
