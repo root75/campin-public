@@ -3,7 +3,7 @@
 /* ===== Contenu de « Python 03 — La carte de vœux » =====
    Un cours de pratique après « Texte, nombre et input() » : rien de nouveau à apprendre. Notions utilisées :
    print( ), variables, input( ), int( ), la virgule dans print( ), la répétition d'un texte ("*" * n).
-   Aucun if. Seul sur son poste ; le voisin regarde et explique, il ne touche pas.
+   Aucun if. Seul sur son poste ; une correction croisée avec la grille avant de rendre.
    Sept étapes : quatre exercices dans la page (Python tourne dans la page), une prédiction, la carte écrite
    dans Thonny, puis le fichier rendu dans Classroom, coté sur 5. Les défis pour aller plus loin sont sur l'écran de fin.
    Même moteur que les autres fiches Python (questions `code` avec `essais`, input() simulé). */
@@ -16,7 +16,6 @@ const DERNIERE = r => SORTIE(r).split("\n").pop().replace(/\s+/g," ").trim();
 const LIGNES = r => SORTIE(r).split("\n").map(l => l.replace(/\s+/g," ").trim()).filter(Boolean);
 const CASES = (...l) => `<ol class="etapes">${l.map(x => typeof x === "string" ? `<li><label><input type="checkbox"><span>${x}</span></label></li>` : `<li><label><input type="checkbox"><span>${x.geste}</span></label><p class="attention">${x.attention}</p></li>`).join("")}</ol>`;
 const EXECUTER = `Clique sur <span class="chemin">▶ <b>Exécuter</b></span> (ou <b>Ctrl + Enter</b>).`;
-const VOISIN = `<b>Montre ton écran</b> à ton voisin : il vérifie que ça affiche bien ce qui est attendu.`;
 const DOIT = t => `<div class="encart"><p><b>Ce que le programme doit faire :</b> ${t}</p></div>`;
 const ROUGE = "Lis la <b>ligne rouge</b> : elle donne le numéro de la ligne et le nom de l'erreur.";
 
@@ -105,25 +104,25 @@ const GRILLE_RENDU = `<div class="encart"><p><b>Grille — sur 5.</b> Le profess
 
 const BLOCS = [
   { partie:"A — Je m'entraîne dans la page", titre:"La guirlande", min:5,
-    bulle:"Dernier cours avant les vacances : tu programmes une carte de vœux. D'abord, la guirlande.",
+    bulle:"Aujourd'hui, tu programmes une carte de vœux. D'abord, la guirlande.",
     veux:"Afficher une guirlande en répétant un texte.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Modifie la ligne : fais <b>répéter</b> le signe.", EXECUTER, VOISIN),
+    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Modifie la ligne : fais <b>répéter</b> le signe.", EXECUTER),
     ...guirlande(20, "*"), variantes:[guirlande(15, "*"), guirlande(25, "*")] },
   { partie:"A — Je m'entraîne dans la page", titre:"Le message", min:5,
     bulle:"Une carte de vœux, c'est personnel : le programme demande le prénom.",
     veux:"Afficher un message de vœux avec le prénom tapé.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Complète <b>la ligne print( )</b>.", EXECUTER+" Tape un prénom dans la console.", VOISIN),
+    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Complète <b>la ligne print( )</b>.", EXECUTER+" Tape un prénom dans la console."),
     ...message("Joyeux Noël", ["Léa","Noah"]),
     variantes:[message("Bonnes fêtes", ["Inès","Tom"]), message("Bonne année", ["Sami","Zoé"])] },
   { partie:"A — Je m'entraîne dans la page", titre:"Autant d'étoiles que je veux", min:6, indices:true,
     bulle:"Le programme demande combien d'étoiles… et plante. Tu connais ce bug !",
     veux:"Réparer un programme arrêté par une TypeError, avec int( ).",
-    fais:CASES(EXECUTER+" Tape un nombre.", ROUGE, "Répare, puis exécute à nouveau.", VOISIN),
+    fais:CASES(EXECUTER+" Tape un nombre.", ROUGE, "Répare, puis exécute à nouveau."),
     ...etoiles(["5","12"]), variantes:[etoiles(["7","3"]), etoiles(["10","4"])] },
   { partie:"A — Je m'entraîne dans la page", titre:"Je prédis", min:3,
     bulle:"Avant d'exécuter, un bon programmeur prédit.",
     veux:"Prédire ce qu'affiche un texte répété.",
-    fais:CASES("Lis <b>le programme</b> ci-dessous.", "Dis <b>ta prédiction</b> à ton voisin, à voix basse.",
+    fais:CASES("Lis <b>le programme</b> ci-dessous.",
                "Clique sur <span class=\"chemin\">✅ <b>C'est vérifié</b></span> : réponds seul à la question."),
     coince:["Un texte × 3, c'est le texte écrit trois fois, collé.", "L'espace fait partie du texte : il est répété aussi."],
     ...predis(`print("Ho" * 3)`, "HoHoHo", [["Ho Ho Ho","Python colle les morceaux : aucun espace n'est ajouté."],["Ho3","Le * répète le texte, il ne colle pas le nombre."],["Une ligne rouge TypeError","Un texte × un nombre, Python sait le faire."]],
@@ -135,7 +134,7 @@ const BLOCS = [
   { partie:"A — Je m'entraîne dans la page", titre:"Le budget des cadeaux", min:6, indices:true,
     bulle:"Combien vont coûter les cadeaux ? Le programme fait le calcul.",
     veux:"Écrire un programme qui demande deux nombres et calcule un total.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Ajoute <b>la question du nombre d'amis</b>, puis complète <b>le print( )</b>.", EXECUTER+" Tape les deux nombres.", VOISIN),
+    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Ajoute <b>la question du nombre d'amis</b>, puis complète <b>le print( )</b>.", EXECUTER+" Tape les deux nombres."),
     ...budget([["5","4"],["3","10"]], ["Total : 20 euros","Total : 30 euros"]),
     variantes:[budget([["6","3"],["2","8"]], ["Total : 18 euros","Total : 16 euros"]), budget([["4","5"],["7","2"]], ["Total : 20 euros","Total : 14 euros"])] },
   { partie:"B — Ma carte dans Thonny", titre:"Ma carte de vœux", min:15, stop:true,
@@ -146,8 +145,7 @@ const BLOCS = [
                `Enregistre-le tout de suite : <span class="chemin">menu <b>Fichier ▸ Enregistrer sous…</b></span> ▸ <span class="chemin">Documents ▸ Python</span> ▸ dans Nom du fichier, tape <b>03_Carte-de-voeux_Nom.py</b>, avec TON nom à la place de Nom ▸ Enregistrer.`,
                "Ligne 1 : un <b>commentaire</b> qui dit ce que fait ton programme (le # est AltGr + 3).",
                "Écris ta carte : <b>le prénom</b>, <b>le nombre d'étoiles</b>, une guirlande, deux messages, une guirlande. Inspire-toi de l'exemple, change les messages.",
-               `Exécute (<span class="chemin">▶</span> ou <b>F5</b>), réponds aux questions dans la console du bas, puis enregistre (<b>Ctrl + S</b>).`,
-               "Fais <b>essayer ta carte</b> à ton voisin : il tape son prénom."),
+               `Exécute (<span class="chemin">▶</span> ou <b>F5</b>), réponds aux questions dans la console du bas, puis enregistre (<b>Ctrl + S</b>).`),
     vois:"Dans la console de Thonny, ta carte s'affiche avec le prénom et le nombre d'étoiles tapés, sans ligne rouge.",
     extra:`<p>Un exemple d'affichage (on a tapé Léa, puis 12) :</p>` + CODE(EXEMPLE) + `<p>Le début du programme :</p>` + CODE(MODELE) +
           `<div class="encart"><p><b>Bonne année 2027 !</b> Pour l'écrire sans taper 2027 : <code>print("Bonne année", 2026 + 1, "!")</code></p></div>`,
@@ -159,10 +157,11 @@ const BLOCS = [
         confirmation:"Ma carte 03_Carte-de-voeux s'exécute dans Thonny, sans ligne rouge, et elle est enregistrée.",
         trace:"carte de vœux écrite dans Thonny",
         juste:"Bravo ! Tu as écrit un vrai programme qui parle à son utilisateur." } },
-  { partie:"B — Ma carte dans Thonny", titre:"Rendre ma carte dans Classroom", min:4, stop:true, cle:"rendu",
-    bulle:"Ta carte part chez le professeur. Elle est cotée sur 5.",
+  { partie:"B — Ma carte dans Thonny", titre:"Correction croisée, puis je rends", min:8, stop:true, cle:"rendu",
+    bulle:"Avant de rendre : ton voisin corrige ta carte avec la grille, tu corriges la sienne.",
     veux:"Rendre ton fichier 03_Carte-de-voeux dans Classroom, pour qu'il soit coté sur 5.",
-    fais:CASES(`Lis la <b>grille</b> ci-dessous : vérifie chaque ligne dans ton fichier.`,
+    fais:CASES(`<b>Correction croisée</b> : change de place avec ton voisin. Exécute SA carte (F5) et vérifie, ligne par ligne, la <b>grille</b> ci-dessous.`,
+               `Sur un papier, écris-lui <b>le numéro des lignes de la grille qui manquent</b>. Reprends ta place et corrige ta carte d'après son papier.`,
                `Dans Thonny, enregistre une dernière fois : <span class="chemin">menu <b>Fichier ▸ Enregistrer</b></span> (ou <b>Ctrl + S</b>).`,
                `Ouvre un nouvel onglet (<b>Ctrl + T</b>), tape <b>classroom.google.com</b>, puis appuie sur <b>Enter</b>.`,
                `Clique sur le cours de <b>Logique et programmation</b> ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ le devoir <b>Python 03 — La carte de vœux</b> ▸ <span class="chemin">Afficher le devoir</span>.`,

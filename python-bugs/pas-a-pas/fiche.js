@@ -18,7 +18,6 @@ const DERNIERE = r => SORTIE(r).split("\n").pop().replace(/\s+/g," ").trim();
 // Une case peut porter son « ne fais pas » : {geste:"…", attention:"⚠️ …"}, un encadré sous la case, jamais dans son texte.
 const CASES = (...l) => `<ol class="etapes">${l.map(x => typeof x === "string" ? `<li><label><input type="checkbox"><span>${x}</span></label></li>` : `<li><label><input type="checkbox"><span>${x.geste}</span></label><p class="attention">${x.attention}</p></li>`).join("")}</ol>`;
 const EXECUTER = `Clique sur <span class="chemin">▶ <b>Exécuter</b></span> (ou <b>Ctrl + Enter</b>).`;
-const BINOME = `<b>Montre ton écran</b> à ton binôme : dis-lui quel était le bug.`;
 const DOIT = t => `<div class="encart"><p><b>Ce que le programme doit faire :</b> ${t}</p></div>`;
 const LIGNE_ROUGE = "Lis la <b>ligne rouge</b> : elle donne le numéro de la ligne et le nom de l'erreur.";
 
@@ -146,7 +145,7 @@ const BLOCS = [
     bulle:"Un bug, c'est une erreur dans un programme. Certains crient : Python affiche une ligne rouge.",
     veux:"Réparer un programme arrêté par une SyntaxError.",
     fais:CASES("Assieds-toi <b>avec ton binôme</b> : chacun ouvre ce cours sur son poste.", EXECUTER, LIGNE_ROUGE,
-               "Répare <b>le signe</b> qui manque, puis exécute à nouveau.", BINOME),
+               "Répare <b>le signe</b> qui manque, puis exécute à nouveau."),
     ...signe(`vies = 3\nprint("Il te reste", vies, "vies)`, "Il te reste 3 vies", "vies"),
     variantes:[signe(`score = 50\nprint("Ton score :", score`, "Ton score : 50", "score"),
                signe(`pieces = 4\nprint("Tu as" pieces, "pièces")`, "Tu as 4 pièces", "pieces")] },
@@ -154,7 +153,7 @@ const BLOCS = [
   { partie:"A — Les bugs qui crient", titre:"Le nom mal écrit", min:4,
     bulle:"Python ne devine rien : une lettre de travers, et il ne reconnaît plus la boîte.",
     veux:"Réparer un programme arrêté par une NameError.",
-    fais:CASES(EXECUTER, LIGNE_ROUGE, "Trouve <b>le nom</b> que Python ne connaît pas, corrige-le, puis exécute.", BINOME),
+    fais:CASES(EXECUTER, LIGNE_ROUGE, "Trouve <b>le nom</b> que Python ne connaît pas, corrige-le, puis exécute."),
     ...nom(`score = 40\nbonus = 10\nscore = score + bonnus\nprint(score)`, "50", "bonnus", "bonus"),
     variantes:[nom(`vies = 3\ndegats = 1\nvies = Vies - degats\nprint(vies)`, "2", "Vies", "vies"),
                nom(`pieces = 6\nprix = 2\nreste = pieces - pris\nprint(reste)`, "4", "pris", "prix")] },
@@ -162,7 +161,7 @@ const BLOCS = [
   { partie:"A — Les bugs qui crient", titre:"Texte ou nombre ?", min:5, indices:true,
     bulle:"Un texte et un nombre ne se mélangent pas. D'où vient le texte ?",
     veux:"Réparer un programme arrêté par une TypeError.",
-    fais:CASES(EXECUTER, LIGNE_ROUGE, "Trouve <b>d'où vient le texte</b>, répare, puis exécute.", BINOME),
+    fais:CASES(EXECUTER, LIGNE_ROUGE, "Trouve <b>d'où vient le texte</b>, répare, puis exécute."),
     ...type_(`pieces = input("Combien de pièces ? ")\nscore = pieces + 5\nprint(score)`, ["7","2"], ["12","7"],
              "Pour obtenir un nombre : int( ) autour du input( ), parenthèses comprises."),
     variantes:[type_(`vies = input("Combien de vies ? ")\nvies = vies - 1\nprint(vies)`, ["3","5"], ["2","4"],
@@ -173,7 +172,7 @@ const BLOCS = [
   { partie:"B — Les bugs silencieux", titre:"Le score fou", min:3,
     bulle:"Les pires bugs ne crient pas. Le programme s'exécute… et donne n'importe quoi.",
     veux:"Prédire ce qu'affiche un programme qui s'exécute sans ligne rouge, mais qui a un bug.",
-    fais:CASES("Lis <b>le programme</b> ci-dessous, ligne par ligne.", "Dis <b>ta prédiction</b> à ton binôme, à voix basse. Il te dit la sienne.",
+    fais:CASES("Lis <b>le programme</b> ci-dessous, ligne par ligne.",
                "Clique sur <span class=\"chemin\">✅ <b>C'est vérifié</b></span> : réponds seul à la question."),
     coince:["Que rend input( ) : un texte ou un nombre ?", "Python sait multiplier un texte par un nombre : essaie d'imaginer \"ha\" * 3."],
     ...fou(7, 3), variantes:[fou(5, 2), fou(4, 3)] },
@@ -182,7 +181,7 @@ const BLOCS = [
     bulle:"Aucune ligne rouge. Pourtant, le résultat est faux.",
     veux:"Trouver un bug silencieux en comparant ce qui s'affiche avec ce qui est attendu.",
     fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", EXECUTER, "Compare <b>ce qui s'affiche</b> avec ce qui est attendu.",
-               "Répare <b>le calcul</b>, puis exécute.", BINOME),
+               "Répare <b>le calcul</b>, puis exécute."),
     ...calcul(`vies = 5\ndegats = 2\nvies = vies + degats\nprint(vies)`, "Le joueur a 5 vies et en perd 2.", "3", /vies\s*=\s*vies\s*-\s*degats/, "les boîtes vies et degats"),
     variantes:[calcul(`score = 20\nscore = score + 2\nprint(score)`, "Le score vaut 20, puis il double.", "40", /score\s*=\s*(score\s*\*\s*2|2\s*\*\s*score)/, "la boîte score et le 2"),
                calcul(`pieces = 8\nbonus = 3\ntotal = pieces - bonus\nprint(total)`, "Le joueur a 8 pièces et reçoit un bonus de 3.", "11", /total\s*=\s*(pieces\s*\+\s*bonus|bonus\s*\+\s*pieces)/, "les boîtes pieces et bonus")] },
@@ -190,7 +189,7 @@ const BLOCS = [
   { partie:"B — Les bugs silencieux", titre:"Dans le bon ordre", min:4,
     bulle:"Les bonnes lignes, dans le mauvais ordre : encore un bug.",
     veux:"Remettre dans l'ordre les lignes d'un programme.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Glisse <b>les lignes</b> dans le bon ordre.", EXECUTER, BINOME),
+    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Glisse <b>les lignes</b> dans le bon ordre.", EXECUTER),
     ...bonOrdre(["pieces = 4", "score = pieces * 10", "score = score + 5", `print("Score :", score)`],
              "Le joueur a 4 pièces. Chaque pièce vaut 10 points, PUIS il reçoit 5 points de bonus.", "Score : 45"),
     variantes:[bonOrdre(["vies = 3", "vies = vies - 1", "vies = vies * 2", `print("Vies :", vies)`],
@@ -202,7 +201,7 @@ const BLOCS = [
     bulle:"Un bug peut en cacher un autre. Le premier crie, le second se tait.",
     veux:"Réparer un programme qui a deux bugs : un qui crie, un silencieux.",
     fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", EXECUTER+" Répare <b>le bug qui crie</b>.",
-               "Exécute à nouveau : compare <b>ce qui s'affiche</b> avec ce qui est attendu.", "Répare <b>le bug silencieux</b>, puis exécute.", BINOME),
+               "Exécute à nouveau : compare <b>ce qui s'affiche</b> avec ce qui est attendu.", "Répare <b>le bug silencieux</b>, puis exécute."),
     ...deux(`pieces = input("Combien de pièces ? ")\nscore = pieces * 10\nprint("Score :", score`, "Chaque pièce vaut 10 points.", ["7","3"], ["Score : 70","Score : 30"]),
     variantes:[deux(`vies = int(input("Combien de vies ? "))\nvies = vies + 1\nprint("Il te reste", vie)`, "Le joueur perd 1 vie.", ["3","5"], ["Il te reste 2","Il te reste 4"]),
                deux(`pieces = int(input("Combien de pièces ? "))\nbonus = 5\ntotal = pieces - bonus\nprint("Total :" total)`, "Le joueur reçoit un bonus de 5 pièces.", ["4","10"], ["Total : 9","Total : 15"])] },
