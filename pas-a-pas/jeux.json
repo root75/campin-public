@@ -1,0 +1,30 @@
+{
+  "note": "L'espace jeux du tableau (Vincent, 13/12/2026). Les jeux « prets » se lancent d'un clic sur les postes ; les autres viennent de la « Banque de jeux de classe » (Claude Doc) et passent en « pret » quand ils sont construits, un ou deux par semaine. Les mots croisés ne sont pas listés ici : une ligne par grille de mots-croises/grilles.json, filtrée par niveau. Le réseau de tri est écarté (grands groupes).",
+  "jeux": [
+    { "id": "plateau", "titre": "Le plateau de la classe", "icone": "🎯", "duree": "4 min", "pret": true },
+    { "id": "mot-cache", "titre": "Le mot caché", "duree": "4 min" },
+    { "id": "nombre-mystere", "titre": "Le nombre mystère", "duree": "4 min" },
+    { "id": "qui-suis-je", "titre": "Qui suis-je en dix questions", "duree": "4 min" },
+    { "id": "mot-melange", "titre": "Le mot mélangé", "duree": "4 min" },
+    { "id": "intrus", "titre": "L'intrus", "duree": "4 min" },
+    { "id": "cible", "titre": "La cible", "duree": "4 min" },
+    { "id": "vingt-jetons", "titre": "Les vingt jetons", "duree": "4 min" },
+    { "id": "petit-bac", "titre": "Le petit bac express", "duree": "4 min" },
+    { "id": "combien-tu-mises", "titre": "Combien tu mises ?", "duree": "4 min" },
+    { "id": "code-secret", "titre": "Le code secret", "duree": "15 min" },
+    { "id": "robot", "titre": "Le robot", "duree": "15 min" },
+    { "id": "dessine", "titre": "Dessine, c'est deviné", "duree": "15 min" },
+    { "id": "cinq-cartes", "titre": "Le tour des cinq cartes", "duree": "15 min" },
+    { "id": "message-secret", "titre": "Le message secret", "duree": "15 min" },
+    { "id": "histoire-chaine", "titre": "L'histoire à la chaîne", "duree": "15 min" },
+    { "id": "sans-le-dire", "titre": "Sans le dire", "duree": "15 min" },
+    { "id": "loup-garou", "titre": "Le loup-garou", "duree": "15 min" },
+    { "id": "quiz-absurde", "titre": "Le quiz absurde", "duree": "15 min" },
+    { "id": "portrait", "titre": "Le portrait en questions", "duree": "15 min" },
+    { "id": "six-parts", "titre": "Les six parts", "duree": "15 min" },
+    { "id": "grand-quiz", "titre": "Le grand quiz", "duree": "séance" },
+    { "id": "salle-cadenas", "titre": "La salle à cadenas", "duree": "séance" },
+    { "id": "tournoi-jetons", "titre": "Le tournoi des vingt jetons", "duree": "séance" },
+    { "id": "dessin-cache", "titre": "Le dessin caché", "duree": "séance" }
+  ]
+}

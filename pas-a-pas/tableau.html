@@ -124,6 +124,15 @@ tr.fini td{color:var(--doux)}
 .bandeau .bd-etat{font-size:1.2rem;font-weight:700;color:var(--juste)}
 .bandeau .bd-outils{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .bandeau .bd-passer{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--juste);padding-top:10px}
+.bandeau .bd-jeux{flex-basis:100%;display:grid;gap:8px;border-top:1px dashed var(--doux);padding-top:10px}
+.bd-jeux .btn{font-size:.95rem;padding:6px 12px}
+.bd-bientot{display:flex;flex-wrap:wrap;gap:4px}
+.bd-jeu-bientot{font-size:.8rem;padding:2px 8px;border:1px dashed var(--doux);border-radius:8px;color:var(--doux);opacity:.75}
+.jeux-fond{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(20,28,36,.55)}
+.jeux-boite{box-sizing:border-box;width:min(60rem,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;border-radius:16px;background:var(--carte,#fff)}
+.jeux-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.jeux-tete h2{margin:0}
+.jeux-boite .bd-lab{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);margin-bottom:4px}
+.jeux-boite .bd-grp{display:flex;flex-wrap:wrap;gap:6px}.jeux-boite .bd-jeux{display:grid;gap:12px}
 #bande #case-mode{display:none!important}   /* le cadenas vit dans le bandeau ; la carte de classe garde le sien */
 .autre-seance{margin:0 0 10px;font-size:.92rem}.autre-seance>summary{cursor:pointer;color:var(--encre-bouton);width:max-content;max-width:100%}
 .autre-seance[open]{border:1px solid var(--trait);border-radius:12px;padding:8px 12px;background:var(--carte)}.autre-seance .reglages{margin-top:8px}
@@ -401,7 +410,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=jeux-20261213"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=espace-jeux-20261213"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=4min-20261211"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>

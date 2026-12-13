@@ -996,6 +996,8 @@ function bandeauAvant(z){
   go.id = "bd-demarrer";
   if(ailleurs) note.textContent = court(ailleurs.cours) + " tourne : elle se ferme (avancement gardé), ses fiches ouvertes envoient vers " + court(BD.cours);
   z.append(go);
+  // L'espace jeux (13/12/2026) : sans séance, le clic démarre d'abord la leçon choisie (les fiches portent le jeu).
+  z.append(listeJeux(l, BD.cours, (j, b)=>lanceJeu(j, l, b, ()=>demarrer(BD.cours, l, sites === null ? null : (BD.libre || !sites) ? 0 : 1, go))));
 }
 function bandeauEnCours(z, enc, cours){
   z.append(txt("span", "bd-etat", "▶ " + enc.join(" + ") + " · " + court(cours)));
@@ -1022,6 +1024,7 @@ function bandeauEnCours(z, enc, cours){
   if(voir && !voir.hidden && voir.href){ const a = txt("a", "btn vide", "👁 Voir la leçon"); a.href = voir.href; a.target = "_blank"; a.rel = "noopener"; outils.append(a); }
   outils.append(bouton("🎲 Tirer un élève", "vide", ()=>ouvreTirage(), "Un élève de la classe affichée, au hasard, en grand"));
   z.append(outils);
+  z.append(listeJeux(enc, cours, (j, b)=>lanceJeu(j, enc, b, null)));
   if(BD.passer && autres.length){
     const toutes = coursCommuns(enc), k = toutes.indexOf(cours);
     if(!autres.includes(BD.vers)) BD.vers = autres.includes(toutes[k+1]) ? toutes[k+1] : autres[0];
@@ -1079,7 +1082,7 @@ function dessineBandeau(force){
   const enc = classesEnCours(), cours = $("cours").value;
   document.body.classList.toggle("sans-classe", sansClasse());
   const sugg = !enc.length && CL ? classeSuggeree() : null;
-  const sig = JSON.stringify([enc, cours, BD, sugg && [sugg.classe, sugg.enCours], CL && [CL.classes, CL.listes, CL.derniers, modesValides(enc.length ? enc : BD.classes).map(m=>[m.cours, m.jusqua])], $("voir-cours") && $("voir-cours").href]);
+  const sig = JSON.stringify([!!JEUX.liste, enc, cours, BD, sugg && [sugg.classe, sugg.enCours], CL && [CL.classes, CL.listes, CL.derniers, modesValides(enc.length ? enc : BD.classes).map(m=>[m.cours, m.jusqua])], $("voir-cours") && $("voir-cours").href]);
   if(!force && sig === signatureBandeau) return;
   signatureBandeau = sig;
   z.replaceChildren(); z.classList.toggle("cours", enc.length > 0);
@@ -1280,43 +1283,109 @@ function etapeRevisions(){
   }, "Ouvre les mots croisés de la leçon (sinon sa révision) sur chaque poste de la classe, à côté du cours, jusqu'à la sonnerie, comme « Ouvrir un lien »");
   // Vincent, 07/12/2026 : « qu'ils soient tous actifs ». Chacun remplit la grille sur son poste, le tableau montre celle
   // de la classe qui se remplit (pas-a-pas/mots-croises-ensemble.js).
-  // Vincent, 13/12/2026 : le même bouton ouvre le plateau de la classe (pas-a-pas/plateau.js) : chacun son personnage,
-  // des défis sans lien avec la matière, des portes que la classe ouvre ensemble. Plus d'alternance décidée par le
-  // serveur (Vincent, 13/12/2026 au soir : « moi je clique sur quel jeu on lance », mots croisés puis plateau dans la
-  // même séance si on veut) : le bouton déplie le choix des jeux, sous lui. Pas de bouton de plus sur l'étape.
-  const choixJeux = txt("span","jeux-fin"); choixJeux.hidden = true;
-  const classesFin = ()=>[choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
-  const jeu = (t, titre, f) => { const x = txt("button","btn",t); x.type = "button"; x.title = titre; x.addEventListener("click", ()=>{
-    const cl = classesFin();
-    if(!cl.length){ erreur(new Error("Choisis d'abord la séance de la classe.")); return; }
-    x.disabled = true;
-    Promise.resolve().then(()=>f(cl)).then(()=>{ x.disabled = false; choixJeux.hidden = true; }, e=>{ x.disabled = false; erreur(e); });
-  }); choixJeux.append(x, " "); return x; };
-  jeu("🎲 Le plateau de la classe", "Chacun son personnage et ses défis, des portes que la classe ouvre ensemble", cl=>
-    serveurCl("plateauEnsemble", cl).then(r=>{
-      const servies = Object.keys(r || {});
-      if(!servies.length) throw new Error("Aucune classe servie.");
-      if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
-      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
-    }));
-  const mc = jeu("🧩 Les mots croisés, ensemble", "Chacun remplit la grille de la leçon sur son poste, la grille de la classe se remplit au tableau", cl=>{
-    const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
-    if(!g) throw new Error("Pas de mots croisés pour cette leçon : lance le plateau.");
-    return serveurCl("motsCroisesEnsemble", cl, g).then(parties=>{
-      const servies = Object.keys(parties || {});
-      if(!servies.length) throw new Error("Aucune classe servie.");
-      if(!window.MotsCroisesEnsemble) throw new Error("Les mots croisés ne se sont pas chargés : recharge le tableau (F5).");
-      MotsCroisesEnsemble.ouvre({ classes: servies, grille: g, base: R.BASE, serveur: serveurCl, erreur });
-    });
-  });
+  // Vincent, 13/12/2026 (soir) : plus d'alternance décidée par le serveur ; le bouton ouvre la liste des jeux (l'espace
+  // jeux du bandeau, en fenêtre) et le professeur choisit. Pas de bouton de plus.
   b("🎲 Le jeu de fin, ensemble", ()=>{
-    const g = R && R.grilleDuCoursId ? R.grilleDuCoursId() : null;
-    mc.disabled = !g; mc.title = g ? "Chacun remplit la grille de la leçon sur son poste, la grille de la classe se remplit au tableau" : "Pas de mots croisés pour cette leçon";
-    choixJeux.hidden = !choixJeux.hidden;
-  }, "Choisis le jeu : le plateau de la classe ou les mots croisés de la leçon, ensemble");
-  li.append(choixJeux);
+    const cl = [choisie().classe, ...classesSuivies()].filter((x, i, l)=>x && l.indexOf(x) === i);
+    if(!cl.length){ erreur(new Error("Choisis d'abord la séance de la classe.")); return; }
+    ouvreJeux(cl);
+  }, "La liste des jeux de la classe : les mots croisés de la leçon (et des autres), le plateau ; un clic l'ouvre sur les postes");
   return li;
 }
+/* ===== L'espace jeux (Vincent, 13/12/2026) =====
+   « Une fois qu'on a choisi la classe, il y aurait le mode séance et, en dessous, les jeux tous ensemble : je clique
+   dessus, automatiquement ça ferme la séance. » Une seule liste, au bandeau sous ▶ Démarrer et derrière « 🎲 Le jeu de
+   fin, ensemble » du déroulé : plus d'alternance décidée par le serveur, le professeur choisit. Prêts : une grille de
+   mots croisés par leçon du niveau de la classe (celle de la leçon en tête) et le plateau. Bientôt : la banque de jeux
+   (pas-a-pas/jeux.json), grisée tant qu'un jeu n'est pas construit.
+   Le jeu s'affiche par-dessus la fiche de l'élève (moment() le joint à sa réponse) : la fiche doit rester ouverte.
+   Donc « fermer la séance » veut dire ici arrêter le déroulé (son repère est gardé), pas « Fin de séance », qui
+   renverrait les postes au portail, où aucun jeu n'arrive. Sans séance en cours, le clic démarre d'abord la leçon. */
+const JEUX = { liste: null, grilles: null, charge: null };
+const SITE_JEUX = "https://root75.github.io/campin-public/";
+function chargeJeux(){
+  if(JEUX.charge || typeof fetch !== "function") return JEUX.charge;
+  const lis = u => fetch(u).then(r=>r.ok ? r.json() : Promise.reject(new Error(u)));
+  JEUX.charge = Promise.all([lis(SITE_JEUX + "pas-a-pas/jeux.json?v=" + Date.now().toString(36).slice(0, -4)), lis(SITE_JEUX + "mots-croises/grilles.json")])
+    .then(([j, g])=>{ JEUX.liste = j.jeux || []; JEUX.grilles = g.grilles || {}; signatureBandeau = null; dessineBandeau(true); })
+    .catch(()=>{ JEUX.charge = null; });
+  return JEUX.charge;
+}
+const niveauClasse = c => Number(String(c || "").charAt(0)) || 0;
+/* Les jeux prêts pour ces classes : [{ type, id, titre, icone, note }], la grille de la leçon en tête. */
+function jeuxPrets(classes, cours){
+  const niv = niveauClasse(classes[0]), g = JEUX.grilles || {};
+  const R = typeof Rituel === "object" ? Rituel : null, ids = Object.keys(g);
+  const dela = R && R.grilleDe && cours ? R.grilleDe(cours, ids) : "";
+  const mc = ids.filter(k=>!niv || Number(g[k].niveau) === niv).sort((a, b)=>(b === dela) - (a === dela))
+    .map(k=>({ type:"mc", id:k, titre:g[k].titre, icone:"🧩", note:"Mots croisés · " + (g[k].sujet || "") + (k === dela ? " · la leçon du jour" : "") }));
+  const autres = (JEUX.liste || []).filter(j=>j.pret).map(j=>({ type:j.id, id:j.id, titre:j.titre, icone:j.icone || "🎲", note:j.titre + " · " + (j.duree || "") }));
+  return { mc, autres, dela };
+}
+/* La liste, au bandeau ou dans la fenêtre du déroulé. lancer(jeu, bouton) fait le reste. */
+function listeJeux(classes, cours, lancer){
+  const z = txt("div", "bd-jeux");
+  if(!JEUX.liste){ chargeJeux(); z.append(txt("span", "bd-note", "Chargement des jeux…")); return z; }
+  const p = jeuxPrets(classes, cours), prets = txt("div", "bd-grp");
+  [...p.mc, ...p.autres].forEach(j=>{
+    const b = bouton(j.icone + " " + j.titre, j.type === "mc" && j.id !== p.dela ? "vide" : "", ()=>lancer(j, b), j.note);
+    prets.append(b);
+  });
+  z.append(etiquette("🎲 Jeux · un clic : le déroulé s'arrête, le jeu s'ouvre sur les postes", prets));
+  const bientot = (JEUX.liste || []).filter(j=>!j.pret);
+  if(bientot.length){
+    const l = txt("div", "bd-bientot");
+    bientot.forEach(j=>{ const s = txt("span", "bd-jeu-bientot", j.titre); s.title = "Bientôt · " + (j.duree || ""); l.append(s); });
+    z.append(etiquette("Bientôt (" + bientot.length + ")", l));
+  }
+  return z;
+}
+/* Lance le jeu sur les postes de ces classes. avant() : ce qui met les fiches devant les élèves (démarrer la leçon),
+   ou rien si la séance tourne déjà. */
+async function lanceJeu(j, classes, b, avant){
+  const cl = classes.filter((x, i, l)=>x && l.indexOf(x) === i);
+  if(!cl.length){ erreur(new Error("Choisis d'abord la classe.")); return; }
+  const enc = classesEnCours(), cours = $("cours").value;
+  if(enc.length && !confirm("Arrêter le déroulé de " + enc.join(" + ") + " et lancer « " + j.titre + " » sur les postes ? L'étape atteinte est gardée.")) return;
+  if(b) b.disabled = true;
+  try{
+    if(enc.length){
+      if(SUIVI) await Promise.all(enc.map(c=>serveur("arreterSequence", cours, c)));
+      SEQ.etat = null; dessineEtatSeq();
+    } else if(avant) await avant();
+    // Un seul jeu à la fois sur les postes.
+    await serveurCl(j.type === "mc" ? "arreterPlateau" : "arreterMotsCroises", cl).catch(()=>{});
+    if(window.Plateau) Plateau.ferme();
+    if(window.MotsCroisesEnsemble) MotsCroisesEnsemble.ferme();
+    if(j.type === "mc"){
+      if(!window.MotsCroisesEnsemble) throw new Error("Les mots croisés ne se sont pas chargés : recharge le tableau (F5).");
+      const parties = await serveurCl("motsCroisesEnsemble", cl, j.id), servies = Object.keys(parties || {});
+      if(!servies.length) throw new Error("Aucune classe servie.");
+      MotsCroisesEnsemble.ouvre({ classes: servies, grille: j.id, base: SITE_JEUX, serveur: serveurCl, erreur });
+    } else if(j.type === "plateau"){
+      if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
+      const parties = await serveurCl("plateauEnsemble", cl), servies = Object.keys(parties || {});
+      if(!servies.length) throw new Error("Aucune classe servie.");
+      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
+    } else throw new Error("« " + j.titre + " » n'est pas encore construit.");
+    fermeJeux();
+  }catch(e){ erreur(e); }
+  finally{ if(b) b.disabled = false; }
+}
+/* La même liste en fenêtre, pour « 🎲 Le jeu de fin, ensemble » du déroulé (séance en cours). */
+function ouvreJeux(classes){
+  fermeJeux(); chargeJeux();
+  const fond = txt("div", "jeux-fond"); fond.id = "jeux-fenetre"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Jeux de la classe");
+  const boite = txt("div", "jeux-boite"), tete = txt("div", "jeux-tete");
+  tete.append(txt("h2", null, "🎲 Le jeu de fin · " + classes.join(" + ")), bouton("✕ Fermer", "vide", fermeJeux));
+  const corps = txt("div");
+  const dessine = ()=>corps.replaceChildren(listeJeux(classes, $("cours").value, (j, b)=>lanceJeu(j, classes, b, null)));
+  dessine(); if(!JEUX.liste && JEUX.charge) JEUX.charge.then(()=>{ if(fond.isConnected) dessine(); });
+  boite.append(tete, corps); fond.append(boite);
+  fond.addEventListener("click", e=>{ if(e.target === fond) fermeJeux(); });
+  document.body.append(fond);
+}
+function fermeJeux(){ const f = $("jeux-fenetre"); if(f) f.remove(); }
 function tableTrace(lignes){
   const table = txt("table","trace-projetee");
   lignes.forEach((ligne,i)=>{ const tr=txt("tr"); ligne.forEach(t=>tr.append(txt(i ? "td" : "th",null,t))); table.append(tr); });
