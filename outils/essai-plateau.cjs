@@ -116,7 +116,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await tableau.waitForSelector('#pl-ensemble', { state: 'detached' });
     assert.deepEqual((await tableau.evaluate(() => window.appels)).pop(), ['arreterPlateau', ['1C']]);
 
-    /* ----- La page d'essai (plateau/) : trois bonnes réponses mènent à la case cadeau n° 3, qui s'ouvre au clic ----- */
+    /* ----- La page d'essai (plateau/) : trois bonnes réponses mènent à la case cadeau n° 3, qui s'ouvre au clic ; puis la fusée et le trou ----- */
     const essai = await nav.newPage({ viewport: { width: 1280, height: 800 } });
     const erreursEssai = []; essai.on('pageerror', e => erreursEssai.push(String(e)));
     await sert(essai, '');
@@ -132,6 +132,17 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case cadeau.png') });
     await essai.locator('#sq-pl .pl-cadeau button').click({ force: true });   // le cadeau se balance : jamais « stable »
     assert.match(await essai.locator('#sq-pl .pl-cadeau .pl-fait').textContent(), /pieuvre/);
+    // La suite de la partie : la fusée de la case 4 (deux cases de plus), puis le trou de la case 7 (deux en arrière).
+    await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
+    await essai.waitForSelector('#sq-pl .pl-effet');
+    assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
+    assert.equal(await essai.locator('#sq-pl .pl-case.pl-speciale').count() >= 1, true, 'la fusée découverte se voit sur sa case');
+    await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
+    await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');
+    await essai.waitForFunction(() => /trou/.test((document.querySelector('#sq-pl .pl-effet') || {}).textContent || ''));
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 5 sur 30/);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case speciale.png') });
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');
