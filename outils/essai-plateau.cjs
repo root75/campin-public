@@ -1,0 +1,113 @@
+/* Le plateau de la classe (Vincent, 13/12/2026), joué dans Chromium.
+   Le poste : la partie arrive par moment() (m.pl), plateau.js se charge, l'élève choisit son personnage (ceux qui sont
+   pris sont grisés), répond à ses défis (un essai chacun) et voit son pion avancer ; la partie refermée disparaît.
+   Le tableau : Plateau.tableau montre les personnages sans les noms, la porte et « Prénom a trouvé ».
+   node outils/essai-plateau.cjs [dossier des captures]   (demande Playwright) */
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const racine = path.join(__dirname, '..'), captures = process.argv[2] || '';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
+
+(async () => {
+  const { chromium } = require('playwright');
+  const nav = await chromium.launch();
+  const sert = async (page, html) => page.route('**/*', route => {
+    const u = new URL(route.request().url());
+    if (u.hostname !== 'root75.github.io') return route.abort();
+    if (u.pathname === '/campin-public/essai.html') return route.fulfill({ status: 200, contentType: 'text/html', body: html });
+    const f = path.join(racine, decodeURIComponent(u.pathname.replace(/^\/campin-public\//, '')));
+    if (!f.startsWith(racine) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+    route.fulfill({ status: 200, contentType: types[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  try {
+    /* ----- Le poste ----- */
+    const poste = await nav.newPage({ viewport: { width: 1280, height: 800 } });
+    const erreurs = []; poste.on('pageerror', e => erreurs.push(String(e)));
+    await sert(poste, '<!doctype html><meta charset="utf-8"><div class="page"><header>Fiche</header><p>Le cours</p></div>'
+      + '<script src="https://root75.github.io/campin-public/pas-a-pas/sequence-eleve.js"></script>');
+    await poste.addInitScript(() => {
+      // Un petit serveur : mêmes réponses que Code.gs (plEtat_), deux défis, la réponse attendue est « feu » puis « 32 ».
+      window.appels = []; window.pl = { id: 'p1' };
+      const S = { perso: '', bonnes: 0, n: 0 }, autres = [{ p: '🐼', c: 4 }, { p: '🦉', c: 10 }, { p: '🐙', c: 2 }];
+      const defis = [{ genre: 'Énigme', q: 'Je grandis quand on me nourrit. Qui suis-je ?', r: 'feu' }, { genre: 'Suite', q: 'Quel nombre vient ensuite ? 2, 4, 8, 16, …', r: '32' }];
+      const etat = () => ({ id: 'p1', perso: S.perso, persos: ['🦊', '🐼', '🦉', '🐙', '🦖'], pris: autres.map(x => x.p), cases: 30, portes: [10, 20], case: S.bonnes,
+        bonnes: S.bonnes, cles: 16 + S.bonnes, porte: { c: 10, besoin: 28 }, carte: 'voisin', double: false,
+        pions: autres.concat(S.perso ? [{ p: S.perso, c: S.bonnes }] : []), reste: defis.length - S.n,
+        defi: S.perso && S.n < defis.length ? { k: S.n + 1, total: defis.length, genre: defis[S.n].genre, q: defis[S.n].q } : null });
+      const reponses = { moment: () => window.pl ? { type: 'atelier', plafond: null, pl: window.pl } : { type: 'atelier', plafond: null, repos: true },
+        plateauMoi: () => etat(),
+        plateauPerso: (c, p) => { window.appels.push(['perso', p]); S.perso = p; return etat(); },
+        plateauReponse: (c, id, k, rep) => { window.appels.push(['reponse', id, k, rep]); const d = defis[S.n], juste = rep.toLowerCase() === d.r; S.n++; if (juste) S.bonnes++;
+          return { juste, attendu: juste ? '' : d.r, avance: juste ? 1 : 0, etat: etat() }; } };
+      const run = () => { let ok = () => {}; const p = new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? f => { ok = f; return p; }
+        : k === 'withFailureHandler' ? () => p : (...a) => setTimeout(() => ok(reponses[k] ? reponses[k](...a) : null), 0) }); return p; };
+      window.google = { script: { get run(){ return run(); } } };
+      window.PAS_A_PAS = { cours: 'rat-de-ville-6', envoie: () => {} };
+    });
+    await poste.goto('https://root75.github.io/campin-public/essai.html');
+    await poste.waitForSelector('#sq-pl .pl-persos button');
+    assert.equal(await poste.locator('#sq-pl .pl-persos button').count(), 5);
+    assert.equal(await poste.locator('#sq-pl .pl-persos button:disabled').count(), 3, 'les personnages pris sont grisés');
+    assert.equal(await poste.locator('#sq-pl .pl-defi').count(), 0, 'pas de défi avant le personnage');
+    if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - choix du personnage.png') });
+    await poste.locator('#sq-pl .pl-persos button', { hasText: '🦊' }).click();
+    await poste.waitForSelector('#sq-pl .pl-defi input');
+    assert.match(await poste.locator('#sq-pl .pl-note').textContent(), /🦊 Tu es à la case 0 sur 30/);
+    assert.equal(await poste.locator('#sq-pl .pl-case').count(), 31, 'départ + 30 cases');
+    assert.equal(await poste.locator('#sq-pl .pl-pion').count(), 4); assert.equal(await poste.locator('#sq-pl .pl-pion.pl-moi').count(), 1);
+    assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Énigme/);
+    assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /entraide/);
+    assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /16 clés sur 28/);
+    if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - un defi.png') });
+    // Un champ vide ne part pas ; une bonne réponse fait avancer ; la mauvaise montre la réponse attendue.
+    await poste.locator('#sq-pl .pl-defi button').click();
+    assert.equal((await poste.evaluate(() => window.appels)).length, 1);
+    await poste.fill('#sq-pl .pl-defi input', 'Feu'); await poste.keyboard.press('Enter');
+    await poste.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    assert.match(await poste.locator('#sq-pl .pl-retour.pl-ok').textContent(), /avances de 1 case/);
+    assert.match(await poste.locator('#sq-pl .pl-note').textContent(), /case 1 sur 30/);
+    assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Suite/);
+    await poste.fill('#sq-pl .pl-defi input', '31'); await poste.keyboard.press('Enter');
+    await poste.waitForSelector('#sq-pl .pl-retour.pl-non');
+    assert.match(await poste.locator('#sq-pl .pl-retour.pl-non').textContent(), /La réponse était : 32/);
+    assert.equal(await poste.locator('#sq-pl .pl-defi').count(), 0);
+    assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /défis du jour sont joués/);
+    assert.deepEqual(await poste.evaluate(() => window.appels), [['perso', '🦊'], ['reponse', 'p1', 1, 'Feu'], ['reponse', 'p1', 2, '31']]);
+    // « Reprendre mon travail » rend la fiche ; le professeur referme : le plateau disparaît.
+    await poste.locator('#sq-pl .pl-b').click();
+    assert.equal(await poste.locator('#sq-pl').isVisible(), false);
+    await poste.evaluate(() => { window.pl = null; });
+    await poste.waitForSelector('#sq-pl', { state: 'detached', timeout: 15000 });
+    assert.deepEqual(erreurs, []);
+
+    /* ----- Le tableau ----- */
+    const tableau = await nav.newPage({ viewport: { width: 1600, height: 900 } });
+    await sert(tableau, '<!doctype html><meta charset="utf-8"><script src="https://root75.github.io/campin-public/pas-a-pas/plateau.js"></script>');
+    await tableau.goto('https://root75.github.io/campin-public/essai.html');
+    await tableau.evaluate(() => {
+      window.appels = []; window.ouvert = true;
+      const persos = ['🦊', '🐼', '🦉', '🐙', '🦖', '🐝', '🐢', '🦄', '🐧', '🦁', '🐸', '🦋', '🐬', '🦔', '🦜', '🐞', '🦀', '🦩', '🐳', '🦥'];
+      const serveur = (fn, ...a) => { window.appels.push([fn, ...a]);
+        if (fn === 'arreterPlateau') { window.ouvert = false; return Promise.resolve(true); }
+        return Promise.resolve(window.ouvert ? { id: 'p1', cases: 30, portes: [10, 20], cles: 131, porte: { c: 10, besoin: 140 }, joueurs: 20, presents: 18, carte: 'tire', tire: 'Martin',
+          pions: persos.map((p, k) => ({ p, c: Math.min(10, 3 + (k * 7) % 9) })), fil: [{ prenom: 'Martin', n: 2, t: 2 }, { prenom: 'Lina', n: 1, t: 1 }] } : { ferme: true }); };
+      Plateau.tableau({ classes: ['1C'], serveur, erreur: e => { window.erreurVue = String(e); } });
+    });
+    await tableau.waitForSelector('#pl-ensemble .pl-fil li');
+    assert.equal(await tableau.locator('#pl-ensemble .pl-pion').count(), 20);
+    assert.equal(await tableau.locator('#pl-ensemble .pl-pion.pl-moi').count(), 0);
+    assert.match(await tableau.locator('#pl-ensemble .pl-note').textContent(), /18 joueurs aujourd'hui · 131 clés/);
+    assert.match(await tableau.locator('#pl-ensemble .pl-cote').textContent(), /Tiré au sort : Martin/);
+    assert.match(await tableau.locator('#pl-ensemble .pl-cote').textContent(), /131 clés sur 140/);
+    assert.deepEqual(await tableau.locator('#pl-ensemble .pl-fil li').allTextContents(), ['✅ Martin a trouvé 2 défis', '✅ Lina a trouvé']);
+    assert.ok(!/@/.test(await tableau.locator('#pl-ensemble .pl-plateau').textContent()), 'aucun nom ni adresse sur le plateau');
+    assert.equal(await tableau.locator('#pl-ensemble .pl-case.pl-porte').count(), 2);
+    assert.equal(await tableau.locator('#pl-ensemble .pl-case.pl-porte.pl-ouverte').count(), 0);
+    // Rien ne déborde de l'écran projeté.
+    assert.ok(await tableau.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de défilement horizontal');
+    if (captures) await tableau.screenshot({ path: path.join(captures, 'Plateau - tableau.png') });
+    await tableau.locator('#pl-ensemble .pl-b', { hasText: 'Arrêter sur les postes' }).click();
+    await tableau.waitForSelector('#pl-ensemble', { state: 'detached' });
+    assert.deepEqual((await tableau.evaluate(() => window.appels)).pop(), ['arreterPlateau', ['1C']]);
+    console.log('essai-plateau : OK');
+  } finally { await nav.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
