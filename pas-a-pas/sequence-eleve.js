@@ -357,6 +357,10 @@
       return z;
     }
     const ATTENTE_JOURNAL = 60;
+    function sansJournal(j){
+      const f = document.getElementById("sq-journal"); if(f) f.remove();
+      if(j && j.id){ journalAffiche = j.id; try { localStorage.setItem("campin-journal:" + j.id, "1"); } catch(e) {} }
+    }
     function journal(j){
       if(!j || !j.id || !j.texte || journalAffiche === j.id) return;
       try { if(localStorage.getItem("campin-journal:" + j.id) === "1") return; } catch(e) {}
@@ -365,7 +369,11 @@
       const fond = el("div"); fond.id = "sq-journal"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Journal de classe");
       const boite = el("div", "sq-j"), choix = el("div", "sq-j-choix");
       const ok = el("button", null, ""); ok.type = "button"; ok.disabled = true;
-      let reste = ATTENTE_JOURNAL;
+      // Une fiche rechargée ne refait pas attendre la minute entière (Vincent, 13/12/2026 : des élèves rechargeaient et
+      // attendaient « chaque fois 1 minute ») : l'attente compte depuis le premier affichage de CE journal sur ce poste.
+      let depuis = Date.now();
+      try { depuis = Number(localStorage.getItem("campin-journal-vu:" + j.id)) || depuis; localStorage.setItem("campin-journal-vu:" + j.id, String(depuis)); } catch(e) {}
+      let reste = Math.max(0, ATTENTE_JOURNAL - Math.floor((Date.now() - depuis) / 1000));
       const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
       compte();
       const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
@@ -466,7 +474,9 @@
       if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = m.plafond ? { type: "atelier", plafond: m.plafond } : null; } else reposDepuis = 0;
       rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
-      journal(m && m.journal);
+      // Un jeu lancé au tableau (mots croisés ou plateau) passe devant le journal (Vincent, 13/12/2026 : « quand je lance
+      // le jeu ensemble, le journal de classe ne s'affiche plus ») : le journal ouvert se ferme, il n'est plus montré.
+      if(m && ((m.mc && m.mc.id) || (m.pl && m.pl.id))) sansJournal(m.journal); else journal(m && m.journal);
       lien(m && m.lien);
       motsCroises(m && m.mc);
       plateauClasse(m && m.pl);
