@@ -69,6 +69,6 @@ assert.match(seq, /const DIRECT = \{ essayer: true, adresse: "https:\/\/direct\.
   // Le rythme : 30 s branché, 5 s sinon ; la relecture du signal repart du compteur.
   assert.match(seq, /const pas = \(\) => direct\.branche && rythme === RYTHME \? DIRECT\.calme : rythme;/);
   // Onglet caché : pas de moment(), l'extension relit le cadenas à la place (10/12/2026).
-  assert.match(seq, /ecouteDirect\(\(\) => \{ dernier = Date\.now\(\); if\(document\.hidden\) extension\("bonjour"\); else demande\(\); \}\);/);
+  assert.match(seq, /ecouteDirect\(\(\) => \{ dernier = Date\.now\(\); if\(document\.hidden\)\{ extension\("bonjour"\); setTimeout\(\(\) => demande\(true\), Math\.random\(\) \* 3000\); \} else demande\(\); \}\);/);
   console.log('direct : ok');
 })().catch(e => { console.error(e); process.exit(1); });

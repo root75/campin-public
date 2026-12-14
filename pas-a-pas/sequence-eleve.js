@@ -528,8 +528,18 @@
       if(cadVu !== undefined && c !== cadVu){ extension("bonjour"); setTimeout(() => extension("bonjour"), 16000); }
       cadVu = c;
     }
+    /* « Journal de classe » au tableau : tout le monde revient sur l'onglet du cours (Vincent, 14/12/2026). Une page ne
+       peut pas se mettre elle-même devant : l'extension (0.5.2, action « revenir ») le fait ; une extension plus ancienne
+       répond « action inconnue », rien ne change. Une fois par journal, et pas pour un journal déjà noté. */
+    let retourDemande = "";
+    function retourAuCours(j){
+      if(!document.hidden || !j || !j.id || !j.texte || retourDemande === String(j.id) || journalAffiche === j.id) return;
+      try { if(localStorage.getItem("campin-journal:" + j.id) === "1") return; } catch(e) {}
+      retourDemande = String(j.id); extension("revenir");
+    }
     function recoit(m){
       cadenas(m && m.cad);
+      if(m && m.journal && !((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) retourAuCours(m.journal);
       // Hors séance, le serveur le dit (« repos »). Après 15 min de repos sans interruption (poste resté ouvert après
       // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
       // qui démarre la séance avec les élèves déjà sur la fiche doit les voir suivre tout de suite.
@@ -774,16 +784,19 @@
        de scripts exécutés simultanément ») : un appel raté double l'attente (10, 20, 40, 60 s), le suivant réussi la remet
        à 5 s. Sans cela, 24 postes relancent toutes les 5 s pendant la panne et l'entretiennent. */
     const rate = () => { rythme = Math.min(REPOS, Math.max(rythme, RYTHME) * 2); };
-    const demande = () => { if(document.hidden) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(rate).moment(o.cours); };
+    const demande = force => { if(document.hidden && force !== true) return; google.script.run.withSuccessHandler(recoit).withFailureHandler(rate).moment(o.cours); };
     // Le prochain appel part au rythme donné par la dernière réponse : 5 s en séance, 60 s hors séance.
     // Branché sur srv-campin (direct, plus bas) : 30 s au lieu de 5, et une relecture à chaque signal du tableau.
     let dernier = 0;
     const pas = () => direct.branche && rythme === RYTHME ? DIRECT.calme : rythme;
-    const tour = () => { if(Date.now() - dernier >= pas() - 250){ dernier = Date.now(); demande(); } };
+    // Onglet caché sans srv-campin : une lecture par minute, pour que le journal envoyé du tableau ramène quand même au cours.
+    const tour = () => { if(Date.now() - dernier >= (document.hidden ? REPOS : pas()) - 250){ dernier = Date.now(); demande(document.hidden && !direct.branche); } };
     dernier = Date.now(); demande(); setInterval(tour, RYTHME);
     /* Onglet caché (élève en « Libre » sur un autre onglet) : pas de moment(), mais le signal du tableau est peut-être
        un cadenas : l'extension relit ses sites, une question au serveur à la place de celle de la fiche (10/12/2026). */
-    ecouteDirect(() => { dernier = Date.now(); if(document.hidden) extension("bonjour"); else demande(); });
+    /* 14/12/2026 : ce signal est peut-être aussi le journal de classe. L'onglet caché lit une fois le serveur (étalé sur
+       3 s, une lecture par signal comme les onglets visibles) : s'il porte un journal neuf, l'extension ramène au cours. */
+    ecouteDirect(() => { dernier = Date.now(); if(document.hidden){ extension("bonjour"); setTimeout(() => demande(true), Math.random() * 3000); } else demande(); });
     if(document.addEventListener) document.addEventListener("visibilitychange", () => { if(!document.hidden){ dernier = Date.now(); demande(); } });
   }
 
