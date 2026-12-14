@@ -259,3 +259,6 @@ form.bilan label>input[type=checkbox]{width:24px;height:24px;flex:none;margin:1p
 /* La consigne de l'étape (B.veux, sous le titre) mise en évidence (Vincent, 03/12/2026 : « le plus important »), à la
    place du bouton « Écouter la consigne », désactivé : le même jaune que la bulle du personnage, sans étiquette. */
 #bloc>p.but{margin:4px 0 16px;padding:12px 16px;background:var(--fromage-pale);border-left:6px solid var(--fromage);border-radius:12px;font-size:1.25rem;font-weight:700;line-height:1.4;color:var(--encre)}
+/* Un champ de preuve rangé sous son geste (c.sous, blocs.js, 14/12/2026). */
+#bloc li>label.champ-sous-geste{display:grid;gap:4px;margin:6px 0 4px 34px;padding:8px 10px;border:2px solid #e0a800;border-radius:8px;background:#fffaf0;font-weight:600}
+#bloc li>label.champ-sous-geste textarea{font:inherit;font-weight:400}
