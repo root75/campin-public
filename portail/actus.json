@@ -1,6 +1,18 @@
 {
- "maj": "2026-12-10",
+ "maj": "2026-12-14",
  "actus": [
+  {
+   "titre": "Cinéma : comment Ahmed Sylla a prêté sa voix au \"Chat Chapeauté\" ?",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/cinema-comment-ahmed-sylla-a-prete-sa-voix-au-chat-chapeaute_8282990.html",
+   "source": "franceinfo junior",
+   "date": "2026-12-13"
+  },
+  {
+   "titre": "Israël: Benjamin Netanyahou n’est plus Premier ministre…",
+   "lien": "https://www.lejde.be/monde/2026/12/11/israel-benjamin-netanyahou-nest-plus-premier-ministre-48109/",
+   "source": "Le JDE",
+   "date": "2026-12-11"
+  },
   {
    "titre": "Le ski et le réchauffement climatique",
    "lien": "https://www.lejde.be/agence-kids/2026/12/09/le-ski-et-le-rechauffement-climatique-48069/",
@@ -50,12 +62,6 @@
    "date": "2026-12-02"
   },
   {
-   "titre": "Dans la cabine d’un interprète, au Parlement européen (vidéo)",
-   "lien": "https://www.lejde.be/monde/2026/12/02/dans-la-cabine-dun-interprete-au-parlement-europeen-video-47325/",
-   "source": "Le JDE",
-   "date": "2026-12-02"
-  },
-  {
    "titre": "Que va étudier la mission BepiColombo autour de la planète Mercure ?",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/que-va-etudier-la-mission-bepicolombo-autour-de-la-planete-mercure_8250550.html",
    "source": "franceinfo junior",
@@ -66,12 +72,6 @@
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/mortelle-adele-et-le-plaisir-de-la-lecture-chez-les-enfants_8250553.html",
    "source": "franceinfo junior",
    "date": "2026-11-26"
-  },
-  {
-   "titre": "Comment le jeu vidéo \"Absolum\" a-t-il été créé ?",
-   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/comment-le-jeu-video-absolum-a-t-il-ete-cree_8242267.html",
-   "source": "franceinfo junior",
-   "date": "2026-11-15"
   }
  ]
 }
