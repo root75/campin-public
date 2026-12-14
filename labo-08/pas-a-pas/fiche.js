@@ -330,13 +330,14 @@ const BLOCS = [
    "Grille <b>⋮⋮⋮</b> ▸ <b>Docs</b> ▸ <b>Vierge</b> ▸ nomme-le <b>AAAAMMJJ Mon niveau, rapport – Prénom Nom</b>.",
    "Reviens sur l’onglet de ta carte, dans Sheets ▸ <b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ entoure ta grille, de A1 à AV36, sans les lettres ni les numéros.",
    "Reviens sur l’onglet de ton rapport ▸ clic dans la page ▸ <b>Ctrl + V</b> : la capture de ta carte arrive dans la page.",
-   "Sous l’image, écris <b>trois phrases</b> : « Ma carte mesure … cases sur …, soit … × … pixels. » « Le passage le plus difficile est … » « Pour gagner, il faut … »",
+   "Sous l’image, écris <b>trois phrases</b> : « Ma carte mesure … cases sur …, soit … × … pixels. » « Le passage le plus difficile est … » « Pour gagner, il faut … » Les pixels se <b>calculent</b>, sans Paint : une case fait 10 pixels de côté (étape 2), multiplie par 10.",
    "Classroom ▸ le devoir <b>Labo 08 (1/2) — Mon niveau</b> ▸ <b>Vos devoirs</b> ▸ <b>Ajouter ou créer</b> ▸ <b>Google Drive</b> ▸ ton rapport ▸ <b>Insérer</b>.",
    "<b>Ne clique pas encore sur Rendre</b> : le jeu s’ajoutera au même devoir."
   ],
   "coince": [
    "Rien ne se colle : la capture n’a pas été faite. Refais Windows + Shift + S et attends le petit message en bas à droite.",
    "Ma capture montre les lettres ou les numéros : recommence le rectangle, en partant juste dans la case A1.",
+   "Je ne sais pas combien de pixels mesure ma carte : pas besoin de Paint, c’est un calcul. Une case = 10 pixels : multiplie chaque nombre de cases par 10.",
    "J’ai cliqué sur Rendre trop tôt : n’annule rien, sonne la cloche 🔔 « J’attends de l’aide »."
   ],
   "q": {
