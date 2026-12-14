@@ -649,7 +649,7 @@ function voletReponses(){
 }
 function chargeReponsesProf(){
   return globalThis.ReponsesProf ? Promise.resolve(globalThis.ReponsesProf)
-    : new Promise((ok,ko)=>{ const s = document.createElement("script"); s.src = "https://root75.github.io/campin-public/pas-a-pas/reponses-prof.js?v=20261206";
+    : new Promise((ok,ko)=>{ const s = document.createElement("script"); s.src = "https://root75.github.io/campin-public/pas-a-pas/reponses-prof.js?v=20261214";
         s.onload = ()=>ok(globalThis.ReponsesProf); s.onerror = ()=>ko(Error("le fichier des réponses ne se charge pas")); document.head.append(s); });
 }
 function majReponses(force){
