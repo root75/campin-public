@@ -52,7 +52,7 @@
     etoile: { i: "✨", moi: () => "✨ Case étoile : ta prochaine bonne réponse comptera double.", tous: "gagne une étoile double !" },
     prison: { i: "⛓️", moi: () => "⛓️ Case prison ! Ta prochaine bonne réponse te libère, sans te faire avancer.", tous: "est en prison !" },
     libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Et ta bonne réponse donne quand même une clé à la classe.", tous: "sort de prison !" },
-    jeu: { i: "🕹️", moi: () => "🕹️ Case mini-jeu ! Joue-le quand tu veux : réussi, tu avances d'une case.", tous: "tombe sur un mini-jeu !" },
+    jeu: { i: "🕹️", moi: () => "🕹️ Mini-jeu débloqué ! Joue-le quand tu veux : réussi, tu avances d'une case.", tous: "débloque un mini-jeu !" },
     jeuok: { i: "🏆", moi: () => "🏆 Mini-jeu réussi : une case de plus !", tous: "réussit son mini-jeu !" } };
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** Des confettis qui tombent dans « dans » pendant deux secondes. Rien si l'élève a demandé moins d'animations. */
@@ -121,6 +121,61 @@
       ok.addEventListener("click", () => { ok.disabled = true; ferme(lignes.map(c => c.map(x => x.value).join(""))); });
       b.append(ok);
       const c0 = b.querySelector(".pl-lettres input:not(:disabled)"); if(c0) c0.focus();   // tout de suite : un focus en retard volerait une lettre tapée
+      return;
+    }
+    const minimum = Math.max(1000, Number(jeu.ms) || 8000), debut = Date.now();
+    // Le jeu fini trop tôt attend sa durée minimale (le serveur l'exige) : on le dit, puis on envoie.
+    const termine = (ok, mot) => { const reste = ok ? Math.max(0, minimum - (Date.now() - debut)) : 0; const f = el("p", "pl-compte", mot); b.append(f); setTimeout(() => ferme({ ok }), reste + 1100); };
+    if(jeu.t === "paires"){
+      // Les paires : six paires de cartes, les décors du monde de la semaine. 90 secondes.
+      const motifs = DECOR.filter((x, i) => i && i !== 10 && i !== 20 && i !== 30).filter((x, i, l) => l.indexOf(x) === i).sort(() => Math.random() - .5).slice(0, 6);
+      const cartes = motifs.concat(motifs).sort(() => Math.random() - .5), g = el("div", "pl-paires"), temps = el("p", "pl-vies");
+      b.append(el("h3", null, "🃏 Les paires"), el("p", null, "Retourne deux cartes à la fois et retrouve les six paires en moins de 90 secondes."), temps, g);
+      let ouvertes = [], trouvees = 0, bloque = false, fini = false;
+      const t0 = Date.now(), chrono = setInterval(() => { if(!z.isConnected || fini) return clearInterval(chrono); const r = 90 - Math.floor((Date.now() - t0) / 1000); temps.textContent = "⏱ " + r + " s · " + trouvees + " paire" + (trouvees > 1 ? "s" : "") + " sur 6"; if(r <= 0){ fini = true; clearInterval(chrono); termine(false, "⌛ Le temps est passé…"); } }, 250);
+      cartes.forEach(m => {
+        const c = el("button", "pl-carte-jeu", "❔"); c.type = "button"; c.dataset.m = m;
+        c.addEventListener("click", () => {
+          if(bloque || fini || c.classList.contains("pl-vue") || ouvertes.includes(c)) return;
+          c.textContent = m; c.classList.add("pl-retournee"); ouvertes.push(c);
+          if(ouvertes.length < 2) return;
+          const [a, d] = ouvertes; ouvertes = [];
+          if(a.dataset.m === d.dataset.m){ a.classList.add("pl-vue"); d.classList.add("pl-vue"); trouvees++; if(trouvees === 6){ fini = true; confettis(z, 40); termine(true, "🏆 Toutes les paires !"); } }
+          else { bloque = true; setTimeout(() => { a.textContent = d.textContent = "❔"; a.classList.remove("pl-retournee"); d.classList.remove("pl-retournee"); bloque = false; }, 750); }
+        });
+        g.append(c);
+      });
+      return;
+    }
+    if(jeu.t === "trois"){
+      // Les trois pareils : échange deux pièces voisines ; trois pareilles ou plus en ligne disparaissent. 20 pièces en 60 s.
+      const N = 6, BUT = 20, P = DECOR.filter((x, i) => i && i !== 10 && i !== 20 && i !== 30).filter((x, i, l) => l.indexOf(x) === i).slice(0, 5);
+      const tire = () => P[Math.floor(Math.random() * P.length)];
+      let g = [], choisie = -1, gagnees = 0, fini = false;
+      const aligne = () => { const x = new Set();
+        for(let r = 0; r < N; r++) for(let c = 0; c < N - 2; c++){ const k = r * N + c; if(g[k] && g[k] === g[k + 1] && g[k] === g[k + 2]) [k, k + 1, k + 2].forEach(i => x.add(i)); }
+        for(let c = 0; c < N; c++) for(let r = 0; r < N - 2; r++){ const k = r * N + c; if(g[k] && g[k] === g[k + N] && g[k] === g[k + 2 * N]) [k, k + N, k + 2 * N].forEach(i => x.add(i)); }
+        return x; };
+      const tombe = () => { for(let c = 0; c < N; c++){ const col = []; for(let r = N - 1; r >= 0; r--) if(g[r * N + c]) col.push(g[r * N + c]); for(let r = N - 1, i = 0; r >= 0; r--, i++) g[r * N + c] = col[i] || tire(); } };
+      do { g = Array.from({ length: N * N }, tire); } while(aligne().size);
+      const grille = el("div", "pl-trois"), temps = el("p", "pl-vies");
+      b.append(el("h3", null, "💎 Les trois pareils"), el("p", null, "Clique deux pièces voisines pour les échanger. Trois pareilles en ligne disparaissent. Fais-en disparaître " + BUT + " en 60 secondes !"), temps, grille);
+      const t0 = Date.now(), montreTemps = () => { temps.textContent = "⏱ " + Math.max(0, 60 - Math.floor((Date.now() - t0) / 1000)) + " s · " + Math.min(gagnees, BUT) + " sur " + BUT; };
+      const dessineG = (eclat) => { grille.replaceChildren(...g.map((x, i) => { const c = el("button", "pl-piece" + (i === choisie ? " pl-choisie" : "") + (eclat && eclat.has(i) ? " pl-eclat" : ""), x); c.type = "button"; c.addEventListener("click", () => clic(i)); return c; })); montreTemps(); };
+      const resous = () => { let x = aligne(), tours = 0; while(x.size && tours < 20){ gagnees += x.size; x.forEach(i => { g[i] = ""; }); tombe(); x = aligne(); tours++; } };
+      const clic = i => {
+        if(fini) return;
+        if(choisie < 0){ choisie = i; return dessineG(); }
+        const a = choisie; choisie = -1;
+        const voisin = Math.abs(a - i) === N || (Math.abs(a - i) === 1 && Math.floor(a / N) === Math.floor(i / N));
+        if(!voisin) return dessineG();
+        [g[a], g[i]] = [g[i], g[a]];
+        const x = aligne();
+        if(!x.size){ [g[a], g[i]] = [g[i], g[a]]; return dessineG(); }
+        dessineG(x); setTimeout(() => { resous(); dessineG(); if(gagnees >= BUT && !fini){ fini = true; confettis(z, 40); termine(true, "🏆 Bravo, " + BUT + " pièces !"); } }, 280);
+      };
+      const chrono = setInterval(() => { if(!z.isConnected || fini) return clearInterval(chrono); montreTemps(); if(Date.now() - t0 >= 60000){ fini = true; clearInterval(chrono); termine(false, "⌛ Le temps est passé…"); } }, 250);
+      dessineG(); window.PL_TROIS = { g: () => g.slice(), N };   // pour les essais
       return;
     }
     // La course : le personnage saute (Espace, flèche du haut, clic ou doigt) par-dessus ce qui arrive. Trois vies.
@@ -227,6 +282,17 @@
 .pl-lettres input{width:2.2rem;height:2.4rem;text-align:center;font:inherit;font-size:1.3rem;font-weight:800;text-transform:uppercase;border:2px solid #7b4fc4;border-radius:6px}
 .pl-lettres input:disabled{background:#efe7ff;color:#1f2a33}
 .pl-mini .pl-b{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:0;background:#7b4fc4;color:#fff;cursor:pointer;margin-top:8px}
+.pl-paires{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:28rem}
+.pl-carte-jeu{font-size:2rem;aspect-ratio:1;border:3px solid #7b4fc4;border-radius:12px;background:#efe7ff;cursor:pointer;transition:transform .25s}
+.pl-carte-jeu.pl-retournee{background:#fff;transform:rotateY(180deg) scaleX(-1)}
+.pl-carte-jeu.pl-vue{background:#e3f6e0;border-color:#2e7d3a}
+.pl-trois{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:24rem}
+.pl-piece{font-size:1.6rem;aspect-ratio:1;border:2px solid #cfc6ad;border-radius:8px;background:#fff;cursor:pointer;padding:0}
+.pl-piece.pl-choisie{border-color:#7b4fc4;background:#efe7ff;transform:scale(1.1)}
+.pl-piece.pl-eclat{background:#ffe9a8;transform:scale(1.2)}
+.pl-idee{margin-top:10px;text-align:right}
+.pl-idee button.pl-env{font:inherit;font-size:1.6rem;border:0;background:none;cursor:pointer}
+.pl-idee textarea{width:100%;min-height:4rem;font:inherit;border:2px solid #7b4fc4;border-radius:8px;padding:6px}
 .pl-annonce.pl-super{background:linear-gradient(90deg,#7b4fc4,#c2337a,#e3a922);color:#fff}
 .pl-defi form{display:flex;gap:8px;flex-wrap:wrap}
 .pl-defi input{flex:1 1 12rem;font:inherit;font-size:1.15rem;padding:8px 10px;border:2px solid #1f2a33;border-radius:8px}
@@ -372,7 +438,23 @@
        le personnage d'un camarade, puis un mot tout fait. Ceux que je reçois glissent en bas de l'écran, signés d'un
        personnage. Jamais de texte libre. */
     const toasts = el("div", "pl-toasts"); toasts.setAttribute("aria-live", "polite"); fond.append(toasts);
-    const zoneMots = el("div"); let motsVus = 0, dernier = null;
+    const zoneMots = el("div"); let motsVus = 0, dernier = null, ideeEnvoyee = false;
+    /* La boîte à idées (Vincent, 14/12/2026 : « une petite enveloppe en bas du plateau ») : une idée par partie, 200 caractères. */
+    function boiteIdees(e){
+      const z = el("div", "pl-idee");
+      if(ideeEnvoyee){ z.append(el("p", null, "✉️ Merci pour ton idée !")); return z; }
+      const env = el("button", "pl-env", "✉️"); env.type = "button"; env.title = "Une idée pour améliorer le jeu ?"; env.setAttribute("aria-label", "Envoyer une idée pour améliorer le jeu");
+      env.addEventListener("click", () => {
+        const t = el("textarea"), ok = el("button", "pl-b", "Envoyer mon idée"), msg = el("p"); t.maxLength = 200; t.placeholder = "Ton idée pour améliorer le jeu (200 caractères)"; ok.type = "button";
+        ok.addEventListener("click", () => {
+          if(ok.disabled) return; ok.disabled = true;
+          appel("plateauSuggestion", o.cours, e.id, t.value).then(r => { if(r && r.ok){ ideeEnvoyee = true; z.replaceChildren(el("p", null, "✉️ Merci pour ton idée ! Ton professeur la lira.")); } else { ok.disabled = false; } },
+            err => { ok.disabled = false; msg.className = "pl-erreur"; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "La boîte à idées ne répond pas : recharge la page (F5)."); });
+        });
+        z.replaceChildren(el("p", null, "✉️ Une idée pour améliorer le jeu ?"), t, ok, msg); t.focus();
+      });
+      z.append(env); return z;
+    }
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
         const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
@@ -439,7 +521,8 @@
             }, () => { if(!vivant()) return; j.replaceChildren(el("p", "pl-erreur", "Le mini-jeu ne répond pas : recharge la page (F5), il t'attendra.")); });
           });
         });
-        j.append(el("p", null, "🕹️ Mini-jeu de la case " + e.jeu.c + " : " + (e.jeu.t === "grille" ? "🧩 la mini-grille" : "🏃 la course") + ". Réussi, tu avances d'une case !"), go);
+        const nomJeu = ({ course: "🏃 la course", grille: "🧩 la mini-grille", paires: "🃏 les paires", trois: "💎 les trois pareils" })[e.jeu.t] || "un mini-jeu";
+        j.append(el("p", null, (e.jeu.c ? "🕹️ Mini-jeu de la case " + e.jeu.c : "🎁 Mini-jeu surprise") + " : " + nomJeu + ". Réussi, tu avances d'une case !"), go);
         cote.append(j);
       }
       if(e.defi && e.defi.choisir){
@@ -481,7 +564,7 @@
             (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double) : Promise.resolve()).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
-              else if(r.effet && r.effet.type === "jeu") annonce(fond, "🕹️ Case mini-jeu !", true);
+              else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
               ? { juste: true, tresor: !!r.tresor, effet, texte: (effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
@@ -500,7 +583,7 @@
         cote.append(fin);
       }
       const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
-      cote.append(porte);
+      cote.append(porte); if(e.idees) cote.append(boiteIdees(e));   // l'enveloppe seulement avec un serveur qui la reçoit
       grille.append(dessin, cote);
       corps.replaceChildren(grille);
       vivantes = { e, porte, dessin };
@@ -598,6 +681,9 @@
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
       (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
       if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)) confettis(z, 18);
+      const nouveaux = (e.evts || []).filter(x => x.type === "jeuok" && x.t > (etat.jeuVu || 0));
+      if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", true);
+      etat.jeuVu = Math.max(etat.jeuVu || 0, ...(e.evts || []).map(x => x.t || 0));
       if((e.evts || []).length){
         const sur = el("div", "pl-carte"), l = el("ul", "pl-fil");
         e.evts.slice(0, 5).forEach(x => { const sp = SPECIALES[x.type]; if(sp) l.append(el("li", null, sp.i + " " + x.p + " " + sp.tous)); });
