@@ -127,6 +127,7 @@
 #sq-journal td.jdc-matiere{background:#e4e7ea;font-weight:700}#sq-journal .jdc-h{margin-right:.35em;font-size:.8em;color:#1f2a33}#sq-journal .jdc-cours{color:var(--c,#1f2a33);font-weight:700}
 #sq-journal .jdc-jour.jdc-3e{table-layout:auto}#sq-journal .jdc-3e td:first-child{width:1%;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}
 #sq-journal .jdc-case strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
+#sq-journal td.jdc-case{font-weight:400}#sq-journal .jdc-sujet{font-weight:800}
 #sq-journal .sq-j-note{margin:0;color:var(--doux,#5b6873)}
 #sq-journal .sq-j-choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #sq-journal button,#sq-journal a{font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid var(--encre-bouton,#1f4e79);background:var(--encre-bouton,#1f4e79);color:var(--carte,#fff);text-decoration:none}
@@ -294,7 +295,9 @@
         if(parts.length >= 3){
           const type = parts[1].replace(/\*\*/g, "").trim(), t = type.toLowerCase();
           const etudie = /valuation|étudi|etudi|interro|contr[ôo]le/.test(t);
-          const reste = parts.slice(2).join(" – ");
+          // Le sujet ressort en gras (Vincent, 10/12/2026 : « le sujet en gras, puis le détail ») ; \u0001…\u0002 le marque,
+          // jamais ** (le surlignage jaune reste à « Évaluation »).
+          const sujet = parts[2].replace(/\*\*/g, "").trim(), reste = (sujet ? "\u0001" + sujet + "\u0002" : "") + (parts.length > 3 ? " – " + parts.slice(3).join(" – ") : "");
           const cellule = etudie ? (/valuation/.test(t) ? "**Évaluation** : " : type + " : ") + reste
             : (/communication/.test(t) ? "📢 " : "") + reste;
           der = { heure, cours: parts[0].replace(/\*\*/g, "").trim(), etudie: etudie ? cellule : "", prepare: etudie ? "" : cellule, col: etudie ? "etudie" : "prepare" };
@@ -327,7 +330,7 @@
     const COULEURS_JDC = { "Log. & Prog.":"#1f5fa8", "Info & Labo":"#2e7d4f", "Form. Num.":"#7b3fa0", "Act. Info":"#b2532a" };
     function enrichiJdc(texte){
       const f = document.createDocumentFragment();
-      String(texte || "").split(/(\*\*[^*]+\*\*|\n)/).forEach(m => { if(!m) return; if(m === "\n"){ f.append(el("br")); return; } const g = /^\*\*([^*]+)\*\*$/.exec(m); f.append(g ? el("strong", null, g[1]) : document.createTextNode(m)); });
+      String(texte || "").split(/(\*\*[^*]+\*\*|\u0001[^\u0002]*\u0002|\n)/).forEach(m => { if(!m) return; if(m === "\n"){ f.append(el("br")); return; } if(m[0] === "\u0001"){ f.append(el("b", "jdc-sujet", m.slice(1, -1))); return; } const g = /^\*\*([^*]+)\*\*$/.exec(m); f.append(g ? el("strong", null, g[1]) : document.createTextNode(m)); });
       return f;
     }
     // 1re et 2e : « J'étudie » / « Je prépare – Je réalise » ; 3e (Log. & Prog., Info & Labo) : lignes numérotées par heure.

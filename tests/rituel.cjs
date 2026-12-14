@@ -63,8 +63,8 @@ console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), pr
 {
   const j = R.jdcPapier('Mardi 8 décembre — H6\nAct. Info - A faire - Messagerie 03 - Terminer le bloc 4.\n\nJeudi 10 décembre — H6\nAct. Info - **Évaluation** - Messagerie 01 - Étudier la feuille.\nFeuille distribuée le 3/12.');
   assert.equal(j.length, 2); assert.equal(j[0].date, 'Mardi 8 décembre');
-  assert.deepEqual([j[0].lignes[0].heure, j[0].lignes[0].cours, j[0].lignes[0].etudie, j[0].lignes[0].prepare], ['H6', 'Act. Info', '', 'Messagerie 03 – Terminer le bloc 4.']);
-  assert.equal(j[1].lignes[0].etudie, '**Évaluation** : Messagerie 01 – Étudier la feuille.\nFeuille distribuée le 3/12.');
+  assert.deepEqual([j[0].lignes[0].heure, j[0].lignes[0].cours, j[0].lignes[0].etudie, j[0].lignes[0].prepare], ['H6', 'Act. Info', '', '\u0001Messagerie 03\u0002 – Terminer le bloc 4.']);
+  assert.equal(j[1].lignes[0].etudie, '**Évaluation** : \u0001Messagerie 01\u0002 – Étudier la feuille.\nFeuille distribuée le 3/12.');
   assert.equal(R.jdcPapier('Date limite : vendredi 11 décembre — H1-H2\nInfo & Labo - Évaluation - Labo 07 - Réviser.')[0].lignes[0].heure, 'H1-H2');
   assert.deepEqual(R.jdcPapier(''), []);
 }
@@ -92,3 +92,47 @@ assert.equal(R.pageJdc('Jeudi 17 décembre', false), 'p. 55'); assert.equal(R.pa
 assert.equal(R.pageJdc('Mercredi 9 décembre', false), 'p. 52'); assert.equal(R.pageJdc('Vendredi 11 décembre', false), 'p. 53');
 assert.equal(R.pageJdc('Vendredi 11 décembre', true), 'p. 50-51');
 assert.equal(R.pageJdc('Lundi 4 janvier', false), '', 'semaine non relevée : pas de page'); assert.equal(R.pageJdc('Lundi 14 décembre', true), '');
+
+/* ✎ Journal en champs séparés (Vincent, 10/12/2026, fait le 14/12) : les champs redonnent le texte au format du journal,
+   l'ancien texte libre se relit en champs, et ce qui ne se découpe pas reste en texte libre. */
+{
+  const t14 = Date.UTC(2026, 11, 14, 8, 0);
+  assert.equal(R.isoJdc('jeudi 17 décembre', t14), '2026-12-17');
+  assert.equal(R.isoJdc('lundi 4/01', t14), '2027-01-04', 'janvier qui vient, pas celui de l’an passé');
+  assert.equal(R.isoJdc('mardi 1er décembre', t14), '2026-12-01');
+  assert.equal(R.dateJdc('2026-12-01'), 'mardi 1er décembre');
+  assert.equal(R.dateJdc('2027-01-14'), 'jeudi 14 janvier');
+  const ancien = 'Date limite : jeudi 17 décembre — H6\nAct. Info - A faire - Messagerie 03 - Terminer le bloc 4.\n\njeudi 14 janvier — H6\nAct. Info - **Évaluation** - Messagerie 03 - Étudier la feuille.\nFeuille distribuée le 10/12.';
+  const e = R.entreesJournal(ancien, t14);
+  assert.equal(e.length, 2);
+  assert.deepEqual(e[0], { date: '2026-12-17', heure: 'H6', limite: true, cours: 'Act. Info', type: 'A faire', sujet: 'Messagerie 03', detail: 'Terminer le bloc 4.' });
+  assert.deepEqual([e[1].date, e[1].limite, e[1].type, e[1].detail], ['2027-01-14', false, 'Évaluation', 'Étudier la feuille.\nFeuille distribuée le 10/12.']);
+  // Aller-retour : le texte rendu est celui du journal (le ** de « Évaluation » tombe, le tableau le remet).
+  assert.equal(R.texteJournal(e), ancien.replace('**Évaluation**', 'Évaluation'));
+  assert.deepEqual(R.entreesJournal(R.texteJournal(e), t14), e);
+  // Deux annonces le même jour : une seule ligne de date ; triées par date ; une annonce vide est retirée ; un « - » du
+  // sujet ne coupe pas la ligne.
+  assert.equal(R.texteJournal([
+    { date: '2026-12-18', heure: 'H1-H2', limite: false, cours: 'Info & Labo', type: 'Communication', sujet: 'Tournoi - Labo 08', detail: '' },
+    { date: '2026-12-15', heure: 'H2', limite: true, cours: 'Log. & Prog.', type: 'A faire', sujet: 'Python 03', detail: 'Finir le score.' },
+    { date: '2026-12-15', heure: 'H2', limite: true, cours: 'Log. & Prog.', type: 'A faire', sujet: 'Bugs', detail: '' },
+    { date: '2026-12-16', heure: 'H2', limite: true, cours: 'Log. & Prog.', type: 'A faire', sujet: '  ', detail: '' }]),
+    'Date limite : mardi 15 décembre — H2\nLog. & Prog. - A faire - Python 03 - Finir le score.\nLog. & Prog. - A faire - Bugs\n\nvendredi 18 décembre — H1-H2\nInfo & Labo - Communication - Tournoi – Labo 08');
+  assert.equal(R.texteJournal([]), '');
+  // Ce qui ne se découpe pas reste en texte libre ; un texte vide donne zéro annonce.
+  assert.equal(R.entreesJournal('Penser à la feuille.\njeudi 17 décembre — H6', t14), null);
+  assert.equal(R.entreesJournal('Prochain cours — H6\nAct. Info - A faire - X', t14), null);
+  assert.deepEqual(R.entreesJournal('', t14), []);
+  // L'horaire préremplit l'heure et le cours ; la 3F a deux cours selon le jour.
+  assert.deepEqual(R.horaireDu('2F', '2026-12-17'), { heure: 'H6-H7', cours: 'Act. Info' });
+  assert.deepEqual(R.horaireDu('3F', '2026-12-15'), { heure: 'H2', cours: 'Log. & Prog.' });
+  assert.deepEqual(R.horaireDu('3F', '2026-12-18'), { heure: 'H1-H2', cours: 'Info & Labo' });
+  assert.equal(R.horaireDu('2F', '2026-12-16'), null);
+  // Le sujet ressort en gras dans le JDC papier, sans le surlignage de « Évaluation ».
+  assert.equal(R.jdcPapier('jeudi 17 décembre — H6\nAct. Info - A faire - Messagerie 03')[0].lignes[0].prepare, '\u0001Messagerie 03\u0002');
+  // Les deux copies de jdcPapier (tableau et poste) restent pareilles sur le sujet.
+  const se = fs.readFileSync(require.resolve('../pas-a-pas/sequence-eleve.js'), 'utf8');
+  assert.ok(se.includes('reste = (sujet ? "\\u0001" + sujet + "\\u0002" : "")'), 'sequence-eleve.js : sujet en gras aussi');
+  assert.match(src, /function editer\(\)[\s\S]*cadreJdc/, '✎ Journal ouvre les champs séparés');
+  console.log('✎ Journal en champs : texte au format du journal, aller-retour, texte libre gardé, horaire prérempli.');
+}
