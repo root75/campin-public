@@ -25,6 +25,8 @@
     ["Mots", "Remets les lettres en ordre pour trouver une boisson : I L A T", ["lait"]],
     ["Énigme", "J'ai un écran, un clavier et une souris. Qui suis-je ?", ["ordinateur", "un ordinateur", "pc", "un pc"]]
   ];
+  // Accessoires et trésor, comme Code.gs : la 3e et la 6e bonne réponse, une case secrète (ici la 16).
+  const ACC = ["🎩","🧢","🕶️","🎀","🧣","🪄","⚡","🌈"], TRESOR = 16;
   const MOTS = ["👏 Bravo !", "💪 Courage !", "👋 Coucou !", "🤝 On avance ensemble !", "🍀 Bonne chance !", "🎉 Trop fort !"];
   const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch(e){ return null; } };
@@ -47,8 +49,8 @@
     const P = portes();
     return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
-      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [],
-      pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P), n: a.prenom })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "" }] : []),
+      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
+      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", a: (S.acc || []).slice(-1)[0] || "" }] : []),
       reste: DEFIS_PARTIE - S.n, defi: S.perso && S.n < DEFIS_PARTIE ? { k: S.n + 1, total: DEFIS_PARTIE, genre: defi(S.n + 1)[0], q: defi(S.n + 1)[1] } : null };
   }
   // À chaque défi joué, quelques camarades trouvent aussi : la classe avance pendant que tu joues.
@@ -59,7 +61,7 @@
     plateauReponse: (c, id, k, rep) => {
       if(k !== S.n + 1 || S.n >= DEFIS_PARTIE) return { deja: true, etat: etat() };
       const d = defi(k), juste = d[2].indexOf(norm(rep)) >= 0, avant = place(S.bonnes, portes(), S.x);
-      let effet = null, des = null; S.n++;
+      let effet = null, des = null, acc = "", tresor = false; S.n++;
       // Le dé, comme Code.gs : 1 à 6, deux dés quand la réponse compte double (window.PL_DES fixe les dés pour les essais).
       const lance = () => Array.isArray(window.PL_DES) && window.PL_DES.length ? window.PL_DES.shift() : 1 + Math.floor(Math.random() * 6);
       if(juste){
@@ -76,17 +78,24 @@
           else if(sorte === "prison"){ S.pr = 1; effet = { type: sorte }; }
         }
         if(effet) S.evts.unshift({ p: S.perso, type: effet.type, t: Date.now() });
+        S.acc = S.acc || [];
+        if(S.g === 3 || S.g === 6){ const x = ACC.find(a => !S.acc.includes(a)); if(x){ S.acc.push(x); acc = x; } }
+        if(place(S.bonnes, portes(), S.x) === TRESOR && !S.tresor){ S.tresor = { c: TRESOR, prenom: "Toi" }; S.acc.push("💎"); tresor = true; }
       }
+      S.essais = (S.essais || 0) + 1; if(juste) S.justes = (S.justes || 0) + 1;
       // Un camarade imaginaire t'envoie un mot de temps en temps.
       if(S.n % 2 === 0){ S.recus = (S.recus || []).concat([{ de: S.autres[S.n % S.autres.length].p, prenom: S.autres[S.n % S.autres.length].prenom, k: S.n % MOTS.length, t: Date.now() }]).slice(-5); }
       camarades(); ecris(S);
-      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, effet, etat: e };
+      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, effet, acc, tresor, etat: e };
     },
     plateauClasse: () => { const P = portes();
       return { id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
-        pions: S.autres.map(a => ({ p: a.p, c: place(a.b, P) })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x) }] : []),
+        pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), a: (S.acc || []).slice(-1)[0] || "" }] : []),
+        tresor: S.tresor || null,
+        bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
+          belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 } },
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
     plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
     arreterPlateau: () => true
@@ -96,7 +105,7 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : trois défis à nouveau, comme à la séance suivante.
-    S.partie++; S.n = 0; S.g = 0; S.envois = 0; S.recus = []; S.autres.forEach(a => { a.g = 0; }); ecris(S);
+    S.partie++; S.n = 0; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();

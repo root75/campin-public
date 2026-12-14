@@ -136,6 +136,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     }
     await essai.waitForSelector('#sq-pl .pl-cadeau button');
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 3 sur 30/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /Tes accessoires : 🎩/, 'un accessoire à la 3e bonne réponse');
+    assert.ok(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-acc').count() === 1, 'il se voit sur le personnage');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case cadeau.png') });
     await essai.locator('#sq-pl .pl-cadeau button').click({ force: true });   // le cadeau se balance : jamais « stable »
     assert.match(await essai.locator('#sq-pl .pl-cadeau .pl-fait').textContent(), /pieuvre/);
@@ -164,6 +166,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');
+    await essai.waitForSelector('#pl-ensemble .pl-belle');
+    assert.match(await essai.locator('#pl-ensemble .pl-belle').textContent(), /La plus belle énigme.*Maya l'a trouvée \(1 sur 9\)/s);
+    assert.match(await essai.locator('#pl-ensemble .pl-cote').textContent(), /💎 Un trésor est caché/);
+    assert.match(await essai.locator('#pl-ensemble .pl-cote').textContent(), /📊 Aujourd'hui : \d+ bonnes réponses sur \d+/);
     assert.ok(await essai.locator('#pl-ensemble .pl-case.pl-cachee').count() > 5);
     assert.ok(await essai.locator('#pl-ensemble .pl-decor').count() > 5);
     assert.deepEqual(erreursEssai, []);
