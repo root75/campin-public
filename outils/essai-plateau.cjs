@@ -202,6 +202,29 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (captures) { await essai.waitForTimeout(3500); await essai.screenshot({ path: path.join(captures, 'Plateau - poste - la course.png') }); }
     await essai.waitForSelector('#sq-pl .pl-retour.pl-non', { timeout: 30000 });
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-non').textContent(), /Pas cette fois/);
+    // Les paires : on retourne tout, paire par paire (le test lit les motifs), et le jeu se gagne.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=paires');
+    await essai.locator('#sq-pl .pl-jeu button').click({ force: true });
+    await essai.waitForSelector('.pl-paires .pl-carte-jeu');
+    assert.equal(await essai.locator('.pl-paires .pl-carte-jeu').count(), 12);
+    const motifs = await essai.$$eval('.pl-paires .pl-carte-jeu', l => l.map(c => c.dataset.m));
+    for (const m of [...new Set(motifs)]) { const ix = motifs.map((x, i) => x === m ? i : -1).filter(i => i >= 0);
+      for (const i of ix) await essai.locator('.pl-paires .pl-carte-jeu').nth(i).click(); }
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - les paires.png') });
+    await essai.waitForSelector('#sq-pl .pl-retour.pl-ok', { timeout: 20000 });
+    // Les trois pareils : la grille 6 × 6 s'ouvre sans alignement tout fait.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=trois');
+    await essai.locator('#sq-pl .pl-jeu button').click({ force: true });
+    await essai.waitForSelector('.pl-trois .pl-piece');
+    assert.equal(await essai.locator('.pl-trois .pl-piece').count(), 36);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - les trois pareils.png') });
+    // La boîte à idées : l'enveloppe, une idée, merci ; une seule par partie.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve');
+    await essai.waitForSelector('#sq-pl .pl-idee .pl-env');
+    await essai.locator('#sq-pl .pl-idee .pl-env').click();
+    await essai.fill('#sq-pl .pl-idee textarea', 'Plus de mini-jeux svp');
+    await essai.locator('#sq-pl .pl-idee .pl-b').click();
+    await essai.waitForFunction(() => /Merci pour ton idée/.test((document.querySelector('#sq-pl .pl-idee') || {}).textContent || ''));
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');
