@@ -129,6 +129,18 @@
 #sq-journal .jdc-jour.jdc-3e{table-layout:auto}#sq-journal .jdc-3e td:first-child{width:1%;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}
 #sq-journal .jdc-case strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
 #sq-journal td.jdc-case{font-weight:400}#sq-journal .jdc-sujet{font-weight:800}
+#sq-resultats{position:fixed;inset:0;z-index:91;display:grid;place-items:center;padding:16px;background:rgba(20,28,36,.55)}
+#sq-resultats .sq-r{box-sizing:border-box;width:min(52rem,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:24px clamp(16px,4vw,36px);border:4px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#sq-resultats h2{margin:0;text-align:center;font-size:clamp(1.4rem,4vw,2rem)}
+#sq-resultats table{width:100%;border-collapse:collapse;background:#fff;color:#1f2a33;font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.4}
+#sq-resultats th,#sq-resultats td{border:1.5px solid #6b7680;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#sq-resultats th{background:#c9ced3}#sq-resultats th.sq-r-titre{background:#1f2a33;color:#fff}
+#sq-resultats .sq-r-page{display:inline-block;margin-left:.5em;padding:0 .45em;border-radius:6px;background:#fff;color:#1f2a33;font-size:.85em;white-space:nowrap}
+#sq-resultats .sq-r-res{font-weight:800;font-size:1.2em;white-space:nowrap}
+#sq-resultats .sq-r-couleur{display:inline-block;padding:.05em .7em;border-radius:8px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+#sq-resultats .sq-r-note{margin:0;text-align:center;color:var(--doux,#5b6873)}
+#sq-resultats button{justify-self:center;font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid var(--encre-bouton,#1f4e79);background:var(--encre-bouton,#1f4e79);color:var(--carte,#fff)}
+#sq-resultats button:disabled{opacity:.6;cursor:default}
 #sq-journal .sq-j-note{margin:0;color:var(--doux,#5b6873)}
 #sq-journal .sq-j-choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #sq-journal button,#sq-journal a{font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid var(--encre-bouton,#1f4e79);background:var(--encre-bouton,#1f4e79);color:var(--carte,#fff);text-decoration:none}
@@ -360,6 +372,42 @@
       });
       return z;
     }
+    /* « Mes résultats » (Vincent, 14/12/2026 : « on commence par prendre son journal de classe, noter les points du
+       bilan ») : le résultat d'une évaluation corrigée et son commentaire, sur le poste de l'élève et seulement le sien
+       (rien ne se projette), à recopier à la page des points de son JDC papier. Le serveur joint ses lignes à la réponse
+       de moment() (onglet « Résultats » de la feuille, rempli après la relecture du professeur). Montré une fois par
+       contenu (r.id) : « J'ai noté » le range ; une ligne changée le remontre. Rien du texte n'est lu comme du HTML. */
+    let resultatsAffiches = "";
+    const COULEURS_RESULTAT = { bleu:"#1f5fa8", vert:"#2e9e5b", jaune:"#e3a922", orange:"#d9691e" };
+    const ATTENTE_RESULTATS = 20;
+    function mesResultats(r){
+      if(!r || !r.id || !Array.isArray(r.lignes) || !r.lignes.length || resultatsAffiches === r.id) return;
+      try { if(localStorage.getItem("campin-resultats:" + r.id) === "1") return; } catch(e) {}
+      resultatsAffiches = r.id;
+      const ancien = document.getElementById("sq-resultats"); if(ancien) ancien.remove();
+      const fond = el("div"); fond.id = "sq-resultats"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Mes résultats");
+      const boite = el("div", "sq-r"), t = el("table"), tete = el("tr"), th = el("th", "sq-r-titre", "Mes points"); th.colSpan = 3;
+      const page = (r.lignes.find(x => x.page) || {}).page;
+      if(page) th.append(el("span", "sq-r-page", "JDC p. " + page));
+      tete.append(th); t.append(tete);
+      const noms = el("tr"); noms.append(el("th", null, "Cours"), el("th", null, "Évaluation"), el("th", null, "Résultat")); t.append(noms);
+      r.lignes.forEach(x => {
+        // « Vert (14/20) » (Vincent, 14/12/2026 : les parents préfèrent voir la cote) : la couleur en pastille, la cote à côté.
+        const tr = el("tr"), res = el("td", "sq-r-res"), mc = /^(bleu|vert|jaune|orange)\b\s*(.*)$/i.exec(String(x.resultat || "").trim());
+        if(mc){ const p = el("span", "sq-r-couleur", mc[1]); p.style.background = COULEURS_RESULTAT[mc[1].toLowerCase()]; res.append(p); if(mc[2]) res.append(document.createTextNode(" " + mc[2])); } else res.textContent = x.resultat || "";
+        tr.append(el("td", null, x.cours || ""), el("td", null, x.evaluation || ""), res); t.append(tr);
+        if(x.commentaire){ const tc = el("tr"), td = el("td"); td.colSpan = 3; td.append(el("b", null, "Commentaire : "), document.createTextNode(x.commentaire)); tc.append(td); t.append(tc); }
+      });
+      const ok = el("button", null, ""); ok.type = "button"; ok.disabled = true;
+      let reste = ATTENTE_RESULTATS;
+      const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
+      compte();
+      const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
+      ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
+      boite.append(el("h2", null, "🧮 Mes résultats"), t,
+        el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "." : "Recopie-le dans ton journal de classe, à la page des points."), ok);
+      fond.append(boite); document.body.append(fond);
+    }
     const ATTENTE_JOURNAL = 60;
     function sansJournal(j){
       const f = document.getElementById("sq-journal"); if(f) f.remove();
@@ -475,6 +523,7 @@
       // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
       // qui démarre la séance avec les élèves déjà sur la fiche doit les voir suivre tout de suite.
       // Le repos peut porter le cadenas des blocs (avancement du cours, séance neuve fermée après le bloc 1 : 07/12/2026).
+      mesResultats(m && m.resultats);   // avant le repos, qui ne garde que le cadenas
       if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = m.plafond ? { type: "atelier", plafond: m.plafond } : null; } else reposDepuis = 0;
       rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
