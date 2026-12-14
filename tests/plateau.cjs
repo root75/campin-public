@@ -26,7 +26,12 @@ assert.ok(!/Qui suis-je/.test(js) && !/r:\s*\[/.test(js));
 // Une case par numéro, de 0 à e.cases ; le pion de l'élève n'est marqué qu'une fois.
 assert.match(js, /for\(let i = 0; i <= total; i\+\+\)/);
 // Les surprises ne sont que du dessin : un décor par case (0 à 30), des cases cadeau hors des portes et de l'arrivée.
-const decor = eval(js.match(/const DECOR = (\[.*?\]);/s)[1]); assert.equal(decor.length, 31);
+// Un monde par semaine (14/12/2026) : chaque monde a son décor de 31 cases ; la semaine 51 tombe sur le grand Nord.
+const mondes = [...js.matchAll(/\{ nom: "([^"]+)", d: "([^"]+)" \}/g)].map(m => ({ nom: m[1], d: m[2].split(' ') }));
+assert.ok(mondes.length >= 5); mondes.forEach(m => assert.equal(m.d.length, 31, m.nom));
+assert.match(mondes[51 % mondes.length].nom, /Nord/);
+// Les emojis tiennent sur les PC de l'école : pas d'assemblage (ZWJ), pas de sélecteur de peau.
+mondes.forEach(m => m.d.forEach(x => assert.ok(!/\u200d|[\u{1F3FB}-\u{1F3FF}]/u.test(x), m.nom + ' ' + x)));
 const cadeaux = [...js.matchAll(/^\s{4}(\d+): "/gm)].map(m => Number(m[1]));
 assert.ok(cadeaux.length >= 8 && cadeaux.every(c => c > 0 && c < 30 && c !== 10 && c !== 20), String(cadeaux));
 assert.match(js, /prefers-reduced-motion/);
