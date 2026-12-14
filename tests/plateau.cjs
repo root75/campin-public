@@ -31,3 +31,7 @@ const cadeaux = [...js.matchAll(/^\s{4}(\d+): "/gm)].map(m => Number(m[1]));
 assert.ok(cadeaux.length >= 8 && cadeaux.every(c => c > 0 && c < 30 && c !== 10 && c !== 20), String(cadeaux));
 assert.match(js, /prefers-reduced-motion/);
 console.log('plateau : OK');
+// Le direct (14/12/2026) : un plateau qui bouge au tableau envoie un signal (au plus un toutes les 8 s), et le signal
+// fait relire le plateau du poste tout de suite ; la relecture de 20 s reste le secours.
+assert.match(js, /window\.signalDirect\(\)/); assert.match(js, /> 8000/);
+assert.match(js, /window\.Plateau = \{[^}]*\brelire\b/); assert.match(fiche, /window\.Plateau\.relire\(\)/);

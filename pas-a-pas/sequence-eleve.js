@@ -43,7 +43,8 @@
         const flux = new EventSource(DIRECT.adresse + "/flux");
         // « bonjour » à chaque (re)connexion : une relecture, un signal a pu passer pendant la coupure.
         flux.addEventListener("bonjour", () => { const avant = direct.branche; direct.branche = true; if(avant === false) relis(); });
-        flux.addEventListener("signal", () => setTimeout(relis, Math.random() * DIRECT.etale));
+        // Le plateau de la classe ouvert sur ce poste relit aussi la classe (pas-a-pas/plateau.js, Plateau.relire).
+        flux.addEventListener("signal", () => setTimeout(() => { relis(); if(typeof window !== "undefined" && window.Plateau && window.Plateau.relire) window.Plateau.relire(); }, Math.random() * DIRECT.etale));
         // Coupure : retour immédiat au rythme de Google ; EventSource se reconnecte seul (toutes les 5 s).
         flux.onerror = () => { direct.branche = false; };
       }).catch(() => {});
@@ -452,7 +453,7 @@
       plVoulu = pl && pl.id ? pl : null;
       if(window.Plateau) return Plateau.eleve({ pl: plVoulu, cours: o.cours });
       if(!plVoulu || plOutil) return;
-      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=vraisdes-20261213"; x.onload = oui; x.onerror = non; document.head.append(x); });
+      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=direct-20261214"; x.onload = oui; x.onerror = non; document.head.append(x); });
       plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours }), () => { plOutil = null; });
     }
 

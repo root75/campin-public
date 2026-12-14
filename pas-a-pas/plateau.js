@@ -347,8 +347,8 @@
        20 s environ, le poste relit la classe et redessine le plateau et la porte, sans toucher au défi en cours de
        saisie. Les camarades avancent, les cases se découvrent, la porte s'ouvre sous ses yeux. */
     let vivantes = null;
-    const relecture = setInterval(() => {
-      if(!vivant()){ clearInterval(relecture); return; }
+    const relisPlateau = () => {
+      if(!vivant()){ clearInterval(relecture); if(relireEleve === relisPlateau) relireEleve = null; return; }
       if(!vivantes || fond.hidden || document.hidden) return;
       const v = vivantes;
       appel("plateauMoi", o.cours).then(e => {
@@ -363,9 +363,17 @@
         v.porte.replaceWith(porte); v.dessin.replaceWith(dessin);
         vivantes = { e, porte, dessin };
       }, () => {});
-    }, o.relecture || 18000 + Math.round(Math.random() * 6000));
+    };
+    const relecture = setInterval(relisPlateau, o.relecture || 18000 + Math.round(Math.random() * 6000));
+    relireEleve = relisPlateau;
     appel("plateauMoi", o.cours).then(r => { if(vivant()) montre(r); }, panne);
   }
+
+  /* Le direct srv-campin (Vincent, 14/12/2026 : « le serveur campin prêt pour les jeux ») : un signal du tableau fait
+     relire le plateau tout de suite (sequence-eleve.js l'appelle), au lieu d'attendre la relecture de 20 s, qui reste le
+     secours. Au plus une relecture toutes les 3 s. */
+  let relireEleve = null, relu = 0;
+  function relire(){ if(!relireEleve || Date.now() - relu < 3000) return; relu = Date.now(); relireEleve(); }
 
   /* ===== Au tableau du professeur ===== */
   let ouvert = null;
@@ -396,6 +404,11 @@
       const avant = vuTableau && vuTableau.classe === etat.classe ? vuTableau : null, porteCase = e.porte ? e.porte.c : 0;
       const vu = (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0);
       vuTableau = { classe: etat.classe, vu, porte: porteCase };
+      // Le plateau a bougé (un pion, une clé, une porte) : un signal vers srv-campin, et les postes branchés relisent tout
+      // de suite. Au plus un toutes les 8 s ; sans direct (signalDirect absent ou serveur éteint), rien ne change.
+      const forme = JSON.stringify([etat.classe, e.cles, porteCase, (e.pions || []).map(x => x.c)]);
+      if(etat.forme && etat.forme !== forme && typeof window.signalDirect === "function" && Date.now() - (etat.signal || 0) > 8000){ etat.signal = Date.now(); window.signalDirect(); }
+      etat.forme = forme;
       if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
       else if(avant && vu > avant.vu && CADEAUX[vu]) annonce(z, "🎁 Case cadeau découverte !");
       const dejaVus = avant && filVu ? filVu : null; filVu = {};
@@ -427,5 +440,5 @@
     return etat;
   }
 
-  window.Plateau = { eleve, tableau, ferme, plateau, CADEAUX, DECOR, SPECIALES };
+  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES };
 })();
