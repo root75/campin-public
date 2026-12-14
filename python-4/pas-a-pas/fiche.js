@@ -16,6 +16,11 @@ const CODE = s => `<pre class="code">${s}</pre>`;
 const SORTIE = r => r.sortie.replace(/\s+$/,"");
 const DERNIERE = r => SORTIE(r).split("\n").pop();
 const NOMBRES = s => (String(s).match(/-?\d+/g) || []).map(Number);
+/* La consigne de l'étape, en UN bloc, en tête (B.avant : sous le but, avant les cases) — règle de Vincent du 14/12/2026,
+   comme Python 03 : ce qu'il faut lire vient avec elle ; les cases ne gardent que les gestes utiles, plus nombreuses au
+   début de la séquence, de moins en moins ensuite (sinon, on coche sans lire). Un bloc porte `consigne` : elle est posée
+   en tête de son `avant` et de celui de chaque variante (voir après BLOCS). « Pour aller plus loin » reste en bas (extra). */
+const CONSIGNE = (html, dedans="") => `<div class="encart consigne"><p><b>📋 Ta consigne.</b> ${html}</p>${dedans}</div>`;
 const PLUS = html => `<details class="coince plus" style="margin-top:12px"><summary>🚀 Pour aller plus loin (facultatif)</summary><p style="margin-top:8px">${html}</p></details>`;
 
 /* ===== Variantes (contre la copie) — même mécanisme que Python 01 à 03 =====
@@ -75,7 +80,7 @@ const LOGIGRAMME_SCORE = logiBonus("pieces", "score ← pieces × 10", "score > 
 
 /* A. Rappel : int(input()) puis un calcul. */
 const rappel = n => ({
-  extra: CODE(`pieces = int(input("Pièces ? "))\nprint(pieces * 10)`) + `<p>À l'exécution, on tape <b>${n}</b> puis Enter.</p>`,
+  avant: CODE(`pieces = int(input("Pièces ? "))\nprint(pieces * 10)`) + `<p>À l'exécution, on tape <b>${n}</b> puis Enter.</p>`,
   q:{ type:"qcm", q:"Prédis : qu'affiche la dernière ligne ?",
       c:[String(n*10), String(n).repeat(10), "Une erreur TypeError", "pieces * 10"],
       p:[null, "Ça, c'était le piège de Python 03 : sans int( ). Ici, int( ) transforme le texte tapé en nombre.",
@@ -95,7 +100,7 @@ const compare = (l1, l2) => {
     const k = x!==v[0] ? 0 : 1, [a,op,b] = [l1,l2][k];
     return `Relis la ligne ${k+1} : ${a} ${op.replace("<","&lt;").replace(">","&gt;")} ${b} est ${v[k] ? "vrai" : "faux"}, donc Python affiche ${dit(v[k])}.`; };
   return {
-    extra: CODE(`print(${l1.join(" ").replace(/</g,"&lt;").replace(/>/g,"&gt;")})\nprint(${l2.join(" ").replace(/</g,"&lt;").replace(/>/g,"&gt;")})`),
+    avant: CODE(`print(${l1.join(" ").replace(/</g,"&lt;").replace(/>/g,"&gt;")})\nprint(${l2.join(" ").replace(/</g,"&lt;").replace(/>/g,"&gt;")})`),
     q:{ type:"qcm", q:"Prédis : qu'affichent les deux lignes ?", c, p:c.map((ch,i) => i ? pour(ch) : null),
         juste:`Une comparaison vaut True (vrai) ou False (faux). Ligne 1 : ${dit(v[0])}. Ligne 2 : ${dit(v[1])}.` } };
 };
@@ -106,7 +111,7 @@ const seuil = (op, s) => {
   let rep = 0; while(!ok(rep)) rep++;
   const ecrit = op.replace(">","&gt;");
   return {
-    extra:`<div class="encart"><p>Le score vaut <code>pieces * 10</code>. Le bonus est donné <b>si</b> <code>score ${ecrit} ${s}</code>.</p></div>`,
+    avant:`<div class="encart"><p>Le score vaut <code>pieces * 10</code>. Le bonus est donné <b>si</b> <code>score ${ecrit} ${s}</code>.</p></div>`,
     q:{ type:"saisie", q:"Quel est le plus PETIT nombre de pièces qui donne le bonus ?",
         ok: x => x.trim()===String(rep),
         faux: x => { const n = parseInt(x,10);
@@ -124,7 +129,7 @@ const PHRASE_DECALE = "à quoi sert le décalage de 4 espaces sous un if ?";
 const plusGrand = (x, y) => {
   const vrai1 = x >= y, gagnant = vrai1 ? x : y, perdant = vrai1 ? y : x;
   return {
-    extra: CODE(`x = ${x}\ny = ${y}\nif x &gt;= y:\n    plus_grand = x\nif y &gt; x:\n    plus_grand = y\nprint(plus_grand)`),
+    avant: CODE(`x = ${x}\ny = ${y}\nif x &gt;= y:\n    plus_grand = x\nif y &gt; x:\n    plus_grand = y\nprint(plus_grand)`),
     q:{ type:"trous", q:"Fais la trace, puis complète l'explication avec les mots de la banque.",
         texte:`x vaut ${x} et y vaut ${y}. La condition x >= y est ___. ${vrai1 ? "La ligne sous ce 1er if" : "C'est donc la ligne sous le 2e if"} s'exécute : seule une ligne ___ dépend de son if. À la fin, print affiche ___.`,
         mots:[vrai1 ? "vraie" : "fausse", "décalée", String(gagnant)],
@@ -138,10 +143,10 @@ const POTION_V = [{m:20,b:50},{m:15,b:30},{m:25,b:40}];
 const potion = ({m,b}) => {
   const s = 3*m, att = [5*m+b, 2*m, 3*m];
   return {
-    extra: logiBonus("potions", `energie ← potions × ${m}`, `energie > ${s}`, `energie ← energie + ${b}`, "Le logigramme de la super-potion")
+    avant: logiBonus("potions", `energie ← potions × ${m}`, `energie > ${s}`, `energie ← energie + ${b}`, "Le logigramme de la super-potion")
          + `<div class="encart"><p>Un losange devient un <b>if</b>. Un exemple, dans un autre jeu :</p>${CODE(`if temperature &gt; 30:\n    soif = soif + 2`)}
-  <p>Les <b>deux-points</b> <code>:</code> à la fin de la ligne <code>if</code>. La ligne en dessous est <b>décalée de 4 espaces</b> : ${TAB}. Elle ne s'exécute QUE si la condition est vraie.</p></div>`
-         + PLUS(`Ajoute un 2e losange : si energie dépasse ${s+2*m}, affiche aussi « Super forme ! ». Dans quel ordre places-tu les deux if ?`),
+  <p>Les <b>deux-points</b> <code>:</code> à la fin de la ligne <code>if</code>. La ligne en dessous est <b>décalée de 4 espaces</b> : ${TAB}. Elle ne s'exécute QUE si la condition est vraie.</p></div>`,
+    extra: PLUS(`Ajoute un 2e losange : si energie dépasse ${s+2*m}, affiche aussi « Super forme ! ». Dans quel ordre places-tu les deux if ?`),
     coince:[`Le losange se lit « energie > ${s} ? » : en Python, une ligne if, la même condition, et les deux-points au bout. Regarde l'exemple de l'encadré.`,
             `Sous le if, la ligne du bonus commence par 4 espaces (touche Tab). print(energie) reste collé à gauche : il s'exécute toujours.`,
             `Le bonus : on range dans energie l'ancienne valeur de energie plus ${b}, comme la ligne décalée de l'exemple.`],
@@ -166,7 +171,7 @@ const potion = ({m,b}) => {
 const range_ = ({depart, cond, oui, non, fin, quand}) => {
   const attendu = [cond.vrai ? oui : non, fin];
   return {
-    extra:`<div class="encart"><p><b>Ce que le programme doit faire :</b> ${quand}, il affiche <b>${oui}</b> ; sinon, il affiche <b>${non}</b>. Dans tous les cas, ensuite, il affiche <b>${fin}</b>.</p>
+    avant:`<div class="encart"><p><b>Ce que le programme doit faire :</b> ${quand}, il affiche <b>${oui}</b> ; sinon, il affiche <b>${non}</b>. Dans tous les cas, ensuite, il affiche <b>${fin}</b>.</p>
   <p>Regarde le <b>début de chaque ligne</b> : les lignes décalées vont juste sous un if ou un else.</p></div>`,
     coince:["La 1re ligne crée la boîte : sans elle, la condition ne peut pas être testée (NameError).",
             "else: vient juste après la ligne décalée du if, jamais avant le if.",
@@ -200,10 +205,10 @@ const repare = (depart, msg) => ({
 
 /* D. Si… sinon : la porte (et ses deux cousines). Un texte se compare entre guillemets. */
 const porte = ({nom, question, bon, mauvais, oui, non, decor}) => ({
-  extra: logiSinon(nom, `${nom} = "${bon}"`, oui, non, "Deux branches : OUI → if, NON → else")
+  avant: logiSinon(nom, `${nom} = "${bon}"`, oui, non, "Deux branches : OUI → if, NON → else")
        + `<div class="encart"><p>Le <b>else</b> (sinon) donne une ligne à la branche NON. Il est collé à gauche, sous le if, avec ses <b>deux-points</b>. Un exemple, dans un autre jeu :</p>${CODE(`if meteo == "pluie":\n    print("Parapluie !")\nelse:\n    print("Lunettes !")`)}
-  <p>input( ) rend un texte : on le compare à un texte, <b>entre guillemets</b>.</p></div>`
-       + PLUS(`Une 3e réponse possible : si on tape « ? », le programme affiche un indice. Cherche dans le mémo 🐍 comment enchaîner deux conditions… ou essaie elif, le « sinon si » de Python.`),
+  <p>input( ) rend un texte : on le compare à un texte, <b>entre guillemets</b>.</p></div>`,
+  extra: PLUS(`Une 3e réponse possible : si on tape « ? », le programme affiche un indice. Cherche dans le mémo 🐍 comment enchaîner deux conditions… ou essaie elif, le « sinon si » de Python.`),
   coince:[`Sans guillemets, ${bon} serait un nom de boîte : Python le cherche et ne le trouve pas (NameError).`,
           "else: est collé à gauche, à la même hauteur que if. Ses deux-points, puis sa ligne décalée en dessous.",
           `Structure complète : une ligne if avec sa condition et ses deux-points / ligne décalée / else: / ligne décalée. La condition compare la boîte ${nom} au texte attendu, avec ==.`],
@@ -234,7 +239,7 @@ const modifie = (quoi, tape, c, p, juste) => ({ q:{ type:"qcm", q:`Prédis : ton
 
 /* E. La grille du rendu, avec les nombres de la version de l'élève (mêmes qu'au bloc 11, cle:"bonus"). */
 const rendreBonus = ({n,r}) => ({
-  extra:`<div class="encart"><p><b>Grille — sur 5.</b> Le professeur ouvre ton fichier, l'exécute et lit tes commentaires.</p><table>
+  avant:`<div class="encart"><p><b>Grille — sur 5.</b> Le professeur ouvre ton fichier, l'exécute et lit tes commentaires.</p><table>
   <tr><th>Dans ton programme</th><th>Points</th></tr>
   <tr><td>F5, puis on tape <b>${n}</b> : le programme s'exécute sans message rouge et affiche <b>${r}</b>.</td><td>1</td></tr>
   <tr><td>F5, puis on tape <b>5</b> : il affiche <b>50</b>, sans bonus (50 &gt; 50 est faux).</td><td>1</td></tr>
@@ -247,6 +252,8 @@ const rendreBonus = ({n,r}) => ({
 
 /* F. Défi : le distributeur (logigramme de l'activité 4 de LogProg 03). */
 const distributeur = prix => ({
+  avant: CONSIGNE(`Écris seul le distributeur : une boisson coûte <b>${prix} pièces</b>. Ton programme, dans l'ordre :`,
+    `<ol><li><b>demande</b> le nombre de pièces (un nombre : int) ;</li><li><b>assez</b> de pièces : il affiche « Voici ta boisson », puis la monnaie ;</li><li><b>pas assez</b> : il affiche ce qui manque.</li></ol><p>La 1re ligne, <code>prix = ${prix}</code>, est déjà dans le cadre.</p>`),
   extra: PLUS("Un 2e choix : le distributeur demande d'abord « eau ou soda ? », et le soda coûte une pièce de plus. Deux input( ), deux if."),
   coince:["Même plan que la porte : un input, un if, un else. Mais ici, la condition compare deux nombres : les pièces tapées et le prix.",
           "Assez de pièces, c'est AUTANT ou plus que le prix : >=, pas >.",
@@ -270,7 +277,8 @@ const BLOCS = [
   { partie:"A — Se remettre en route", titre:"Le nombre tapé", min:2,
     bulle:"Aujourd'hui, ton programme apprend à décider. D'abord, un rappel.",
     veux:"Te rappeler ce que fait int(input( )).",
-    fais:CASES("Lis le <b>programme</b>.", "<b>Prédis</b> la dernière ligne, puis réponds."),
+    consigne:"Lis ce programme, puis prédis ce qu'affiche la dernière ligne.",
+    fais:CASES("<b>Prédis</b> la dernière ligne, puis réponds ci-dessous."),
     coince:["input( ) rend un texte ; int( ) le transforme en nombre. Le bouton 🐍, en bas de la page, a le mémo de Python 03."],
     ...rappel(4),
     variantes:[rappel(6), rappel(9)] },
@@ -278,22 +286,24 @@ const BLOCS = [
   { partie:"B — Python compare", titre:"Vrai ou faux ?", min:3,
     bulle:"Avant de décider, Python compare. Et il répond vrai ou faux.",
     veux:"Prédire la valeur d'une comparaison : True ou False.",
-    fais:CASES("Lis l'<b>encadré</b> ci-dessous.", "<b>Prédis</b> les deux lignes, puis réponds."),
+    consigne:"Lis le tableau, puis prédis les deux lignes qu'affiche le programme de la question.",
+    fais:CASES("<b>Prédis</b> les deux lignes, puis réponds ci-dessous."),
     coince:["True veut dire vrai, False veut dire faux. Avec la majuscule, en anglais.",
             "> veut dire « strictement plus grand » : 5 > 5 est faux. >= accepte l'égalité : 5 >= 5 est vrai."],
-    ...(() => { const b = compare([7,">",5],[7,"<",5]); return Object.assign(b, { extra:`<div class="encart"><table>
+    ...(() => { const b = compare([7,">",5],[7,"<",5]); return Object.assign(b, { avant:`<div class="encart"><table>
   <tr><th>Python</th><th>Se lit</th><th>Exemple vrai</th></tr>
   <tr><td><code>&gt;</code> <code>&lt;</code></td><td>plus grand, plus petit</td><td><code>8 &gt; 3</code></td></tr>
   <tr><td><code>&gt;=</code> <code>&lt;=</code></td><td>plus grand ou égal, plus petit ou égal</td><td><code>5 &gt;= 5</code></td></tr>
   <tr><td><code>==</code></td><td>égal (DEUX signes)</td><td><code>4 == 4</code></td></tr>
   <tr><td><code>!=</code></td><td>différent</td><td><code>4 != 9</code></td></tr></table>
-  <p>Dans le losange de LogProg 03, on écrivait <b>score &gt; 50 ?</b> : c'est une comparaison.</p></div>` + b.extra }); })(),
+  <p>Dans le losange de LogProg 03, on écrivait <b>score &gt; 50 ?</b> : c'est une comparaison.</p></div>` + b.avant }); })(),
     variantes:[compare([3,">",8],[3,"<",8]), compare([5,">=",5],[5,"<=",5])] },
 
   { partie:"B — Python compare", titre:"Le seuil du bonus", min:4,
     bulle:"50 > 50 : vrai ou faux ? Le piège du bonus revient.",
     veux:"Trouver à partir de quand une condition devient vraie.",
-    fais:CASES("Lis la <b>condition</b>.", "Essaie <b>pièce par pièce</b> : calcule le score, puis teste.", "Réponds par un <b>nombre</b>."),
+    consigne:"Lis la condition, puis trouve à partir de combien de pièces le bonus est donné.",
+    fais:CASES("Essaie <b>pièce par pièce</b> : calcule le score, puis teste.", "Réponds par un <b>nombre</b>."),
     coince:["Écris une petite table : 4 pièces → 40, 5 → 50, 6 → 60… et pour chacune, la condition est-elle vraie ?",
             "> exclut l'égalité ; >= l'accepte."],
     indices:true,
@@ -303,7 +313,8 @@ const BLOCS = [
   { partie:"C — Si… alors", titre:"Le plus grand des deux", min:5,
     bulle:"Lire un programme qui décide, avant d'en écrire un.",
     veux:"Expliquer quelles lignes d'un programme avec deux if s'exécutent.",
-    fais:CASES("Fais la <b>trace</b> : que valent x et y ?", "Pour chaque <b>if</b> : la condition est-elle vraie ?", "Complète l'<b>explication</b> avec les mots de la banque.", "Puis écris <b>ta phrase</b>, avec tes mots."),
+    consigne:"Fais la trace de ce programme, puis explique quelles lignes s'exécutent : complète l'explication, puis écris ta phrase, avec tes mots.",
+    fais:CASES("Fais la <b>trace</b> : que valent x et y ? Pour chaque if, la condition est-elle vraie ?", "Complète l'<b>explication</b> avec les mots de la banque, puis écris ta phrase."),
     coince:["Une ligne décalée sous un if ne s'exécute que si la condition est vraie. Sinon, Python la saute.",
             "plus_grand reçoit une valeur dans UN des deux if, jamais dans les deux."],
     ...plusGrand(5, 2),
@@ -312,9 +323,8 @@ const BLOCS = [
   { partie:"C — Si… alors", titre:"La super-potion", min:8, stop:true, indices:true,
     bulle:"À toi : un losange à traduire en if.",
     veux:"Traduire un losange en if : deux-points, ligne décalée.",
-    fais:CASES("Lis le <b>logigramme</b> et l'encadré.",
-               "Clique sur la <b>ligne vide</b> du programme.",
-               `Écris la ligne <b>if</b>, avec ses deux-points, puis Enter et <b>Tab</b>.`,
+    consigne:"Traduis le losange du logigramme en if, dans le programme ci-dessous : la ligne if avec ses deux-points, puis la ligne du bonus, décalée.",
+    fais:CASES(`Clique sur la <b>ligne vide</b>, écris la ligne if avec ses deux-points, puis Enter et Tab.`,
                "Écris la ligne du <b>bonus</b>.", EXECUTER),
     ...potion(POTION_V[0]),
     variantes:[potion(POTION_V[1]), potion(POTION_V[2])] },
@@ -322,10 +332,8 @@ const BLOCS = [
   { partie:"C — Si… alors", titre:"Ce qui est décalé", min:5, indices:true,
     bulle:"Six lignes mélangées. Le décalage te dit où va chacune.",
     veux:"Placer chaque ligne sous la bonne branche : if, else, ou toujours.",
-    fais:CASES("Lis ce que le <b>programme doit faire</b>.",
-               "Regarde le <b>début de chaque ligne</b> : collée à gauche, ou décalée ?",
-               "Remets les lignes dans l'ordre avec les flèches <b>▲ ▼</b>.",
-               "Clique sur <b>▶ Exécuter dans cet ordre</b>."),
+    consigne:"Remets les lignes dans l'ordre : chacune sous la bonne branche (if, else, ou toujours).",
+    fais:CASES("Remets les lignes dans l'ordre avec les flèches <b>▲ ▼</b>.", "Clique sur <b>▶ Exécuter dans cet ordre</b>."),
     ...range_({depart:"vies = 0", cond:{ligne:"if vies > 0:", vrai:false}, quand:"S'il reste des vies", oui:"Tu joues", non:"Game over", fin:"Fin du tour"}),
     variantes:[range_({depart:'cle = "non"', cond:{ligne:'if cle == "oui":', vrai:false}, quand:"Si on a la clé", oui:"Ouvert !", non:"Fermé.", fin:"Porte suivante"}),
                range_({depart:"pieces = 7", cond:{ligne:"if pieces >= 5:", vrai:true}, quand:"Avec 5 pièces ou plus", oui:"Bonus !", non:"Pas de bonus", fin:"Score affiché"})] },
@@ -333,7 +341,8 @@ const BLOCS = [
   { partie:"C — Si… alors", titre:"Réparer un si", min:6, indices:true,
     bulle:"Deux erreurs cachées dans trois lignes. La ligne rouge te guide.",
     veux:"Réparer un if : ==, deux-points, décalage.",
-    fais:CASES(EXECUTER+" Lis la <b>ligne rouge</b>.", "Répare <b>la 1re erreur</b>, puis exécute à nouveau.", "Répare <b>la 2e erreur</b>, puis exécute."),
+    consigne:"Ce si a deux erreurs. Répare-les une par une : exécute, lis la ligne rouge, répare, puis recommence.",
+    fais:CASES("<b>Exécute</b> et répare la 1re erreur.", "<b>Exécute</b> à nouveau et répare la 2e erreur."),
     ...repare(`vies = int(input("Vies ? "))\nif vies = 0\n    print("Game over")`, "Game over"),
     variantes:[repare(`vies = int(input("Vies ? "))\nif vies == 0\nprint("Perdu !")`, "Perdu !"),
                repare(`vies = int(input("Vies ? "))\nif vies = 0:\nprint("Fin de partie")`, "Fin de partie")] },
@@ -341,9 +350,8 @@ const BLOCS = [
   { partie:"D — Si… sinon", titre:"La porte", min:7, stop:true, indices:true,
     bulle:"La porte de LogProg 03 : deux branches, deux messages.",
     veux:"Traduire un losange à deux branches : if et else.",
-    fais:CASES("Lis le <b>logigramme</b> : une branche OUI, une branche NON.",
-               "Lis l'<b>encadré</b> ci-dessous : où se place le else ?",
-               "Écris le <b>if</b> et le <b>else</b> sous la 1re ligne.", EXECUTER),
+    consigne:"Traduis le logigramme à deux branches (OUI → if, NON → else) : écris le if et le else sous la 1re ligne du programme.",
+    fais:CASES("Écris le <b>if</b> et le <b>else</b> sous la 1re ligne.", EXECUTER),
     ...porte({nom:"cle", question:"As-tu la clé ?", bon:"oui", mauvais:"non", oui:"Ouvert !", non:"Fermé.", decor:"porte"}),
     variantes:[porte({nom:"code", question:"Code du coffre ?", bon:"1234", mauvais:"0000", oui:"Trésor !", non:"Code faux.", decor:"coffre"}),
                porte({nom:"mot", question:"Mot de passe ?", bon:"ami", mauvais:"ennemi", oui:"Entre !", non:"Halte !", decor:"garde"})] },
@@ -351,11 +359,10 @@ const BLOCS = [
   { partie:"D — Si… sinon", titre:"Les vies, avec le losange", min:7, cle:"vies", variantes:[{},{}], indices:true,
     bulle:"« Les vies » de Python 01 : cette fois, la partie peut se perdre.",
     veux:"Écrire un if / else à partir de tes propres variables.",
-    fais:CASES("Le joueur a <b>{D} vies</b> ; le programme lit les <b>dégâts</b> et les retire.",
-               "Ajoute le <b>losange</b> : plus de vies ? alors Game over.",
-               "Sinon, <b>affiche</b> les vies qui restent.", EXECUTER),
-    extra:`<div class="encart"><p>Dans LogProg 03, le losange disait <b>vies = 0 ?</b>. En Python, on compare avec <b>==</b>… ou avec <b>&lt;= 0</b>, qui marche aussi quand les dégâts dépassent les vies.</p></div>`
-         + PLUS("Et si les dégâts tapés sont négatifs ? Le joueur gagnerait des vies ! Ajoute un if qui refuse un nombre plus petit que 0."),
+    consigne:"Ajoute le losange au programme « Les vies ». Le joueur a <b>{D} vies</b> ; le programme lit les dégâts et les retire. S'il ne reste plus de vies, il affiche <b>Game over</b> ; sinon, il affiche les vies qui restent.",
+    fais:"",   // la consigne suffit (14/12/2026)
+    avant:`<div class="encart"><p>Dans LogProg 03, le losange disait <b>vies = 0 ?</b>. En Python, on compare avec <b>==</b>… ou avec <b>&lt;= 0</b>, qui marche aussi quand les dégâts dépassent les vies.</p></div>`,
+    extra: PLUS("Et si les dégâts tapés sont négatifs ? Le joueur gagnerait des vies ! Ajoute un if qui refuse un nombre plus petit que 0."),
     coince:["Les dégâts ont déjà été retirés : il reste à tester vies, puis à afficher selon le cas.",
             "Un if qui teste s'il ne reste plus de vies (relis l'encadré), puis, décalé, l'affichage de Game over. Puis else: et, décalé, l'affichage des vies.",
             "Pour afficher un texte et un nombre dans le même print( ) : la virgule, pas le +."],
@@ -375,11 +382,9 @@ const BLOCS = [
   { partie:"E — « Le score » avec son bonus, dans Thonny", titre:"Un nouveau fichier, à partir du score", min:4, stop:true,
     bulle:"Retour dans Thonny : ton programme « Le score » va recevoir son losange.",
     veux:"Ouvrir 02_Le-score et l'enregistrer sous un nouveau nom, AVANT de le modifier.",
-    fais:CASES(`Appuie sur la touche <b>Windows</b> ⊞, tape <b>Thonny</b>, puis appuie sur <b>Enter</b>.`,
-               `<span class="chemin">Menu <b>Fichier ▸ Ouvrir…</b></span> (ou <b>Ctrl + O</b>) ▸ <b class="chemin">Documents ▸ double-clic sur Python ▸ 02_Le-score_… ▸ Ouvrir</b>.`,
-               `Puis <span class="chemin">menu <b>Fichier ▸ Enregistrer sous…</b></span> (ou <b>Ctrl + Shift + S</b>).`,
-               `Dans <span class="chemin">Nom du fichier</span>, tape <b>03_Le-bonus_Nom.py</b>, avec TON nom à la place de Nom.`,
-               `Clique sur <b class="chemin">Enregistrer</b>.`),
+    consigne:"AVANT de modifier « Le score », enregistre-le sous un nouveau nom : <b>03_Le-bonus_Nom.py</b>, avec TON nom à la place de Nom, dans Documents ▸ Python.",
+    fais:CASES(`<b>Ouvre ton programme</b> : touche Windows ⊞ ▸ tape Thonny ▸ Enter ▸ <span class="chemin">menu Fichier ▸ Ouvrir…</span> (ou Ctrl + O) ▸ <span class="chemin">Documents ▸ double-clic sur Python ▸ 02_Le-score_… ▸ Ouvrir</span>.`,
+               `<b>Enregistre sous</b> : <span class="chemin">menu Fichier ▸ Enregistrer sous…</span> (ou Ctrl + Shift + S) ▸ dans Nom du fichier, tape 03_Le-bonus_ et TON nom, puis .py ▸ <span class="chemin">Enregistrer</span>.`),
     vois:"Dans Thonny, l'onglet au-dessus de ton programme affiche 03_Le-bonus_ suivi de ton nom.",
     coince:["Thonny ne se lance pas : nouvel onglet (Ctrl + T) ▸ barre d’adresse ▸ https://cscircles.cemc.uwaterloo.ca/dev/console-fr/ ▸ Enter. Rien n’y est enregistré : sonne la cloche 🔔 ; le professeur organise la sauvegarde.",
             "Pas de fichier 02_Le-score dans Documents ▸ Python : menu Fichier ▸ Nouveau, et recopie les trois lignes de Python 03 : pieces = int(input(\"Combien de pièces ? \")) / score = pieces * 10 / print(score).",
@@ -395,14 +400,13 @@ const BLOCS = [
   { partie:"E — « Le score » avec son bonus, dans Thonny", titre:"Ajouter le losange", min:8, cle:"bonus", indices:true,
     bulle:"Le logigramme complet de LogProg 03 : à toi de traduire le losange, sans modèle.",
     veux:"Compléter « Le score » avec son bonus : un if dans Thonny.",
-    fais:CASES("Compare le <b>logigramme</b> avec tes trois lignes : qu'est-ce qui manque ?",
-               "Ajoute le <b>if</b> et la ligne du bonus, entre le calcul et le print.",
-               `<b>Enregistre</b> : <span class="chemin">icône disquette « Enregistrer »</span> (ou <b>Ctrl + S</b>).`,
+    consigne:"Compare le logigramme avec tes trois lignes, puis ajoute ce qui manque à « Le score » : le if et la ligne du bonus, entre le calcul et le print. Prédis le résultat AVANT d'exécuter.",
+    fais:CASES(`Ajoute le <b>if</b> et la ligne du bonus, puis enregistre : <span class="chemin">icône disquette « Enregistrer »</span> (ou Ctrl + S).`,
                { geste:"<b>Prédis</b> le résultat, ci-dessous.", attention:"⚠️ Exécute seulement après ta prédiction : d'abord prédire, ensuite F5." },
                `Puis <span class="chemin">icône ▶ verte</span> (ou <b>F5</b>) : clique dans la console du bas, tape ton nombre, puis <b>Enter</b>.`),
     vois:"Dans Thonny, la console du bas pose la question, attend ton nombre, puis affiche le score, avec ou sans bonus.",
-    extra: LOGIGRAMME_SCORE + `<p>Dans Thonny, après les deux-points et Enter, la ligne suivante est <b>déjà décalée</b> : Thonny le fait pour toi. Pour revenir à gauche : <b>Backspace</b>.</p>`
-         + PLUS("Ajoute un else : quand il n'y a pas de bonus, le programme affiche « Encore un effort ! » avant le score."),
+    avant: LOGIGRAMME_SCORE + `<p>Dans Thonny, après les deux-points et Enter, la ligne suivante est <b>déjà décalée</b> : Thonny le fait pour toi. Pour revenir à gauche : <b>Backspace</b>.</p>`,
+    extra: PLUS("Ajoute un else : quand il n'y a pas de bonus, le programme affiche « Encore un effort ! » avant le score."),
     coince:["Le losange devient une ligne if, avec la condition du losange et les deux-points au bout — et la flèche OUI, une ligne décalée en dessous.",
             "print(score) reste collé à gauche, tout en bas : il s'exécute avec ou sans bonus.",
             "Toujours bloqué après ton voisin : relis ton programme « La super-potion », au bloc 5. Même forme, autres nombres."],
@@ -412,8 +416,8 @@ const BLOCS = [
   { partie:"E — « Le score » avec son bonus, dans Thonny", titre:"Le prouver ici", min:4,
     bulle:"Ton programme marche dans Thonny ? Prouve-le ici, avec le piège du 5.",
     veux:"Montrer que ton programme donne le bonus seulement quand il le faut.",
-    fais:CASES("Dans Thonny, <b>sélectionne tout</b> ton programme (<b>Ctrl + A</b>) et copie-le (<b>Ctrl + C</b>).",
-               "Clique dans le <b>cadre</b> ci-dessous et colle (<b>Ctrl + V</b>).", EXECUTER),
+    consigne:"Copie ton programme de Thonny dans le cadre ci-dessous : la fiche l'essaie avec 7, 3 et 5 pièces.",
+    fais:CASES("Dans Thonny, <b>copie</b> tout ton programme : Ctrl + A, puis Ctrl + C.", "<b>Colle</b>-le dans le cadre ci-dessous (Ctrl + V), puis "+EXECUTER.replace(/^C/,"c")),
     coince:["Avec 5 pièces, 150 au lieu de 50 : ta condition est >= ; le logigramme dit > .",
             "Avec 3 pièces, 130 : la ligne du bonus n'est pas sous le if. Décale-la.",
             "Corrige aussi dans Thonny, puis Ctrl + S : c'est ce fichier-là qui sera rendu."],
@@ -430,14 +434,12 @@ const BLOCS = [
   { partie:"E — « Le score » avec son bonus, dans Thonny", titre:"Commenter et relire à deux", min:7, stop:true, cle:"relire",
     bulle:"Un programme que ton voisin comprend… et qu'il essaie de piéger.",
     veux:"Un programme commenté, vérifié par un camarade sur trois critères.",
-    fais:CASES("Dans Thonny, ajoute un <b>commentaire #</b> au-dessus du if, de la ligne du bonus et du print.",
-               "<b>Enregistre</b> (Ctrl + S), puis exécute (F5).",
-               "Réponds <b>seul</b> à la question ci-dessous.",
-               "<b>À deux</b>, sur ton poste : tu expliques ton programme ; ton voisin vérifie les trois critères de l'encadré.",
-               "Il te dit <b>une chose réussie</b> et une chose à corriger. Puis vous <b>inversez les rôles</b>.",
-               "<b>Corrige toi-même</b> s'il y a lieu, puis Ctrl + S."),
+    consigne:"Dans Thonny, ajoute un commentaire # au-dessus du if, de la ligne du bonus et du print. Puis ton voisin vérifie ton programme sur les trois critères ci-dessous.",
+    fais:CASES("<b>Commente</b> les trois lignes, puis enregistre (Ctrl + S) et exécute (F5).",
+               "<b>Réponds seul</b> à la question ci-dessous.",
+               "<b>À deux</b>, sur ton poste : tu expliques, ton voisin vérifie les trois critères et te dit une chose réussie et une à corriger ; puis inversez les rôles. Corrige toi-même, puis Ctrl + S."),
     vois:"Dans Thonny, la console du bas affiche 50 quand ton voisin tape 5 : pas de bonus.",
-    extra:`<div class="encart"><p><b>Le voisin vérifie — trois critères :</b></p><ol>
+    avant:`<div class="encart"><p><b>Le voisin vérifie — trois critères :</b></p><ol>
   <li>Il tape <b>5</b> : la console affiche <b>50</b>, sans bonus.</li>
   <li>La ligne du bonus est <b>décalée</b> sous le if ; le print est collé à gauche.</li>
   <li>Le commentaire du if dit <b>quand</b> le bonus est donné, avec d'autres mots que la ligne.</li></ol>
@@ -457,14 +459,11 @@ const BLOCS = [
   { partie:"E — « Le score » avec son bonus, dans Thonny", titre:"Rendre « Le bonus » dans Classroom", min:4, stop:true, cle:"bonus",
     bulle:"Ton programme « Le bonus » part chez le professeur. Il est coté sur 5.",
     veux:"Rendre ton fichier 03_Le-bonus, commenté, dans Classroom, pour qu'il soit coté sur 5.",
-    fais:CASES(`Lis la <b>grille</b> ci-dessous : vérifie chaque ligne dans ton programme.`,
-               `Relis <b>tes trois commentaires</b> : ce sont TES mots, pas ceux de ton voisin, et pas la ligne recopiée.`,
-               `Dans Thonny, enregistre une dernière fois : <span class="chemin">menu <b>Fichier ▸ Enregistrer</b></span> (ou <b>Ctrl + S</b>).`,
-               `Ouvre un nouvel onglet (<b>Ctrl + T</b>), tape <b>classroom.google.com</b>, puis appuie sur <b>Enter</b>.`,
-               `Clique sur le cours de <b>Logique et programmation</b> ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ le devoir <b>Python 04 — Le bonus</b> ▸ <span class="chemin">Afficher le devoir</span>.`,
-               `À droite, dans <span class="chemin">Vos devoirs</span> : <b class="chemin">＋ Ajouter ou créer ▸ Fichier ▸ Parcourir</b>.`,
-               `Dans la fenêtre : <span class="chemin">Documents ▸ double-clic sur Python ▸ clic sur 03_Le-bonus_… ▸ Ouvrir</span>, puis <b class="chemin">Importer</b>.`,
-               `Ton fichier apparaît sous Vos devoirs : clique sur <b class="chemin">Rendre le devoir ▸ Rendre le devoir</b>.`),
+    consigne:"Rends ton fichier <b>03_Le-bonus_</b>…<b>.py</b>, commenté, dans le devoir Classroom <b>Python 04 — Le bonus</b>. Avant de le rendre, vérifie-le avec la grille : il est coté sur 5.",
+    fais:CASES(`<b>Vérifie</b> ton programme avec la grille, ligne par ligne : tes trois commentaires sont TES mots. Puis, dans Thonny, <span class="chemin">menu Fichier ▸ Enregistrer</span> (ou Ctrl + S).`,
+               `<b>Ouvre le devoir</b> : nouvel onglet (Ctrl + T) ▸ tape classroom.google.com, puis Enter ▸ le cours de Logique et programmation ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ <b>Python 04 — Le bonus</b> ▸ <span class="chemin">Afficher le devoir</span>.`,
+               `<b>Joins ton fichier</b> : à droite, <span class="chemin">Vos devoirs ▸ ＋ Ajouter ou créer ▸ Fichier ▸ Parcourir</span> ▸ <span class="chemin">Documents ▸ double-clic sur Python ▸ clic sur 03_Le-bonus_… ▸ Ouvrir</span> ▸ <span class="chemin">Importer</span>.`,
+               `<b>Rends</b> : sous ton fichier, clique sur <b class="chemin">Rendre le devoir ▸ Rendre le devoir</b>.`),
     vois:"Dans Classroom, le devoir affiche « Remis » et ton fichier 03_Le-bonus_… .py.",
     coince:["Pas de devoir « Python 04 — Le bonus » dans Travaux et devoirs : vérifie que tu es dans le cours de Logique et programmation. Toujours rien : sonne la cloche 🔔.",
             "Ton fichier n'est pas dans Documents ▸ Python : dans la fenêtre, tape 03_Le-bonus dans la case Rechercher, en haut à droite, puis Enter.",
@@ -480,13 +479,13 @@ const BLOCS = [
   { partie:"F — Défi", titre:"Le distributeur", min:8, indices:true,
     bulle:"Ton fichier est rendu. Défi : le distributeur de LogProg 03, en vrai.",
     veux:"Écrire seul un if / else qui compare deux nombres.",
-    fais:CASES("Le programme demande le <b>nombre de pièces</b> (un nombre : int).",
-               "<b>Assez</b> de pièces : il affiche « Voici ta boisson », puis la monnaie.",
-               "<b>Pas assez</b> : il affiche ce qui manque.",
-               "Écris-le dans le cadre, <b>sans modèle</b>.", EXECUTER),
+    fais:"",   // la consigne (dans distributeur) suffit (14/12/2026)
     ...distributeur(3),
     variantes:[distributeur(2), distributeur(4)] }
 ];
+/* La consigne de chaque bloc en tête de son avant, et de celui de chaque variante qui a le sien. */
+BLOCS.forEach(B => { if(!B.consigne) return;
+  [B, ...(B.variantes||[])].forEach(V => { if(V===B || V.avant!==undefined) V.avant = CONSIGNE(B.consigne) + (V.avant||""); }); });
 
 const FIN = {
   titre:"🎉 Python 04 terminé !",

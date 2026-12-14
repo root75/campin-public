@@ -18,7 +18,11 @@ const DERNIERE = r => SORTIE(r).split("\n").pop().replace(/\s+/g," ").trim();
 // Une case peut porter son « ne fais pas » : {geste:"…", attention:"⚠️ …"}, un encadré sous la case, jamais dans son texte.
 const CASES = (...l) => `<ol class="etapes">${l.map(x => typeof x === "string" ? `<li><label><input type="checkbox"><span>${x}</span></label></li>` : `<li><label><input type="checkbox"><span>${x.geste}</span></label><p class="attention">${x.attention}</p></li>`).join("")}</ol>`;
 const EXECUTER = `Clique sur <span class="chemin">▶ <b>Exécuter</b></span> (ou <b>Ctrl + Enter</b>).`;
-const DOIT = t => `<div class="encart"><p><b>Ce que le programme doit faire :</b> ${t}</p></div>`;
+/* La consigne de l'étape, en UN bloc, en tête (B.avant : sous le but, avant les cases) — règle de Vincent du 14/12/2026,
+   comme Python 03 : ce qu'il faut lire vient avec elle ; les cases ne gardent que les gestes utiles, plus nombreuses
+   au début de la séquence, de moins en moins ensuite (sinon, on coche sans lire). */
+const CONSIGNE = (html, dedans="") => `<div class="encart consigne"><p><b>📋 Ta consigne.</b> ${html}</p>${dedans}</div>`;
+const DOIT = t => CONSIGNE(`Répare le programme. Ce qu'il doit faire : ${t}`);
 const LIGNE_ROUGE = "Lis la <b>ligne rouge</b> : elle donne le numéro de la ligne et le nom de l'erreur.";
 
 /* Les cinq familles de bugs, affichées dans la partie C et dans l'aide-mémoire de la page. */
@@ -29,7 +33,7 @@ const LISTE_FAMILLES = `<div class="encart"><p><b>Les cinq familles de bugs :</b
 
 /* A1. Un signe oublié : SyntaxError. Le print doit garder la boîte (pas de réponse écrite en dur). */
 const signe = (depart, attendu, boite) => ({
-  extra: DOIT(`afficher <b>${attendu}</b>.`),
+  avant: DOIT(`afficher <b>${attendu}</b>.`),
   coince:["La ligne rouge donne un numéro de ligne : le signe oublié est sur cette ligne, ou juste avant.",
           "Un texte s'ouvre ET se ferme par un guillemet. Une parenthèse ouverte se referme.",
           "Dans print( ), les morceaux sont séparés par une virgule."],
@@ -43,7 +47,7 @@ const signe = (depart, attendu, boite) => ({
 
 /* A2. Un nom mal écrit : NameError. Créer une deuxième boîte au mauvais nom n'est pas une réparation. */
 const nom = (depart, attendu, faux, bon) => ({
-  extra: DOIT(`afficher <b>${attendu}</b>.`),
+  avant: DOIT(`afficher <b>${attendu}</b>.`),
   coince:["NameError veut dire : Python ne connaît pas ce nom. La ligne rouge cite le nom qu'il ne trouve pas.",
           "Compare ce nom, lettre par lettre, à celui de la boîte créée plus haut.",
           "Pour Python, une majuscule change le nom : Vies et vies sont deux boîtes différentes."],
@@ -57,7 +61,7 @@ const nom = (depart, attendu, faux, bon) => ({
 
 /* A3. Texte au lieu de nombre : TypeError. Deux essais : le nombre tapé change, le résultat aussi. */
 const type_ = (depart, tapes, attendus, aide) => ({
-  extra: DOIT(`on tape <b>${tapes[0]}</b>, il affiche <b>${attendus[0]}</b> ; on tape <b>${tapes[1]}</b>, il affiche <b>${attendus[1]}</b>.`),
+  avant: DOIT(`on tape <b>${tapes[0]}</b>, il affiche <b>${attendus[0]}</b> ; on tape <b>${tapes[1]}</b>, il affiche <b>${attendus[1]}</b>.`),
   coince:["TypeError veut dire : Python ne peut pas faire cette opération entre un texte et un nombre.",
           "input( ) rend toujours un TEXTE, même si on tape des chiffres.", aide],
   q:{ type:"code", q:"Répare le programme : un texte est pris pour un nombre.", depart, essais:tapes.map(t => [t]),
@@ -70,8 +74,8 @@ const type_ = (depart, tapes, attendus, aide) => ({
 
 /* B1. Le bug silencieux : un texte multiplié. Prédire AVANT d'exécuter. */
 const fou = (n, k) => ({
-  extra: CODE(`pieces = input("Combien de pièces ? ")\nscore = pieces * ${k}\nprint(score)`) +
-         `<p>Le joueur veut ${k} points par pièce. On tape <b>${n}</b>.</p>`,
+  avant: CONSIGNE(`Lis ce programme ligne par ligne, SANS l'exécuter. Le joueur veut ${k} points par pièce ; on tape <b>${n}</b>. Prédis ce qu'affiche la dernière ligne, puis clique sur ✅ C'est vérifié et réponds seul.`,
+         CODE(`pieces = input("Combien de pièces ? ")\nscore = pieces * ${k}\nprint(score)`)),
   q:{ type:"qcm", q:`Prédis, sans exécuter : on tape ${n}. Qu'affiche la dernière ligne de la console ?`,
       c:[String(n).repeat(k), String(n*k), "Une ligne rouge TypeError", `${n} * ${k}`],
       p:[null, `${n*k}, ce serait ${n} × ${k} avec un NOMBRE. Mais que rend input( ) ?`,
@@ -81,7 +85,7 @@ const fou = (n, k) => ({
 
 /* B2. Le mauvais calcul : aucun message, un résultat faux. La réparation garde les boîtes. */
 const calcul = (depart, quoi, attendu, motif, garde) => ({
-  extra: DOIT(`${quoi} Il doit afficher <b>${attendu}</b>.`),
+  avant: DOIT(`${quoi} Il doit afficher <b>${attendu}</b>.`),
   coince:["Pas de ligne rouge : Python a fait exactement ce qui est écrit. C'est ce qui est écrit qui est faux.",
           "Exécute, puis compare ce qui s'affiche avec ce qui est attendu.",
           "Relis chaque calcul en le disant à voix basse à ton binôme : le signe dit-il ce que la phrase demande ?"],
@@ -94,7 +98,7 @@ const calcul = (depart, quoi, attendu, motif, garde) => ({
 
 /* B3. Les lignes dans le mauvais ordre. `lignes` est donné dans le bon ordre ; la page les mélange. */
 const bonOrdre = (lignes, quoi, attendu) => ({
-  extra: DOIT(`${quoi} Il doit afficher <b>${attendu}</b>.`),
+  avant: DOIT(`${quoi} Il doit afficher <b>${attendu}</b>.`),
   coince:["Python exécute les lignes de haut en bas, une à la fois.",
           "Une boîte doit être créée AVANT d'être utilisée : sinon, NameError.",
           "Deux calculs dans l'autre ordre donnent un autre résultat, sans aucun message. Relis la phrase : qu'est-ce qui arrive en premier ?"],
@@ -107,7 +111,7 @@ const bonOrdre = (lignes, quoi, attendu) => ({
 
 /* B4. Deux bugs dans le même programme : un qui crie, un silencieux. */
 const deux = (depart, quoi, tapes, attendus) => ({
-  extra: DOIT(`${quoi} On tape <b>${tapes[0]}</b>, il affiche <b>${attendus[0]}</b> ; on tape <b>${tapes[1]}</b>, il affiche <b>${attendus[1]}</b>.`),
+  avant: DOIT(`${quoi} On tape <b>${tapes[0]}</b>, il affiche <b>${attendus[0]}</b> ; on tape <b>${tapes[1]}</b>, il affiche <b>${attendus[1]}</b>.`),
   coince:["Commence par le bug qui crie : la ligne rouge te donne sa ligne et son nom.",
           "Quand il n'y a plus de ligne rouge, ce n'est pas fini : compare ce qui s'affiche avec ce qui est attendu.",
           "Change une seule chose à la fois, puis exécute."],
@@ -131,7 +135,7 @@ const methode = (texte, mots, pieges) => ({ q:{ type:"trous", q:"Complète la m�
 /* C3. La grille du rendu, avec le nombre de la version de l'élève. */
 const RENDU_V = [{n:7,r:70},{n:3,r:30},{n:6,r:60}];
 const rendre = ({n,r}) => ({
-  extra:`<div class="encart"><p><b>Grille — sur 5.</b> Le professeur ouvre ton fichier, l'exécute et lit tes commentaires.</p><table>
+  avant: CONSIGNE("Rends ton fichier <b>02_Le-bug_</b>…<b>.py</b>, réparé et commenté, dans le devoir Classroom <b>Python — La chasse aux bugs</b>. Avant de le rendre, vérifie-le avec la grille : il est coté sur 5.") + `<div class="encart"><p><b>Grille — sur 5.</b> Le professeur ouvre ton fichier, l'exécute et lit tes commentaires.</p><table>
   <tr><th>Dans ton fichier</th><th>Points</th></tr>
   <tr><td>Il s'appelle <b>02_Le-bug_</b> suivi de ton nom, et finit par .py.</td><td>1</td></tr>
   <tr><td>F5, puis on tape <b>${n}</b> : le programme réparé s'exécute sans ligne rouge et affiche <b>${r}</b>.</td><td>1</td></tr>
@@ -144,8 +148,7 @@ const BLOCS = [
   { partie:"A — Les bugs qui crient", titre:"Le signe oublié", min:4,
     bulle:"Un bug, c'est une erreur dans un programme. Certains crient : Python affiche une ligne rouge.",
     veux:"Réparer un programme arrêté par une SyntaxError.",
-    fais:CASES("Assieds-toi <b>avec ton binôme</b> : chacun ouvre ce cours sur son poste.", EXECUTER, LIGNE_ROUGE,
-               "Répare <b>le signe</b> qui manque, puis exécute à nouveau."),
+    fais:CASES("Assieds-toi <b>avec ton binôme</b> : chacun ouvre ce cours sur son poste.", EXECUTER, LIGNE_ROUGE.replace(".", ", puis répare <b>le signe</b> qui manque et exécute à nouveau.")),
     ...signe(`vies = 3\nprint("Il te reste", vies, "vies)`, "Il te reste 3 vies", "vies"),
     variantes:[signe(`score = 50\nprint("Ton score :", score`, "Ton score : 50", "score"),
                signe(`pieces = 4\nprint("Tu as" pieces, "pièces")`, "Tu as 4 pièces", "pieces")] },
@@ -161,7 +164,7 @@ const BLOCS = [
   { partie:"A — Les bugs qui crient", titre:"Texte ou nombre ?", min:5, indices:true,
     bulle:"Un texte et un nombre ne se mélangent pas. D'où vient le texte ?",
     veux:"Réparer un programme arrêté par une TypeError.",
-    fais:CASES(EXECUTER, LIGNE_ROUGE, "Trouve <b>d'où vient le texte</b>, répare, puis exécute."),
+    fais:CASES("<b>Exécute</b>, puis lis la ligne rouge.", "Trouve <b>d'où vient le texte</b>, répare, puis exécute."),
     ...type_(`pieces = input("Combien de pièces ? ")\nscore = pieces + 5\nprint(score)`, ["7","2"], ["12","7"],
              "Pour obtenir un nombre : int( ) autour du input( ), parenthèses comprises."),
     variantes:[type_(`vies = input("Combien de vies ? ")\nvies = vies - 1\nprint(vies)`, ["3","5"], ["2","4"],
@@ -172,16 +175,14 @@ const BLOCS = [
   { partie:"B — Les bugs silencieux", titre:"Le score fou", min:3,
     bulle:"Les pires bugs ne crient pas. Le programme s'exécute… et donne n'importe quoi.",
     veux:"Prédire ce qu'affiche un programme qui s'exécute sans ligne rouge, mais qui a un bug.",
-    fais:CASES("Lis <b>le programme</b> ci-dessous, ligne par ligne.",
-               "Clique sur <span class=\"chemin\">✅ <b>C'est vérifié</b></span> : réponds seul à la question."),
+    fais:"",   // la consigne suffit (14/12/2026)
     coince:["Que rend input( ) : un texte ou un nombre ?", "Python sait multiplier un texte par un nombre : essaie d'imaginer \"ha\" * 3."],
     ...fou(7, 3), variantes:[fou(5, 2), fou(4, 3)] },
 
   { partie:"B — Les bugs silencieux", titre:"Le calcul à l'envers", min:5,
     bulle:"Aucune ligne rouge. Pourtant, le résultat est faux.",
     veux:"Trouver un bug silencieux en comparant ce qui s'affiche avec ce qui est attendu.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", EXECUTER, "Compare <b>ce qui s'affiche</b> avec ce qui est attendu.",
-               "Répare <b>le calcul</b>, puis exécute."),
+    fais:CASES("<b>Exécute</b>, puis compare ce qui s'affiche avec ce qui est attendu.", "Répare <b>le calcul</b>, puis exécute."),
     ...calcul(`vies = 5\ndegats = 2\nvies = vies + degats\nprint(vies)`, "Le joueur a 5 vies et en perd 2.", "3", /vies\s*=\s*vies\s*-\s*degats/, "les boîtes vies et degats"),
     variantes:[calcul(`score = 20\nscore = score + 2\nprint(score)`, "Le score vaut 20, puis il double.", "40", /score\s*=\s*(score\s*\*\s*2|2\s*\*\s*score)/, "la boîte score et le 2"),
                calcul(`pieces = 8\nbonus = 3\ntotal = pieces - bonus\nprint(total)`, "Le joueur a 8 pièces et reçoit un bonus de 3.", "11", /total\s*=\s*(pieces\s*\+\s*bonus|bonus\s*\+\s*pieces)/, "les boîtes pieces et bonus")] },
@@ -189,7 +190,7 @@ const BLOCS = [
   { partie:"B — Les bugs silencieux", titre:"Dans le bon ordre", min:4,
     bulle:"Les bonnes lignes, dans le mauvais ordre : encore un bug.",
     veux:"Remettre dans l'ordre les lignes d'un programme.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Glisse <b>les lignes</b> dans le bon ordre.", EXECUTER),
+    fais:CASES("<b>Glisse</b> les lignes dans le bon ordre, puis exécute."),
     ...bonOrdre(["pieces = 4", "score = pieces * 10", "score = score + 5", `print("Score :", score)`],
              "Le joueur a 4 pièces. Chaque pièce vaut 10 points, PUIS il reçoit 5 points de bonus.", "Score : 45"),
     variantes:[bonOrdre(["vies = 3", "vies = vies - 1", "vies = vies * 2", `print("Vies :", vies)`],
@@ -200,8 +201,7 @@ const BLOCS = [
   { partie:"B — Les bugs silencieux", titre:"Deux bugs à la fois", min:7, stop:true, indices:true,
     bulle:"Un bug peut en cacher un autre. Le premier crie, le second se tait.",
     veux:"Réparer un programme qui a deux bugs : un qui crie, un silencieux.",
-    fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", EXECUTER+" Répare <b>le bug qui crie</b>.",
-               "Exécute à nouveau : compare <b>ce qui s'affiche</b> avec ce qui est attendu.", "Répare <b>le bug silencieux</b>, puis exécute."),
+    fais:CASES("<b>Exécute</b>, puis répare le bug qui crie.", "Exécute à nouveau, compare avec ce qui est attendu, puis répare <b>le bug silencieux</b>."),
     ...deux(`pieces = input("Combien de pièces ? ")\nscore = pieces * 10\nprint("Score :", score`, "Chaque pièce vaut 10 points.", ["7","3"], ["Score : 70","Score : 30"]),
     variantes:[deux(`vies = int(input("Combien de vies ? "))\nvies = vies + 1\nprint("Il te reste", vie)`, "Le joueur perd 1 vie.", ["3","5"], ["Il te reste 2","Il te reste 4"]),
                deux(`pieces = int(input("Combien de pièces ? "))\nbonus = 5\ntotal = pieces - bonus\nprint("Total :" total)`, "Le joueur reçoit un bonus de 5 pièces.", ["4","10"], ["Total : 9","Total : 15"])] },
@@ -209,15 +209,11 @@ const BLOCS = [
   { partie:"C — Je piège, tu répares", titre:"Je cache un bug dans « Le score »", min:8, stop:true,
     bulle:"À toi de jouer le méchant : cache UN bug pour ton binôme.",
     veux:"Cacher un seul bug, d'une des cinq familles, dans une copie de ton programme « Le score ».",
-    fais:CASES(`Ouvre <b>Thonny</b> : touche Windows ⊞, tape Thonny, puis Enter.`,
-               `Ouvre ton programme : <span class="chemin">menu <b>Fichier ▸ Ouvrir…</b></span> (ou <b>Ctrl + O</b>) ▸ <span class="chemin">Documents ▸ Python ▸ 02_Le-score_…</span> ▸ Ouvrir.`,
-               `Fais-en une copie : <span class="chemin">menu <b>Fichier ▸ Enregistrer sous…</b></span> ▸ dans Nom du fichier, tape <b>02_Le-bug_Nom.py</b>, avec TON nom à la place de Nom ▸ Enregistrer.`,
-               "Choisis <b>une famille</b> dans la liste ci-dessous, sans la dire à ton binôme.",
-               {geste:"Cache <b>un seul bug</b> de cette famille dans le programme.", attention:"⚠️ Un seul bug, et pas de ligne effacée : ton binôme doit pouvoir le réparer."},
-               `Exécute (<span class="chemin">▶</span> ou <b>F5</b>) : vérifie que <b>le bug est bien là</b>. Puis enregistre (<b>Ctrl + S</b>).`,
-               "Clique sur <span class=\"chemin\">✅ <b>C'est vérifié</b></span> : réponds seul à la question."),
+    avant: CONSIGNE("Dans une COPIE de ton programme « Le score », cache <b>un seul bug</b>, d'une des cinq familles, sans la dire à ton binôme. Puis clique sur ✅ C'est vérifié et réponds seul.", LISTE_FAMILLES.replace('<div class="encart">','<div>') + `<p>Le programme « Le score », sans bug :</p>` + CODE(SCORE)),
+    fais:CASES(`<b>Ouvre ton programme</b> : touche Windows ⊞ ▸ tape Thonny ▸ Enter ▸ <span class="chemin">menu Fichier ▸ Ouvrir…</span> (ou Ctrl + O) ▸ <span class="chemin">Documents ▸ Python ▸ 02_Le-score_…</span> ▸ Ouvrir.`,
+               `<b>Fais-en une copie</b> : <span class="chemin">menu Fichier ▸ Enregistrer sous…</span> ▸ dans Nom du fichier, tape 02_Le-bug_Nom.py, avec TON nom à la place de Nom ▸ Enregistrer.`,
+               {geste:"<b>Cache le bug</b>, exécute (▶ ou F5) pour vérifier qu'il est bien là, puis enregistre (Ctrl + S).", attention:"⚠️ Un seul bug, et pas de ligne effacée : ton binôme doit pouvoir le réparer."}),
     vois:"Dans Thonny, l'onglet au-dessus de ton programme affiche 02_Le-bug_ suivi de ton nom.",
-    extra: LISTE_FAMILLES + `<p>Le programme « Le score », sans bug :</p>` + CODE(SCORE),
     coince:["Pas de fichier 02_Le-score_ dans Documents ▸ Python : dans la fenêtre Ouvrir, tape 02_Le-score dans la case Rechercher, en haut à droite, puis Enter. Toujours rien : tape le programme de l'encadré dans un nouveau fichier.",
             "Tu as enregistré le bug dans 02_Le-score_ : annule avec Ctrl + Z jusqu'au programme sans bug, Ctrl + S, puis reprends à Enregistrer sous…",
             "Ton bug ne se voit pas à l'exécution : choisis-en un autre, ou un autre nombre à taper."],
@@ -232,14 +228,11 @@ const BLOCS = [
     bulle:"Échangez vos places. Le chasseur répare, l'auteur regarde et se tait.",
     veux:"Réparer le bug caché par ton binôme, puis écrire dans ton fichier comment il a été trouvé.",
     fais:CASES("<b>Échangez vos places</b> : tu t'assieds devant le Thonny de ton binôme, il s'assied devant le tien.",
-               {geste:"<b>Chasse le bug</b> : exécute (F5), lis, compare avec 7 → 70, répare, exécute.", attention:"⚠️ L'auteur du piège regarde. S'il est interrogé, il répond seulement : « relis la ligne rouge » ou « compare avec ce qui est attendu »."},
-               "Bug réparé : <b>explique à l'auteur</b> comment tu l'as trouvé. Puis reprenez vos places.",
-               "Dans TON fichier, tout en haut, écris <b>trois commentaires</b> (le # est AltGr + 3) : <code># Bug caché :</code> … <code># Trouvé par :</code> … <code># Réparation :</code> …",
-               "Exécute (F5) pour vérifier, puis enregistre (<b>Ctrl + S</b>).",
-               "Clique sur <span class=\"chemin\">✅ <b>C'est vérifié</b></span> : complète la méthode."),
+               {geste:"<b>Chasse le bug</b> : exécute (F5), lis, compare avec 7 → 70, répare, exécute. Puis explique à l'auteur comment tu l'as trouvé, et reprenez vos places.", attention:"⚠️ L'auteur du piège regarde. S'il est interrogé, il répond seulement : « relis la ligne rouge » ou « compare avec ce qui est attendu »."},
+               "Dans TON fichier, écris <b>tes trois commentaires</b> tout en haut (le # est AltGr + 3), exécute (F5), puis enregistre (Ctrl + S)."),
     vois:"Dans Thonny, ton fichier 02_Le-bug_ s'exécute : tu tapes 7, la console du bas affiche 70.",
-    extra:`<div class="encart"><p><b>Tes trois commentaires, tout en haut de ton fichier :</b></p>
-  <p><code># Bug caché :</code> la famille du bug que tu avais caché, et sa ligne.<br><code># Trouvé par :</code> le prénom de ton binôme, et ce qui l'a mis sur la piste.<br><code># Réparation :</code> ce qui a été changé, avec tes mots.</p></div>`,
+    avant: CONSIGNE("Répare le bug caché par ton binôme, sur SON poste, puis écris dans TON fichier comment il a été trouvé. Pour finir, clique sur ✅ C'est vérifié et complète la méthode.", `<p><b>Tes trois commentaires, tout en haut de ton fichier :</b></p>
+  <p><code># Bug caché :</code> la famille du bug que tu avais caché, et sa ligne.<br><code># Trouvé par :</code> le prénom de ton binôme, et ce qui l'a mis sur la piste.<br><code># Réparation :</code> ce qui a été changé, avec tes mots.</p>`),
     coince:["Le bug de ton binôme est introuvable après 5 minutes : il te donne la FAMILLE du bug, pas la ligne.",
             "Ton binôme a caché plusieurs bugs : répare-les un par un, en commençant par celui qui crie.",
             "Le # est AltGr + 3. Une ligne qui commence par # n'est pas exécutée : elle est écrite pour celui qui lit le programme."],
@@ -253,13 +246,10 @@ const BLOCS = [
   { partie:"C — Je piège, tu répares", titre:"Rendre « Le bug » dans Classroom", min:4, stop:true, cle:"rendu",
     bulle:"Ton fichier « Le bug », réparé et commenté, part chez le professeur. Il est coté sur 5.",
     veux:"Rendre ton fichier 02_Le-bug, réparé et commenté, dans Classroom, pour qu'il soit coté sur 5.",
-    fais:CASES(`Lis la <b>grille</b> ci-dessous : vérifie chaque ligne dans ton fichier.`,
-               `Dans Thonny, enregistre une dernière fois : <span class="chemin">menu <b>Fichier ▸ Enregistrer</b></span> (ou <b>Ctrl + S</b>).`,
-               `Ouvre un nouvel onglet (<b>Ctrl + T</b>), tape <b>classroom.google.com</b>, puis appuie sur <b>Enter</b>.`,
-               `Clique sur le cours de <b>Logique et programmation</b> ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ le devoir <b>Python — La chasse aux bugs</b> ▸ <span class="chemin">Afficher le devoir</span>.`,
-               `À droite, dans <span class="chemin">Vos devoirs</span> : <b class="chemin">＋ Ajouter ou créer ▸ Fichier ▸ Parcourir</b>.`,
-               `Dans la fenêtre : <span class="chemin">Documents ▸ double-clic sur Python ▸ clic sur 02_Le-bug_… ▸ Ouvrir</span>, puis <b class="chemin">Importer</b>.`,
-               `Ton fichier apparaît sous Vos devoirs : clique sur <b class="chemin">Rendre le devoir ▸ Rendre le devoir</b>.`),
+    fais:CASES(`<b>Vérifie</b> ton fichier avec la grille, ligne par ligne. Puis, dans Thonny, <span class="chemin">menu Fichier ▸ Enregistrer</span> (ou Ctrl + S).`,
+               `<b>Ouvre le devoir</b> : nouvel onglet (Ctrl + T) ▸ tape classroom.google.com, puis Enter ▸ le cours de Logique et programmation ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ <b>Python — La chasse aux bugs</b> ▸ <span class="chemin">Afficher le devoir</span>.`,
+               `<b>Joins ton fichier</b> : à droite, <span class="chemin">Vos devoirs ▸ ＋ Ajouter ou créer ▸ Fichier ▸ Parcourir</span> ▸ <span class="chemin">Documents ▸ double-clic sur Python ▸ clic sur 02_Le-bug_… ▸ Ouvrir</span> ▸ <span class="chemin">Importer</span>.`,
+               `<b>Rends</b> : sous ton fichier, clique sur <b class="chemin">Rendre le devoir ▸ Rendre le devoir</b>.`),
     vois:"Dans Classroom, le devoir affiche « Remis » et ton fichier 02_Le-bug_… .py.",
     coince:["Pas de devoir « Python — La chasse aux bugs » dans Travaux et devoirs : vérifie que tu es dans le cours de Logique et programmation. Toujours rien : sonne la cloche 🔔.",
             "Ton fichier n'est pas dans Documents ▸ Python : dans la fenêtre, tape 02_Le-bug dans la case Rechercher, en haut à droite, puis Enter.",
