@@ -1,205 +1,880 @@
 {
- "note": "Drapeaux copiés de Wikimedia Commons (13/12/2026), rendus en PNG 320 px de large. La plupart sont dans le domaine public ; la licence de chaque fichier est sur sa page (lien source).",
+ "note": "Drapeaux copiés de Wikimedia Commons (13 et 14/12/2026), rendus en PNG 320 px de large. La plupart sont dans le domaine public ; la licence de chaque fichier est sur sa page (lien source). niveau : 1 connus, 2 moins connus, 3 sosies ; sosies : les groupes de drapeaux qui se ressemblent (niveau 3).",
  "pays": [
   {
    "id": "france",
    "nom": "France",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "belgique",
    "nom": "Belgique",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "allemagne",
    "nom": "Allemagne",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "italie",
    "nom": "Italie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "espagne",
    "nom": "Espagne",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "portugal",
    "nom": "Portugal",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "pays-bas",
    "nom": "Pays-Bas",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "luxembourg",
    "nom": "Luxembourg",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Luxembourg.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Luxembourg.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "suisse",
    "nom": "Suisse",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "royaume-uni",
    "nom": "Royaume-Uni",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "irlande",
    "nom": "Irlande",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "grece",
    "nom": "Grèce",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "pologne",
    "nom": "Pologne",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "suede",
    "nom": "Suède",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "norvege",
    "nom": "Norvège",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "danemark",
    "nom": "Danemark",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "finlande",
    "nom": "Finlande",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "turquie",
    "nom": "Turquie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg",
+   "continent": "as",
+   "niveau": 1
   },
   {
    "id": "maroc",
    "nom": "Maroc",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "algerie",
    "nom": "Algérie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Algeria.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Algeria.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "tunisie",
    "nom": "Tunisie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Tunisia.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Tunisia.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "senegal",
    "nom": "Sénégal",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "rd-congo",
    "nom": "RD Congo",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Democratic_Republic_of_the_Congo.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Democratic_Republic_of_the_Congo.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "cameroun",
    "nom": "Cameroun",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "canada",
    "nom": "Canada",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Canada.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Canada.svg",
+   "continent": "am",
+   "niveau": 1
   },
   {
    "id": "etats-unis",
    "nom": "États-Unis",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg",
+   "continent": "am",
+   "niveau": 1
   },
   {
    "id": "mexique",
    "nom": "Mexique",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg",
+   "continent": "am",
+   "niveau": 1
   },
   {
    "id": "bresil",
    "nom": "Brésil",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg",
+   "continent": "am",
+   "niveau": 1
   },
   {
    "id": "argentine",
    "nom": "Argentine",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg",
+   "continent": "am",
+   "niveau": 1
   },
   {
    "id": "japon",
    "nom": "Japon",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg",
+   "continent": "as",
+   "niveau": 1
   },
   {
    "id": "coree-du-sud",
    "nom": "Corée du Sud",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg",
+   "continent": "as",
+   "niveau": 1
   },
   {
    "id": "chine",
    "nom": "Chine",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_People's_Republic_of_China.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_People's_Republic_of_China.svg",
+   "continent": "as",
+   "niveau": 1
   },
   {
    "id": "inde",
    "nom": "Inde",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg",
+   "continent": "as",
+   "niveau": 1
   },
   {
    "id": "australie",
    "nom": "Australie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Australia.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Australia.svg",
+   "continent": "oc",
+   "niveau": 1
   },
   {
    "id": "egypte",
    "nom": "Égypte",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "ukraine",
    "nom": "Ukraine",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "roumanie",
    "nom": "Roumanie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "albanie",
    "nom": "Albanie",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Albania.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Albania.svg",
+   "continent": "eu",
+   "niveau": 1
   },
   {
    "id": "rwanda",
    "nom": "Rwanda",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Rwanda.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Rwanda.svg",
+   "continent": "af",
+   "niveau": 1
   },
   {
    "id": "jamaique",
    "nom": "Jamaïque",
-   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg"
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg",
+   "continent": "am",
+   "niveau": 1
+  },
+  {
+   "id": "autriche",
+   "nom": "Autriche",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Austria.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "tchequie",
+   "nom": "Tchéquie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "hongrie",
+   "nom": "Hongrie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Hungary.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "croatie",
+   "nom": "Croatie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Croatia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "serbie",
+   "nom": "Serbie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Serbia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "bulgarie",
+   "nom": "Bulgarie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "slovaquie",
+   "nom": "Slovaquie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "slovenie",
+   "nom": "Slovénie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovenia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "islande",
+   "nom": "Islande",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Iceland.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "estonie",
+   "nom": "Estonie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Estonia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "lettonie",
+   "nom": "Lettonie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Latvia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "lituanie",
+   "nom": "Lituanie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Lithuania.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "russie",
+   "nom": "Russie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "bosnie-herzegovine",
+   "nom": "Bosnie-Herzégovine",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bosnia_and_Herzegovina.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "montenegro",
+   "nom": "Monténégro",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Montenegro.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "macedoine-du-nord",
+   "nom": "Macédoine du Nord",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_North_Macedonia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "moldavie",
+   "nom": "Moldavie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Moldova.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "chypre",
+   "nom": "Chypre",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cyprus.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "malte",
+   "nom": "Malte",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Malta.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "georgie",
+   "nom": "Géorgie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Georgia.svg",
+   "continent": "eu",
+   "niveau": 2
+  },
+  {
+   "id": "mali",
+   "nom": "Mali",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mali.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "nigeria",
+   "nom": "Nigeria",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Nigeria.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "ghana",
+   "nom": "Ghana",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "kenya",
+   "nom": "Kenya",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Kenya.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "ethiopie",
+   "nom": "Éthiopie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ethiopia.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "afrique-du-sud",
+   "nom": "Afrique du Sud",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "guinee",
+   "nom": "Guinée",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Guinea.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "burundi",
+   "nom": "Burundi",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Burundi.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "madagascar",
+   "nom": "Madagascar",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Madagascar.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "gabon",
+   "nom": "Gabon",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Gabon.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "benin",
+   "nom": "Bénin",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Benin.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "togo",
+   "nom": "Togo",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Togo.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "burkina-faso",
+   "nom": "Burkina Faso",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Burkina_Faso.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "niger",
+   "nom": "Niger",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Niger.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "mauritanie",
+   "nom": "Mauritanie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mauritania.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "tanzanie",
+   "nom": "Tanzanie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Tanzania.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "ouganda",
+   "nom": "Ouganda",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Uganda.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "angola",
+   "nom": "Angola",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Angola.svg",
+   "continent": "af",
+   "niveau": 2
+  },
+  {
+   "id": "viet-nam",
+   "nom": "Viêt Nam",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Vietnam.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "thailande",
+   "nom": "Thaïlande",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Thailand.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "pakistan",
+   "nom": "Pakistan",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Pakistan.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "iran",
+   "nom": "Iran",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Iran.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "irak",
+   "nom": "Irak",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Iraq.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "israel",
+   "nom": "Israël",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Israel.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "arabie-saoudite",
+   "nom": "Arabie saoudite",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Saudi_Arabia.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "liban",
+   "nom": "Liban",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Lebanon.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "nepal",
+   "nom": "Népal",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Nepal.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "philippines",
+   "nom": "Philippines",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Philippines.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "bangladesh",
+   "nom": "Bangladesh",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bangladesh.svg",
+   "continent": "as",
+   "niveau": 2
+  },
+  {
+   "id": "chili",
+   "nom": "Chili",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "perou",
+   "nom": "Pérou",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Peru.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "colombie",
+   "nom": "Colombie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "venezuela",
+   "nom": "Venezuela",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "cuba",
+   "nom": "Cuba",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cuba.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "haiti",
+   "nom": "Haïti",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Haiti.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "bolivie",
+   "nom": "Bolivie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bolivia.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "uruguay",
+   "nom": "Uruguay",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Uruguay.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "equateur",
+   "nom": "Équateur",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ecuador.svg",
+   "continent": "am",
+   "niveau": 2
+  },
+  {
+   "id": "nouvelle-zelande",
+   "nom": "Nouvelle-Zélande",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_New_Zealand.svg",
+   "continent": "oc",
+   "niveau": 2
+  },
+  {
+   "id": "tchad",
+   "nom": "Tchad",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Chad.svg",
+   "continent": "af",
+   "niveau": 3
+  },
+  {
+   "id": "indonesie",
+   "nom": "Indonésie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Indonesia.svg",
+   "continent": "as",
+   "niveau": 3
+  },
+  {
+   "id": "monaco",
+   "nom": "Monaco",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Monaco.svg",
+   "continent": "eu",
+   "niveau": 3
+  },
+  {
+   "id": "cote-d-ivoire",
+   "nom": "Côte d'Ivoire",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Côte_d'Ivoire.svg",
+   "continent": "af",
+   "niveau": 3
+  },
+  {
+   "id": "liberia",
+   "nom": "Liberia",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Liberia.svg",
+   "continent": "af",
+   "niveau": 3
+  },
+  {
+   "id": "malaisie",
+   "nom": "Malaisie",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Malaysia.svg",
+   "continent": "as",
+   "niveau": 3
+  },
+  {
+   "id": "nicaragua",
+   "nom": "Nicaragua",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Nicaragua.svg",
+   "continent": "am",
+   "niveau": 3
+  },
+  {
+   "id": "salvador",
+   "nom": "Salvador",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Salvador.svg",
+   "continent": "am",
+   "niveau": 3
+  },
+  {
+   "id": "qatar",
+   "nom": "Qatar",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Qatar.svg",
+   "continent": "as",
+   "niveau": 3
+  },
+  {
+   "id": "bahrein",
+   "nom": "Bahreïn",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bahrain.svg",
+   "continent": "as",
+   "niveau": 3
+  },
+  {
+   "id": "andorre",
+   "nom": "Andorre",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Andorra.svg",
+   "continent": "eu",
+   "niveau": 3
+  },
+  {
+   "id": "paraguay",
+   "nom": "Paraguay",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Paraguay.svg",
+   "continent": "am",
+   "niveau": 3
+  },
+  {
+   "id": "koweit",
+   "nom": "Koweït",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Kuwait.svg",
+   "continent": "as",
+   "niveau": 3
+  },
+  {
+   "id": "soudan",
+   "nom": "Soudan",
+   "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Sudan.svg",
+   "continent": "af",
+   "niveau": 3
   }
+ ],
+ "sosies": [
+  [
+   "tchad",
+   "roumanie",
+   "andorre",
+   "moldavie"
+  ],
+  [
+   "indonesie",
+   "monaco",
+   "pologne"
+  ],
+  [
+   "irlande",
+   "cote-d-ivoire",
+   "italie",
+   "mexique"
+  ],
+  [
+   "australie",
+   "nouvelle-zelande",
+   "royaume-uni"
+  ],
+  [
+   "norvege",
+   "islande",
+   "danemark",
+   "finlande",
+   "suede"
+  ],
+  [
+   "pays-bas",
+   "luxembourg",
+   "russie",
+   "serbie"
+  ],
+  [
+   "slovaquie",
+   "slovenie",
+   "russie",
+   "serbie"
+  ],
+  [
+   "senegal",
+   "mali",
+   "guinee",
+   "cameroun"
+  ],
+  [
+   "colombie",
+   "equateur",
+   "venezuela"
+  ],
+  [
+   "etats-unis",
+   "liberia",
+   "malaisie"
+  ],
+  [
+   "nicaragua",
+   "salvador",
+   "argentine"
+  ],
+  [
+   "qatar",
+   "bahrein"
+  ],
+  [
+   "koweit",
+   "soudan",
+   "irak"
+  ],
+  [
+   "paraguay",
+   "pays-bas",
+   "luxembourg"
+  ],
+  [
+   "ghana",
+   "bolivie",
+   "ethiopie",
+   "lituanie"
+  ]
  ]
 }

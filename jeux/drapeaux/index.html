@@ -31,72 +31,129 @@ h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.2em 0}
 .fin{font-size:clamp(1.6rem,5vw,2.6rem);font-weight:800;margin:0}
 .note{color:var(--doux);margin:0;font-size:.95rem}
 .etoiles{font-size:2rem;letter-spacing:.2em}
+.niveaux{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.niveau{font:inherit;font-weight:700;padding:6px 14px;border-radius:999px;border:2px solid var(--bouton);background:var(--carte);color:var(--bouton);cursor:pointer}
+.niveau.actuel{background:var(--bouton);color:#fff}.niveau:disabled{opacity:.5;cursor:default}
+.chrono{margin:0;font-weight:800;font-size:1.3rem;color:var(--faux)}
 </style>
 </head>
 <body>
 <main>
-  <div class="barre"><h1>🌍 Le tour du monde des drapeaux</h1><span><span id="num">1</span> / <span id="total">15</span> · <span class="points">⭐ <span id="points">0</span></span></span></div>
+  <div class="barre"><h1>🌍 Le tour du monde des drapeaux</h1><span>Niveau <span id="niv">1</span> · <span id="num">1</span> / <span id="total">15</span> · <span class="points">⭐ <span id="points">0</span></span></span></div>
   <section class="carte" id="jeu" aria-live="polite">
     <p class="note">Chargement des drapeaux…</p>
   </section>
-  <p class="note" style="margin-top:12px">Tout le monde a la même série aujourd'hui : chacun joue de son côté, on en parle à la fin. Drapeaux : Wikimedia Commons.</p>
+  <p class="note" style="margin-top:12px">Tout le monde a la même série aujourd'hui, niveau par niveau : chacun joue de son côté, on en parle à la fin. 12 sur 15 réussit le niveau. Drapeaux : Wikimedia Commons.</p>
 </main>
+<script src="../../assets/progres.js"></script>
 <script>
 (function(){
   "use strict";
-  const TOTAL = 15, $ = id => document.getElementById(id);
+  /* Trois niveaux (Vincent, 14/12/2026 : les 3F l'ont trouvé « un peu trop facile » ; « niveau 1, 2, 3, garder en
+     mémoire le niveau réussi »). Niveau 1 : les drapeaux connus. Niveau 2 : des drapeaux moins connus, et les mauvaises
+     réponses viennent du même continent. Niveau 3 : les sosies (Tchad et Roumanie…), 10 s par question.
+     12 sur 15 réussit le niveau et ouvre le suivant. Le niveau réussi est noté par assets/progres.js
+     (« drapeaux:n1 », « drapeaux:n2 », « drapeaux:n3 ») : dans ce navigateur et sur le compte de l'élève connecté,
+     donc retrouvé sur n'importe quel poste. Le tableau le voit dans l'avancement des révisions de la classe. */
+  const TOTAL = 15, REUSSI = 12, CHRONO = 10, $ = id => document.getElementById(id);
   const el = (t, c, x) => { const n = document.createElement(t); if(c) n.className = c; if(x != null) n.textContent = x; return n; };
-  // Le même tirage pour toute la classe ce jour-là ; « Nouvelle série » change de graine.
   const params = new URLSearchParams(location.search);
-  let graine = params.get("serie") || new Date().toLocaleDateString("fr-BE", { timeZone: "Europe/Brussels" });
+  const jour = params.get("serie") || new Date().toLocaleDateString("fr-BE", { timeZone: "Europe/Brussels" });
+  let essai = 0;
   function hasard(s){ let h = 2166136261; for(const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
     return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const melange = (l, r) => { const a = l.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const img = p => { const i = el("img"); i.src = "img/" + p.id + ".png"; i.alt = ""; i.loading = "eager"; return i; };
-  let PAYS = [], serie = [], k = 0, points = 0;
+  const reussi = n => typeof Progres === "object" && Progres.etat("drapeaux:n" + n) === "fait";
+  const plusHaut = () => [3, 2, 1].find(reussi) || 0;
+  let PAYS = [], SOSIES = [], serie = [], k = 0, points = 0, niveau = 1, minuterie = 0;
 
-  function prepare(){
-    const r = hasard(graine);
-    serie = melange(PAYS, r).slice(0, TOTAL).map((p, i) => {
-      const autres = melange(PAYS.filter(x => x.id !== p.id), r).slice(0, 3);
-      // Une question sur trois à l'envers : le nom est donné, on choisit le drapeau.
-      return { p, envers: i % 3 === 2, choix: melange([p, ...autres], r) };
-    });
+  function choixPour(p, r, avec){
+    const memeContinent = PAYS.filter(x => x.id !== p.id && x.continent === p.continent && !avec.some(a => a.id === x.id));
+    const ailleurs = PAYS.filter(x => x.id !== p.id && !avec.some(a => a.id === x.id));
+    const autres = avec.concat(melange(niveau === 1 ? PAYS.filter(x => x.niveau === 1 && x.id !== p.id) : memeContinent.length >= 3 ? memeContinent : ailleurs, r)).slice(0, 3);
+    return melange([p, ...autres], r);
+  }
+  function prepare(n){
+    niveau = n; clearInterval(minuterie);
+    const r = hasard(jour + "|n" + n + "|" + essai);
+    if(n === 3){
+      const groupes = melange(SOSIES, r), q = [];
+      for(let i = 0; q.length < TOTAL; i++){
+        const g = groupes[i % groupes.length].map(id => PAYS.find(x => x.id === id)).filter(Boolean);
+        const p = g[Math.floor(r() * g.length)];
+        if(q.some(x => x.p.id === p.id) && i < groupes.length * 3) continue;
+        q.push({ p, envers: q.length % 3 === 2, choix: choixPour(p, r, melange(g.filter(x => x.id !== p.id), r).slice(0, 3)) });
+      }
+      serie = q;
+    } else {
+      serie = melange(PAYS.filter(x => x.niveau === n), r).slice(0, TOTAL)
+        .map((p, i) => ({ p, envers: i % 3 === 2, choix: choixPour(p, r, []) }));
+    }
     k = 0; points = 0; $("total").textContent = TOTAL; montre();
   }
+  function niveaux(z){
+    const ligne = el("div", "niveaux"), haut = plusHaut();
+    [1, 2, 3].forEach(n => {
+      const ouvert = n <= haut + 1, b = el("button", "niveau" + (n === niveau ? " actuel" : ""),
+        (reussi(n) ? "✅ " : ouvert ? "" : "🔒 ") + "Niveau " + n);
+      b.type = "button"; b.disabled = !ouvert;
+      b.title = ouvert ? ["Les drapeaux connus", "Des drapeaux moins connus, réponses du même continent", "Les sosies, 10 secondes par question"][n - 1] : "Réussis le niveau " + (n - 1) + " (12 sur 15) pour l'ouvrir";
+      b.addEventListener("click", () => { essai = 0; prepare(n); });
+      ligne.append(b);
+    });
+    z.append(ligne);
+  }
   function montre(){
-    const z = $("jeu"); z.replaceChildren();
-    $("num").textContent = Math.min(k + 1, TOTAL); $("points").textContent = points;
+    const z = $("jeu"); z.replaceChildren(); clearInterval(minuterie);
+    $("num").textContent = Math.min(k + 1, TOTAL); $("points").textContent = points; $("niv").textContent = niveau;
     if(k >= TOTAL) return fin(z);
+    if(k === 0) niveaux(z);
     const q = serie[k], choix = el("div", "choix"), retour = el("p", "retour");
     z.append(el("p", "question", q.envers ? "Quel est le drapeau : " + q.p.nom + " ?" : "Quel est ce pays ?"));
     if(!q.envers){ const d = img(q.p); d.className = "drapeau"; z.append(d); }
-    q.choix.forEach(c => {
+    let fini = false;
+    const repond = c => {
+      if(fini) return; fini = true; clearInterval(minuterie);
+      const ok = !!c && c.id === q.p.id;
+      choix.querySelectorAll("button").forEach((x, i) => { x.disabled = true; if(q.choix[i].id === q.p.id) x.classList.add("juste"); else if(c && q.choix[i].id === c.id) x.classList.add("faux"); });
+      if(ok) points++;
+      $("points").textContent = points;
+      retour.textContent = ok ? "✓ Bravo !" : (c ? "✗ C'était : " : "⏱ Temps écoulé. C'était : ") + q.p.nom;
+      const s = el("button", "suite", k + 1 < TOTAL ? "Drapeau suivant ▸" : "Voir mon score ▸"); s.type = "button";
+      s.addEventListener("click", () => { k++; montre(); }); z.append(s); s.focus();
+    };
+    q.choix.forEach((c, i) => {
       const b = el("button"); b.type = "button";
-      if(q.envers){ b.append(img(c)); b.setAttribute("aria-label", "drapeau " + (q.choix.indexOf(c) + 1)); } else b.textContent = c.nom;
-      b.addEventListener("click", () => {
-        const ok = c.id === q.p.id;
-        choix.querySelectorAll("button").forEach((x, i) => { x.disabled = true; if(q.choix[i].id === q.p.id) x.classList.add("juste"); });
-        if(!ok) b.classList.add("faux"); else points++;
-        $("points").textContent = points;
-        retour.textContent = ok ? "✓ Bravo !" : "✗ C'était : " + q.p.nom;
-        const s = el("button", "suite", k + 1 < TOTAL ? "Drapeau suivant ▸" : "Voir mon score ▸"); s.type = "button";
-        s.addEventListener("click", () => { k++; montre(); }); z.append(s); s.focus();
-      });
+      if(q.envers){ b.append(img(c)); b.setAttribute("aria-label", "drapeau " + (i + 1)); } else b.textContent = c.nom;
+      b.addEventListener("click", () => repond(c));
       choix.append(b);
     });
     z.append(choix, retour);
+    if(niveau === 3){
+      let reste = CHRONO; const c = el("p", "chrono", "⏱ " + reste + " s"); z.insertBefore(c, choix);
+      minuterie = setInterval(() => { reste--; c.textContent = "⏱ " + reste + " s"; if(reste <= 0) repond(null); }, 1000);
+    }
   }
   function fin(z){
-    const n = points, etoiles = n >= 14 ? 3 : n >= 10 ? 2 : n >= 6 ? 1 : 0;
+    const n = points, ok = n >= REUSSI, etoiles = n >= 14 ? 3 : n >= REUSSI ? 2 : n >= 8 ? 1 : 0;
+    if(ok && typeof Progres === "object") Progres.marque("drapeaux:n" + niveau, "fait");
     z.append(el("p", "fin", n + " / " + TOTAL), el("p", "etoiles", "⭐".repeat(etoiles) + "☆".repeat(3 - etoiles)),
-      el("p", "note", "Garde ton score en tête pour la mise en commun. Tu peux rejouer une autre série en attendant."));
-    const b = el("button", "rejouer", "🔄 Une autre série"); b.type = "button";
-    b.addEventListener("click", () => { graine = graine + "+"; prepare(); });
-    z.append(b);
+      el("p", "note", ok ? (niveau < 3 ? "Niveau " + niveau + " réussi ! Le niveau " + (niveau + 1) + " est ouvert, il t'attend sur n'importe quel poste."
+        : "Niveau 3 réussi : tu es champion des drapeaux !") : "Il faut " + REUSSI + " bonnes réponses sur " + TOTAL + " pour réussir le niveau. Retente une autre série !"));
+    const boutons = el("div", "niveaux");
+    const encore = el("button", "rejouer", "🔄 Une autre série du niveau " + niveau); encore.type = "button";
+    encore.addEventListener("click", () => { essai++; prepare(niveau); });
+    boutons.append(encore);
+    if(ok && niveau < 3){ const s = el("button", "rejouer", "▶ Niveau " + (niveau + 1)); s.type = "button"; s.addEventListener("click", () => { essai = 0; prepare(niveau + 1); }); boutons.prepend(s); }
+    z.append(boutons);
   }
-  fetch("pays.json").then(r => r.json()).then(d => { PAYS = d.pays || []; prepare(); })
-    .catch(() => { $("jeu").replaceChildren(el("p", "note", "Les drapeaux ne se chargent pas : recharge la page (F5).")); });
+  fetch("pays.json").then(r => r.json()).then(d => {
+    PAYS = d.pays || []; SOSIES = d.sosies || [];
+    prepare(Math.min(3, plusHaut() + 1));
+    // Le serveur apprend au navigateur un niveau réussi sur un autre poste : on le propose, sans couper une partie.
+    document.addEventListener("campin-progres", () => { if(k === 0 && niveau < Math.min(3, plusHaut() + 1)) prepare(Math.min(3, plusHaut() + 1)); });
+  }).catch(() => { $("jeu").replaceChildren(el("p", "note", "Les drapeaux ne se chargent pas : recharge la page (F5).")); });
 })();
 </script>
 </body>
