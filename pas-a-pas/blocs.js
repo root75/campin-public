@@ -1013,7 +1013,7 @@ function affiche(){
     const rappel = encadreRappel(B); if(rappel) z.append(rappel);
     /* B.avant = ce qu'il faut avoir sous les yeux AVANT de cocher (un exemple analysé, un tableau à lire) : les
        cases ne demandent jamais de lire ce qui n'est pas encore à l'écran, comme la question de preuve. */
-    if(B.avant && LEGER && B.gestes){
+    if(B.avant && LEGER && B.gestes && !B.avantOuvert){   // avantOuvert : une consigne (nouveau-cours.cjs, « consigne »), jamais repliée
       /* Écran léger : replié dès qu'une case de l'étape est cochée ; l'élève l'a lu avant de commencer. */
       const d = el("details","avant avant-repliable"), s = txt("summary",null,B.avantTitre || "À observer");   // avantTitre : « À lire » pour une consigne
       d.open = !B.gestes.some((g,k)=>(etat.cases||{})[(ici+1)+"."+(k+1)]);   // hors mode déclaratif, pas de etat.cases : ouvert

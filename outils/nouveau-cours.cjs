@@ -139,6 +139,9 @@ function construit(F, modele) {
   const blocs = F.etapes.map(e => {
     const B = { partie: e.partie, titre: e.titre, min: Number(e.min), veux: e.but };
     if (e.observe) B.avant = e.observe;
+    /* « consigne » : la consigne de l'étape en UN bloc, en tête, toujours ouverte (Vincent, 14/12/2026 :
+       « les consignes clairement en un bloc au début, moins de cases à cocher par étape »). */
+    if (e.consigne) { B.avant = '<div class="encart consigne"><p><b>📋 Ta consigne.</b> ' + e.consigne + '</p></div>'; B.avantOuvert = true; }
     B.gestes = e.gestes;
     if (e.vois) B.vois = e.vois;
     B.coince = e.coince;
