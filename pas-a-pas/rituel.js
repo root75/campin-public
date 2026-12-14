@@ -392,6 +392,7 @@ const Rituel = (() => {
       + ".rituel-plein h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3.4rem);margin:0;text-align:center}"
       + ".rituel-plein .rituel-corps{flex:1 0 auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px}"
       + ".rituel-plein iframe{flex:1;width:100%;min-height:60vh;border:0;border-radius:10px;background:#fff}"
+      + ".rituel-plein .rituel-points-quoi{margin:0;text-align:center;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:700;line-height:1.3}"
       + ".rituel-plein .rituel-pied{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 0 4px}"
       + ".rituel-plein .btn{font-size:1.1rem;padding:8px 18px}"
       + ".rituel-plein .rituel-astuce{text-align:center;color:var(--doux);font-size:clamp(1rem,2vw,1.5rem);margin:0}"
@@ -427,12 +428,15 @@ const Rituel = (() => {
     // Le bouton rouvre toujours le journal (Vincent, 04/12/2026), jamais les révisions ; il ne le renvoie aux postes
     // qu'une fois par classe et par jour.
     fin.addEventListener("click", () => ouvreFin(envoiFait() ? "journal" : undefined, true));
+    // Un moment à part du journal (Vincent, 14/12/2026 : « on note les points et je vais parapher les points »).
+    const pts = txt("button", "btn vide", "🧮 Noter les points"); pts.type = "button"; pts.title = "Chaque élève voit ses derniers points sur son poste, à recopier dans son journal de classe ; au tableau, la consigne seule, sans aucune cote";
+    pts.addEventListener("click", () => ouvrePoints());
     const cl = txt("button", "btn vide", "👥 Où est la classe"); cl.type = "button"; cl.title = "Chaque élève sur son bloc, en grand, par-dessus la projection (touche E)";
     cl.addEventListener("click", () => ouvreClasse());
     // Au repos (Vincent, 06/12/2026) : les mêmes boutons qu'en séance pour voir le rendu, sans la longue ligne ni le chrono.
     // « 🗓 Prévu » (planning.js, Vincent, 07/12/2026) : le journal de classe prévu de la classe, sur plusieurs séances.
     const pr = typeof Planning !== "undefined" ? [Planning.bouton()] : [];
-    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, ...pr, cl); else b.replaceChildren(ed, fin, ...pr, cl);
+    if(enSeance()) b.replaceChildren(chrono, j, ed, fin, pts, ...pr, cl); else b.replaceChildren(ed, fin, pts, ...pr, cl);
   }
   /* ✎ Journal : un cadre par classe, une ligne par annonce, et toujours une ligne vide en dessous pour la suivante (pas
      de bouton « ajouter » : Vincent, règle des boutons). Vider le sujet et le détail retire la ligne. */
@@ -550,6 +554,29 @@ const Rituel = (() => {
   }
   function fermeFin(){ ETAT.ouvert = false; if($("rituel-fin")) $("rituel-fin").remove(); }
 
+  /* « 🧮 Noter les points » (Vincent, 14/12/2026) : un moment à part, jamais mêlé au journal. Les postes de la classe
+     reçoivent le signal (l'adresse de points/ par « Ouvrir un lien », jusqu'à la fin du créneau) : chacun voit SES
+     derniers points, à recopier. Au tableau : la consigne seule, aucune cote, aucun nom. Séance ou non : il suffit que
+     la classe soit choisie. Démo : la consigne seule, rien ne part. */
+  const POINTS_URL = "https://louviaux.com/campin-public/points/";
+  function ouvrePoints(){
+    style(); fermePoints();
+    const cls = classes(), dit = typeof erreur === "function" ? erreur : console.error;
+    if(!demo() && !cls.length){ dit(new Error("Choisis d'abord la classe : les points partent sur ses postes.")); return; }
+    const z = txt("section", "rituel-plein"); z.id = "rituel-points"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "On note ses points");
+    const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
+    const etat = txt("p", "rituel-astuce", demo() ? "Aperçu : rien ne part aux postes." : "Envoi aux postes…");
+    corps.append(txt("h2", null, "🧮 On note ses points"),
+      txt("p", "rituel-points-quoi", "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les à la page des points."),
+      txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
+    const f = txt("button", "btn vide", "Fermer"); f.type = "button"; f.title = "Revenir à ce qu’on projetait"; f.addEventListener("click", fermePoints); pied.append(f);
+    z.append(corps, pied);
+    (document.fullscreenElement || document.body).append(z);
+    if(!demo()) Promise.all(cls.map(c => serveurJ("ouvrirLien", c, POINTS_URL)))
+      .then(() => { etat.textContent = "✓ Envoyé aux postes : " + cls.join(", ") + "."; }, e => { etat.textContent = "✗ Pas envoyé aux postes."; dit(e); });
+  }
+  function fermePoints(){ if($("rituel-points")) $("rituel-points").remove(); }
+
   /* « Où est la classe », en grand : la même vue que le pli du tableau (les prénoms sur leur bloc), recopiée à chaque
      rafraîchissement. Les noms se projettent : Vincent, 03/12/2026, « ceux de l'étape 5 aident ceux de l'étape 3 ». */
   function ouvreClasse(){
@@ -612,7 +639,7 @@ const Rituel = (() => {
   }
   if(typeof document !== "undefined") (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", demarre) : demarre());
 
-  return { finDuCours, prochainCours, classeDuMoment, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvreClasse, tour, jdcPapier, pageJdc, entreesJournal, texteJournal, isoJdc, dateJdc, horaireDu, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
+  return { finDuCours, prochainCours, classeDuMoment, jourDuCours, grilleDe, activiteFin, bruxelles, HORAIRE, PERIODES, surScene, ouvreFin, ouvrePoints, ouvreClasse, tour, jdcPapier, pageJdc, entreesJournal, texteJournal, isoJdc, dateJdc, horaireDu, apercuJdc: (texte, classe) => { style(); return tableJdc(texte, classe); },
     activiteDuCours: () => finDuCoursActivite(), BASE,
     // La grille de mots croisés de la leçon (identifiant de grilles.json), ou null : « 🧩 Mots croisés ensemble ».
     grilleDuCoursId: () => grilleDe(typeof $ === "function" && $("cours") ? $("cours").value : "", ETAT.grilles || []) || null };

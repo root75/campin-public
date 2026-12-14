@@ -793,7 +793,9 @@ const demandeExtension = (action, url) => new Promise(ok => {
 });
 function lienPortail(l){
   if(seanceOuverte) return;
-  const bon = l && typeof l.url === "string" && /^https:\/\//.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now());
+  // L'adresse de points/ n'est pas un lien à ouvrir : c'est le signal « on note ses points » du tableau (fiche de cours).
+  const bon = l && typeof l.url === "string" && /^https:\/\//.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now())
+    && !/^https:\/\/(?:root75\.github\.io|louviaux\.com)\/campin-public\/points\/(?:[?#].*)?$/.test(l.url);
   if(!bon){ if(carteLien){ carteLien.remove(); carteLien = null; } lienMontre = ""; return; }
   const id = String(l.id);
   if(lienMontre === id) return;

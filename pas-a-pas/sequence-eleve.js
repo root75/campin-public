@@ -537,6 +537,19 @@
       try { if(localStorage.getItem("campin-journal:" + j.id) === "1") return; } catch(e) {}
       retourDemande = String(j.id); extension("revenir");
     }
+    /* « 🧮 Noter les points » du tableau (Vincent, 14/12/2026, 22 h 34 : « C'est 2 choses différentes, on peut pas les
+       mélanger ») : le journal de classe n'affiche plus les points. Le tableau envoie aux postes, par « Ouvrir un lien »,
+       l'adresse de la page points/ : ce n'est pas un lien à ouvrir, c'est le signal « on note ses points ». Rien à changer
+       sur le serveur. Onglet caché : l'extension (0.5.2) ramène au cours, une fois par signal. */
+    const POINTS = /^https:\/\/(?:root75\.github\.io|louviaux\.com)\/campin-public\/points\/(?:[?#].*)?$/;
+    const signalPoints = l => !!(l && typeof l.url === "string" && POINTS.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now()));
+    let retourPoints = "";
+    function points(l, r){
+      if(!signalPoints(l) || !r || !r.id) return;
+      let note = false; try { note = localStorage.getItem("campin-resultats:" + r.id) === "1"; } catch(e) {}
+      if(document.hidden && !note && retourPoints !== String(l.id)){ retourPoints = String(l.id); extension("revenir"); }
+      mesResultats(r);
+    }
     function recoit(m){
       cadenas(m && m.cad);
       if(m && m.journal && !((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) retourAuCours(m.journal);
@@ -544,15 +557,15 @@
       // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
       // qui démarre la séance avec les élèves déjà sur la fiche doit les voir suivre tout de suite.
       // Le repos peut porter le cadenas des blocs (avancement du cours, séance neuve fermée après le bloc 1 : 07/12/2026).
-      // Jamais tout seul (Vincent, 14/12/2026) : les points ne viennent qu'avec le journal que le professeur envoie aux postes.
-      mesResultats(m && m.journal && m.resultats);
+      // Jamais tout seul (Vincent, 14/12/2026) : les points ne viennent qu'au signal « Noter les points » du professeur.
+      points(m && m.lien, m && m.resultats);
       if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = m.plafond ? { type: "atelier", plafond: m.plafond } : null; } else reposDepuis = 0;
       rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
       // Un jeu lancé au tableau (mots croisés ou plateau) passe devant le journal (Vincent, 13/12/2026 : « quand je lance
       // le jeu ensemble, le journal de classe ne s'affiche plus ») : le journal ouvert se ferme, il n'est plus montré.
       if(m && ((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) sansJournal(m.journal); else journal(m && m.journal);
-      lien(m && m.lien);
+      lien(m && signalPoints(m.lien) ? null : m && m.lien);
       motsCroises(m && m.mc);
       plateauClasse(m && m.pl);
       quizClasse(m && m.qz);
