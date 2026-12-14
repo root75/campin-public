@@ -145,6 +145,8 @@ const pasConnectes=(liste,connectes,classes)=>{
   return (liste||[]).filter(e=>classes.includes(e.classe) && !vus.has(String(e.email||"").toLowerCase()))
     .sort((a,b)=>String(a.email).localeCompare(String(b.email)));
 };
+const actifsDuJour=(el,maintenant)=>{ const minuit=new Date(maintenant||Date.now()); minuit.setHours(0,0,0,0);
+  return (el||[]).filter(e=>(e.derniere||0)>=minuit.getTime()); };
 const TITRE_PAS_CONNECTES="Pas connectés";
 function filtreCompteur(cle){
   filtreEleves = filtreEleves===cle ? null : cle;
@@ -348,11 +350,13 @@ function dessine(d){
   const cles = ["aide","bute"].concat(el.some(e=>e.depuisBloc) ? ["silencieux"] : [], ["inactif","fini"]);
   // La liste de classe du tirage au sort, pour les classes affichées : sans elle (pas encore lue, classe sans élève classé), pas de compteur.
   const devant = d._classes || [choisie().classe], liste = ((typeof CL !== "undefined" && CL && CL.eleves) || []).filter(e=>devant.includes(e.classe));
-  const manquants = pasConnectes(liste, el, devant);
+  // Aujourd'hui seulement (14/12, 1C : « il met 0 et j'ai un absent ») : une séance reprise court sur plusieurs jours,
+  // et l'absent du jour avait agi lors d'un cours précédent de la même séance.
+  const manquants = pasConnectes(liste, actifsDuJour(el, d.maintenant), devant);
   if(filtreEleves==="absents" && !liste.length) filtreEleves = null;
   const tuileAbsents = txt("button","chiffre"+(manquants.length ? " alerte" : "")); tuileAbsents.type = "button"; tuileAbsents.id = "pas-connectes";
   tuileAbsents.setAttribute("aria-pressed", String(filtreEleves==="absents"));
-  tuileAbsents.title = filtreEleves==="absents" ? "Revoir toute la classe" : "Voir les noms : élèves de la liste de classe sans aucune action sur la fiche (pas forcément absents)";
+  tuileAbsents.title = filtreEleves==="absents" ? "Revoir toute la classe" : "Voir les noms : élèves de la liste de classe sans aucune action sur la fiche aujourd’hui (pas forcément absents)";
   tuileAbsents.append(txt("b",null,manquants.length), txt("span",null,TITRE_PAS_CONNECTES));
   tuileAbsents.addEventListener("click",()=>filtreCompteur("absents"));
   $("chiffres").replaceChildren(txt("div","chiffre"), ...(liste.length ? [tuileAbsents] : []), ...cles.map(cle=>{
@@ -372,7 +376,7 @@ function dessine(d){
     if(!manquants.length){ const tr=txt("tr"); const td=txt("td","vide","Toute la liste de classe est connectée. Clique à nouveau sur le compteur pour revoir la classe."); td.colSpan=8; tr.append(td); tb.append(tr); }
     manquants.forEach(e=>{ const tr=txt("tr"); tr.dataset.email=e.email; const n1=txt("td","nom",nom(e.email)); n1.title=e.email;
       if(d._classes) n1.append(txt("span","qui"," · "+e.classe));
-      const td=txt("td","vide","Pas connecté : aucune action sur la fiche pendant cette séance"); td.colSpan=7; tr.append(n1,td); tb.append(tr); });
+      const td=txt("td","vide","Pas connecté : aucune action sur la fiche aujourd’hui"); td.colSpan=7; tr.append(n1,td); tb.append(tr); });
   }
   else if(el.length && !vus.length){ const tr=txt("tr"); const td=txt("td","vide","Personne dans « "+FILTRES[filtreEleves].titre+" ». Clique à nouveau sur le compteur pour revoir toute la classe."); td.colSpan=8; tr.append(td); tb.append(tr); }
   vus.forEach(e=>{

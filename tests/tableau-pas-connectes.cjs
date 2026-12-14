@@ -15,4 +15,9 @@ assert.equal(vm.runInContext('TITRE_PAS_CONNECTES',c),'Pas connectés','jamais �
 assert.match(source,/liste\.length \? \[tuileAbsents\] : \[\]/,'sans liste de classe, pas de compteur');
 const html=fs.readFileSync(require.resolve('../pas-a-pas/tableau.html'),'utf8');
 assert.match(html,/tableau\.js\?v=drapeaux-20261213/,'le tableau charge la version qui porte le compteur');
+{ // Séance reprise sur plusieurs jours : seul aujourd'hui compte (1C, 14/12).
+  const jour=vm.runInContext('actifsDuJour',c), midi=new Date(2026,11,14,12,0).getTime(), hier=new Date(2026,11,9,10,0).getTime();
+  const el=[{email:'lea.dupont@arcampin.be',derniere:midi-3600000},{email:'sami.benali@arcampin.be',derniere:hier}];
+  assert.deepEqual(noms(f(liste,jour(el,midi),['2B'])),['sami.benali'],'actif lors d’un cours précédent seulement : pas connecté aujourd’hui');
+}
 console.log('Pas connectés : liste de classe moins les élèves actifs, classes affichées, libellé vérifiés.');
