@@ -443,12 +443,12 @@ const BLOCS = [
   "gestes": [
    "<b>Capturer</b>, dans Sheets : <b>Windows + Shift + S</b> ▸ <b>Rectangle</b> ▸ entoure ta grille seule, de A1 à AV36. Rien ne s’ouvre : la capture attend, prête à être collée.",
    {
-    "geste": "<b>Coller dans Paint</b> : menu Démarrer ▸ <b>Paint</b> ▸ <b>Ctrl + V</b>, une seule fois : ta capture arrive, entourée de pointillés ▸ sans cliquer ailleurs, groupe <b>Image</b> ▸ icône <b>Rogner</b> (la première, en haut à gauche) : la page prend la taille de ta capture.",
-    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-coller-rogner.png\" alt=\"Paint après Ctrl + V : la capture sélectionnée, le groupe Image avec l’icône Rogner\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+    "geste": "<b>Coller dans Paint</b> : menu Démarrer ▸ <b>Paint</b> ▸ <b>Ctrl + V</b>, une seule fois : ta capture arrive, entourée de pointillés ▸ sans cliquer ailleurs, groupe <b>Image</b> ▸ icône <b>Rogner</b> (la première, en haut à gauche) : la page prend la taille de ta capture ▸ lis la <b>taille de l’image</b>, en bas de Paint, la deuxième taille (la première, après le carré en pointillés, est celle de la sélection).",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-coller-rogner.png\" alt=\"Paint après Ctrl + V : la capture sélectionnée, le groupe Image avec l’icône Rogner\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-tailles.png\" alt=\"La barre du bas de Paint : taille de la sélection, puis taille de l’image\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
    {
-    "geste": "<b>Redimensionner</b> : lis d’abord la <b>taille de l’image</b>, en bas de Paint, la deuxième taille (la première, après le carré en pointillés, est celle de la sélection) ▸ groupe <b>Image</b> ▸ icône <b>Redimensionner et incliner</b> (le carré à droite du groupe, <b>Ctrl + W</b>) ▸ <b>Pixels</b> ▸ clic sur la <b>chaîne</b> 🔗 entre Horizontal et Vertical : elle devient grise ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
-    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-tailles.png\" alt=\"La barre du bas de Paint : taille de la sélection, puis taille de l’image\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-icone-redimensionner.png\" alt=\"Le groupe Image de Paint : Redimensionner et incliner (Ctrl+W)\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-redimensionner.png\" alt=\"La fenêtre Redimensionner et incliner : Pixels, chaîne grise, 480 et 360\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
+    "geste": "<b>Redimensionner</b> : groupe <b>Image</b> ▸ icône <b>Redimensionner et incliner</b> (le carré à droite du groupe, <b>Ctrl + W</b>) ▸ <b>Pixels</b> ▸ clic sur la <b>chaîne</b> 🔗 entre Horizontal et Vertical : elle devient grise ▸ Horizontal <b>480</b> ▸ Vertical <b>360</b> ▸ <b>OK</b>.",
+    "sous": "<img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-icone-redimensionner.png\" alt=\"Le groupe Image de Paint : Redimensionner et incliner (Ctrl+W)\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\"> <img src=\"https://louviaux.com/campin-public/labo-08/pas-a-pas/captures/paint-redimensionner.png\" alt=\"La fenêtre Redimensionner et incliner : Pixels, chaîne grise, 480 et 360\" style=\"max-width:100%;border:1px solid #ccc;border-radius:6px\">"
    },
    {
     "geste": "💾 <b>Enregistrer, le geste à ne pas oublier</b> : menu <b>Fichier</b> ▸ <b>Enregistrer sous</b> ▸ <b>Image PNG</b> ▸ Documents ▸ <b>3F</b> ▸ <b>Labo 08</b> ▸ nom <b>niveau</b> ▸ <b>Enregistrer</b>.",
@@ -465,18 +465,20 @@ const BLOCS = [
   ],
   "q": {
    "type": "enquete",
-   "q": "Recopie les deux tailles lues en bas de Paint.",
+   "q": "Tu as noté les deux tailles sous les gestes « Coller dans Paint » et « Redimensionner ». Vérifie-les, puis enregistre.",
    "champs": [
     {
      "cle": "AVANT",
-     "nom": "La taille de ta capture, avant Redimensionner",
+     "nom": "✏️ Note ici la taille de l’image, lue en bas de Paint après Rogner",
      "max": 20,
-     "exemple": "487 × 366"
+     "exemple": "487 × 366",
+     "sous": 2
     },
     {
      "cle": "APRES",
-     "nom": "La taille après Redimensionner",
-     "max": 20
+     "nom": "✏️ Note ici la taille de l’image après Redimensionner",
+     "max": 20,
+     "sous": 3
     }
    ]
   }

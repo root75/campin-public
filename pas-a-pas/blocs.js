@@ -1551,6 +1551,15 @@ function preuve(pr, B, apres){
     const statut=txt("p","note",Q.champs.some(c=>c.pourcent) ? "Utilise les valeurs de ton propre poste." : "La fiche vérifie seulement que les champs sont remplis. Le professeur examine ton raisonnement.");
     f.append(manque,statut,ok); zone.append(f);
     f.addEventListener("input",()=>{ if(!manque.hidden && champs.every(valide)) manque.hidden=true; });
+    /* c.sous = n : le champ se remplit juste sous le geste n de l'étape (1 = le premier), là où la valeur se lit
+       (Vincent, 14/12/2026, Labo 08 : la taille sous « Coller dans Paint », la suivante sous « Redimensionner »).
+       Le bouton d'envoi reste dans la preuve ; les valeurs sont lues dans les mêmes champs. */
+    if(Q.champs.some(c=>c.sous)) requestAnimationFrame(()=>{
+      const lis = document.querySelectorAll("#bloc .faire > ol.etapes > li");
+      Q.champs.forEach((c,i)=>{ const li = c.sous && lis[c.sous-1]; if(!li) return;
+        etats[i].classList.add("champ-sous-geste"); li.append(etats[i]);
+        champs[i].addEventListener("input",()=>{ if(!manque.hidden && champs.every(valide)) manque.hidden=true; }); });
+    });
     f.addEventListener("submit",e=>{
       e.preventDefault();
       const r=champs.map((t,i)=>Q.champs[i].cle+":"+propre(t)).join(" | ");
