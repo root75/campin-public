@@ -145,6 +145,10 @@
 .pl-case.pl-neuve{animation:pl-decouvre .9s ease-out}
 @keyframes pl-decouvre{0%{transform:rotateY(90deg) scale(.8);background:#ffd54d}60%{transform:rotateY(0) scale(1.08);background:#ffe9a8}100%{transform:none}}
 @keyframes pl-balance{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.pl-acc{font-size:.55em;vertical-align:top;margin-left:-.2em}
+.pl-tresor{border-color:#1f6fb5;background:#eef6ff}
+.pl-belle{border-color:#e3a922;background:#fff8e1}
+.pl-belle .pl-q{font-style:italic;margin:.3em 0}
 .pl-pion sup{font-size:.55em;margin-left:-.35em}
 .pl-pion.pl-arrive{animation:pl-bond .8s ease-out}
 @keyframes pl-bond{0%{transform:translateY(-26px) scale(1.5)}60%{transform:translateY(3px) scale(.95)}100%{transform:none}}
@@ -175,6 +179,7 @@
     const total = Number(e.cases) || 30, fermee = e.porte ? Number(e.porte.c) : 0, parCase = {};
     let moiPlace = false;
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
+    const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
     // précédent, pour animer les cases qui viennent d'apparaître et le pion qui vient d'arriver.
     const vu = (e.pions || []).reduce((m, p) => Math.max(m, p.c), 0), vuAvant = avant ? avant.vu : vu;
@@ -203,6 +208,7 @@
         const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
         pion.dataset.p = p;
         if(ins) pion.append(el("sup", null, ins));
+        if(accDe[p]) pion.append(el("span", "pl-acc", accDe[p]));   // le dernier accessoire gagné (Vincent, 14/12/2026)
         c.append(pion);
       });
       z.append(c);
@@ -279,13 +285,14 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let vuPoste = null;   // { vu, moi, porte } du dessin précédent
+    let vuPoste = null, tresorVu = false;   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
       const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
-      note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + ".";
+      note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  Tes accessoires : " + e.acc.join(" ") : "");
+      if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       dernier = e; recus(e); cote.append(zoneMots);
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
@@ -323,8 +330,12 @@
             if(r.deja) return montre(r.etat);
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
-            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double) : Promise.resolve()).then(() => { if(vivant()) montre(r.etat, r.juste
-              ? { juste: true, effet, texte: effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
+            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double) : Promise.resolve()).then(() => {
+              if(!vivant()) return;
+              if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
+              else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
+              montre(r.etat, r.juste
+              ? { juste: true, tresor: !!r.tresor, effet, texte: effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
@@ -418,6 +429,20 @@
       if(e.carte === "tire") cote.append(el("div", "pl-carte", e.tire ? "🎲 Tiré au sort : " + e.tire + ". Sa bonne réponse compte double !" : "🎲 Un élève va être tiré au sort…"));
       else if(e.carte === "voisin") cote.append(el("div", "pl-carte", "🤝 Case entraide : on peut demander à son voisin. Il explique, il ne touche ni la souris ni le clavier."));
       cote.append(cartePorte(e));
+      // Le trésor caché, puis la plus belle énigme et le bilan de la partie (Vincent, 14/12/2026).
+      if(e.tresor){
+        if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎");
+        cote.append(el("div", "pl-carte pl-tresor", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : toute la classe reçoit 💎."));
+      } else if(e.bilan !== undefined) cote.append(el("div", "pl-carte pl-tresor", "💎 Un trésor est caché sur une case du plateau. Qui le trouvera ?"));
+      vuTableau.tresor = !!e.tresor;
+      const bi = e.bilan;
+      if(bi && bi.belle){
+        const be = el("div", "pl-carte pl-belle"), qui = bi.belle.prenoms.join(", ");
+        be.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bi.belle.q + " »"),
+          el("p", null, qui + (bi.belle.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bi.belle.justes + " sur " + bi.belle.essais + ")."));
+        cote.append(be);
+      }
+      if(bi && bi.essais) cote.append(el("div", "pl-carte", "📊 Aujourd'hui : " + bi.justes + " bonne" + (bi.justes > 1 ? "s" : "") + " réponse" + (bi.justes > 1 ? "s" : "") + " sur " + bi.essais + ", " + bi.ouvertes + " porte" + (bi.ouvertes > 1 ? "s" : "") + " ouverte" + (bi.ouvertes > 1 ? "s" : "") + "."));
       const fil = el("ul", "pl-fil");
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
       (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
