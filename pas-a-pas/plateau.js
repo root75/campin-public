@@ -20,7 +20,18 @@
   const MISES = [{ t: "🙂 Facile", b: "" }, { t: "😎 Moyen", b: "+1 case" }, { t: "🔥 Corsé", b: "+2 cases" }];
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
-  const DECOR = ["🏡","🌱","🌼","🍄","🌳","🦆","🌉","🏕️","🌲","⛰️","🚪","🌵","🐫","🏜️","🌴","🏝️","🐚","⛵","🌊","🐠","🚪","❄️","⛄","🏔️","🌋","🚀","🪐","🌙","⭐","🌈","🏰"];
+  // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
+  // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
+  const MONDES = [
+    { nom: "🌳 La campagne", d: "🏡 🌱 🌼 🍄 🌳 🦆 🌉 🏕️ 🌲 ⛰️ 🚪 🌵 🐫 🏜️ 🌴 🏝️ 🐚 ⛵ 🌊 🐠 🚪 ❄️ ⛄ 🏔️ 🌋 🚀 🪐 🌙 ⭐ 🌈 🏰" },
+    { nom: "❄️ Le grand Nord", d: "🏠 ❄️ ⛄ 🎿 🌲 🦌 🐧 🏂 🏔️ 🛷 🚪 🧣 🧤 ☃️ 🎄 🦊 🐻 🌨️ 🍫 🔥 🚪 🐺 ⛸️ 🦉 🌙 ⭐ 🎁 🔔 🕯️ 🌟 🏰" },
+    { nom: "🌊 L'océan", d: "🏖️ 🐚 🦀 🌊 🐠 🐟 🐡 🐙 ⚓ 🐬 🚪 🐳 🦈 🏝️ ⛵ 🐢 🌅 🦑 🐋 🧭 🚪 🗺️ 💰 🌴 🦞 🐧 🚢 🗿 🌋 🌈 🏰" },
+    { nom: "🚀 L'espace", d: "🌍 🚀 🛰️ 🌙 ⭐ 🌟 ☄️ 🪐 👽 🛸 🚪 🌌 🔭 🌑 🌒 🌓 🌔 🌕 💫 ✨ 🚪 🌠 👾 🤖 🌞 🪐 🌎 🌏 🛰️ 🌈 🏰" },
+    { nom: "🌴 La jungle", d: "🛖 🌴 🐒 🦜 🐍 🌺 🍌 🐘 🦎 🌿 🚪 🐊 🦋 🐆 🍍 🥥 🦍 🌋 🐸 🦚 🚪 🐅 🦓 🦒 🏞️ 🗿 🛶 🌳 🐯 🦁 🏰" }];
+  const semaine = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), j = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - j);
+    return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+  // La semaine 51 (celle des fêtes) tombe sur le grand Nord.
+  const MONDE = MONDES[semaine(new Date()) % MONDES.length], DECOR = MONDE.d.split(" ");
   // Les cases cadeau : une surprise à ouvrir quand on y arrive. Des faits étonnants, rien à savoir ni à retenir.
   const CADEAUX = {
     3: "Une pieuvre a trois cœurs et le sang bleu.",
@@ -40,7 +51,9 @@
     de: { i: "🎲", moi: n => "🎲 Le dé de la chance fait " + n + " : tu avances de " + n + " case" + (n > 1 ? "s" : "") + " de plus.", tous: "lance le dé de la chance !" },
     etoile: { i: "✨", moi: () => "✨ Case étoile : ta prochaine bonne réponse comptera double.", tous: "gagne une étoile double !" },
     prison: { i: "⛓️", moi: () => "⛓️ Case prison ! Ta prochaine bonne réponse te libère, sans te faire avancer.", tous: "est en prison !" },
-    libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Et ta bonne réponse donne quand même une clé à la classe.", tous: "sort de prison !" } };
+    libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Et ta bonne réponse donne quand même une clé à la classe.", tous: "sort de prison !" },
+    jeu: { i: "🕹️", moi: () => "🕹️ Case mini-jeu ! Joue-le quand tu veux : réussi, tu avances d'une case.", tous: "tombe sur un mini-jeu !" },
+    jeuok: { i: "🏆", moi: () => "🏆 Mini-jeu réussi : une case de plus !", tous: "réussit son mini-jeu !" } };
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** Des confettis qui tombent dans « dans » pendant deux secondes. Rien si l'élève a demandé moins d'animations. */
   function confettis(dans, n){
@@ -55,8 +68,8 @@
     dans.append(z); setTimeout(() => z.remove(), 3200);
   }
   /** Une annonce en grand au milieu de l'écran, qui s'efface seule (la porte qui s'ouvre, l'arrivée). */
-  function annonce(dans, texte){
-    const a = el("div", "pl-annonce", texte); a.setAttribute("role", "status");
+  function annonce(dans, texte, super_){
+    const a = el("div", "pl-annonce" + (super_ ? " pl-super" : ""), texte); a.setAttribute("role", "status");
     dans.append(a); confettis(dans, 70); setTimeout(() => a.remove(), 4200);
   }
   /** Le dé qui roule après une bonne réponse (Vincent, 13/12/2026 : « on lance les dés, un peu de suspense, j'ai fait
@@ -83,6 +96,76 @@
       };
       roule();
     });
+  }
+
+  /* Les mini-jeux (Vincent, 14/12/2026 : « une case, un mini-jeu », « varier les types », « il faut l'effet top »). Tous
+     de notre création. Ils s'ouvrent par-dessus le plateau ; fini() reçoit ce qu'on envoie au serveur. */
+  function miniJeu(fond, jeu, perso, fini){
+    const z = el("div", "pl-mini"), b = el("div", "pl-mini-boite"); z.setAttribute("role", "dialog"); z.append(b); fond.append(z);
+    const ferme = r => { z.remove(); fini(r); };
+    if(jeu.t === "grille"){
+      b.append(el("h3", null, "🧩 La mini-grille"), el("p", null, "Trouve les trois mots. La première lettre est donnée. Un seul essai !"));
+      const lignes = (jeu.mots || []).map((m, i) => {
+        const l = el("div", "pl-ligne"), boites = el("div", "pl-lettres"), cases = [];
+        for(let k = 0; k < m.n; k++){
+          const c = el("input"); c.maxLength = 1; c.autocomplete = "off"; c.setAttribute("aria-label", "Mot " + (i + 1) + ", lettre " + (k + 1));
+          if(k === 0){ c.value = m.premiere; c.disabled = true; }
+          c.addEventListener("input", () => { c.value = c.value.slice(-1); if(c.value && cases[k + 1]) cases[k + 1].focus(); });
+          c.addEventListener("keydown", ev => { if(ev.key === "Backspace" && !c.value && k > 1) cases[k - 1].focus(); });
+          cases.push(c); boites.append(c);
+        }
+        l.append(el("p", null, (i + 1) + ". " + m.indice + " (" + m.n + " lettres)"), boites); b.append(l);
+        return cases;
+      });
+      const ok = el("button", "pl-b", "Valider ma grille"); ok.type = "button";
+      ok.addEventListener("click", () => { ok.disabled = true; ferme(lignes.map(c => c.map(x => x.value).join(""))); });
+      b.append(ok);
+      setTimeout(() => { const c = b.querySelector(".pl-lettres input:not(:disabled)"); if(c) c.focus(); }, 50);
+      return;
+    }
+    // La course : le personnage saute (Espace, flèche du haut, clic ou doigt) par-dessus ce qui arrive. Trois vies.
+    const DUREE = Math.max(1000, Number(jeu.ms) || 15000) + 3000, W = 720, H = 220, SOL = 180;
+    const cv = el("canvas"); cv.width = W; cv.height = H;
+    const vies = el("p", "pl-vies"), compte = el("p", "pl-compte", "3");
+    b.append(el("h3", null, "🏃 La course du plateau"), el("p", null, "Saute par-dessus les obstacles : Espace, flèche du haut, ou clique. Tiens " + Math.round(DUREE / 1000) + " secondes avec au moins une vie !"), vies, compte, cv);
+    const OBST = ["🌵", "🍄", "🔥", "📦", "🌲", "🧱"];
+    let y = 0, vy = 0, obs = [], nVies = 3, touche = 0, t0 = 0, dernier = 0, prochain = 1400, fin = false;
+    const montreVies = () => { vies.textContent = "❤️".repeat(nVies) + "🤍".repeat(3 - nVies); }; montreVies();
+    const saute = () => { if(t0 && !fin && y === 0) vy = 13; };
+    const clavier = ev => { if(ev.key === " " || ev.key === "ArrowUp"){ ev.preventDefault(); saute(); } };
+    document.addEventListener("keydown", clavier); cv.addEventListener("pointerdown", saute);
+    const ctx = cv.getContext("2d");
+    const dessine = (t) => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#9bd27a"; ctx.fillRect(0, SOL + 18, W, H - SOL);
+      ctx.font = "40px serif"; ctx.textBaseline = "bottom";
+      ctx.globalAlpha = touche && Math.floor(t / 100) % 2 ? .3 : 1; ctx.fillText(perso || "🙂", 60, SOL + 18 - y); ctx.globalAlpha = 1;
+      obs.forEach(o => ctx.fillText(o.e, o.x, SOL + 18));
+      const reste = Math.max(0, DUREE - (t - t0));
+      ctx.font = "bold 22px sans-serif"; ctx.fillStyle = "#1f2a33"; ctx.fillText("⏱ " + Math.ceil(reste / 1000) + " s", W - 110, 34);
+    };
+    const boucle = t => {
+      if(!z.isConnected){ document.removeEventListener("keydown", clavier); return; }
+      if(!t0){ t0 = t; dernier = t; }
+      const dt = Math.min(50, t - dernier) / 16.7; dernier = t;
+      vy -= .8 * dt; y = Math.max(0, y + vy * dt); if(y === 0) vy = Math.max(0, vy);
+      const vitesse = (6 + (t - t0) / 2500) * dt;
+      obs.forEach(o => { o.x -= vitesse; }); obs = obs.filter(o => o.x > -50);
+      if(t - t0 > prochain){ obs.push({ x: W + 10, e: OBST[Math.floor(Math.random() * OBST.length)] }); prochain = t - t0 + 900 + Math.random() * 900; }
+      if(touche && t - touche > 1200) touche = 0;
+      if(!touche && obs.some(o => o.x < 92 && o.x > 30 && y < 34)){ nVies--; touche = t; montreVies(); }
+      dessine(t);
+      if(nVies <= 0 || t - t0 >= DUREE){
+        fin = true; document.removeEventListener("keydown", clavier);
+        const gagne = nVies > 0;
+        compte.textContent = gagne ? "🏆 Bravo !" : "💥 Perdu…";
+        return setTimeout(() => ferme({ ok: gagne }), 1200);
+      }
+      requestAnimationFrame(boucle);
+    };
+    let n = 3; dessine(0);
+    const decompte = () => { if(!z.isConnected) return; if(n > 0){ compte.textContent = String(n); n--; return setTimeout(decompte, 700); } compte.textContent = "Partez !"; requestAnimationFrame(boucle); };
+    decompte();
   }
 
   /** Le personnage évolue : une étoile après la première porte, une couronne après la seconde. */
@@ -128,6 +211,23 @@
 .pl-defi .pl-mises button:hover:not(:disabled),.pl-defi .pl-mises button:focus-visible{background:#fff3c9}
 .pl-mises small{display:block;font-weight:400;font-size:.9rem}
 .pl-mise{display:inline-block;margin-left:6px;font-weight:700}
+.pl-jeu{border:3px solid #7b4fc4;border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,#f3ecff,#fff5fa);text-align:center}
+.pl-jeu button{font:inherit;font-weight:800;font-size:1.25rem;padding:10px 22px;border-radius:999px;border:0;background:#7b4fc4;color:#fff;cursor:pointer;animation:pl-pulse 1.1s ease-in-out infinite}
+@keyframes pl-pulse{50%{transform:scale(1.08);box-shadow:0 0 0 8px #7b4fc433}}
+.pl-mini{position:fixed;inset:0;z-index:1200;background:#1f2a33e6;display:flex;align-items:center;justify-content:center;padding:12px}
+.pl-mini-boite{background:#fffdf7;border-radius:18px;padding:16px 18px;max-width:min(760px,96vw);width:100%;box-shadow:0 12px 40px #0008;animation:pl-entre .45s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pl-entre{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.pl-mini h3{margin:0 0 6px;font-size:1.5rem}
+.pl-mini canvas{width:100%;height:auto;border-radius:12px;background:#e9f6ff;touch-action:manipulation;cursor:pointer;display:block}
+.pl-mini .pl-vies{font-size:1.4rem;margin:6px 0}
+.pl-mini .pl-compte{font-size:3rem;font-weight:900;text-align:center;margin:8px 0}
+.pl-ligne{margin:10px 0}
+.pl-ligne p{margin:0 0 4px;font-weight:700}
+.pl-lettres{display:flex;gap:4px;flex-wrap:wrap}
+.pl-lettres input{width:2.2rem;height:2.4rem;text-align:center;font:inherit;font-size:1.3rem;font-weight:800;text-transform:uppercase;border:2px solid #7b4fc4;border-radius:6px}
+.pl-lettres input:disabled{background:#efe7ff;color:#1f2a33}
+.pl-mini .pl-b{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:0;background:#7b4fc4;color:#fff;cursor:pointer;margin-top:8px}
+.pl-annonce.pl-super{background:linear-gradient(90deg,#7b4fc4,#c2337a,#e3a922);color:#fff}
 .pl-defi form{display:flex;gap:8px;flex-wrap:wrap}
 .pl-defi input{flex:1 1 12rem;font:inherit;font-size:1.15rem;padding:8px 10px;border:2px solid #1f2a33;border-radius:8px}
 .pl-defi button,.pl-fond .pl-b{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:2px solid #1f2a33;background:#1f2a33;color:#fff;cursor:pointer}
@@ -178,6 +278,7 @@
 .pl-cadeau .pl-fait{font-size:1.15rem;animation:pl-decouvre .9s ease-out}
 .pl-fil li.pl-neuf{animation:pl-glisse .7s ease-out}
 @keyframes pl-glisse{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pl-jeu button,.pl-mini-boite{animation:none}}
 @media (prefers-reduced-motion:reduce){.pl-case.pl-neuve,.pl-pion.pl-arrive,.pl-cadeau button,.pl-cadeau .pl-fait,.pl-case.pl-cadeau-ferme .pl-mystere,.pl-fil li.pl-neuf{animation:none}.pl-annonce{animation:none}}`;
   function style(){ if(!document.getElementById("pl-style")){ const s = el("style"); s.id = "pl-style"; s.textContent = css; document.head.append(s); } }
 
@@ -187,6 +288,7 @@
     const total = Number(e.cases) || 30, fermee = e.porte ? Number(e.porte.c) : 0, parCase = {};
     let moiPlace = false;
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
+    const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // les prénoms : sur les postes seulement, jamais au tableau
     const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
     // précédent, pour animer les cases qui viennent d'apparaître et le pion qui vient d'arriver.
@@ -214,7 +316,7 @@
       (parCase[i] || []).forEach(p => {
         const m = moi && p === moi && !moiPlace; if(m) moiPlace = true;
         const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
-        pion.dataset.p = p;
+        pion.dataset.p = p; if(nomDe[p] && !m) pion.title = p + " " + nomDe[p];
         if(ins) pion.append(el("sup", null, ins));
         if(accDe[p]) pion.append(el("span", "pl-acc", accDe[p]));   // le dernier accessoire gagné (Vincent, 14/12/2026)
         c.append(pion);
@@ -299,7 +401,7 @@
       if(!e.perso) return choix(e);
       const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
-      note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  Tes accessoires : " + e.acc.join(" ") : "");
+      note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  Tes accessoires : " + e.acc.join(" ") : "") + "  Monde de la semaine : " + MONDE.nom;
       if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       dernier = e; recus(e); cote.append(zoneMots);
@@ -322,6 +424,24 @@
       }
       if(e.double) cote.append(el("p", "pl-retour pl-ok", "🎲 Tu es tiré au sort : ta bonne réponse compte double !"));
       else if(CARTES[e.carte]) cote.append(el("p", null, CARTES[e.carte]));
+      if(e.jeu){
+        const j = el("div", "pl-jeu"), go = el("button", null, "🕹️ Jouer !"); go.type = "button";
+        go.addEventListener("click", () => {
+          go.disabled = true;
+          miniJeu(fond, e.jeu, e.perso, res => {
+            appel("plateauJeu", o.cours, e.id, res).then(r => {
+              if(!vivant()) return;
+              if(!r || r.ferme) return montre(r);
+              if(r.deja) return montre(r.etat);
+              if(r.ok) annonce(fond, "🏆 Mini-jeu réussi ! +1 case", true);
+              montre(r.etat, r.ok ? { juste: true, texte: "🏆 Mini-jeu réussi : tu avances d'une case !" }
+                : { juste: false, texte: "Pas cette fois !" + ((r.attendu || []).length ? " Les mots étaient : " + r.attendu.join(", ") + "." : " Le prochain sera le bon.") });
+            }, () => { if(!vivant()) return; j.replaceChildren(el("p", "pl-erreur", "Le mini-jeu ne répond pas : recharge la page (F5), il t'attendra.")); });
+          });
+        });
+        j.append(el("p", null, "🕹️ Mini-jeu de la case " + e.jeu.c + " : " + (e.jeu.t === "grille" ? "🧩 la mini-grille" : "🏃 la course") + ". Réussi, tu avances d'une case !"), go);
+        cote.append(j);
+      }
       if(e.defi && e.defi.choisir){
         const d = el("div", "pl-defi"), rangee = el("div", "pl-mises");
         d.style.setProperty("--pl-genre", COULEURS[e.defi.genre] || "#5b6873");
@@ -331,7 +451,9 @@
           b.addEventListener("click", () => {
             rangee.querySelectorAll("button").forEach(y => { y.disabled = true; });
             appel("plateauMise", o.cours, e.id, e.defi.k, m).then(r => { if(vivant()) montre(r); },
-              err => { rangee.querySelectorAll("button").forEach(y => { y.disabled = false; }); panne(err); });
+              // Repli (14/12/2026) : une page ouverte avant la publication du serveur ne connaît pas plateauMise
+              // (« [fn] is not a function ») ; l'élève joue alors la question la plus facile, que le serveur a déjà envoyée.
+              () => { if(vivant()) montre(Object.assign({}, e, { defi: Object.assign({}, e.defi, { choisir: false, mise: 0 }) })); });
           });
           rangee.append(b);
         });
@@ -359,6 +481,7 @@
             (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double) : Promise.resolve()).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
+              else if(r.effet && r.effet.type === "jeu") annonce(fond, "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
               ? { juste: true, tresor: !!r.tresor, effet, texte: (effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
@@ -420,7 +543,7 @@
   function tableau(o){
     ferme(); style();
     const z = el("section", "pl-fond pl-tableau"); z.id = "pl-ensemble"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Le plateau de la classe");
-    const tete = el("div", "pl-tete"), titre = el("h2", null, "🎲 Le plateau de la classe"), note = el("p", "pl-note", "Le plateau arrive…");
+    const tete = el("div", "pl-tete"), titre = el("h2", null, "🎲 Le plateau de la classe · " + MONDE.nom), note = el("p", "pl-note", "Le plateau arrive…");
     const boutons = el("div", "pl-boutons"), corps = el("div");
     const etat = ouvert = { z, classe: o.classes[0], minuterie: 0 };
     const b = (t, vide, f) => { const x = el("button", "pl-b" + (vide ? " pl-vide" : ""), t); x.type = "button"; x.addEventListener("click", f); boutons.append(x); return x; };
@@ -451,7 +574,7 @@
       if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
       else if(avant && vu > avant.vu && CADEAUX[vu]) annonce(z, "🎁 Case cadeau découverte !");
       const dejaVus = avant && filVu ? filVu : null; filVu = {};
-      titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "");
+      titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "") + " · " + MONDE.nom;
       note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés";
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       if(e.carte === "tire") cote.append(el("div", "pl-carte", e.tire ? "🎲 Tiré au sort : " + e.tire + ". Sa bonne réponse compte double !" : "🎲 Un élève va être tiré au sort…"));
@@ -493,5 +616,5 @@
     return etat;
   }
 
-  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES };
+  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES, MONDE, MONDES, semaine, miniJeu };
 })();

@@ -4,7 +4,10 @@
    Les défis d'ici ne sont que pour l'essai : ceux de la classe sont dans la feuille du professeur, jamais sur le site. */
 (function(){
   const CLE = "plateau-essai", CASES = 30, PORTES = [{ c: 10, cles: 3 }, { c: 20, cles: 7 }], DEFIS_PARTIE = 10;
-  const SPECIALES = { 4: "fusee", 15: "fusee", 24: "fusee", 7: "trou", 18: "trou", 27: "trou", 13: "prison", 23: "prison", 9: "de", 19: "de", 26: "de", 11: "etoile", 21: "etoile" };
+  const SPECIALES = { 4: "fusee", 15: "fusee", 24: "fusee", 7: "trou", 18: "trou", 27: "trou", 13: "prison", 23: "prison", 9: "de", 19: "de", 26: "de", 11: "etoile", 21: "etoile", 5: "jeu", 16: "jeu", 29: "jeu" };
+  // Les mini-jeux, comme Code.gs : la grille est corrigée ici ; « ?vue=eleve&jeu=course » (ou grille) en donne un tout de suite.
+  const GRILLE = [["Animal qui miaule", "chat"], ["Il éclaire la nuit dans le ciel", "lune"], ["Elle sert à ouvrir une porte", "cle"]];
+  const jeuNeuf = (c, t) => t === "grille" ? { c, t, mots: GRILLE.map(m => ({ indice: m[0], n: m[1].length, premiere: m[1][0].toUpperCase() })) } : { c, t: "course", ms: 15000 };
   const PERSOS = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋","🐬","🦔","🦜","🐞","🦀","🦩","🐳","🦥","🦦","🐨","🐯","🐺"];
   const PRENOMS = ["Léa","Noah","Sami","Inès","Tom","Lina","Hugo","Maya","Adam","Zoé","Nina"];
   const DEFIS = [
@@ -57,7 +60,7 @@
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", a: (S.acc || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
+      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
@@ -88,6 +91,7 @@
           else if(sorte === "de"){ const n = 1 + Math.floor(Math.random() * 3); S.x += n; effet = { type: sorte, n }; }
           else if(sorte === "etoile"){ S.dbl = 1; effet = { type: sorte }; }
           else if(sorte === "prison"){ S.pr = 1; effet = { type: sorte }; }
+          else if(sorte === "jeu"){ S.jeu = jeuNeuf(ici, ici % 2 ? "course" : "grille"); effet = { type: sorte, jeu: S.jeu.t }; }
         }
         if(effet) S.evts.unshift({ p: S.perso, type: effet.type, t: Date.now() });
         S.acc = S.acc || [];
@@ -109,6 +113,13 @@
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 } },
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
+    plateauJeu: (c, id, res) => {
+      if(!S.jeu) return { deja: true, etat: etat() };
+      const avant = place(S.bonnes, portes(), S.x), g = S.jeu.t === "grille", attendu = g ? GRILLE.map(m => m[1]) : [];
+      const ok = g ? attendu.every((m, i) => norm((res || [])[i]) === m) : !!(res && res.ok);
+      S.jeu = null; if(ok){ S.x += 1; S.evts.unshift({ p: S.perso, type: "jeuok", t: Date.now() }); } ecris(S);
+      const e = etat(); return { ok, attendu, avance: e.case - avant, etat: e };
+    },
     plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
     arreterPlateau: () => true
   };
@@ -117,7 +128,7 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : trois défis à nouveau, comme à la séance suivante.
-    S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
+    S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.jeu = vue.get("jeu") ? jeuNeuf(16, vue.get("jeu")) : null; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();

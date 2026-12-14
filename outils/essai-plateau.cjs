@@ -176,12 +176,38 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok').textContent(), /Ta mise 🔥 Corsé rapporte \+2/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 8 sur 30/);
+    // Le prénom d'un camarade au survol de son personnage (sur le poste seulement).
+    assert.match(await essai.locator('#sq-pl .pl-pion:not(.pl-moi)').first().getAttribute('title'), /^\S+ [A-ZÉ][a-zé]+$/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /Monde de la semaine : /);
+    // Les mini-jeux : la mini-grille corrigée (trois mots), puis la course (sans sauter, on perd ses trois vies).
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=grille');
+    await essai.waitForSelector('#sq-pl .pl-jeu button');
+    const caseAvant = Number((await essai.locator('#sq-pl .pl-note').textContent()).match(/case (\d+)/)[1]);
+    await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
+    await essai.waitForSelector('.pl-mini .pl-lettres input');
+    assert.equal(await essai.locator('.pl-mini .pl-ligne').count(), 3);
+    for (const [i, mot] of ['chat', 'lune', 'cle'].entries())
+      for (let k = 1; k < mot.length; k++) await essai.locator('.pl-mini .pl-ligne').nth(i).locator('input').nth(k).fill(mot[k]);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - mini-grille.png') });
+    await essai.locator('.pl-mini .pl-b').click();
+    await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok').textContent(), /Mini-jeu réussi/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
+    assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=course');
+    await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
+    await essai.waitForSelector('.pl-mini canvas');
+    if (captures) { await essai.waitForTimeout(3500); await essai.screenshot({ path: path.join(captures, 'Plateau - poste - la course.png') }); }
+    await essai.waitForSelector('#sq-pl .pl-retour.pl-non', { timeout: 30000 });
+    assert.match(await essai.locator('#sq-pl .pl-retour.pl-non').textContent(), /Pas cette fois/);
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');
     await essai.waitForSelector('#pl-ensemble .pl-belle');
     assert.match(await essai.locator('#pl-ensemble .pl-belle').textContent(), /La plus belle énigme.*Maya l'a trouvée \(1 sur 9\)/s);
     assert.match(await essai.locator('#pl-ensemble .pl-cote').textContent(), /💎 Un trésor est caché/);
+    assert.match(await essai.locator('#pl-ensemble h2').textContent(), /Le plateau de la classe · /, 'le monde de la semaine au tableau');
+    assert.equal(await essai.locator('#pl-ensemble .pl-pion[title]').count(), 0, 'pas de prénom au tableau');
     assert.match(await essai.locator('#pl-ensemble .pl-cote').textContent(), /📊 Aujourd'hui : \d+ bonnes réponses sur \d+/);
     assert.ok(await essai.locator('#pl-ensemble .pl-case.pl-cachee').count() > 5);
     assert.ok(await essai.locator('#pl-ensemble .pl-decor').count() > 5);
