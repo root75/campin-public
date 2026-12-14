@@ -416,7 +416,7 @@ const BLOCS = [
     avant: CONSIGNE("Écris seul le programme « Les vies, version jeu ». Le joueur commence avec <b>{D} vies</b>. Ton programme, dans l'ordre :",
       `<ol><li><b>demande</b> les dégâts reçus (un nombre tapé au clavier) ;</li><li><b>retire</b> ces dégâts des vies ;</li><li><b>affiche</b> les vies qui restent.</li></ol>
   <p>Exemple : le joueur tape <b>{K}</b> → le programme affiche <b>{R}</b>. La 1re ligne, <code>vies = {D}</code>, est déjà dans le cadre.</p>`),
-    fais:CASES("<b>Écris</b> la suite du programme dans le cadre ci-dessous, sans modèle.", EXECUTER),
+    fais:"",   // pas de cases : la consigne suffit, le cadre est juste en dessous (Vincent, 14/12/2026)
     coince:["Même plan que « Le score » : une boîte de départ, un int(input(…)), un calcul, un print.",
             "Des noms sans accent : degats, pas dégâts.",
             "Toujours bloqué après ton voisin : relis ton programme « Les vies » de Python 01 et ajoute un int(input(…))."],

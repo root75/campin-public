@@ -60,7 +60,7 @@ for (let n = 1; n <= ctx.N; n++) {
   const reponses = new Set();
   for (let v = 1; v <= nv; v++) {
     const b = ctx.bloc(n, v), Q = b.q;
-    assert.ok(b.titre && b.fais && b.coince && b.coince.length, `${n}/${v}: titre, cases, Ça coince`);
+    assert.ok(b.titre && typeof b.fais === 'string' && b.coince && b.coince.length, `${n}/${v}: titre, cases (vides au bloc 16), Ça coince`);
     if (Q.type === 'code') {
       const ok = execute(Q, SOLUTIONS[n](b));
       assert.equal(Q.test(ok), true, `${n}/${v}: la solution de référence doit passer\n${ok.code}\n${JSON.stringify(ok.essais || ok)}`);
@@ -135,7 +135,7 @@ console.log('OK Python 3 bloc 15 : rendu Classroom, grille sur 5, trois versions
 // Au moins un mot-clé en gras par case à cocher : l'œil accroche le geste avant de lire la phrase (Vincent, 13/11/2026).
 {const casesDe=(racine)=>{const vus=new Set(),cases=[];const lis=o=>{if(typeof o==='string'){for(const m of o.matchAll(/type="checkbox">(?:<span>)?([\s\S]*?)<\/label>/g))cases.push(m[1]);}else if(o&&typeof o==='object'&&!vus.has(o)){vus.add(o);if(Array.isArray(o.gestes))cases.push(...o.gestes.map(g=>typeof g==='string'?g:g.geste));Object.values(o).forEach(lis);}};lis(racine);return cases;};
 const cases=casesDe((()=>{const s=require('node:fs').readFileSync(__dirname+'/../python-3/pas-a-pas/fiche.js','utf8');const vide=()=>{};
- return new Function('norm','echangeGuide',s.slice(0,s.indexOf('/* ===== Python dans la page'))+';return BLOCS;')(x=>x,vide);})());assert.ok(cases.length>=30,'Python 3 : '+cases.length+' cases lues');
+ return new Function('norm','echangeGuide',s.slice(0,s.indexOf('/* ===== Python dans la page'))+';return BLOCS;')(x=>x,vide);})());assert.ok(cases.length>=28,'Python 3 : '+cases.length+' cases lues');
 cases.forEach(c=>assert.ok(/<b[\s>]/.test(c),'Python 3, case sans mot en gras : '+c.replace(/<[^>]+>/g,'').slice(0,70)));
 // Un « ne fais pas » = un encadré ⚠️ à côté du geste, jamais dans le texte d'une case (règle du 12/11/2026, comme le Labo 07).
 const interdit=/(?:^|[.;:!?]\s+)(?:Ne|N[’'])\s?\S+ (?:pas|jamais|ni|aucun|rien)/,sansB=c=>c.replace(/<[^>]+>/g,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
@@ -160,7 +160,7 @@ for (let n = 1; n <= ctx.N; n++) for (let v = 1; v <= ctx.bloc(n, 1)._n; v++) {
   const b = ctx.bloc(n, v), nb = (b.fais.match(/type="checkbox"/g) || []).length;
   assert.ok(b.avant && b.avant.includes('Ta consigne'), `${n}/${v}: la consigne en tête (avant)`);
   assert.ok(!b.extra, `${n}/${v}: plus rien à lire sous les cases (extra)`);
-  assert.ok(nb >= 1 && nb <= (n === 15 ? 4 : 3), `${n}/${v}: ${nb} cases`);
+  assert.ok(n === 16 ? nb === 0 : nb >= 1 && nb <= (n === 15 ? 4 : 3), `${n}/${v}: ${nb} cases`);   // bloc 16 : la consigne suffit, pas de cases (Vincent, 14/12)
   assert.ok(!/encadré[^<]*ci-dessous/.test(b.fais), `${n}/${v}: une case renvoie à un encadré sous elle`);
   assert.ok(!/\{[DKR]\}|\$\{|undefined/.test(b.avant), `${n}/${v}: valeur non remplacée dans la consigne`);
 }
