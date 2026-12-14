@@ -1,0 +1,1236 @@
+{
+ "note": "Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous »). Une question au tableau, chacun répond sur son poste, puis la bonne réponse et les meilleurs de la manche. Dans « c », la PREMIÈRE réponse est la bonne : le serveur mélange l'ordre (sauf vrai/faux). Types : qcm, vf (vrai ou faux), img (une image de ce site). Le serveur relit ce fichier toutes les 10 minutes : une question ajoutée ici sert sans publier le serveur. Messagerie et Python : reprises de « Quiz de fin d'année — questions à relire ».",
+ "quiz": {
+  "culture": {
+   "titre": "Le quiz culture",
+   "questions": [
+    {
+     "t": "qcm",
+     "q": "Quelle est la capitale de la Belgique ?",
+     "c": [
+      "Bruxelles",
+      "Anvers",
+      "Liège",
+      "Namur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de régions compte la Belgique ?",
+     "c": [
+      "3",
+      "2",
+      "4",
+      "10"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Le Manneken-Pis se trouve à Bruxelles.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel est le plus grand océan du monde ?",
+     "c": [
+      "L'océan Pacifique",
+      "L'océan Atlantique",
+      "L'océan Indien",
+      "L'océan Arctique"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle planète est la plus proche du Soleil ?",
+     "c": [
+      "Mercure",
+      "Vénus",
+      "Mars",
+      "La Terre"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "L'araignée est un insecte.",
+     "c": [
+      "Faux",
+      "Vrai"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien d'os compte le squelette d'un adulte ?",
+     "c": [
+      "206",
+      "106",
+      "306",
+      "156"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle est la plus haute montagne du monde ?",
+     "c": [
+      "L'Everest",
+      "Le Mont-Blanc",
+      "Le Kilimandjaro",
+      "Le Cervin"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Qui a peint La Joconde ?",
+     "c": [
+      "Léonard de Vinci",
+      "Pablo Picasso",
+      "Vincent van Gogh",
+      "René Magritte"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel peintre belge a écrit « Ceci n'est pas une pipe » sous une pipe ?",
+     "c": [
+      "René Magritte",
+      "Pierre Paul Rubens",
+      "Claude Monet",
+      "Salvador Dalí"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Le Soleil est une étoile.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel gaz les plantes absorbent-elles pour fabriquer leur nourriture ?",
+     "c": [
+      "Le dioxyde de carbone",
+      "L'oxygène",
+      "L'hélium",
+      "L'azote"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel fleuve traverse Paris ?",
+     "c": [
+      "La Seine",
+      "La Loire",
+      "Le Rhône",
+      "La Meuse"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans quelle ville se trouve l'Atomium ?",
+     "c": [
+      "Bruxelles",
+      "Anvers",
+      "Gand",
+      "Charleroi"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel héros de bande dessinée belge a un chien nommé Milou ?",
+     "c": [
+      "Tintin",
+      "Spirou",
+      "Lucky Luke",
+      "Gaston Lagaffe"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Qui a créé les Schtroumpfs ?",
+     "c": [
+      "Peyo",
+      "Hergé",
+      "Franquin",
+      "Goscinny"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de minutes y a-t-il dans une journée ?",
+     "c": [
+      "1 440",
+      "1 240",
+      "1 000",
+      "2 400"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel est l'animal terrestre le plus rapide ?",
+     "c": [
+      "Le guépard",
+      "Le lion",
+      "Le cheval",
+      "L'autruche"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "La chauve-souris est un mammifère.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle langue parle-t-on au Brésil ?",
+     "c": [
+      "Le portugais",
+      "L'espagnol",
+      "Le brésilien",
+      "L'anglais"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "En quelle année un homme a-t-il marché sur la Lune pour la première fois ?",
+     "c": [
+      "1969",
+      "1959",
+      "1979",
+      "1989"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Comment écrit-on l'eau en chimie ?",
+     "c": [
+      "H2O",
+      "CO2",
+      "O2",
+      "HO"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Un kilo de plumes pèse moins lourd qu'un kilo de plomb.",
+     "c": [
+      "Faux",
+      "Vrai"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel pays a la forme d'une botte ?",
+     "c": [
+      "L'Italie",
+      "L'Espagne",
+      "La Grèce",
+      "Le Portugal"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle est la capitale du Japon ?",
+     "c": [
+      "Tokyo",
+      "Kyoto",
+      "Osaka",
+      "Séoul"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Le cœur humain a quatre cavités.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel est le plus grand pays du monde par sa surface ?",
+     "c": [
+      "La Russie",
+      "Le Canada",
+      "La Chine",
+      "Les États-Unis"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Le pingouin et le manchot sont exactement le même animal.",
+     "c": [
+      "Faux",
+      "Vrai"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de côtés a un hexagone ?",
+     "c": [
+      "6",
+      "5",
+      "8",
+      "7"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de pattes a une araignée ?",
+     "c": [
+      "8",
+      "6",
+      "10",
+      "4"
+     ]
+    }
+   ]
+  },
+  "ados": {
+   "titre": "Le quiz sport, musique et jeux vidéo",
+   "questions": [
+    {
+     "t": "qcm",
+     "q": "Combien de joueurs par équipe sur un terrain de football ?",
+     "c": [
+      "11",
+      "10",
+      "9",
+      "12"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de joueurs par équipe sur un terrain de basket ?",
+     "c": [
+      "5",
+      "6",
+      "7",
+      "4"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Comment surnomme-t-on l'équipe de Belgique de football ?",
+     "c": [
+      "Les Diables Rouges",
+      "Les Lions",
+      "Les Coqs",
+      "Les Oranjes"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Au tennis, on compte les points 15, 30, puis 40.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Tous les combien d'années ont lieu les Jeux olympiques d'été ?",
+     "c": [
+      "4 ans",
+      "2 ans",
+      "5 ans",
+      "3 ans"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien d'anneaux compte le drapeau olympique ?",
+     "c": [
+      "5",
+      "4",
+      "6",
+      "7"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans quel sport fait-on un « dunk » ?",
+     "c": [
+      "Le basket",
+      "Le volley",
+      "Le rugby",
+      "Le handball"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Le Tour de France est une course…",
+     "c": [
+      "à vélo",
+      "à pied",
+      "en voiture",
+      "à la nage"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de temps dure un match de football, sans les prolongations ?",
+     "c": [
+      "90 minutes",
+      "60 minutes",
+      "80 minutes",
+      "100 minutes"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans Minecraft, quel monstre vert explose quand il s'approche ?",
+     "c": [
+      "Le Creeper",
+      "Le zombie",
+      "L'Enderman",
+      "Le squelette"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans Minecraft, avec quel bloc construit-on un portail vers le Nether ?",
+     "c": [
+      "L'obsidienne",
+      "Le diamant",
+      "La pierre",
+      "L'or"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel plombier moustachu est la mascotte de Nintendo ?",
+     "c": [
+      "Mario",
+      "Luigi",
+      "Wario",
+      "Link"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Comment s'appelle le hérisson bleu des jeux vidéo de Sega ?",
+     "c": [
+      "Sonic",
+      "Tails",
+      "Knuckles",
+      "Shadow"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans Pokémon, de quel type est Pikachu ?",
+     "c": [
+      "Électrik",
+      "Feu",
+      "Eau",
+      "Plante"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans une partie classique de Fortnite Battle Royale, combien de joueurs sautent du bus ?",
+     "c": [
+      "100",
+      "50",
+      "64",
+      "200"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Le jeu Tetris a été inventé dans quel pays ?",
+     "c": [
+      "En URSS (Russie)",
+      "Au Japon",
+      "Aux États-Unis",
+      "En France"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de cordes a une guitare classique ?",
+     "c": [
+      "6",
+      "4",
+      "5",
+      "8"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Combien de touches a un piano classique ?",
+     "c": [
+      "88",
+      "66",
+      "100",
+      "76"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "De quel pays vient le chanteur Stromae ?",
+     "c": [
+      "La Belgique",
+      "La France",
+      "La Suisse",
+      "Le Canada"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Laquelle de ces chansons est de Stromae ?",
+     "c": [
+      "Alors on danse",
+      "Dernière danse",
+      "Je veux",
+      "Djadja"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "De quel pays vient la chanteuse Angèle ?",
+     "c": [
+      "La Belgique",
+      "La France",
+      "Le Québec",
+      "Le Luxembourg"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Michael Jackson est surnommé le « roi de la pop ».",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "De quelle ville venaient les Beatles ?",
+     "c": [
+      "Liverpool",
+      "Londres",
+      "Manchester",
+      "Dublin"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle chanteuse a fait la tournée « The Eras Tour » ?",
+     "c": [
+      "Taylor Swift",
+      "Beyoncé",
+      "Rihanna",
+      "Adele"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans « Le Roi lion », comment s'appelle le lionceau ?",
+     "c": [
+      "Simba",
+      "Mufasa",
+      "Scar",
+      "Nala"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans « La Reine des neiges », comment s'appelle le bonhomme de neige ?",
+     "c": [
+      "Olaf",
+      "Sven",
+      "Kristoff",
+      "Hans"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel super-héros porte un bouclier rond avec une étoile ?",
+     "c": [
+      "Captain America",
+      "Iron Man",
+      "Thor",
+      "Hulk"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Dans Harry Potter, comment s'appelle l'école de magie ?",
+     "c": [
+      "Poudlard",
+      "Beauxbâtons",
+      "Durmstrang",
+      "Gringotts"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Dans Star Wars, Dark Vador est le père de Luke Skywalker.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quel réseau est connu pour ses vidéos courtes et sa page « Pour toi » ?",
+     "c": [
+      "TikTok",
+      "LinkedIn",
+      "Wikipédia",
+      "Gmail"
+     ]
+    },
+    {
+     "t": "vf",
+     "q": "Un marathon fait un peu plus de 42 kilomètres.",
+     "c": [
+      "Vrai",
+      "Faux"
+     ]
+    }
+   ]
+  },
+  "drapeaux": {
+   "titre": "Le quiz des drapeaux",
+   "questions": [
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/danemark.png",
+     "c": [
+      "Danemark",
+      "Croatie",
+      "Bulgarie",
+      "Bosnie-Herzégovine"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/autriche.png",
+     "c": [
+      "Autriche",
+      "Espagne",
+      "Hongrie",
+      "Portugal"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/ethiopie.png",
+     "c": [
+      "Éthiopie",
+      "Bénin",
+      "Nigeria",
+      "Burundi"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/afrique-du-sud.png",
+     "c": [
+      "Afrique du Sud",
+      "RD Congo",
+      "Niger",
+      "Tanzanie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/irak.png",
+     "c": [
+      "Irak",
+      "Liban",
+      "Israël",
+      "Inde"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/suede.png",
+     "c": [
+      "Suède",
+      "Belgique",
+      "Serbie",
+      "Lettonie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/argentine.png",
+     "c": [
+      "Argentine",
+      "Pérou",
+      "États-Unis",
+      "Équateur"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/ouganda.png",
+     "c": [
+      "Ouganda",
+      "Bénin",
+      "Gabon",
+      "Burundi"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/thailande.png",
+     "c": [
+      "Thaïlande",
+      "Philippines",
+      "Japon",
+      "Pakistan"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/togo.png",
+     "c": [
+      "Togo",
+      "Madagascar",
+      "Angola",
+      "Burkina Faso"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/bosnie-herzegovine.png",
+     "c": [
+      "Bosnie-Herzégovine",
+      "Lituanie",
+      "Bulgarie",
+      "Monténégro"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/niger.png",
+     "c": [
+      "Niger",
+      "Mali",
+      "Afrique du Sud",
+      "Bénin"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/benin.png",
+     "c": [
+      "Bénin",
+      "Burundi",
+      "Madagascar",
+      "Maroc"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/ghana.png",
+     "c": [
+      "Ghana",
+      "Togo",
+      "Rwanda",
+      "Angola"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/tanzanie.png",
+     "c": [
+      "Tanzanie",
+      "RD Congo",
+      "Algérie",
+      "Mauritanie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/moldavie.png",
+     "c": [
+      "Moldavie",
+      "Bosnie-Herzégovine",
+      "Pays-Bas",
+      "Slovénie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/coree-du-sud.png",
+     "c": [
+      "Corée du Sud",
+      "Iran",
+      "Chine",
+      "Bangladesh"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/france.png",
+     "c": [
+      "France",
+      "Danemark",
+      "Suisse",
+      "Lettonie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/viet-nam.png",
+     "c": [
+      "Viêt Nam",
+      "Arabie saoudite",
+      "Iran",
+      "Liban"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/irlande.png",
+     "c": [
+      "Irlande",
+      "Macédoine du Nord",
+      "Ukraine",
+      "Moldavie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/norvege.png",
+     "c": [
+      "Norvège",
+      "Slovaquie",
+      "Autriche",
+      "Moldavie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/roumanie.png",
+     "c": [
+      "Roumanie",
+      "Bosnie-Herzégovine",
+      "Lituanie",
+      "Slovaquie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/pologne.png",
+     "c": [
+      "Pologne",
+      "Islande",
+      "Suède",
+      "Albanie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/chypre.png",
+     "c": [
+      "Chypre",
+      "Ukraine",
+      "France",
+      "Allemagne"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/belgique.png",
+     "c": [
+      "Belgique",
+      "Irlande",
+      "Géorgie",
+      "Lettonie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/liban.png",
+     "c": [
+      "Liban",
+      "Népal",
+      "Iran",
+      "Pakistan"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/equateur.png",
+     "c": [
+      "Équateur",
+      "Jamaïque",
+      "Brésil",
+      "Argentine"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/mexique.png",
+     "c": [
+      "Mexique",
+      "Bolivie",
+      "Colombie",
+      "Uruguay"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/lettonie.png",
+     "c": [
+      "Lettonie",
+      "Bosnie-Herzégovine",
+      "Russie",
+      "Slovénie"
+     ]
+    },
+    {
+     "t": "img",
+     "q": "À quel pays est ce drapeau ?",
+     "img": "jeux/drapeaux/img/inde.png",
+     "c": [
+      "Inde",
+      "Irak",
+      "Arabie saoudite",
+      "Turquie"
+     ]
+    }
+   ]
+  },
+  "messagerie": {
+   "titre": "Le quiz de la messagerie",
+   "questions": [
+    {
+     "t": "qcm",
+     "q": "Dans quelle ligne tapes-tu l'adresse de ton professeur ?",
+     "c": [
+      "À",
+      "Objet",
+      "Cci",
+      "Dans le texte"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "À quoi sert l'objet d'un message ?",
+     "c": [
+      "À dire de quoi parle le message",
+      "À écrire l'adresse",
+      "À signer",
+      "À joindre un fichier"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "J'ai fermé mon message sans l'envoyer. Où est-il ?",
+     "c": [
+      "Dans Brouillons",
+      "Dans Éléments envoyés",
+      "Dans Courrier indésirable",
+      "Il est perdu"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Où vérifier que mon message est bien parti ?",
+     "c": [
+      "Dans Éléments envoyés",
+      "Dans Boîte de réception",
+      "Dans Brouillons",
+      "Dans Éléments supprimés"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Comment reconnaître un message non lu dans Outlook ?",
+     "c": [
+      "Il est en gras",
+      "Il est barré",
+      "Il est en italique",
+      "Il est en rouge"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "« Une console gratuite pour toi !!! » de mega-promo.biz, c'est…",
+     "c": [
+      "Un spam",
+      "Un vrai message",
+      "Un message de l'école",
+      "Un brouillon"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "« Ton compte sera bloqué : tape ton mot de passe ici », c'est…",
+     "c": [
+      "De l'hameçonnage",
+      "Un vrai message",
+      "Un message poli",
+      "Une pièce jointe"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Je reçois un message piège. Que fais-je ?",
+     "c": [
+      "Je ne clique pas, je le signale",
+      "Je clique pour voir",
+      "Je donne mon mot de passe",
+      "Je l'envoie à mes amis"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "J'écris à 30 parents qui ne se connaissent pas. Leurs adresses vont…",
+     "c": [
+      "Dans Cci",
+      "Dans Cc",
+      "Dans À",
+      "Dans l'objet"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "En Cci, que voient les autres destinataires ?",
+     "c": [
+      "Ils ne voient pas l'adresse",
+      "Ils voient toutes les adresses",
+      "Ils voient mon mot de passe",
+      "Ils ne reçoivent rien"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Je pose une question sur un devoir à mon professeur. Quel outil ?",
+     "c": [
+      "Un courriel",
+      "Snapchat",
+      "Un chat de groupe",
+      "Un commentaire TikTok"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Un message au professeur commence par…",
+     "c": [
+      "Bonjour Monsieur,",
+      "Salut !",
+      "Yo",
+      "Rien, on écrit directement"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "ÉCRIRE TOUT EN MAJUSCULES dans un message, c'est comme…",
+     "c": [
+      "Crier",
+      "Chuchoter",
+      "Être très poli",
+      "Signer"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Je vais aux toilettes pendant le cours. Mon poste ?",
+     "c": [
+      "Je le verrouille",
+      "Je laisse tout ouvert",
+      "Je l'éteins",
+      "Je donne mon mot de passe au voisin"
+     ]
+    }
+   ]
+  },
+  "python": {
+   "titre": "Le quiz Python",
+   "questions": [
+    {
+     "t": "qcm",
+     "q": "Qu'affiche : print(\"2\" + \"3\")",
+     "c": [
+      "23",
+      "5",
+      "\"2\" + \"3\"",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Qu'affiche : print(2 + 3)",
+     "c": [
+      "5",
+      "23",
+      "2 + 3",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Qu'affiche : print(\"bip\" * 2)",
+     "c": [
+      "bipbip",
+      "bip2",
+      "bip bip",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "prenom = \"Léa\" puis print(\"prenom\"). Qu'affiche-t-il ?",
+     "c": [
+      "prenom",
+      "Léa",
+      "\"Léa\"",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "print(\"Score : \" + 10) donne…",
+     "c": [
+      "Une erreur TypeError",
+      "Score : 10",
+      "Score : + 10",
+      "10"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle ligne affiche Score : 10 sans erreur ?",
+     "c": [
+      "print(\"Score :\", 10)",
+      "print(\"Score : \" + 10)",
+      "print(Score : 10)",
+      "print(\"Score :\" 10)"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "input() rend toujours…",
+     "c": [
+      "un texte",
+      "un nombre",
+      "une erreur",
+      "rien"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "n = input(\"? \"), je tape 4. Qu'affiche print(n * 2) ?",
+     "c": [
+      "44",
+      "8",
+      "n * 2",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "n = int(input(\"? \")), je tape 4. Qu'affiche print(n * 2) ?",
+     "c": [
+      "8",
+      "44",
+      "4 * 2",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Que vaut int(\"12\") + 1 ?",
+     "c": [
+      "13",
+      "121",
+      "12 + 1",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "int(\"douze\") donne…",
+     "c": [
+      "Une erreur ValueError",
+      "12",
+      "douze",
+      "0"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Qu'affiche : print(\"a\", \"b\")",
+     "c": [
+      "a b",
+      "ab",
+      "a, b",
+      "Une erreur"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "x = 5, puis x = x + 1. Que vaut x ?",
+     "c": [
+      "6",
+      "5",
+      "x + 1",
+      "51"
+     ]
+    },
+    {
+     "t": "qcm",
+     "q": "Quelle ligne lit un nombre au clavier pour le calculer ?",
+     "c": [
+      "age = int(input(\"Âge ? \"))",
+      "age = input(\"Âge ? \")",
+      "age = int(\"Âge ? \")",
+      "int(age) = input()"
+     ]
+    }
+   ]
+  },
+  "melange": {
+   "titre": "Le grand quiz",
+   "de": [
+    "culture",
+    "ados",
+    "drapeaux"
+   ]
+  }
+ }
+}
