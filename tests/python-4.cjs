@@ -33,7 +33,7 @@ function execute(Q, code) {
   return Object.assign({}, tous[0], { essais: tous, erreur: (tous.find(x => x.erreur) || {}).erreur || null });
 }
 const html = t => t.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"');
-const codeDe = b => html(b.extra.match(/<pre class="code">([\s\S]*?)<\/pre>/)[1]);
+const codeDe = b => html(b.avant.match(/<pre class="code">([\s\S]*?)<\/pre>/)[1]);
 const derniere = r => r.sortie.trim().split('\n').pop();
 
 assert.equal(ctx.N, 15, 'quinze blocs (cours.json : etapes 15)');
@@ -64,7 +64,7 @@ for (let n = 1; n <= ctx.N; n++) {
   const reponses = new Set();
   for (let v = 1; v <= nv; v++) {
     const b = ctx.bloc(n, v), Q = b.q;
-    assert.ok(b.titre && b.fais && b.coince && b.coince.length, `${n}/${v}: titre, cases, Ça coince`);
+    assert.ok(b.titre && typeof b.fais === 'string' && b.coince && b.coince.length, `${n}/${v}: titre, cases, Ça coince`);
     assert.ok(!/\{[DKR]\}|undefined|NaN/.test(JSON.stringify(b, (k, x) => typeof x === 'function' ? undefined : x)), `${n}/${v}: aucun trou dans le texte`);
     if (Q.type === 'code') {
       const ok = execute(Q, SOLUTIONS[n](b));
@@ -86,9 +86,9 @@ for (let n = 1; n <= ctx.N; n++) {
     } else if (Q.type === 'trous') {
       reponses.add(Q.mots.join('|'));
     } else if (Q.type === 'saisie') {
-      reponses.add(String(Q.q) + (b.extra || ''));
+      reponses.add(String(Q.q) + (b.avant || ''));
     } else if (Q.type === 'rapport') {
-      reponses.add(b.extra);
+      reponses.add(b.avant);
     }
     total++;
   }
@@ -98,16 +98,16 @@ console.log(`${total} versions de preuve vérifiées sur ${ctx.N} blocs.`);
 
 /* Aucun encadré ne donne la réponse d'une preuve d'écriture : l'exemple est pris dans un autre jeu. */
 for (const n of [5, 8]) for (let v = 1; v <= 3; v++) {
-  const b = ctx.bloc(n, v), modele = html((b.extra.match(/<pre class="code">([\s\S]*?)<\/pre>/) || [, ''])[1]);
+  const b = ctx.bloc(n, v), modele = html((b.avant.match(/<pre class="code">([\s\S]*?)<\/pre>/) || [, ''])[1]);
   assert.ok(!SOLUTIONS[n](b).includes(modele.split('\n')[0]), `bloc ${n}/${v} : l'encadré recopie la réponse`);
 }
 /* Les prédictions : la bonne réponse est ce que Python affiche vraiment. */
 for (let v = 1; v <= 3; v++) {
-  const b1 = ctx.bloc(1, v), t1 = b1.extra.match(/on tape <b>(\d+)<\/b>/)[1];
+  const b1 = ctx.bloc(1, v), t1 = b1.avant.match(/on tape <b>(\d+)<\/b>/)[1];
   assert.equal(derniere(lance(codeDe(b1), [t1])), b1.q.c[0], `bloc 1/${v}`);
   const b2 = ctx.bloc(2, v), s2 = lance(codeDe(b2)).sortie.trim().split('\n');
   assert.equal(`${s2[0]}, puis ${s2[1]}`, b2.q.c[0], `bloc 2/${v}`);
-  const b3 = ctx.bloc(3, v), [, op, seuil] = html(b3.extra).match(/score (>=?) (\d+)/);
+  const b3 = ctx.bloc(3, v), [, op, seuil] = html(b3.avant).match(/score (>=?) (\d+)/);
   const r3 = derniere(lance(`n = 0\nwhile not (n * 10 ${op} ${seuil}):\n    n += 1\nprint(n)`));
   assert.ok(b3.q.ok(r3) && !b3.q.ok(String(Number(r3) - 1)) && !b3.q.ok(String(Number(r3) + 1)), `bloc 3/${v}: ${r3}`);
   const b4 = ctx.bloc(4, v), x4 = Number(codeDe(b4).match(/x = (\d+)/)[1]), y4 = Number(codeDe(b4).match(/y = (\d+)/)[1]);
@@ -143,13 +143,13 @@ console.log('OK retours ciblés : >=, décalage, guillemets.');
 assert.equal(ctx.bloc(14, 1).cle, ctx.bloc(11, 1).cle, 'bloc 14 : même tirage que le bloc 11');
 assert.equal(ctx.bloc(15, 1).partie, 'F — Défi', 'le défi est le dernier bloc');
 for (let v = 1; v <= 3; v++) {
-  const b = ctx.bloc(14, v), pts = [...b.extra.matchAll(/<td>(\d)<\/td>/g)].map(m => Number(m[1]));
+  const b = ctx.bloc(14, v), pts = [...b.avant.matchAll(/<td>(\d)<\/td>/g)].map(m => Number(m[1]));
   assert.equal(b.q.type, 'rapport');
   assert.equal(pts.length, 5); assert.equal(pts.reduce((a, x) => a + x, 0), 5, `14/${v}: grille sur 5`);
   const n = ctx.bloc(11, v).q.q.match(/taperas (\d+)/)[1];
-  assert.ok(b.extra.includes(`on tape <b>${n}</b>`) && b.extra.includes(`affiche <b>${derniere(lance(SOLUTION_BONUS, [n]))}</b>`), `14/${v}: la grille annonce ce que Python affiche pour ${n}`);
-  assert.ok(b.extra.includes(`affiche <b>${derniere(lance(SOLUTION_BONUS, ['5']))}</b>`), `14/${v}: le cas limite 5 → 50`);
-  assert.ok(/0 sur 5, pour les deux fichiers/.test(b.extra), `14/${v}: copier-coller du voisin = 0`);
+  assert.ok(b.avant.includes(`on tape <b>${n}</b>`) && b.avant.includes(`affiche <b>${derniere(lance(SOLUTION_BONUS, [n]))}</b>`), `14/${v}: la grille annonce ce que Python affiche pour ${n}`);
+  assert.ok(b.avant.includes(`affiche <b>${derniere(lance(SOLUTION_BONUS, ['5']))}</b>`), `14/${v}: le cas limite 5 → 50`);
+  assert.ok(/0 sur 5, pour les deux fichiers/.test(b.avant), `14/${v}: copier-coller du voisin = 0`);
   assert.ok(b.fais.includes('Python 04 — Le bonus') && b.fais.includes('03_Le-bonus_') && b.fais.includes('Rendre le devoir ▸ Rendre le devoir'), `14/${v}: chemin de clics`);
 }
 console.log('OK Python 4 bloc 14 : rendu Classroom, grille sur 5, trois versions.');
@@ -173,7 +173,16 @@ console.log('OK différenciation : appui et approfondissement dans les blocs d\'
 {const casesDe=(racine)=>{const vus=new Set(),cases=[];const lis=o=>{if(typeof o==='string'){for(const m of o.matchAll(/type="checkbox">(?:<span>)?([\s\S]*?)<\/label>/g))cases.push(m[1]);}else if(o&&typeof o==='object'&&!vus.has(o)){vus.add(o);Object.values(o).forEach(lis);}};lis(racine);return cases;};
 const cases=casesDe((()=>{const src=fs.readFileSync(__dirname+'/../python-4/pas-a-pas/fiche.js','utf8');
  return new Function('norm',src.slice(0,src.indexOf('/* ===== Python dans la page'))+';return BLOCS;')(x=>x);})());
-assert.ok(cases.length>=55,'Python 4 : '+cases.length+' cases lues');
+assert.ok(cases.length>=25,'Python 4 : '+cases.length+' cases lues');
+// La consigne en un bloc en tête de chaque étape, trois cases au plus (quatre pour le rendu) : règle de Vincent du 14/12/2026.
+// Sous les cases, seul « Pour aller plus loin » reste.
+for (let n = 1; n <= ctx.N; n++) for (let v = 1; v <= ctx.bloc(n, 1)._n; v++) {
+  const b = ctx.bloc(n, v), nb = (b.fais.match(/type="checkbox"/g) || []).length;
+  assert.ok(b.avant && (b.avant.match(/Ta consigne/g) || []).length === 1, `${n}/${v}: une consigne en tête`);
+  assert.ok(!b.extra || /^<details class="coince plus"/.test(b.extra), `${n}/${v}: sous les cases, seulement « Pour aller plus loin »`);
+  assert.ok(nb <= (n === 14 ? 4 : 3), `${n}/${v}: ${nb} cases`);
+  assert.ok(!/\{[DKR]\}|\$\{|undefined/.test(b.avant), `${n}/${v}: valeur non remplacée dans la consigne`);
+}
 cases.forEach(c=>assert.ok(/<b[\s>]/.test(c),'Python 4, case sans mot en gras : '+c.replace(/<[^>]+>/g,'').slice(0,70)));
 const interdit=/(?:^|[.;:!?]\s+)(?:Ne|N[’'])\s?\S+ (?:pas|jamais|ni|aucun|rien)/,sansB=c=>c.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 cases.forEach(c=>assert.ok(!interdit.test(sansB(c)),'Python 4, une interdiction dans une case : '+sansB(c).slice(0,70)));

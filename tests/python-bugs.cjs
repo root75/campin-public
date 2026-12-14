@@ -68,7 +68,7 @@ for (let n = 1; n <= ctx.N; n++) {
   const reponses = new Set();
   for (let v = 1; v <= nv; v++) {
     const b = ctx.bloc(n, v), Q = b.q;
-    assert.ok(b.titre && b.fais && b.veux && b.coince && b.coince.length, `${n}/${v}: titre, but, cases, Ça coince`);
+    assert.ok(b.titre && typeof b.fais === 'string' && b.veux && b.coince && b.coince.length, `${n}/${v}: titre, but, cases, Ça coince`);
     assert.ok(!/undefined|NaN/.test(JSON.stringify(b, (k, x) => typeof x === 'function' ? undefined : x)), `${n}/${v}: aucun trou dans le texte`);
     if (Q.type === 'code') {
       const [bon, erreur, faux] = R[n][v - 1];
@@ -81,7 +81,7 @@ for (let n = 1; n <= ctx.N; n++) {
       assert.equal(Q.test(ok), true, `${n}/${v}: la réparation de référence doit passer\n${bon}\n${JSON.stringify(ok.essais || ok)}`);
       assert.notEqual(Q.test(execute(Q, faux)), true, `${n}/${v}: une fausse réparation doit être refusée\n${faux}`);
       // ce que l'encadré annonce est ce que Python affiche
-      const annonces = [...b.extra.matchAll(/affiche(?:r)? <b>(.*?)<\/b>/g)].map(m => m[1]);
+      const annonces = [...b.avant.matchAll(/affiche(?:r)? <b>(.*?)<\/b>/g)].map(m => m[1]);
       assert.ok(annonces.length >= 1, `${n}/${v}: l'encadré annonce le résultat attendu`);
       (ok.essais || [ok]).forEach((x, i) => assert.equal(derniere(x), annonces[i], `${n}/${v}: résultat annoncé, essai ${i + 1}`));
       reponses.add(bon);
@@ -93,7 +93,7 @@ for (let n = 1; n <= ctx.N; n++) {
     } else if (Q.type === 'ordre') {
       const ok = lance(Q.lignes.join('\n'));
       assert.equal(Q.test(ok), true, `${n}/${v}: les lignes dans l'ordre donné doivent passer`);
-      const annonce = b.extra.match(/afficher <b>(.*?)<\/b>/)[1];
+      const annonce = b.avant.match(/afficher <b>(.*?)<\/b>/)[1];
       assert.equal(derniere(ok), annonce, `${n}/${v}: résultat annoncé`);
       const l = Q.lignes.slice(); [l[1], l[2]] = [l[2], l[1]];   // deux calculs échangés
       const r1 = lance(l.join('\n'));
@@ -111,7 +111,7 @@ for (let n = 1; n <= ctx.N; n++) {
       Q.pieges.forEach(p => assert.ok(!Q.mots.includes(p), `${n}/${v}: un piège n'est pas une réponse`));
       reponses.add(Q.mots.join('|'));
     } else if (Q.type === 'rapport') {
-      reponses.add(b.extra);
+      reponses.add(b.avant);
     } else assert.fail(`${n}/${v}: type inattendu ${Q.type}`);
     total++;
   }
@@ -121,7 +121,7 @@ console.log(`${total} versions de preuve vérifiées sur ${ctx.N} blocs.`);
 
 /* Bloc 4 : la bonne réponse de la prédiction est ce que Python affiche ; le « piège » est le calcul attendu. */
 for (let v = 1; v <= 3; v++) {
-  const b = ctx.bloc(4, v), code = html(b.extra.match(/<pre class="code">([\s\S]*?)<\/pre>/)[1]);
+  const b = ctx.bloc(4, v), code = html(b.avant.match(/<pre class="code">([\s\S]*?)<\/pre>/)[1]);
   const tape = b.q.q.match(/on tape (\d+)/)[1], r = lance(code, [tape]);
   assert.equal(r.erreur, null, `4/${v}: bug silencieux`);
   assert.equal(derniere(r), b.q.c[0], `4/${v}`);
@@ -143,12 +143,12 @@ for (let v = 1; v <= 3; v++) {
 assert.equal(new Set([1, 2, 3].map(v => ctx.bloc(9, v).q.phrase)).size, 1, 'bloc 9 : une seule phrase libre');
 /* Bloc 10 : rendu Classroom, grille sur 5, le nombre annoncé est ce que « Le score » affiche. */
 for (let v = 1; v <= 3; v++) {
-  const b = ctx.bloc(10, v), pts = [...b.extra.matchAll(/<td>(\d)<\/td>/g)].map(m => Number(m[1]));
+  const b = ctx.bloc(10, v), pts = [...b.avant.matchAll(/<td>(\d)<\/td>/g)].map(m => Number(m[1]));
   assert.equal(b.q.type, 'rapport');
   assert.equal(pts.length, 5); assert.equal(pts.reduce((a, x) => a + x, 0), 5, `10/${v}: grille sur 5`);
-  const [, n, r] = b.extra.match(/on tape <b>(\d+)<\/b>[\s\S]*?affiche <b>(\d+)<\/b>/);
+  const [, n, r] = b.avant.match(/on tape <b>(\d+)<\/b>[\s\S]*?affiche <b>(\d+)<\/b>/);
   assert.equal(derniere(lance(ctx.SCORE_, [n])), r, `10/${v}: ${n} → ${r}`);
-  assert.ok(/0 sur 5, pour les deux fichiers/.test(b.extra), `10/${v}: copier-coller du voisin = 0`);
+  assert.ok(/0 sur 5, pour les deux fichiers/.test(b.avant), `10/${v}: copier-coller du voisin = 0`);
   assert.ok(b.fais.includes('Python — La chasse aux bugs') && b.fais.includes('02_Le-bug_') && b.fais.includes('Rendre le devoir ▸ Rendre le devoir'), `10/${v}: chemin de clics`);
 }
 console.log('OK prédictions, familles et grille sur 5.');
@@ -165,7 +165,13 @@ console.log('OK méthodes : ' + types.join(' · '));
 {const casesDe=(racine)=>{const vus=new Set(),cases=[];const lis=o=>{if(typeof o==='string'){for(const m of o.matchAll(/type="checkbox">(?:<span>)?([\s\S]*?)<\/label>/g))cases.push(m[1]);}else if(o&&typeof o==='object'&&!vus.has(o)){vus.add(o);Object.values(o).forEach(lis);}};lis(racine);return cases;};
 const cases=casesDe((()=>{const src=fs.readFileSync(__dirname+'/../python-bugs/pas-a-pas/fiche.js','utf8');
  return new Function('norm',src.slice(0,src.indexOf('/* ===== Python dans la page'))+';return BLOCS;')(x=>x);})());
-assert.ok(cases.length>=40,'Chasse aux bugs : '+cases.length+' cases lues');
+assert.ok(cases.length>=20,'Chasse aux bugs : '+cases.length+' cases lues');
+// La consigne en un bloc en tête de chaque étape, trois cases au plus (quatre pour le rendu) : règle de Vincent du 14/12/2026.
+for (let n = 1; n <= ctx.N; n++) for (let v = 1; v <= ctx.bloc(n, 1)._n; v++) {
+  const b = ctx.bloc(n, v), nb = (b.fais.match(/type="checkbox"/g) || []).length;
+  assert.ok(b.avant && b.avant.includes('Ta consigne') && !b.extra, `${n}/${v}: la consigne en tête, rien sous les cases`);
+  assert.ok(nb <= (n === 10 ? 4 : 3), `${n}/${v}: ${nb} cases`);
+}
 cases.forEach(c=>assert.ok(/<b[\s>]/.test(c),'case sans mot en gras : '+c.replace(/<[^>]+>/g,'').slice(0,70)));
 const interdit=/(?:^|[.;:!?]\s+)(?:Ne|N[’'])\s?\S+ (?:pas|jamais|ni|aucun|rien)/,sansB=c=>c.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 cases.forEach(c=>assert.ok(!interdit.test(sansB(c)),'une interdiction dans une case : '+sansB(c).slice(0,70)));
