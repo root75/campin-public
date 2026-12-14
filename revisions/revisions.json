@@ -168,6 +168,10 @@
       "niveau": 3,
       "activites": [
         {
+          "genre": "Le cours complet (PDF, 5 p.)",
+          "chemin": "python-03-je-revise/python-03-cours-complet.pdf"
+        },
+        {
           "genre": "L'essentiel",
           "chemin": "python-03-je-revise/#resume"
         },
