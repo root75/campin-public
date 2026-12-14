@@ -120,7 +120,7 @@
       const ok = el("button", "pl-b", "Valider ma grille"); ok.type = "button";
       ok.addEventListener("click", () => { ok.disabled = true; ferme(lignes.map(c => c.map(x => x.value).join(""))); });
       b.append(ok);
-      setTimeout(() => { const c = b.querySelector(".pl-lettres input:not(:disabled)"); if(c) c.focus(); }, 50);
+      const c0 = b.querySelector(".pl-lettres input:not(:disabled)"); if(c0) c0.focus();   // tout de suite : un focus en retard volerait une lettre tapée
       return;
     }
     // La course : le personnage saute (Espace, flèche du haut, clic ou doigt) par-dessus ce qui arrive. Trois vies.

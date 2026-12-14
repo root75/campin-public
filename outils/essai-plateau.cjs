@@ -187,10 +187,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForSelector('.pl-mini .pl-lettres input');
     assert.equal(await essai.locator('.pl-mini .pl-ligne').count(), 3);
     for (const [i, mot] of ['chat', 'lune', 'cle'].entries())
-      for (let k = 1; k < mot.length; k++) await essai.locator('.pl-mini .pl-ligne').nth(i).locator('input').nth(k).fill(mot[k]);
+      { await essai.locator('.pl-mini .pl-ligne').nth(i).locator('input').nth(1).click({ force: true }); await essai.keyboard.type(mot.slice(1), { delay: 30 }); }   // comme un élève : la case suivante prend le focus
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - mini-grille.png') });
+    const valeurs = await essai.$$eval('.pl-mini .pl-lettres input', l => l.map(x => x.value).join(''));
+    assert.equal(valeurs.toLowerCase(), 'chatlunecle', 'les lettres sont dans la grille');
     await essai.locator('.pl-mini .pl-b').click();
-    await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    await essai.waitForSelector('#sq-pl .pl-retour');
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok').textContent(), /Mini-jeu réussi/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
     assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
