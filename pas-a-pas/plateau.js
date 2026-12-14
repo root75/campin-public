@@ -449,7 +449,7 @@
         ok.addEventListener("click", () => {
           if(ok.disabled) return; ok.disabled = true;
           appel("plateauSuggestion", o.cours, e.id, t.value).then(r => { if(r && r.ok){ ideeEnvoyee = true; z.replaceChildren(el("p", null, "✉️ Merci pour ton idée ! Ton professeur la lira.")); } else { ok.disabled = false; } },
-            err => { ok.disabled = false; msg.className = "pl-erreur"; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "La boîte à idées arrive bientôt : recharge la page (F5)."); });
+            err => { ok.disabled = false; msg.className = "pl-erreur"; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "La boîte à idées ne répond pas : recharge la page (F5)."); });
         });
         z.replaceChildren(el("p", null, "✉️ Une idée pour améliorer le jeu ?"), t, ok, msg); t.focus();
       });
@@ -583,7 +583,7 @@
         cote.append(fin);
       }
       const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
-      cote.append(porte, boiteIdees(e));
+      cote.append(porte); if(e.idees) cote.append(boiteIdees(e));   // l'enveloppe seulement avec un serveur qui la reçoit
       grille.append(dessin, cote);
       corps.replaceChildren(grille);
       vivantes = { e, porte, dessin };

@@ -60,7 +60,7 @@
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", a: (S.acc || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
+      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
