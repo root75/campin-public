@@ -1004,7 +1004,8 @@ function bandeauAvant(z){
   if(ailleurs) note.textContent = court(ailleurs.cours) + " tourne : elle se ferme (avancement gardé), ses fiches ouvertes envoient vers " + court(BD.cours);
   z.append(go);
   // L'espace jeux (13/12/2026) : sans séance, le clic démarre d'abord la leçon choisie (les fiches portent le jeu).
-  z.append(listeJeux(l, BD.cours, (j, b)=>lanceJeu(j, l, b, ()=>demarrer(BD.cours, l, sites === null ? null : (BD.libre || !sites) ? 0 : 1, go))));
+  // En bas de la page (Vincent, 14/12/2026 : la séance d'abord, les jeux à la fin).
+  zoneJeux(listeJeux(l, BD.cours, (j, b)=>lanceJeu(j, l, b, ()=>demarrer(BD.cours, l, sites === null ? null : (BD.libre || !sites) ? 0 : 1, go))));
 }
 function bandeauEnCours(z, enc, cours){
   z.append(txt("span", "bd-etat", "▶ " + enc.join(" + ") + " · " + court(cours)));
@@ -1031,7 +1032,7 @@ function bandeauEnCours(z, enc, cours){
   if(voir && !voir.hidden && voir.href){ const a = txt("a", "btn vide", "👁 Voir la leçon"); a.href = voir.href; a.target = "_blank"; a.rel = "noopener"; outils.append(a); }
   outils.append(bouton("🎲 Tirer un élève", "vide", ()=>ouvreTirage(), "Un élève de la classe affichée, au hasard, en grand"));
   z.append(outils);
-  z.append(listeJeux(enc, cours, (j, b)=>lanceJeu(j, enc, b, null)));
+  zoneJeux(listeJeux(enc, cours, (j, b)=>lanceJeu(j, enc, b, null)));
   if(BD.passer && autres.length){
     const toutes = coursCommuns(enc), k = toutes.indexOf(cours);
     if(!autres.includes(BD.vers)) BD.vers = autres.includes(toutes[k+1]) ? toutes[k+1] : autres[0];
@@ -1084,6 +1085,11 @@ function bandeauSuitLaSeance(){
   if($("cours").value !== cours && [...$("cours").options].some(o=>o.value===cours)){ $("cours").value = cours; majVoirCours(); chargeRessourcesProf(); chargeSeances(); }
   else { contexteAffiche = ""; caseAutresClasses(); charge(); }
 }
+// L'espace jeux vit en bas de la page (#espace-jeux), sous la liste des élèves ; sans classe choisie, il se cache.
+function zoneJeux(liste){
+  const s = $("espace-jeux"), c = $("espace-jeux-liste"); if(!s || !c) return;
+  c.replaceChildren(...(liste ? [liste] : [])); s.hidden = !liste;
+}
 function dessineBandeau(force){
   const z = $("bandeau"); if(!z) return;
   const enc = classesEnCours(), cours = $("cours").value;
@@ -1093,6 +1099,7 @@ function dessineBandeau(force){
   if(!force && sig === signatureBandeau) return;
   signatureBandeau = sig;
   z.replaceChildren(); z.classList.toggle("cours", enc.length > 0);
+  zoneJeux(null);
   if(!CL){ z.append(txt("span", "bd-note", "Chargement des classes…")); return; }
   if(enc.length) bandeauEnCours(z, enc, cours); else bandeauAvant(z);
   if(typeof Rituel !== "undefined" && Rituel.tour) Rituel.tour();   // le journal de la classe touchée, tout de suite (rituel.js)

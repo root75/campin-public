@@ -124,7 +124,7 @@ tr.fini td{color:var(--doux)}
 .bandeau .bd-etat{font-size:1.2rem;font-weight:700;color:var(--juste)}
 .bandeau .bd-outils{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .bandeau .bd-passer{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--juste);padding-top:10px}
-.bandeau .bd-jeux{flex-basis:100%;display:grid;gap:8px;border-top:1px dashed var(--doux);padding-top:10px}
+.bd-jeux{display:grid;gap:8px}
 .bd-jeux .btn{font-size:.95rem;padding:6px 12px}
 .bd-bientot{display:flex;flex-wrap:wrap;gap:4px}
 .bd-jeu-bientot{font-size:.8rem;padding:2px 8px;border:1px dashed var(--doux);border-radius:8px;color:var(--doux);opacity:.75}
@@ -360,6 +360,12 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
     <div class="avis" id="avis"></div>
   </details>
 
+  <!-- L'espace jeux, en bas (Vincent, 14/12/2026) : rempli par tableau.js dès qu'une classe est choisie. -->
+  <section class="panneau" id="espace-jeux" hidden aria-label="Jeux de la classe">
+    <h2>Les jeux de la classe</h2>
+    <div id="espace-jeux-liste"></div>
+  </section>
+
   <!-- Caché tant que le serveur ne connaît pas « Mes cours » (déploiement antérieur). -->
   <section class="panneau" id="panneau-classes" hidden>
     <h2>Mes cours — classes et cours ouverts</h2>
@@ -410,7 +416,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=drapeaux-20261213"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=jeuxenbas-20261214"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=jdc3e-20261214"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>
