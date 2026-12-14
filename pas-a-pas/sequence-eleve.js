@@ -523,7 +523,8 @@
       // l'heure), une question par minute au lieu de toutes les 5 s (04/12/2026). Avant, on garde 5 s : le professeur
       // qui démarre la séance avec les élèves déjà sur la fiche doit les voir suivre tout de suite.
       // Le repos peut porter le cadenas des blocs (avancement du cours, séance neuve fermée après le bloc 1 : 07/12/2026).
-      mesResultats(m && m.resultats);   // avant le repos, qui ne garde que le cadenas
+      // Jamais tout seul (Vincent, 14/12/2026) : les points ne viennent qu'avec le journal que le professeur envoie aux postes.
+      mesResultats(m && m.journal && m.resultats);
       if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = m.plafond ? { type: "atelier", plafond: m.plafond } : null; } else reposDepuis = 0;
       rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
