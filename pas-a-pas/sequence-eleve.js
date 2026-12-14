@@ -44,7 +44,7 @@
         // « bonjour » à chaque (re)connexion : une relecture, un signal a pu passer pendant la coupure.
         flux.addEventListener("bonjour", () => { const avant = direct.branche; direct.branche = true; if(avant === false) relis(); });
         // Le plateau de la classe ouvert sur ce poste relit aussi la classe (pas-a-pas/plateau.js, Plateau.relire).
-        flux.addEventListener("signal", () => setTimeout(() => { relis(); if(typeof window !== "undefined" && window.Plateau && window.Plateau.relire) window.Plateau.relire(); }, Math.random() * DIRECT.etale));
+        flux.addEventListener("signal", () => setTimeout(() => { relis(); if(typeof window !== "undefined" && window.Plateau && window.Plateau.relire) window.Plateau.relire(); if(typeof window !== "undefined" && window.Quiz && window.Quiz.relire) window.Quiz.relire(); }, Math.random() * DIRECT.etale));
         // Coupure : retour immédiat au rythme de Google ; EventSource se reconnecte seul (toutes les 5 s).
         flux.onerror = () => { direct.branche = false; };
       }).catch(() => {});
@@ -505,6 +505,17 @@
       plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours }), () => { plOutil = null; });
     }
 
+    /* Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous ») : la question au tableau, chacun répond
+       ici. pas-a-pas/quiz.js n'est chargé qu'au premier quiz. */
+    let qzOutil = null, qzVoulu = null;
+    function quizClasse(qz){
+      qzVoulu = qz && qz.id ? qz : null;
+      if(window.Quiz) return Quiz.eleve({ qz: qzVoulu, cours: o.cours });
+      if(!qzVoulu || qzOutil) return;
+      qzOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/quiz.js?v=quiz-20261214"; x.onload = oui; x.onerror = non; document.head.append(x); });
+      qzOutil.then(() => Quiz.eleve({ qz: qzVoulu, cours: o.cours }), () => { qzOutil = null; });
+    }
+
     /* Le cadenas suit le professeur tout de suite (Vincent, 10/12/2026 : « on peut accélérer le mode libre / cadenas ? »).
        C'est l'extension qui limite les sites, et elle ne reposait la question au serveur qu'à sa minuterie : 2 min au
        pire vers Libre, 5 min vers Cadenas. Le serveur joint l'état du cadenas de la classe à moment() (m.cad, absent
@@ -530,10 +541,11 @@
       courant = m;
       // Un jeu lancé au tableau (mots croisés ou plateau) passe devant le journal (Vincent, 13/12/2026 : « quand je lance
       // le jeu ensemble, le journal de classe ne s'affiche plus ») : le journal ouvert se ferme, il n'est plus montré.
-      if(m && ((m.mc && m.mc.id) || (m.pl && m.pl.id))) sansJournal(m.journal); else journal(m && m.journal);
+      if(m && ((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) sansJournal(m.journal); else journal(m && m.journal);
       lien(m && m.lien);
       motsCroises(m && m.mc);
       plateauClasse(m && m.pl);
+      quizClasse(m && m.qz);
       suite(m && m.suite);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);

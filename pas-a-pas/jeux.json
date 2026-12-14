@@ -1,5 +1,5 @@
 {
-  "note": "L'espace jeux du tableau (Vincent, 13/12/2026). Les jeux « prets » se lancent d'un clic sur les postes ; les autres viennent de la « Banque de jeux de classe » (Claude Doc) et passent en « pret » quand ils sont construits, un ou deux par semaine. Les mots croisés ne sont pas listés ici : une ligne par grille de mots-croises/grilles.json, filtrée par niveau. Le réseau de tri est écarté (grands groupes). Un jeu avec « lien » s'ouvre sur les postes par « Ouvrir un lien » (adresse relative = sur ce site) : pas de serveur à publier, pas de séance à démarrer.",
+  "note": "L'espace jeux du tableau (Vincent, 13/12/2026). Les jeux « prets » se lancent d'un clic sur les postes ; les autres viennent de la « Banque de jeux de classe » (Claude Doc) et passent en « pret » quand ils sont construits, un ou deux par semaine. Les mots croisés ne sont pas listés ici : une ligne par grille de mots-croises/grilles.json, filtrée par niveau. Le réseau de tri est écarté (grands groupes). Un jeu avec « lien » s'ouvre sur les postes par « Ouvrir un lien » (adresse relative = sur ce site) : pas de serveur à publier, pas de séance à démarrer. Un jeu avec « quiz » ouvre le quiz de la classe (pas-a-pas/quiz.js, questions dans jeux/quiz/quiz.json) ; « niveaux » le réserve à certaines années.",
   "jeux": [
     {
       "id": "plateau",
@@ -7,6 +7,60 @@
       "icone": "🎯",
       "duree": "4 min",
       "pret": true
+    },
+    {
+      "id": "grand-quiz",
+      "titre": "Le grand quiz",
+      "icone": "🎤",
+      "duree": "10 min",
+      "pret": true,
+      "quiz": "melange"
+    },
+    {
+      "id": "quiz-culture",
+      "titre": "Le quiz culture",
+      "icone": "🧠",
+      "duree": "10 min",
+      "pret": true,
+      "quiz": "culture"
+    },
+    {
+      "id": "quiz-ados",
+      "titre": "Le quiz sport, musique et jeux vidéo",
+      "icone": "🎧",
+      "duree": "10 min",
+      "pret": true,
+      "quiz": "ados"
+    },
+    {
+      "id": "quiz-drapeaux",
+      "titre": "Le quiz des drapeaux",
+      "icone": "🚩",
+      "duree": "8 min",
+      "pret": true,
+      "quiz": "drapeaux"
+    },
+    {
+      "id": "quiz-messagerie",
+      "titre": "Le quiz de la messagerie",
+      "icone": "✉️",
+      "duree": "10 min",
+      "pret": true,
+      "quiz": "messagerie",
+      "niveaux": [
+        2
+      ]
+    },
+    {
+      "id": "quiz-python",
+      "titre": "Le quiz Python",
+      "icone": "🐍",
+      "duree": "10 min",
+      "pret": true,
+      "quiz": "python",
+      "niveaux": [
+        3
+      ]
     },
     {
       "id": "drapeaux",
@@ -123,11 +177,6 @@
       "id": "six-parts",
       "titre": "Les six parts",
       "duree": "15 min"
-    },
-    {
-      "id": "grand-quiz",
-      "titre": "Le grand quiz",
-      "duree": "séance"
     },
     {
       "id": "salle-cadenas",

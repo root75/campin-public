@@ -14,7 +14,7 @@ assert.deepEqual(noms(f(null,null,['2B'])),[],'liste pas encore lue : rien');
 assert.equal(vm.runInContext('TITRE_PAS_CONNECTES',c),'Pas connectés','jamais « absents » : un élève peut travailler dans Docs seul');
 assert.match(source,/liste\.length \? \[tuileAbsents\] : \[\]/,'sans liste de classe, pas de compteur');
 const html=fs.readFileSync(require.resolve('../pas-a-pas/tableau.html'),'utf8');
-assert.match(html,/tableau\.js\?v=jeuxenbas-20261214/,'le tableau charge la version qui porte le compteur');
+assert.match(html,/tableau\.js\?v=quiz-20261214/,'le tableau charge la version qui porte le compteur');
 { // Séance reprise sur plusieurs jours : seul aujourd'hui compte (1C, 14/12).
   const jour=vm.runInContext('actifsDuJour',c), midi=new Date(2026,11,14,12,0).getTime(), hier=new Date(2026,11,9,10,0).getTime();
   const el=[{email:'lea.dupont@arcampin.be',derniere:midi-3600000},{email:'sami.benali@arcampin.be',derniere:hier}];

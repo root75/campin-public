@@ -37,7 +37,7 @@ const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuv
   "journalDeClasse","planningDeClasse","prendreMainTableau",
   // Les jeux relus au tableau toutes les 6 s (13/12/2026) : sans ça, chaque relecture renvoyait tous les postes vers
   // Google (moment()) pendant toute la partie. Lancer, arrêter et prolonger un jeu envoient toujours leur signal.
-  "plateauClasse","motsCroisesClasse"]);
+  "plateauClasse","motsCroisesClasse","quizClasse"]);
 let signalDirectPrevu = 0;
 function signalDirect(){
   if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu || MAIN.veille) return;
@@ -1333,7 +1333,8 @@ function jeuxPrets(classes, cours){
   const dela = R && R.grilleDe && cours ? R.grilleDe(cours, ids) : "";
   const mc = ids.filter(k=>!niv || Number(g[k].niveau) === niv).sort((a, b)=>(b === dela) - (a === dela))
     .map(k=>({ type:"mc", id:k, titre:g[k].titre, icone:"🧩", note:"Mots croisés · " + (g[k].sujet || "") + (k === dela ? " · la leçon du jour" : "") }));
-  const autres = (JEUX.liste || []).filter(j=>j.pret).map(j=>({ type:j.lien ? "lien" : j.id, id:j.id, titre:j.titre, icone:j.icone || "🎲",
+  // Un jeu « quiz » (jeux/quiz/quiz.json) ; « niveaux » le réserve à certaines années (le quiz Python aux 3e).
+  const autres = (JEUX.liste || []).filter(j=>j.pret && (!j.niveaux || !niv || j.niveaux.includes(niv))).map(j=>({ type:j.lien ? "lien" : j.quiz ? "quiz" : j.id, id:j.id, quiz:j.quiz || "", titre:j.titre, icone:j.icone || "🎲",
     lien: j.lien ? (/^https:\/\//.test(j.lien) ? j.lien : SITE_JEUX + j.lien) : "", note:j.titre + " · " + (j.duree || "") + (j.lien ? " · s'ouvre sur les postes comme « Ouvrir un lien »" : "") }));
   return { mc, autres, dela };
 }
@@ -1375,10 +1376,12 @@ async function lanceJeu(j, classes, b, avant){
       if(b) b.textContent = "✓ " + j.icone + " " + j.titre + " ouvert sur les postes (" + cl.join(", ") + ")";
       fermeJeux(); return;
     }
-    // Un seul jeu à la fois sur les postes.
-    await serveurCl(j.type === "mc" ? "arreterPlateau" : "arreterMotsCroises", cl).catch(()=>{});
+    // Un seul jeu à la fois sur les postes (relancer le même jeu garde sa partie : on n'arrête que les autres).
+    const arrets = { mc:"arreterMotsCroises", plateau:"arreterPlateau", quiz:"arreterQuiz" };
+    await Promise.all(Object.keys(arrets).filter(k=>k !== j.type).map(k=>serveurCl(arrets[k], cl).catch(()=>{})));
     if(window.Plateau) Plateau.ferme();
     if(window.MotsCroisesEnsemble) MotsCroisesEnsemble.ferme();
+    if(window.Quiz) Quiz.ferme();
     if(j.type === "mc"){
       if(!window.MotsCroisesEnsemble) throw new Error("Les mots croisés ne se sont pas chargés : recharge le tableau (F5).");
       const parties = await serveurCl("motsCroisesEnsemble", cl, j.id), servies = Object.keys(parties || {});
@@ -1389,10 +1392,23 @@ async function lanceJeu(j, classes, b, avant){
       const parties = await serveurCl("plateauEnsemble", cl), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
       Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
+    } else if(j.type === "quiz"){
+      // Le quiz de la classe (Vincent, 14/12/2026) : quiz.js n'est chargé qu'ici, au premier lancement.
+      await chargeQuiz();
+      if(!SUIVI) await Quiz.charge();
+      const parties = await serveurCl("quizEnsemble", cl, j.quiz), servies = Object.keys(parties || {});
+      if(!servies.length) throw new Error("Aucune classe servie.");
+      Quiz.tableau({ classes: servies, quiz: j.quiz, titre: j.titre, serveur: serveurCl, erreur });
     } else throw new Error("« " + j.titre + " » n'est pas encore construit.");
     fermeJeux();
   }catch(e){ erreur(e); }
   finally{ if(b) b.disabled = false; }
+}
+let quizOutil = null;
+function chargeQuiz(){
+  if(window.Quiz) return Promise.resolve();
+  return quizOutil || (quizOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
+    x.src = SITE_JEUX + "pas-a-pas/quiz.js?v=quiz-20261214"; x.onload = oui; x.onerror = ()=>{ quizOutil = null; non(new Error("Le quiz ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
 }
 /* La même liste en fenêtre, pour « 🎲 Le jeu de fin, ensemble » du déroulé (séance en cours). */
 function ouvreJeux(classes){
@@ -1845,6 +1861,26 @@ const DEMO_CL = {
     const parties = {}; cl.forEach(c=>{ this.pl[c] = this.pl[c] || { id:String(Date.now()), debut:Date.now() }; parties[c] = this.pl[c].id; }); return { jeu:"plateau", parties }; },
   plateauEnsemble(cl){ const r = {}; cl.forEach(c=>{ this.pl[c] = this.pl[c] || { id:String(Date.now()), debut:Date.now() }; r[c] = this.pl[c].id; }); return r; },
   arreterPlateau(cl){ cl.forEach(c=>delete this.pl[c]); return true; },
+  // Démo du quiz : douze joueurs qui répondent peu à peu, les questions de jeux/quiz/quiz.json (Quiz.charge()).
+  qz: null,
+  quizEnsemble(cl, quiz){ const b = (window.Quiz && Quiz.banque) || {}, src = b[quiz] || {};
+    const qs = src.de ? [].concat(...src.de.map(k=>(b[k] && b[k].questions) || [])) : (src.questions || []);
+    this.qz = { cl, titre:src.titre, qs:qs.slice().sort(()=>Math.random() - .5).slice(0, 12), n:0, phase:"attente", debut:0, scores:{} };
+    return Object.fromEntries(cl.map(c=>[c, "demo"])); },
+  arreterQuiz(){ this.qz = null; return true; },
+  quizPilote(cl, a){ const z = this.qz; if(!z) return { ferme:true };
+    if(a === "suivante" && z.phase !== "question"){ if(z.n >= z.qs.length) z.phase = "fin"; else { z.n++; z.phase = "question"; z.debut = Date.now(); } }
+    else if(a === "resultat" && z.phase === "question"){ z.phase = "resultat";
+      const q = this.quizQ(); ["Léa","Noah","Sami","Inès","Tom","Lina","Adam","Yasmine"].forEach((p, k)=>{ if((k + z.n) % 3) z.scores[p] = (z.scores[p] || 0) + 600 + (k * 37) % 400; }); q.fait = true; }
+    return this.quizClasse(cl); },
+  quizQ(){ const z = this.qz, x = z.qs[z.n - 1]; if(!x) return null;
+    return z.cache && z.cache.n === z.n ? z.cache.q : (z.cache = { n:z.n, q:{ t:x.t, q:x.q, img:x.img || "", choix:x.t === "vf" ? ["Vrai","Faux"] : x.c.slice().reverse(), bonne:x.t === "vf" ? ["Vrai","Faux"].indexOf(x.c[0]) : x.c.length - 1, duree:{ vf:12, img:15 }[x.t] || 20 } }).q; },
+  quizClasse(){ const z = this.qz; if(!z) return { ferme:true };
+    const r = { titre:z.titre, n:z.n, total:z.qs.length, phase:z.phase, maintenant:Date.now(), debut:z.debut, joueurs:12, repondu:0 };
+    if(z.n){ r.q = this.quizQ(); r.repondu = z.phase === "question" ? Math.min(11, Math.floor((Date.now() - z.debut) / 1500)) : 11;
+      if(z.phase !== "question"){ r.compte = r.q.choix.map((c, i)=>i === r.q.bonne ? 7 : i === 0 ? 3 : 1).slice(0, r.q.choix.length); r.justes = ["Inès","Noah","Léa"]; } }
+    r.podium = Object.entries(z.scores).sort((a, b)=>b[1] - a[1]).slice(0, 5).map(([prenom, s])=>({ prenom, s }));
+    return r; },
   plateauClasse(c){ const p = this.pl[c]; if(!p) return { ferme:true };
     const n = Math.floor((Date.now() - p.debut) / 6000), persos = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋"];
     const bonnes = persos.map((x, k)=>3 + (k * 5) % 8 + (k < n ? 1 : 0)), cles = bonnes.reduce((a, x)=>a + x, 0), besoin = 7 * persos.length;
