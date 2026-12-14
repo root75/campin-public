@@ -37,6 +37,11 @@ const tirage = (cle, n) => n<2 || !EMAIL ? 1 : 1 + hache(EMAIL.toLowerCase()+"|"
 
 // Une case peut porter son « ne fais pas » : {geste:"…", attention:"⚠️ …"}, un encadré sous la case, jamais dans son texte.
 const CASES = (...l) => `<ol class="etapes">${l.map(x => typeof x === "string" ? `<li><label><input type="checkbox"><span>${x}</span></label></li>` : `<li><label><input type="checkbox"><span>${x.geste}</span></label><p class="attention">${x.attention}</p></li>`).join("")}</ol>`;
+/* La consigne de l'étape, en UN bloc, en tête (B.avant : sous le but, avant les cases) — Vincent, 14/12/2026 :
+   « les consignes clairement en un bloc au début, moins de cases à cocher par étape, sinon on ne sait plus ce
+   qu'on doit faire quand on le fait ». Ce qu'il faut lire (encadré, programme, logigramme, grille) vient avec elle ;
+   les cases ne gardent que les gestes, trois au plus (quatre pour le rendu Classroom). */
+const CONSIGNE = (html, dedans="") => `<div class="encart consigne"><p><b>📋 Ta consigne.</b> ${html}</p>${dedans}</div>`;   // dedans : le programme ou la liste, dans le même cadre
 const EXECUTER = `Clique sur <span class="chemin">▶ Exécuter</span> (ou <b>Ctrl + Enter</b>).`;
 const sansAccent = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"");
 
@@ -48,6 +53,7 @@ const portemonNom = f => { const n = nomsEleve(); return !n.length || n.some(m =
 
 /* Deux textes collés : "3" + "4" → 34. */
 const colle = (a, b) => ({
+  avant: CONSIGNE(`Le compteur additionne ${a} pièces et ${b} pièces. Il doit afficher <b>${a+b}</b>. Exécute-le tel quel, puis répare-le.`),
   coince:[`Entre guillemets, "${a}" est un texte : + colle les deux textes, il ne calcule pas.`,
           "Deux façons de réparer : enlever les guillemets, ou transformer chaque texte en nombre avec int( )."],
   q:{ type:"code", q:`Répare le compteur de pièces : ${a} pièces et ${b} pièces font ${a+b}, pas ${a}${b}.`,
@@ -62,6 +68,7 @@ const colle = (a, b) => ({
 
 /* Texte + nombre : TypeError. On répare avec la virgule de print. */
 const melangeTexte = (texte, nom, val) => ({
+  avant: CONSIGNE(`En haut de l'écran du jeu, le programme doit afficher <b>${texte} : ${val}</b>. Tel quel, Python s'arrête sur une ligne rouge : lis le nom de l'erreur, puis répare avec une <b>virgule</b>.`),
   coince:["TypeError : on additionne un texte et un nombre. Python refuse de deviner.",
           `Dans print( ), la virgule sépare deux choses à afficher et met un espace entre elles : le texte entre guillemets, une virgule, la boîte sans guillemets.`],
   q:{ type:"code", q:`Répare le programme : il doit afficher ${texte} : ${val}`,
@@ -77,7 +84,7 @@ const melangeTexte = (texte, nom, val) => ({
 const flottant = (x, y) => {
   const z = x*y, zf = Number.isInteger(z) ? z+".0" : String(z);
   return {
-    extra: CODE(`x = ${x}\ny = ${y}\nz = x * y\nprint(x, y, z)`),
+    avant: CONSIGNE("Lis ce programme ligne par ligne, puis prédis les <b>trois valeurs</b> qu'il affiche.", CODE(`x = ${x}\ny = ${y}\nz = x * y\nprint(x, y, z)`)),
     q:{ type:"qcm", q:"Prédis : qu'affiche ce programme ?",
         c:[`${x} ${y} ${zf}`, `${x} ${y} ${z}`, `${x} ${y}.0 ${zf}`, "Une erreur TypeError"],
         p:[null, `x vaut ${x}, un nombre à virgule : le résultat de x * y en est un aussi, et Python l'affiche avec .0.`,
@@ -102,7 +109,7 @@ const ENCART_INPUT = `<div class="encart"><p>Dans le logigramme, <b>Lire</b> dev
   <p><b>Dans Thonny</b>, la console du bas attend : tu tapes ta réponse, puis Enter.<br><b>Dans cette page</b>, les réponses sont déjà tapées pour toi : la fiche essaie ton programme avec <b>Léa</b>, puis avec <b>Sam</b>.</p>
   <p>Dans la console, la ligne tapée reste affichée, comme dans Thonny.</p></div>`;
 const salue = mot => ({
-  extra: logiSalue(mot) + ENCART_INPUT,
+  avant: CONSIGNE(`Complète le programme : il demande un prénom, puis affiche <b>${mot}</b> et ce prénom. Une forme du logigramme = une ligne de programme.`) + logiSalue(mot) + ENCART_INPUT,
   q:{ type:"code", q:`Complète le programme : il demande un prénom, puis affiche ${mot} et ce prénom.`,
       depart:`prenom = input("Ton prénom ? ")\n`, essais:[["Léa"],["Sam"]], scene:{ decor:"salut", ouvre:[`${mot} Léa`,`${mot} Sam`] },
       test: r => r.erreur ? (r.erreur.type==="NameError" ? "NameError : prenom s'écrit sans accent, exactement comme à la 1re ligne." : "Lis la <b>ligne rouge</b> : guillemets et parenthèses vont par paires.")
@@ -116,6 +123,7 @@ const salue = mot => ({
 
 /* Echo (leçon 5) : un seul input(), une variable, plusieurs print. Fil rouge : l'écho de la grotte. */
 const echo = n => ({
+  avant: CONSIGNE(`Dans la grotte, le héros crie UN mot et l'écho le répète. Le programme doit lire <b>une seule ligne</b> et l'afficher <b>${n} fois</b>. Tel quel, il demande trop : exécute-le, lis le nom de l'erreur, puis répare.`),
   coince:["EOFError : le programme veut lire une 2e réponse, mais on n'a tapé qu'une seule ligne. Chaque input( ) attend une nouvelle réponse.",
           "Lis UNE fois et range la réponse dans une boîte, comme la boîte prenom du programme précédent. Puis affiche la boîte autant de fois qu'il faut."],
   q:{ type:"code", q:`Dans la grotte, le héros crie UN mot et l'écho le répète. Répare le programme : il lit UNE ligne et l'affiche ${n} fois.`,
@@ -131,16 +139,19 @@ const echo = n => ({
 /* Le piège du nombre tapé : "3" * 10 → 3333333333. Fil rouge : le marchand, une potion coûte m pièces. */
 const PIEGE_V = [{n:3,m:10},{n:5,m:4},{n:7,m:3}];
 const piegeQ = ({n,m}) => ({
-  extra: `<p>Chez le marchand, une potion coûte <b>${m} pièces</b>. Ce programme doit afficher le prix à payer.</p>` + CODE(`potions = input("Combien de potions ? ")\nprint(potions * ${m})`) + `<p>À l'exécution, le joueur tape <b>${n}</b> puis Enter.</p>`,
+  avant: CONSIGNE(`Chez le marchand, une potion coûte <b>${m} pièces</b>. Ce programme doit afficher le prix à payer. À l'exécution, le joueur tape <b>${n}</b> puis Enter. Prédis ce qu'affiche la dernière ligne.`, CODE(`potions = input("Combien de potions ? ")\nprint(potions * ${m})`)),
   q:{ type:"qcm", q:"Prédis : qu'affiche la dernière ligne ?",
       c:[String(n).repeat(m), String(n*m), "Une erreur TypeError", `potions * ${m}`],
       p:[null, `input( ) rend TOUJOURS un texte : "${n}", pas ${n}. Et un texte fois ${m}, c'est le texte recopié ${m} fois.`,
          `Texte × nombre est permis en Python (souviens-toi de "ha" * 3). Seul texte + nombre est refusé.`,
          "Sans guillemets, potions * "+m+" est un calcul : Python affiche son résultat, pas la formule."],
       juste:`"${n}" est un texte : × ${m} le recopie ${m} fois. Drôle de prix ! Il faut le transformer en nombre : c'est le bloc suivant.` } });
+const ENCART_INT = `<div class="encart"><p><code>int("3")</code> transforme le texte <b>"3"</b> en nombre <b>3</b>. La forme la plus courante, à retenir :</p>${CODE('age = int(input("Ton âge ? "))')}
+  <p><b>Dans Thonny</b>, <span class="chemin">menu Affichage ▸ Variables</span> le montre : sans int( ), la boîte contient <code>'3'</code>, <b>entre apostrophes</b> : c'est un texte. Avec int( ), elle contient <code>3</code>.</p></div>`;
 const piegeCode = ({n,m}) => {
   const autre = n===3 ? 8 : n===5 ? 2 : 4;
   return {
+    avant: CONSIGNE(`Répare le programme du marchand : pour ${n} potions à ${m} pièces, il doit afficher <b>${n*m}</b>. Ajoute <b>int( )</b> au bon endroit ; la fiche l'essaie avec deux nombres.`) + ENCART_INT,
     coince:["int( ) transforme un texte en nombre entier : int(\"3\") vaut 3.",
             "Deux endroits possibles pour int( ) : autour de input( ), à la lecture, ou autour de la boîte potions, juste avant le calcul."],
     q:{ type:"code", q:`Répare le programme du marchand : pour ${n} potions à ${m} pièces, il doit afficher ${n*m}.`,
@@ -180,7 +191,7 @@ const scorePredit = ({n,r}) => ({
 /* Le bloc de rendu (avant le défi, pour que la cote ne dépende pas d'un bloc facultatif) : la grille sur 5 du fichier rendu, avec le nombre de pièces de la version de l'élève
    (la même qu'au bloc « Traduire « Le score » », par cle:"score"). */
 const rendreScore = ({n,r}) => ({
-  extra:`<div class="encart"><p><b>Grille — sur 5.</b> Le professeur ouvre ton fichier, l'exécute et lit tes commentaires.</p><table>
+  avant: CONSIGNE("Rends ton fichier <b>02_Le-score_</b>…<b>.py</b>, commenté, dans le devoir Classroom <b>Python 03 — Le score</b>. Avant de le rendre, vérifie-le avec la grille : il est coté sur 5.") + `<div class="encart"><p><b>Grille — sur 5.</b> Le professeur ouvre ton fichier, l'exécute et lit tes commentaires.</p><table>
   <tr><th>Dans ton programme</th><th>Points</th></tr>
   <tr><td>F5, puis on tape <b>${n}</b> : le programme s'exécute sans message rouge et affiche <b>${r}</b>.</td><td>1</td></tr>
   <tr><td>Trois commentaires : une ligne qui commence par <code>#</code> au-dessus de chacune des trois instructions.</td><td>1</td></tr>
@@ -195,20 +206,20 @@ const BLOCS = [
   { partie:"A — Se remettre en route", titre:"Quelle sorte d'erreur ?", min:3,
     bulle:"Re-bonjour ! Aujourd'hui, tu construis un jeu, bloc après bloc. D'abord : un bug dans son score.",
     veux:"Te rappeler les trois sortes d'erreurs de Python 02.",
-    fais:CASES("Lis le programme et <b>ce qu'il est censé faire</b>.", "Prédis la <b>sorte d'erreur</b>, puis réponds."),
-    extra: CODE("score = 10\nprint(score"),
+    avant: CONSIGNE("Lis ce programme, puis prédis la <b>sorte d'erreur</b> qu'il contient.", CODE("score = 10\nprint(score")),
+    fais:CASES("<b>Prédis</b> la sorte d'erreur, puis réponds ci-dessous."),
     coince:["SyntaxError : l'écriture est cassée. NameError : un nom inconnu. Logique : pas de ligne rouge, mais un résultat faux."],
     q:{ type:"qcm", q:"Quelle sorte d'erreur ?",
         c:["SyntaxError : l'écriture est cassée.","NameError : un nom inconnu.","Une erreur de logique : le résultat est faux.","Aucune erreur."],
         p:[null,"Le nom score existe : c'est la parenthèse finale qui manque.","Une erreur de logique ne donne pas de ligne rouge. Ici, Python ne peut même pas lire la ligne.","Compte les parenthèses de la 2e ligne."],
         juste:"Une parenthèse ouverte doit être fermée : l'écriture est cassée." },
     variantes:[
-      { extra: CODE("score = 10\nprint(Score)"),
+      { avant: CONSIGNE("Lis ce programme, puis prédis la <b>sorte d'erreur</b> qu'il contient.", CODE("score = 10\nprint(Score)")),
         q:{ type:"qcm", q:"Quelle sorte d'erreur ?",
             c:["NameError : un nom inconnu.","SyntaxError : l'écriture est cassée.","Une erreur de logique : le résultat est faux.","Aucune erreur."],
             p:[null,"L'écriture est correcte : c'est Score, avec une majuscule, que Python ne connaît pas.","Python s'arrête avec une ligne rouge : ce n'est pas une erreur de logique.","Python lit chaque lettre : Score n'est pas score."],
             juste:"Score n'est pas score : Python ne connaît pas ce nom." } },
-      { extra: CODE("# le score doit passer de 10 à 15\nscore = 10\nscore = score - 5\nprint(score)"),
+      { avant: CONSIGNE("Lis ce programme <b>et son commentaire</b>, puis prédis la <b>sorte d'erreur</b> qu'il contient.", CODE("# le score doit passer de 10 à 15\nscore = 10\nscore = score - 5\nprint(score)")),
         q:{ type:"qcm", q:"Quelle sorte d'erreur ?",
             c:["Une erreur de logique : le résultat est faux.","SyntaxError : l'écriture est cassée.","NameError : un nom inconnu.","Aucune erreur."],
             p:[null,"Toutes les lignes sont bien écrites : Python exécute sans ligne rouge.","Tous les noms existent : score est créé à la 2e ligne.","Le programme affiche 5, pas 15 : relis le commentaire."],
@@ -217,14 +228,14 @@ const BLOCS = [
   { partie:"B — Texte ou nombre ?", titre:"Deux sortes de valeurs", min:3,
     bulle:"Ton héros ramasse des pièces. Mais pour Python, \"3\" et 3, ce n'est pas du tout pareil.",
     veux:"Distinguer un texte d'un nombre.",
-    fais:CASES("Lis l'<b>encadré</b> ci-dessous.", "<b>Prédis</b>, puis réponds."),
-    extra:`<div class="encart"><table>
+    avant: CONSIGNE("Lis ce tableau, puis prédis ce qu'affiche le programme de la question.", `<table>
   <tr><th>On écrit</th><th>Python y voit</th><th>Son type</th></tr>
   <tr><td><code>"3"</code></td><td>un texte (avec des guillemets)</td><td><code>str</code></td></tr>
   <tr><td><code>3</code></td><td>un nombre entier</td><td><code>int</code></td></tr>
   <tr><td><code>3.5</code></td><td>un nombre à virgule (avec un POINT)</td><td><code>float</code></td></tr></table>
   <p>Avec deux nombres, <b>+</b> calcule : <code>3 + 4</code> donne 7. Avec deux textes, <b>+</b> colle : <code>"3" + "4"</code> donne 34.</p>
-  <p><code>print(type(3))</code> affiche <code>&lt;class 'int'&gt;</code> : Python dit le type.</p></div>`,
+  <p><code>print(type(3))</code> affiche <code>&lt;class 'int'&gt;</code> : Python dit le type.</p>`),
+    fais:CASES("<b>Prédis</b>, puis réponds ci-dessous."),
     coince:["Les guillemets changent tout : ce qui est entre guillemets est un texte, même si ce sont des chiffres."],
     q:{ type:"qcm", q:`Ton héros ramasse 5 pièces au niveau 1, puis 2 au niveau 2. Prédis : que fait print("5" + "2") ?`, c:["52","7","5 + 2","Une erreur"],
         p:[null,"Les guillemets en font des textes : + colle, il ne calcule pas.","Entre guillemets, Python affiche le résultat : il colle les deux textes.","Coller deux textes est permis : pas d'erreur."], juste:"Deux textes : + les colle, 5 puis 2. Le compteur afficherait 52 pièces au lieu de 7 !" },
@@ -237,15 +248,15 @@ const BLOCS = [
   { partie:"B — Texte ou nombre ?", titre:"Le total qui colle", min:5,
     bulle:"Le compteur de pièces n'a pas de ligne rouge… mais son total est bizarre.",
     veux:"Réparer un calcul fait sur des textes.",
-    fais:CASES("Exécute le programme tel quel : "+EXECUTER, "Compare avec le <b>résultat attendu</b>.", "<b>Répare</b>, puis exécute à nouveau."),
+    fais:CASES("<b>Exécute</b> le programme tel quel : "+EXECUTER, "<b>Répare</b>-le, puis exécute à nouveau."),
     ...colle(3, 4),
     variantes:[colle(6, 2), colle(5, 4)] },
 
   { partie:"B — Texte ou nombre ?", titre:"Texte fois nombre", min:3,
     bulle:"Ton héros rit quand il gagne. Et si on multiplie un texte ?",
     veux:"Prédire ce que fait * sur un texte.",
-    fais:CASES("Lis l'<b>encadré</b> ci-dessous.", "<b>Prédis</b>, puis réponds."),
-    extra:`<div class="encart"><p>Un texte multiplié par un nombre entier est <b>recopié</b> : <code>"hop" * 2</code> donne <b>hophop</b>.</p><p>Mais un texte <b>+</b> un nombre est refusé : <b>TypeError</b>.</p></div>`,
+    fais:CASES("<b>Prédis</b>, puis réponds ci-dessous."),
+    avant: CONSIGNE("Lis la règle, puis prédis ce qu'affiche le programme de la question.", `<p>Un texte multiplié par un nombre entier est <b>recopié</b> : <code>"hop" * 2</code> donne <b>hophop</b>.</p><p>Mais un texte <b>+</b> un nombre est refusé : <b>TypeError</b>.</p>`),
     coince:["* recopie le texte autant de fois que le nombre le dit, sans espace."],
     q:{ type:"qcm", q:`Prédis : que fait print("ha" * 3) ?`, c:["hahaha","ha3","ha ha ha","Une erreur TypeError"],
         p:[null,"* ne colle pas le nombre : il recopie le texte.","Python n'ajoute pas d'espace entre les copies.","Texte × nombre est permis ; c'est texte + nombre qui est refusé."], juste:"Le texte ha, recopié 3 fois." },
@@ -258,14 +269,14 @@ const BLOCS = [
   { partie:"B — Texte ou nombre ?", titre:"Texte + nombre : TypeError", min:5, stop:true,
     bulle:"En haut de l'écran du jeu : un texte ET un nombre, sans erreur.",
     veux:"Afficher un texte et un nombre sur la même ligne.",
-    fais:CASES("Exécute le programme tel quel : "+EXECUTER, "Lis la <b>ligne rouge</b> : quel est le nom de l'erreur ?", "Répare avec une <b>virgule</b>, puis exécute à nouveau."),
+    fais:CASES("<b>Exécute</b> le programme tel quel : "+EXECUTER, "Lis le nom de l'erreur, puis <b>répare</b> avec une virgule et exécute à nouveau."),
     ...melangeTexte("Vies", "vies", 3),
     variantes:[melangeTexte("Score", "score", 30), melangeTexte("Pièces", "pieces", 7)] },
 
   { partie:"B — Texte ou nombre ?", titre:"Les nombres à virgule", min:3,
     bulle:"Le chrono du jeu compte avec un dernier type : les nombres à virgule.",
     veux:"Prédire le type d'un calcul qui mélange entier et nombre à virgule.",
-    fais:CASES("Lis le programme <b>ligne par ligne</b>.", "Prédis les <b>trois valeurs affichées</b>, puis réponds."),
+    fais:CASES("<b>Prédis</b> les trois valeurs affichées, puis réponds ci-dessous."),
     coince:["En Python, la virgule d'un nombre s'écrit avec un POINT : 1.5.",
             "Un calcul avec un nombre à virgule donne un nombre à virgule, même quand le résultat tombe juste : 3.0."],
     ...flottant(1.5, 2),
@@ -274,7 +285,7 @@ const BLOCS = [
   { partie:"C — Le programme pose une question", titre:"input() : le programme attend", min:5,
     bulle:"Jusqu'ici, ton jeu parlait. Maintenant, il écoute le joueur !",
     veux:"Écrire un programme qui demande quelque chose à la personne qui l'utilise.",
-    fais:CASES("Lis le <b>logigramme</b> : une forme, une ligne de programme.", "Lis l'<b>encadré</b> ci-dessous.", "Complète le programme : une <b>2e ligne</b> qui affiche le mot demandé et le prénom.", EXECUTER),
+    fais:CASES("<b>Complète</b> le programme ci-dessous : une 2e ligne qui affiche le mot demandé et le prénom.", EXECUTER),
     coince:["Les noms de variables s'écrivent sans accent : prenom, pas prénom.",
             "Dans le logigramme, Afficher montre deux choses, séparées par une virgule. Dans print( ), c'est pareil : le texte entre guillemets, une virgule, la boîte sans guillemets."],
     ...salue("Bonjour"),
@@ -283,14 +294,14 @@ const BLOCS = [
   { partie:"C — Le programme pose une question", titre:"Echo", min:4,
     bulle:"Ton héros entre dans une grotte. Il crie… et le programme demande trop !",
     veux:"Comprendre qu'un input( ) = une réponse à taper.",
-    fais:CASES("Exécute le programme tel quel : "+EXECUTER, "Lis le <b>nom de l'erreur</b>.", "Répare : <b>un seul input( )</b>, rangé dans une boîte.", EXECUTER),
+    fais:CASES("<b>Exécute</b> le programme tel quel : "+EXECUTER, "<b>Répare</b> : un seul input( ), rangé dans une boîte. Puis exécute à nouveau."),
     ...echo(2),
     variantes:[echo(3), echo(4)] },
 
   { partie:"C — Le programme pose une question", titre:"Le piège du nombre tapé", min:3, cle:"piege",
     bulle:"Le marchand vend des potions. Attention, piège !",
     veux:"Découvrir ce que input( ) rend vraiment.",
-    fais:CASES("Lis le <b>programme</b>.", "Prédis ce qu'affiche la <b>dernière ligne</b>, puis réponds."),
+    fais:CASES("<b>Prédis</b> ce qu'affiche la dernière ligne, puis réponds ci-dessous."),
     coince:["Ce qu'on tape au clavier, c'est toujours du texte, même des chiffres."],
     ...piegeQ(PIEGE_V[0]),
     variantes:[piegeQ(PIEGE_V[1]), piegeQ(PIEGE_V[2])] },
@@ -298,21 +309,17 @@ const BLOCS = [
   { partie:"C — Le programme pose une question", titre:"Réparer avec int()", min:5, stop:true, cle:"piege",
     bulle:"Le marchand veut un vrai prix. int( ) : du texte au nombre.",
     veux:"Transformer la réponse tapée en nombre.",
-    fais:CASES("Exécute le programme tel quel : "+EXECUTER, "Ajoute <b>int( )</b> au bon endroit.", "<b>Exécute</b> : la fiche essaie deux nombres."),
-    extra:`<div class="encart"><p><code>int("3")</code> transforme le texte <b>"3"</b> en nombre <b>3</b>. La forme la plus courante, à retenir :</p>${CODE('age = int(input("Ton âge ? "))')}
-  <p><b>Dans Thonny</b>, <span class="chemin">menu Affichage ▸ Variables</span> le montre : sans int( ), la boîte contient <code>'3'</code>, <b>entre apostrophes</b> : c'est un texte. Avec int( ), elle contient <code>3</code>.</p></div>`,
+    fais:CASES("<b>Exécute</b> le programme tel quel : "+EXECUTER, "Ajoute <b>int( )</b> au bon endroit, puis exécute : la fiche essaie deux nombres."),
     ...piegeCode(PIEGE_V[0]),
     variantes:[piegeCode(PIEGE_V[1]), piegeCode(PIEGE_V[2])] },
 
   { partie:"D — « Le score », dans Thonny", titre:"Un nouveau fichier à mon nom", min:3, stop:true,
     bulle:"Retour dans Thonny : un nouveau programme, un nouveau fichier.",
     veux:"Enregistrer un nouveau fichier à ton nom AVANT d'écrire.",
-    fais:CASES(`Appuie sur la touche <b>Windows</b> ⊞, tape <b>Thonny</b>, puis appuie sur <b>Enter</b>.`,
-               `Dans Thonny : <span class="chemin">menu Fichier ▸ Nouveau</span> (ou <b>Ctrl + N</b>).`,
-               `Puis <span class="chemin">menu Fichier ▸ Enregistrer sous…</span> (ou <b>Ctrl + Shift + S</b>).`,
-               `Dans la fenêtre qui s'ouvre : <b class="chemin">Documents ▸ double-clic sur Python</b>.`,
-               `Dans <span class="chemin">Nom du fichier</span>, tape <b>02_Le-score_Nom.py</b>, avec TON nom à la place de Nom.`,
-               `Clique sur <b class="chemin">Enregistrer</b>.`),
+    avant: CONSIGNE("AVANT d'écrire « Le score », crée un fichier vide à ton nom : <b>02_Le-score_Nom.py</b>, avec TON nom à la place de Nom, dans <b>Documents ▸ Python</b>."),
+    fais:CASES(`<b>Ouvre Thonny</b> : touche Windows ⊞, tape Thonny, puis Enter.`,
+               `<b>Nouveau fichier</b> : <span class="chemin">menu Fichier ▸ Nouveau</span> (ou Ctrl + N).`,
+               `<b>Enregistre sous</b> : <span class="chemin">menu Fichier ▸ Enregistrer sous…</span> (ou Ctrl + Shift + S) ▸ <span class="chemin">Documents ▸ double-clic sur Python</span> ▸ dans Nom du fichier, tape 02_Le-score_ et TON nom, puis .py ▸ <span class="chemin">Enregistrer</span>.`),
     vois:"Dans Thonny, l'onglet au-dessus de ton programme affiche 02_Le-score_ suivi de ton nom.",
     coince:["Thonny ne se lance pas : nouvel onglet (Ctrl + T) ▸ barre d’adresse ▸ https://cscircles.cemc.uwaterloo.ca/dev/console-fr/ ▸ Enter. Rien n’y est enregistré : sonne la cloche 🔔 ; le professeur organise la sauvegarde.",
             "Ton dossier Python n'est pas dans Documents : crée-le. Documents ▸ ⊕ Nouveau ▸ Dossier ▸ Python ▸ Enter.",
@@ -329,13 +336,11 @@ const BLOCS = [
   { partie:"D — « Le score », dans Thonny", titre:"Traduire « Le score »", min:8, cle:"score",
     bulle:"Le logigramme du score : à toi de le traduire, sans modèle.",
     veux:"Écrire en Python un logigramme qui lit, calcule et affiche.",
-    fais:CASES("Écris <b>une ligne par forme</b> du logigramme, dans la zone du haut de Thonny.",
-               `Pour « <b>Lire pieces</b> » : <code>pieces = int(input("Combien de pièces ? "))</code>.`,
-               `Enregistre : <span class="chemin">icône disquette « Enregistrer »</span> (ou <b>Ctrl + S</b>).`,
+    fais:CASES(`<b>Écris</b> une ligne par forme du logigramme, dans la zone du haut de Thonny, puis enregistre : <span class="chemin">icône disquette « Enregistrer »</span> (ou Ctrl + S).`,
                { geste:"<b>Prédis</b> le résultat, ci-dessous.", attention:"⚠️ N'exécute pas encore : d'abord ta prédiction, ensuite F5." },
-               `Puis <span class="chemin">icône ▶ verte</span> (ou <b>F5</b>) : clique dans la console du bas, tape ton nombre, puis <b>Enter</b>.`),
+               `<b>Exécute</b> : <span class="chemin">icône ▶ verte</span> (ou F5), clique dans la console du bas, tape ton nombre, puis Enter.`),
     vois:"Dans Thonny, la console du bas pose la question, attend ton nombre, puis affiche le score.",
-    extra: LOGIGRAMME_SCORE + `<div class="encart"><table>
+    avant: CONSIGNE(`Traduis le logigramme « Le score » en Python, dans ton fichier de Thonny : <b>une ligne par forme</b>. La 1re ligne, pour « Lire pieces », est donnée : <code>pieces = int(input("Combien de pièces ? "))</code>. Écris les deux autres seul, puis prédis le résultat AVANT d'exécuter.`) + LOGIGRAMME_SCORE + `<div class="encart"><table>
   <tr><th>Dans le logigramme</th><th>En Python</th></tr>
   <tr><td>Lire (parallélogramme)</td><td><b>int(input(…))</b>, rangé dans une boîte</td></tr>
   <tr><td>la flèche ←</td><td><b>=</b></td></tr>
@@ -344,15 +349,16 @@ const BLOCS = [
     coince:["Le bouton 🐍 « Texte, nombre et input() », en bas de la page, redit les règles.",
             "Rien ne se passe après F5 : le programme attend ! Clique dans la console du bas, tape un nombre, puis Enter.",
             "pieces s'écrit sans accent, partout pareil.",
-            "Toujours bloqué après ton voisin : la 1re ligne est donnée dans les cases. Cherche les deux autres seul."],
+            "Toujours bloqué après ton voisin : la 1re ligne est donnée dans la consigne. Cherche les deux autres seul."],
     ...scorePredit(SCORE_V[0]),
     variantes:[scorePredit(SCORE_V[1]), scorePredit(SCORE_V[2])] },
 
   { partie:"D — « Le score », dans Thonny", titre:"Le prouver ici", min:4,
     bulle:"Ton programme marche dans Thonny ? Prouve-le ici.",
     veux:"Montrer que ton programme marche pour n'importe quel nombre de pièces.",
-    fais:CASES("Dans Thonny, sélectionne tout ton programme (<b>Ctrl + A</b>) et copie-le (<b>Ctrl + C</b>).",
-               "Clique dans le cadre ci-dessous et colle (<b>Ctrl + V</b>).", EXECUTER),
+    avant: CONSIGNE("Copie ton programme « Le score » de Thonny dans le cadre ci-dessous : la fiche l'essaie avec <b>3</b> pièces, puis avec <b>12</b>."),
+    fais:CASES("Dans Thonny, <b>copie</b> tout ton programme : Ctrl + A, puis Ctrl + C.",
+               "<b>Colle</b>-le dans le cadre ci-dessous (Ctrl + V), puis "+EXECUTER.replace(/^C/,"c")),
     coince:["ValueError : int( ) a reçu autre chose qu'un nombre entier. Ici, la fiche tape 3 puis 12 : regarde ta ligne input.",
             "Le cadre affiche le nombre de pièces au lieu du score : print doit afficher la boîte score.",
             "Tu peux afficher le score seul, ou le mot Score suivi du score : les deux sont acceptés."],
@@ -368,13 +374,11 @@ const BLOCS = [
   { partie:"D — « Le score », dans Thonny", titre:"Commenter et relire à deux", min:6, stop:true,
     bulle:"Un programme que ton voisin comprend… et qu'il essaie de casser.",
     veux:"Un programme commenté, vérifié par un camarade.",
-    fais:CASES("Dans Thonny, au-dessus de chaque ligne, ajoute un commentaire <b>#</b> qui dit ce qu'elle fait.",
-               `Enregistre (<b>Ctrl + S</b>), puis exécute (<b>F5</b>).`,
-               "Réponds <b>seul</b> à la question ci-dessous.",
-               "<b>Échange de poste</b> avec ton voisin : il lit tes commentaires, exécute ton programme avec un nombre de son choix, et te dit une chose réussie et une chose à corriger.",
-               "<b>Corrige toi-même</b> s'il y a lieu, puis Ctrl + S."),
+    avant: CONSIGNE("Dans Thonny, au-dessus de chaque ligne de « Le score », ajoute un commentaire <b>#</b> qui dit avec TES mots ce qu'elle fait. Puis ton voisin relit ton programme et essaie de le casser.", CODE(`# on demande le nombre de pièces\npieces = int(input("Combien de pièces ? "))\n# …\n# …`)),
+    fais:CASES("<b>Commente</b> les trois lignes, puis enregistre (Ctrl + S) et exécute (F5).",
+               "<b>Réponds seul</b> à la question ci-dessous.",
+               "<b>Échange de poste</b> avec ton voisin : il lit tes commentaires, essaie un nombre de son choix, te dit une chose réussie et une chose à corriger. Puis corrige toi-même et Ctrl + S."),
     vois:"Dans Thonny, ton programme compte six lignes : une ligne # au-dessus de chaque instruction.",
-    extra: CODE(`# on demande le nombre de pièces\npieces = int(input("Combien de pièces ? "))\n# …\n# …`),
     coince:["Le # est AltGr + 3.", "Le voisin regarde et parle ; c'est toi qui tapes sur ton clavier."],
     ...tapeQ("trois, en lettres", ["Une erreur ValueError : int( ) ne sait pas lire « trois ».","Il affiche 30.","Il affiche troistroistrois…","Il affiche 0."],
              [null,"Python ne lit pas les nombres écrits en lettres.","Avec int( ), le texte n'est plus recopié : int( ) refuse « trois ».","Python ne devine pas : il s'arrête avec une erreur."],
@@ -390,14 +394,10 @@ const BLOCS = [
   { partie:"E — Rendre mon programme", titre:"Rendre « Le score » dans Classroom", min:4, stop:true, cle:"score",
     bulle:"Ton programme « Le score » part chez le professeur. Il est coté sur 5.",
     veux:"Rendre ton fichier 02_Le-score, commenté, dans Classroom, pour qu'il soit coté sur 5.",
-    fais:CASES(`Lis la <b>grille</b> ci-dessous : vérifie chaque ligne dans ton programme.`,
-               `Relis <b>tes trois commentaires</b> : ce sont TES mots, pas ceux de ton voisin, et pas la ligne recopiée.`,
-               `Dans Thonny, enregistre une dernière fois : <span class="chemin">menu Fichier ▸ Enregistrer</span> (ou <b>Ctrl + S</b>).`,
-               `Ouvre un nouvel onglet (<b>Ctrl + T</b>), tape <b>classroom.google.com</b>, puis appuie sur <b>Enter</b>.`,
-               `Clique sur le cours de <b>Logique et programmation</b> ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ le devoir <b>Python 03 — Le score</b> ▸ <span class="chemin">Afficher le devoir</span>.`,
-               `À droite, dans <span class="chemin">Vos devoirs</span> : <b class="chemin">＋ Ajouter ou créer ▸ Fichier ▸ Parcourir</b>.`,
-               `Dans la fenêtre : <span class="chemin">Documents ▸ double-clic sur Python ▸ clic sur 02_Le-score_… ▸ Ouvrir</span>, puis <b class="chemin">Importer</b>.`,
-               `Ton fichier apparaît sous Vos devoirs : clique sur <b class="chemin">Rendre le devoir ▸ Rendre le devoir</b>.`),
+    fais:CASES(`<b>Vérifie</b> ton programme avec la grille, ligne par ligne : tes trois commentaires sont TES mots. Puis, dans Thonny, <span class="chemin">menu Fichier ▸ Enregistrer</span> (ou Ctrl + S).`,
+               `<b>Ouvre le devoir</b> : nouvel onglet (Ctrl + T) ▸ tape classroom.google.com, puis Enter ▸ le cours de Logique et programmation ▸ onglet <span class="chemin">Travaux et devoirs</span> ▸ <b>Python 03 — Le score</b> ▸ <span class="chemin">Afficher le devoir</span>.`,
+               `<b>Joins ton fichier</b> : à droite, <span class="chemin">Vos devoirs ▸ ＋ Ajouter ou créer ▸ Fichier ▸ Parcourir</span> ▸ <span class="chemin">Documents ▸ double-clic sur Python ▸ clic sur 02_Le-score_… ▸ Ouvrir</span> ▸ <span class="chemin">Importer</span>.`,
+               `<b>Rends</b> : sous ton fichier, clique sur <b class="chemin">Rendre le devoir ▸ Rendre le devoir</b>.`),
     vois:"Dans Classroom, le devoir affiche « Remis » et ton fichier 02_Le-score_… .py.",
     coince:["Pas de devoir « Python 03 — Le score » dans Travaux et devoirs : vérifie que tu es dans le cours de Logique et programmation. Toujours rien : sonne la cloche 🔔.",
             "Ton fichier n'est pas dans Documents ▸ Python : dans la fenêtre, tape 02_Le-score dans la case Rechercher, en haut à droite, puis Enter.",
@@ -413,9 +413,10 @@ const BLOCS = [
   { partie:"F — Défi", titre:"Les vies, version jeu", min:6, cle:"vies", variantes:[{},{}],
     bulle:"Ton fichier est rendu. Défi, pour finir : « Les vies » devient un vrai morceau de jeu.",
     veux:"Écrire seul un programme qui lit, calcule et affiche.",
-    fais:CASES("Le joueur commence avec <b>{D} vies</b>.",
-               "Le programme demande les <b>dégâts reçus</b>, puis affiche les <b>vies qui restent</b>.",
-               "Écris-le dans le cadre ci-dessous, <b>sans modèle</b>.", EXECUTER),
+    avant: CONSIGNE("Écris seul le programme « Les vies, version jeu ». Le joueur commence avec <b>{D} vies</b>. Ton programme, dans l'ordre :",
+      `<ol><li><b>demande</b> les dégâts reçus (un nombre tapé au clavier) ;</li><li><b>retire</b> ces dégâts des vies ;</li><li><b>affiche</b> les vies qui restent.</li></ol>
+  <p>Exemple : le joueur tape <b>{K}</b> → le programme affiche <b>{R}</b>. La 1re ligne, <code>vies = {D}</code>, est déjà dans le cadre.</p>`),
+    fais:CASES("<b>Écris</b> la suite du programme dans le cadre ci-dessous, sans modèle.", EXECUTER),
     coince:["Même plan que « Le score » : une boîte de départ, un int(input(…)), un calcul, un print.",
             "Des noms sans accent : degats, pas dégâts.",
             "Toujours bloqué après ton voisin : relis ton programme « Les vies » de Python 01 et ajoute un int(input(…))."],

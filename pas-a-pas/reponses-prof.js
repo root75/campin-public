@@ -44,7 +44,7 @@ function serialiseFiche(){
     for(var v = 1; v <= n; v++){
       lv = typeof VIES_V !== "undefined" ? (B.cle === "vies" ? VIES_V[v-1] : VIES_V[0]) : null;
       var V = remplace(Object.assign({}, B, v > 1 ? B.variantes[v-2] : {}));
-      versions.push({ programmes: codes(V.extra), q: question(V.q) });
+      versions.push({ programmes: codes((V.avant || "") + (V.extra || "")), q: question(V.q) });   // le programme montré : sous les cases (extra) ou dans la consigne en tête (avant, Python 03 depuis le 14/12/2026)
     }
     return { n: i + 1, titre: simple(B.titre), partie: simple(B.partie), versions: versions };
   });
