@@ -26,7 +26,7 @@ assert.match(js,/bandeauMontre\(\); dessineBlocSeance\(\);/,'toucher une classe 
 assert.match(js,/liens:\{\}/); assert.match(js,/ouvrirLien\(c, u\)\{/); assert.match(js,/fermerLien\(c\)\{/);
 // Fiche : le lien arrive avec moment(), s'ouvre une fois par poste, sans extension seulement par un clic.
 const l=bout(seq,'const ouverts = new Set();','function recoit');
-assert.match(seq,/function recoit\(m\)\{\n(?:\s+(?:\/\/[^\n]*|cadenas\(m && m\.cad\);|rythme = [^\n]*|if\(m && m\.repos\)[^\n]*)\n)*\s+courant = m;\n(?:\s+\/\/[^\n]*\n)*\s+if\(m && \(\(m\.mc && m\.mc\.id\) \|\| \(m\.pl && m\.pl\.id\)\)\) sansJournal\(m\.journal\); else journal\(m && m\.journal\);\n\s+lien\(m && m\.lien\);/);
+assert.match(seq,/function recoit\(m\)\{\n(?:\s+(?:\/\/[^\n]*|cadenas\(m && m\.cad\);|mesResultats\(m && m\.resultats\);[^\n]*|rythme = [^\n]*|if\(m && m\.repos\)[^\n]*)\n)*\s+courant = m;\n(?:\s+\/\/[^\n]*\n)*\s+if\(m && \(\(m\.mc && m\.mc\.id\) \|\| \(m\.pl && m\.pl\.id\)\)\) sansJournal\(m\.journal\); else journal\(m && m\.journal\);\n\s+lien\(m && m\.lien\);/);
 // Hors séance (« repos » du serveur) : une question par minute ; la réponse se lit ensuite comme « rien » (04/12/2026).
 assert.match(seq,/if\(m && m\.repos\)\{ reposDepuis = reposDepuis \|\| Date\.now\(\); m = m\.plafond \? \{ type: \"atelier\", plafond: m\.plafond \} : null; \} else reposDepuis = 0;/);   // le repos garde le cadenas des blocs (07/12/2026)assert.match(seq,/REPOS = 60000, REPOS_APRES = 15 \* 60000/);
 assert.match(l,/\/\^https:\\\/\\\/\/\.test\(l\.url\)/,'https seulement');
