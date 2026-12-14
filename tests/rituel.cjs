@@ -138,3 +138,16 @@ assert.equal(R.pageJdc('vendredi 15/01', true), 'p. 58-59'); assert.equal(R.page
   assert.match(src, /function editer\(\)[\s\S]*cadreJdc/, '✎ Journal ouvre les champs séparés');
   console.log('✎ Journal en champs : texte au format du journal, aller-retour, texte libre gardé, horaire prérempli.');
 }
+
+// « 🧮 Noter les points » (14/12/2026) : un moment à part du journal ; le signal part par « Ouvrir un lien », aucune cote au tableau.
+{
+  const fs = require('node:fs'), assert = require('node:assert/strict');
+  const r = fs.readFileSync(__dirname + '/../pas-a-pas/rituel.js', 'utf8');
+  assert.ok(/serveurJ\("ouvrirLien", c, POINTS_URL\)/.test(r) && /const POINTS_URL = "https:\/\/louviaux\.com\/campin-public\/points\/";/.test(r));
+  const f = r.slice(r.indexOf('function ouvrePoints('), r.indexOf('function fermePoints('));
+  assert.ok(!/journalSurPostes|resultats/i.test(f), 'ni journal ni cote dans la consigne du tableau');
+  assert.ok(!/journalSurPostes\([^)]*POINTS/.test(r));
+  assert.ok(fs.existsSync(__dirname + '/../points/index.html'), 'la page points/ existe');
+  const p = fs.readFileSync(__dirname + '/../portail/portail.js', 'utf8');
+  assert.ok(/campin-public\\\/points\\\//.test(p), 'le portail ne montre pas le signal comme un lien');
+}
