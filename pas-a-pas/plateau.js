@@ -244,7 +244,7 @@
 .pl-mots p{margin:0 0 8px;font-weight:700}
 .pl-mots button{font:inherit;font-weight:700;margin:3px 4px 3px 0;padding:6px 10px;border-radius:999px;border:2px solid #c2337a;background:#fff;color:#1f2a33;cursor:pointer}
 .pl-mots button:hover:not(:disabled){background:#ffe3f0}
-.pl-toasts{position:fixed;left:14px;bottom:14px;z-index:2800;display:grid;gap:8px;max-width:min(26rem,80vw)}
+.pl-toasts{pointer-events:none;position:fixed;left:14px;bottom:14px;z-index:2800;display:grid;gap:8px;max-width:min(26rem,80vw)}
 .pl-toast{padding:10px 14px;border-radius:12px;background:#c2337a;color:#fff;font-weight:700;font-size:1.15rem;box-shadow:0 6px 20px #0005;animation:pl-glisse .5s ease-out}
 .pl-etat{margin:0;padding:8px 12px;border-radius:10px;background:#fff3c9;font-weight:700}
 .pl-case.pl-cachee{background:repeating-linear-gradient(45deg,#e9e3d0,#e9e3d0 8px,#f1ecdc 8px,#f1ecdc 16px);border-style:dashed}
@@ -263,14 +263,14 @@
 .pl-confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3000}
 .pl-confettis span{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:pl-tombe 2s linear forwards}
 @keyframes pl-tombe{to{transform:translateY(105vh) rotate(720deg)}}
-.pl-des{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
+.pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
 .pl-de span{border-radius:50%}.pl-de .pl-point{background:#c2337a}
 .pl-de.pl-de-pose{animation:pl-pose .35s ease-out}
 @keyframes pl-pose{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .pl-de-mot{margin:0;font-weight:800;font-size:clamp(1.3rem,3vw,2.2rem);text-align:center}
-.pl-annonce{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2900;padding:18px 28px;border-radius:18px;background:#1f2a33;color:#fff;font-weight:800;font-size:clamp(1.6rem,4vw,3.2rem);text-align:center;box-shadow:0 10px 40px #0006;animation:pl-annonce 4.2s ease-in-out forwards}
+.pl-annonce{pointer-events:none;position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2900;padding:18px 28px;border-radius:18px;background:#1f2a33;color:#fff;font-weight:800;font-size:clamp(1.6rem,4vw,3.2rem);text-align:center;box-shadow:0 10px 40px #0006;animation:pl-annonce 4.2s ease-in-out forwards}
 @keyframes pl-annonce{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
 .pl-cadeau{border:3px dashed #c2337a;border-radius:14px;padding:12px 14px;background:#fff5fa;text-align:center}
 .pl-cadeau button{font-size:2.6rem;background:none;border:0;cursor:pointer;animation:pl-balance 1.2s ease-in-out infinite}
