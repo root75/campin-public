@@ -213,7 +213,7 @@ const Rituel = (() => {
      mercredi sur la page de gauche, jeudi et vendredi sur celle de droite. 3e : la double page de la semaine.
      À compléter chaque année scolaire (JDC_RENTREE = l'année de septembre). */
   const JDC_RENTREE = 2026;
-  const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54 }, "3": { "2026-12-07": 50 } };
+  const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54 }, "3": { "2026-12-07": 50, "2026-12-14": 52, "2027-01-04": 56, "2027-01-11": 58 } };
   const JDC_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   function pageJdc(date, troisieme){
     const m = /(\d{1,2})(?:er)?\s*(?:\/\s*(\d{1,2})|\s+([a-zéû]+))/i.exec(String(date || "")); if(!m) return "";

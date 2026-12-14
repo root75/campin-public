@@ -91,7 +91,9 @@ console.log('Rituel de fin de cours : fin lue dans l’horaire (5 ou 10 min), pr
 assert.equal(R.pageJdc('Jeudi 17 décembre', false), 'p. 55'); assert.equal(R.pageJdc('lundi 14/12', false), 'p. 54');
 assert.equal(R.pageJdc('Mercredi 9 décembre', false), 'p. 52'); assert.equal(R.pageJdc('Vendredi 11 décembre', false), 'p. 53');
 assert.equal(R.pageJdc('Vendredi 11 décembre', true), 'p. 50-51');
-assert.equal(R.pageJdc('Lundi 4 janvier', false), '', 'semaine non relevée : pas de page'); assert.equal(R.pageJdc('Lundi 14 décembre', true), '');
+assert.equal(R.pageJdc('Lundi 4 janvier', false), '', 'semaine non relevée : pas de page'); // 3e, relevé sur les photos du 14/12/2026 : 14/12 = p. 52, 04/01 = p. 56 (pas de pages pour le congé de Noël), 11/01 = p. 58.
+assert.equal(R.pageJdc('Lundi 14 décembre', true), 'p. 52-53'); assert.equal(R.pageJdc('Mardi 5 janvier', true), 'p. 56-57');
+assert.equal(R.pageJdc('vendredi 15/01', true), 'p. 58-59'); assert.equal(R.pageJdc('Lundi 18 janvier', true), '');
 
 /* ✎ Journal en champs séparés (Vincent, 10/12/2026, fait le 14/12) : les champs redonnent le texte au format du journal,
    l'ancien texte libre se relit en champs, et ce qui ne se découpe pas reste en texte libre. */
