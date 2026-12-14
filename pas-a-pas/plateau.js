@@ -14,7 +14,10 @@
    Les cases spéciales, elles (fusée, trou, dé de la chance, étoile, prison), sont jouées par le serveur. */
 (function(){
   const LECTURE = 6000, COLONNES = 8;
-  const COULEURS = { "Énigme": "#7b4fc4", "Suite": "#1f6fb5", "Calcul malin": "#c9661a", "Culture": "#2e7d3a", "Mots": "#c2337a" };
+  const COULEURS = { "Énigme": "#7b4fc4", "Suite": "#1f6fb5", "Calcul malin": "#c9661a", "Culture": "#2e7d3a", "Mots": "#c2337a",
+    "Maths": "#b5452b", "Géo": "#14806f", "Histoire": "#8a5a1c", "Français": "#3b4fb0", "Messagerie": "#0f6c8c" };
+  // « Combien tu mises ? » (Vincent, 14/12/2026, à notre façon) : la mise se choisit avant de voir la question.
+  const MISES = [{ t: "🙂 Facile", b: "" }, { t: "😎 Moyen", b: "+1 case" }, { t: "🔥 Corsé", b: "+2 cases" }];
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   const DECOR = ["🏡","🌱","🌼","🍄","🌳","🦆","🌉","🏕️","🌲","⛰️","🚪","🌵","🐫","🏜️","🌴","🏝️","🐚","⛵","🌊","🐠","🚪","❄️","⛄","🏔️","🌋","🚀","🪐","🌙","⭐","🌈","🏰"];
@@ -120,6 +123,11 @@
 .pl-defi{border:3px solid var(--pl-genre,#5b6873);border-radius:14px;padding:12px 14px;background:#fff}
 .pl-genre{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--pl-genre,#5b6873);color:#fff;font-weight:700;font-size:.95rem}
 .pl-defi .pl-q{font-size:1.25rem;font-weight:700;margin:10px 0}
+.pl-mises{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pl-defi .pl-mises button{flex:1 1 8rem;font-size:1.1rem;padding:12px 10px;background:#fff;color:#1f2a33;border:3px solid var(--pl-genre,#5b6873);border-radius:12px}
+.pl-defi .pl-mises button:hover:not(:disabled),.pl-defi .pl-mises button:focus-visible{background:#fff3c9}
+.pl-mises small{display:block;font-weight:400;font-size:.9rem}
+.pl-mise{display:inline-block;margin-left:6px;font-weight:700}
 .pl-defi form{display:flex;gap:8px;flex-wrap:wrap}
 .pl-defi input{flex:1 1 12rem;font:inherit;font-size:1.15rem;padding:8px 10px;border:2px solid #1f2a33;border-radius:8px}
 .pl-defi button,.pl-fond .pl-b{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:2px solid #1f2a33;background:#1f2a33;color:#fff;cursor:pointer}
@@ -314,7 +322,25 @@
       }
       if(e.double) cote.append(el("p", "pl-retour pl-ok", "🎲 Tu es tiré au sort : ta bonne réponse compte double !"));
       else if(CARTES[e.carte]) cote.append(el("p", null, CARTES[e.carte]));
-      if(e.defi){
+      if(e.defi && e.defi.choisir){
+        const d = el("div", "pl-defi"), rangee = el("div", "pl-mises");
+        d.style.setProperty("--pl-genre", COULEURS[e.defi.genre] || "#5b6873");
+        (e.defi.mises || []).forEach((m, i) => {
+          const x = MISES[Math.min(i, 2)], b = el("button", null, x.t); b.type = "button";
+          if(x.b) b.append(el("small", null, x.b));
+          b.addEventListener("click", () => {
+            rangee.querySelectorAll("button").forEach(y => { y.disabled = true; });
+            appel("plateauMise", o.cours, e.id, e.defi.k, m).then(r => { if(vivant()) montre(r); },
+              err => { rangee.querySelectorAll("button").forEach(y => { y.disabled = false; }); panne(err); });
+          });
+          rangee.append(b);
+        });
+        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total),
+          el("p", "pl-q", "🎯 Combien tu mises ?"),
+          el("p", null, "Choisis avant de voir la question. Bonne réponse : le dé, plus le bonus de ta mise. Raté : tu ne perds rien."), rangee);
+        cote.append(d);
+        setTimeout(() => { const b = rangee.querySelector("button"); if(b) b.focus(); }, 0);
+      } else if(e.defi){
         const d = el("div", "pl-defi"), f = el("form"), champ = el("input"), ok = el("button", null, "Répondre");
         d.style.setProperty("--pl-genre", COULEURS[e.defi.genre] || "#5b6873");
         champ.type = "text"; champ.maxLength = 80; champ.autocomplete = "off"; champ.spellcheck = false; champ.setAttribute("aria-label", "Ta réponse");
@@ -335,11 +361,13 @@
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir." }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
-        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total + " · un seul essai"), el("p", "pl-q", e.defi.q), f);
+        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total + " · un seul essai"),
+          ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
+          el("p", "pl-q", e.defi.q), f);
         cote.append(d);
         setTimeout(() => champ.focus(), 0);
       } else {

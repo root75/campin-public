@@ -163,6 +163,19 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForFunction(() => /trou/.test((document.querySelector('#sq-pl .pl-effet') || {}).textContent || ''));
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 5 sur 30/);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case speciale.png') });
+    // « Combien tu mises ? » : le genre d'abord, trois mises, la question seulement après ; 🔥 = le dé + 2 cases.
+    await essai.waitForSelector('#sq-pl .pl-mises button');
+    assert.equal(await essai.locator('#sq-pl .pl-mises button').count(), 3);
+    assert.equal(await essai.locator('#sq-pl .pl-defi input').count(), 0, 'pas de question avant la mise');
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - combien tu mises.png') });
+    await essai.locator('#sq-pl .pl-mises button', { hasText: 'Corsé' }).click();
+    await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
+    assert.match(await essai.locator('#sq-pl .pl-defi').textContent(), /ta mise : 🔥 Corsé/);
+    const q6 = await essai.locator('#sq-pl .pl-defi .pl-q').textContent();
+    await essai.fill('#sq-pl .pl-defi input', /angles/.test(q6) ? '180' : /Canada/.test(q6) ? 'Ottawa' : 'faites'); await essai.keyboard.press('Enter');
+    await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok').textContent(), /Ta mise 🔥 Corsé rapporte \+2/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 8 sur 30/);
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');

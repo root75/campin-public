@@ -25,6 +25,10 @@
     ["Mots", "Remets les lettres en ordre pour trouver une boisson : I L A T", ["lait"]],
     ["Énigme", "J'ai un écran, un clavier et une souris. Qui suis-je ?", ["ordinateur", "un ordinateur", "pc", "un pc"]]
   ];
+  // « Combien tu mises ? », comme Code.gs : à partir du 6e défi de l'essai, la mise se choisit avant la question.
+  const MISE_DES = 6, MISES = {
+    2: [["Maths", "Résous : x + 4 = 10. Combien vaut x ?", ["6", "six"]], ["Géo", "Quelle est la capitale de l'Espagne ?", ["madrid"]], ["Histoire", "Comment appelait-on les rois de l'Égypte antique ?", ["pharaon", "pharaons"]]],
+    3: [["Maths", "Combien de degrés vaut la somme des angles d'un triangle ?", ["180"]], ["Géo", "Quelle est la capitale du Canada ?", ["ottawa"]], ["Français", "Conjugue « faire » au présent : vous …", ["faites", "vousfaites"]]] };
   // Accessoires et trésor, comme Code.gs : la 3e et la 6e bonne réponse, une case secrète (ici la 16).
   const ACC = ["🎩","🧢","🕶️","🎀","🧣","🪄","⚡","🌈"], TRESOR = 16;
   const MOTS = ["👏 Bravo !", "💪 Courage !", "👋 Coucou !", "🤝 On avance ensemble !", "🍀 Bonne chance !", "🎉 Trop fort !"];
@@ -44,23 +48,31 @@
     return { cles, limite: CASES, porte: null };
   }
   const place = (b, P, x) => Math.max(0, Math.min(b + (x || 0), P.limite, CASES));
-  const defi = k => DEFIS[((Math.max(1, S.partie) - 1) * DEFIS_PARTIE + k - 1) % DEFIS.length];
+  const defi1 = k => DEFIS[((Math.max(1, S.partie) - 1) * DEFIS_PARTIE + k - 1) % DEFIS.length];
+  const mise = k => k >= MISE_DES && S.mk === k ? S.m : 0;
+  const defi = (k, m) => m > 1 ? MISES[m][k % MISES[m].length] : defi1(k);
   function etat(){
     const P = portes();
     return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", a: (S.acc || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, defi: S.perso && S.n < DEFIS_PARTIE ? { k: S.n + 1, total: DEFIS_PARTIE, genre: defi(S.n + 1)[0], q: defi(S.n + 1)[1] } : null };
+      reste: DEFIS_PARTIE - S.n, defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
+  }
+  function defiVu(k){
+    const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
+    if(k >= MISE_DES){ r.mises = [1, 2, 3]; r.mise = m; r.choisir = !m; }
+    return r;
   }
   // À chaque défi joué, quelques camarades trouvent aussi : la classe avance pendant que tu joues.
   function camarades(){ S.autres.forEach((a, k) => { if((k + S.tour) % 6 === 0){ a.b++; a.g++; } }); S.tour++; }
   const serveur = {
     plateauMoi: () => etat(),
     plateauPerso: (c, p) => { if(S.autres.some(a => a.p === p)) throw new Error("Ce personnage vient d'être pris. Choisis-en un autre."); S.perso = p; ecris(S); return etat(); },
+    plateauMise: (c, id, k, m) => { if(k === S.n + 1 && k >= MISE_DES && S.mk !== k){ S.mk = k; S.m = [1, 2, 3].includes(m) ? m : 1; ecris(S); } return etat(); },
     plateauReponse: (c, id, k, rep) => {
       if(k !== S.n + 1 || S.n >= DEFIS_PARTIE) return { deja: true, etat: etat() };
-      const d = defi(k), juste = d[2].indexOf(norm(rep)) >= 0, avant = place(S.bonnes, portes(), S.x);
+      const m = mise(k) || 1, d = defi(k, m), juste = d[2].indexOf(norm(rep)) >= 0, avant = place(S.bonnes, portes(), S.x), bonus = juste && !S.pr && k >= MISE_DES ? m - 1 : 0;
       let effet = null, des = null, acc = "", tresor = false; S.n++;
       // Le dé, comme Code.gs : 1 à 6, deux dés quand la réponse compte double (window.PL_DES fixe les dés pour les essais).
       const lance = () => Array.isArray(window.PL_DES) && window.PL_DES.length ? window.PL_DES.shift() : 1 + Math.floor(Math.random() * 6);
@@ -68,7 +80,7 @@
         const gain = 1 + (S.dbl ? 1 : 0); S.bonnes += gain; S.dbl = 0; S.g++;
         if(S.pr){ S.pr = 0; S.x -= gain; effet = { type: "libre" }; }
         else {
-          des = [lance()]; if(gain > 1) des.push(lance()); S.x += des.reduce((a, x) => a + x, 0) - gain;
+          des = [lance()]; if(gain > 1) des.push(lance()); S.x += des.reduce((a, x) => a + x, 0) - gain + bonus;
           const ici = place(S.bonnes, portes(), S.x), sorte = ici > avant && S.v.indexOf(ici) < 0 ? SPECIALES[ici] : "";
           if(sorte) S.v.push(ici);
           if(sorte === "fusee"){ S.x += 2; effet = { type: sorte, n: 2 }; }
@@ -86,7 +98,7 @@
       // Un camarade imaginaire t'envoie un mot de temps en temps.
       if(S.n % 2 === 0){ S.recus = (S.recus || []).concat([{ de: S.autres[S.n % S.autres.length].p, prenom: S.autres[S.n % S.autres.length].prenom, k: S.n % MOTS.length, t: Date.now() }]).slice(-5); }
       camarades(); ecris(S);
-      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, effet, acc, tresor, etat: e };
+      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, bonus, mise: m, effet, acc, tresor, etat: e };
     },
     plateauClasse: () => { const P = portes();
       return { id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
@@ -105,7 +117,7 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : trois défis à nouveau, comme à la séance suivante.
-    S.partie++; S.n = 0; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
+    S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();
