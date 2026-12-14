@@ -332,6 +332,9 @@
 ||oaiusercontent.com^$important
 ||copilot.microsoft.com^$important
 ||sydney.bing.com^$important
+! 2026-12-14 block — Copilot Chat du portail Microsoft 365 (m365.cloud.microsoft) : code genere pour un eleve d EC1 le 14/12
+||m365copilotapp.svc.cloud.microsoft^$important
+||copilot.cloud.microsoft^$important
 ! ==============================================================================
 ! === BLOCAGE — Sites de téléchargement ===
 ! ==============================================================================
