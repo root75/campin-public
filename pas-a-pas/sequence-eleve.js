@@ -507,7 +507,7 @@
       plVoulu = pl && pl.id ? pl : null;
       if(window.Plateau) return Plateau.eleve({ pl: plVoulu, cours: o.cours });
       if(!plVoulu || plOutil) return;
-      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=prolonge-20261215"; x.onload = oui; x.onerror = non; document.head.append(x); });
+      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=demarre-20261215"; x.onload = oui; x.onerror = non; document.head.append(x); });
       plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours }), () => { plOutil = null; });
     }
 

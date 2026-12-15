@@ -1208,7 +1208,7 @@
         .then(() => { manche.disabled = false; annonce(z, "🔄 Nouvelle manche : de nouveaux défis pour tout le monde !"); lit(); }, e => { manche.disabled = false; o.erreur(e); });
     });
     b("⏸️ Pause : arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
-    b("Fermer (Esc)", true, ferme);
+    b("Fermer (Esc) · le jeu continue", true, ferme);
     tete.append(titre, note, boutons); z.append(tete, corps); document.body.append(z);
     z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); ferme(); } }); z.focus();
     let vuTableau = null, filVu = null;

@@ -917,6 +917,11 @@ async function demarrer(cours, classes, cadenas, b){
   /* « Classes devant moi » dit tout : « Voir aussi » devient exactement les autres classes choisies. */
   classesVues = classes.slice(1);
   try { localStorage.setItem("tableau:classes-vues", JSON.stringify(classesVues)); } catch(e){}
+  // ▶ Démarrer un cours met les jeux en pause sur ces postes (Vincent, 15/12/2026, en 2B : « il relance encore le plateau
+  // en plein cours ») : une partie lancée avant tournait encore 45 min et ramenait les postes au plateau.
+  const arrets = ["arreterPlateau", "arreterMotsCroises", "arreterQuiz"];
+  await Promise.all(arrets.map(f=>serveurCl(f, classes.slice()).catch(()=>{})));
+  if(window.Plateau) Plateau.ferme();
   await ouvrirPour(cours, classes.slice(), { cadenas, bouton:b });
   demoApres(cours, classes, cadenas);
 }
