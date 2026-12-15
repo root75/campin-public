@@ -842,9 +842,10 @@ function montrePoints(r, signal){
   ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, String(signal)); } catch(e) {} clearInterval(minuterie); fond.remove(); });
   const page = (r.lignes.find(x => x.page) || {}).page;
   boite.append(el("h2", null, "🧮 Mes résultats"), t,
-    el("p", "pt-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
-          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos).
-      : "Recopie-le dans ton journal de classe, à la page « Communication(s) ». Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
+    el("p", "pt-r-note",
+          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos) ;
+          // son numéro vient de la colonne « Page JDC » de la feuille, quand il est connu.
+          "Recopie-le dans ton journal de classe, à la page « Communication(s) »" + (page ? ", p. " + page : "") + ". Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
   fond.append(boite); document.body.append(fond);
 }
 function lienPortail(l){

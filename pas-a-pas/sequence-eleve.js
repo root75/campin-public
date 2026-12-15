@@ -329,7 +329,7 @@
        mercredi sur la page de gauche, jeudi et vendredi sur celle de droite. 3e : la double page de la semaine.
        À compléter chaque année scolaire (JDC_RENTREE = l'année de septembre). */
     const JDC_RENTREE = 2026;
-    const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54 }, "3": { "2026-12-07": 50, "2026-12-14": 52, "2027-01-04": 56, "2027-01-11": 58 } };
+    const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54, "2027-01-11": 60 }, "3": { "2026-12-07": 50, "2026-12-14": 52, "2027-01-04": 56, "2027-01-11": 58 } };
     const JDC_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
     function pageJdc(date, troisieme){
       const m = /(\d{1,2})(?:er)?\s*(?:\/\s*(\d{1,2})|\s+([a-zéû]+))/i.exec(String(date || "")); if(!m) return "";
@@ -408,9 +408,10 @@
       const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
       ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, String(signal)); } catch(e) {} clearInterval(minuterie); fond.remove(); });
       boite.append(el("h2", null, "🧮 Mes résultats"), t,
-        el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
-          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos).
-          : "Recopie-le dans ton journal de classe, à la page « Communication(s) ». Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
+        el("p", "sq-r-note",
+          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos) ;
+          // son numéro vient de la colonne « Page JDC » de la feuille, quand il est connu.
+          "Recopie-le dans ton journal de classe, à la page « Communication(s) »" + (page ? ", p. " + page : "") + ". Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
       fond.append(boite); document.body.append(fond);
     }
     const ATTENTE_JOURNAL = 60;

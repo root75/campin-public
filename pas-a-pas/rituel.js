@@ -213,7 +213,7 @@ const Rituel = (() => {
      mercredi sur la page de gauche, jeudi et vendredi sur celle de droite. 3e : la double page de la semaine.
      À compléter chaque année scolaire (JDC_RENTREE = l'année de septembre). */
   const JDC_RENTREE = 2026;
-  const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54 }, "3": { "2026-12-07": 50, "2026-12-14": 52, "2027-01-04": 56, "2027-01-11": 58 } };
+  const JDC_PAGES = { "12": { "2026-12-07": 52, "2026-12-14": 54, "2027-01-11": 60 }, "3": { "2026-12-07": 50, "2026-12-14": 52, "2027-01-04": 56, "2027-01-11": 58 } };
   const JDC_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   function pageJdc(date, troisieme){
     const m = /(\d{1,2})(?:er)?\s*(?:\/\s*(\d{1,2})|\s+([a-zéû]+))/i.exec(String(date || "")); if(!m) return "";
@@ -570,8 +570,13 @@ const Rituel = (() => {
     // Signature du responsable). Le JDC des 3e est différent : consigne neutre tant que sa page n'est pas connue.
     // 15/12/2026, 9 h 07 (photos du JDC des 3e) : la même page « Communication(s) » existe aussi chez les 3e.
     const communication = true;
+    // La page elle-même (Vincent, 15/12/2026 : « et aussi pour noter les points à la page ») : p. 57 en 1re et 2e, p. 54-55
+    // en 3e, relevées sur ses photos pour la période qui finit le 18/12/2026 ; après, la page change : plus de numéro
+    // tant qu'elle n'est pas relevée. Classes de JDC différents ensemble : pas de numéro.
+    const niv = cls.map(c => /^3/.test(c) ? "3" : /^[12]/.test(c) ? "12" : ""), unSeul = niv.length > 0 && niv.every(n => n && n === niv[0]);
+    const pageCom = unSeul && Date.now() < Date.UTC(2026, 11, 19) ? (niv[0] === "3" ? ", p. 54-55" : ", p. 57") : "";
     corps.append(txt("h2", null, "🧮 On note ses points"),
-      txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) ». Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
+      txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) »" + pageCom + ". Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
         : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),
       txt("p", "rituel-astuce", communication ? "Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + " (le jour où tu reçois tes points). Motif : le cours, l’évaluation, ton résultat. Le professeur paraphe." : "Le professeur paraphe."),
       txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
