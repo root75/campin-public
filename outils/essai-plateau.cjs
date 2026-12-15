@@ -225,6 +225,28 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.fill('#sq-pl .pl-idee textarea', 'Plus de mini-jeux svp');
     await essai.locator('#sq-pl .pl-idee .pl-b').click();
     await essai.waitForFunction(() => /Merci pour ton idée/.test((document.querySelector('#sq-pl .pl-idee') || {}).textContent || ''));
+    // Les clans (Vincent, 15/12/2026) : on rejoint un clan ; un clan complet refuse. Puis le défi de clan : une réponse, le résultat au bout du chrono.
+    await essai.addInitScript(() => { window.PL_DC_MS = 5000; });
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&dc=1');
+    await essai.waitForSelector('#sq-pl .pl-choix-clan button');
+    assert.equal(await essai.locator('#sq-pl .pl-choix-clan button').count(), 4);
+    assert.match(await essai.locator('#sq-pl .pl-clan').textContent(), /Rejoins un clan.*s pour choisir/s);
+    await essai.locator('#sq-pl .pl-choix-clan button', { hasText: 'Soleil' }).click();
+    await essai.waitForFunction(() => /complet/.test((document.querySelector('#sq-pl') || {}).textContent || ''));
+    await essai.waitForSelector('#sq-pl .pl-choix-clan button:not(:disabled)');
+    await essai.locator('#sq-pl .pl-choix-clan button', { hasText: 'Lune' }).click();
+    await essai.waitForFunction(() => /Ton clan : 🌙 Lune/.test((document.querySelector('#sq-pl .pl-clan') || {}).textContent || ''));
+    assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Défi de clan.*gardiens/s);
+    await essai.fill('#sq-pl .pl-dc input', 'Le secret'); await essai.keyboard.press('Enter');
+    await essai.waitForFunction(() => /Ta réponse est partie/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''));
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
+    await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 15000 });
+    assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Ton clan avance d'une case/);
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
+    await essai.waitForSelector('#pl-ensemble .pl-clan');
+    assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
+    assert.match(await essai.locator('#pl-ensemble .pl-dc').textContent(), /Lune gagne.*La réponse : secret/s);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - clans.png') });
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');

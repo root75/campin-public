@@ -53,7 +53,18 @@
     prison: { i: "⛓️", moi: () => "⛓️ Case prison ! Ta prochaine bonne réponse te libère, sans te faire avancer.", tous: "est en prison !" },
     libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Et ta bonne réponse donne quand même une clé à la classe.", tous: "sort de prison !" },
     jeu: { i: "🕹️", moi: () => "🕹️ Mini-jeu débloqué ! Joue-le quand tu veux : réussi, tu avances d'une case.", tous: "débloque un mini-jeu !" },
-    jeuok: { i: "🏆", moi: () => "🏆 Mini-jeu réussi : une case de plus !", tous: "réussit son mini-jeu !" } };
+    jeuok: { i: "🏆", moi: () => "🏆 Mini-jeu réussi : une case de plus !", tous: "réussit son mini-jeu !" },
+    clan: { i: "⚔️", moi: () => "⚔️ Case défi de clan ! Toute la classe reçoit la même question : le clan qui répond le mieux avance d'une case.", tous: "lance un défi de clan !" },
+    clanok: { i: "🏅", moi: () => "🏅 Ton clan a gagné le défi : une case de plus !", tous: "avance avec son clan !" } };
+  /* Les clans (Vincent, 15/12/2026 : « faire des équipes », « les laisser créer leurs équipes entre eux ») et le défi de
+     clan. Le serveur décide de tout (clan du jour, placement automatique après une minute, gagnants) ; ici, le dessin. */
+  const nomClan = (e, c) => { const x = ((e.clan || {}).clans || [])[c]; return x ? x.i + " " + x.n : ""; };
+  const gagnantsDc = (e, dc) => (dc.gagnants || []).map(c => nomClan(e, c)).filter(String);
+  function scoresClans(e){
+    const l = el("ul", "pl-clans");
+    (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); li.append(el("b", null, x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
+    return l;
+  }
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** Des confettis qui tombent dans « dans » pendant deux secondes. Rien si l'élève a demandé moins d'animations. */
   function confettis(dans, n){
@@ -291,6 +302,15 @@
 .pl-piece.pl-choisie{border-color:#7b4fc4;background:#efe7ff;transform:scale(1.1)}
 .pl-piece.pl-eclat{background:#ffe9a8;transform:scale(1.2)}
 .pl-idee{margin-top:10px;text-align:right}
+.pl-clan{border-color:#7b4fc4;background:#f7f2ff}
+.pl-clans{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:6px}
+.pl-clans li{border:2px solid #d9cdf2;border-radius:10px;padding:6px 8px;background:#fff}
+.pl-clans li.pl-mien{border-color:#7b4fc4;box-shadow:0 0 0 2px #7b4fc433}
+.pl-choix-clan{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pl-choix-clan button{flex:1 1 7rem;font:inherit;font-size:1.1rem;font-weight:700;padding:10px;border-radius:12px;border:3px solid #7b4fc4;background:#fff;cursor:pointer}
+.pl-choix-clan button:disabled{opacity:.45;cursor:default}
+.pl-dc{border:3px solid #c9661a;border-radius:14px;padding:10px 12px;background:#fff7ec}
+.pl-dc h3{margin:0 0 4px}
 .pl-idee button.pl-env{font:inherit;font-size:1.6rem;border:0;background:none;cursor:pointer}
 .pl-idee textarea{width:100%;min-height:4rem;font:inherit;border:2px solid #7b4fc4;border-radius:8px;padding:6px}
 .pl-annonce.pl-super{background:linear-gradient(90deg,#7b4fc4,#c2337a,#e3a922);color:#fff}
@@ -455,6 +475,59 @@
       });
       z.append(env); return z;
     }
+    /* Mon clan : le choisir pendant la première minute, puis les scores des clans. */
+    function carteClan(e){
+      if(!e.clan) return null;
+      const c = el("div", "pl-carte pl-clan");
+      if(e.clan.choisir){
+        const r = el("div", "pl-choix-clan"), s = Math.ceil((e.clan.reste || 0) / 1000);
+        c.append(el("h3", null, "⚔️ Rejoins un clan !"), el("p", null, "Tu as " + s + " s pour choisir. Ensuite, le jeu place ceux qui n'ont pas de clan."));
+        e.clan.clans.forEach((x, k) => {
+          const b = el("button", null, x.i + " " + x.n); b.type = "button"; b.append(el("small", null, " (" + x.membres + ")"));
+          b.disabled = x.membres >= e.clan.max; if(b.disabled) b.title = "Ce clan est complet";
+          b.addEventListener("click", () => {
+            r.querySelectorAll("button").forEach(y => { y.disabled = true; });
+            appel("plateauClan", o.cours, e.id, k).then(x2 => { if(vivant()) montre(x2); },
+              err => { if(!vivant()) return; c.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Les clans ne répondent pas : recharge la page (F5)."))); appel("plateauMoi", o.cours).then(x2 => { if(vivant()) montre(x2); }, () => {}); });
+          });
+          r.append(b);
+        });
+        c.append(r);
+        return c;
+      }
+      c.append(el("h3", null, e.clan.mien >= 0 ? "⚔️ Ton clan : " + nomClan(e, e.clan.mien) : "⚔️ Les clans"), scoresClans(e));
+      return c;
+    }
+    /* Le défi de clan : la même question pour toute la classe ; un essai ; le résultat à la fin du chrono. */
+    let saisieDc = { n: 0, v: "" };
+    function carteDc(e){
+      const dc = e.dc; if(!dc) return null;
+      const c = el("div", "pl-dc");
+      if(dc.gagnants){
+        const g = gagnantsDc(e, dc), mien = (dc.gagnants || []).indexOf(e.clan ? e.clan.mien : -1) >= 0;
+        c.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent !" : " gagne !") : "personne n'a trouvé")),
+          el("p", null, "La réponse : " + dc.vu + "." + (dc.moi === true ? " Tu l'avais trouvée, bravo !" : "")),
+          ...(mien ? [el("p", "pl-retour pl-ok", "🏅 Ton clan avance d'une case !")] : []));
+        return c;
+      }
+      const s = Math.ceil((dc.reste || 0) / 1000);
+      c.append(el("h3", null, "⚔️ Défi de clan" + (dc.p ? ", lancé par " + dc.p : "") + " !"), el("span", "pl-genre", dc.genre), el("p", "pl-q", dc.q));
+      if(dc.repondu){ c.append(el("p", null, "✅ Ta réponse est partie pour ton clan. Résultat dans " + s + " s.")); return c; }
+      const f = el("form"), champ = el("input"), ok = el("button", null, "Répondre pour mon clan");
+      champ.type = "text"; champ.maxLength = 80; champ.autocomplete = "off"; champ.spellcheck = false; champ.setAttribute("aria-label", "Ta réponse au défi de clan");
+      if(saisieDc.n === dc.n) champ.value = saisieDc.v;
+      champ.addEventListener("input", () => { saisieDc = { n: dc.n, v: champ.value }; });
+      ok.type = "submit"; f.append(champ, ok);
+      f.addEventListener("submit", ev => {
+        ev.preventDefault(); const v = champ.value.trim(); if(!v || ok.disabled) return;
+        ok.disabled = champ.disabled = true;
+        appel("plateauDefiClan", o.cours, e.id, dc.n, v).then(r => { if(vivant()) montre(r); }, err => { ok.disabled = champ.disabled = false; panne(err); });
+      });
+      c.append(el("p", null, "⏱ " + s + " s · un seul essai, tu peux continuer tes défis à côté."), f);
+      return c;
+    }
+    const signature = e => JSON.stringify([e.clan ? [e.clan.mien, !!e.clan.choisir] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0]);
+    let dcAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
         const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
@@ -477,7 +550,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let vuPoste = null, tresorVu = false;   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let vuPoste = null, tresorVu = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
@@ -487,6 +560,19 @@
       if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       dernier = e; recus(e); cote.append(zoneMots);
+      // Les clans et le défi de clan : en tête, ils durent une minute ou deux. Le poste se relit à la fin de leur chrono.
+      minuteurs.forEach(clearTimeout); minuteurs = [];
+      const relisTout = () => { if(vivant()) appel("plateauMoi", o.cours).then(x => { if(vivant()) montre(x); }, () => {}); };
+      if(e.clan && e.clan.choisir) minuteurs.push(setTimeout(relisTout, (e.clan.reste || 0) + 1500));
+      if(e.dc && !e.dc.gagnants) minuteurs.push(setTimeout(relisTout, (e.dc.reste || 0) + 2500));
+      const dcSig = e.dc ? e.dc.n + (e.dc.gagnants ? "g" : "") : "";
+      if(dcAvant !== undefined && dcSig !== dcAvant && e.dc){
+        const g = gagnantsDc(e, e.dc);
+        if(e.dc.gagnants) annonce(fond, g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Défi de clan : personne n'a trouvé…", true);
+        else annonce(fond, "⚔️ Défi de clan ! Réponds pour ton clan", true);
+      }
+      dcAvant = dcSig;
+      const cartesClan = [carteClan(e), carteDc(e)].filter(Boolean); cote.append(...cartesClan);
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
       if(retour && retour.effet) cote.append(el("p", "pl-etat pl-effet", retour.effet));
       else if(e.prison) cote.append(el("p", "pl-etat", "⛓️ Tu es en prison : ta prochaine bonne réponse te libère."));
@@ -549,6 +635,8 @@
         const d = el("div", "pl-defi"), f = el("form"), champ = el("input"), ok = el("button", null, "Répondre");
         d.style.setProperty("--pl-genre", COULEURS[e.defi.genre] || "#5b6873");
         champ.type = "text"; champ.maxLength = 80; champ.autocomplete = "off"; champ.spellcheck = false; champ.setAttribute("aria-label", "Ta réponse");
+        if(saisie.k === e.defi.k) champ.value = saisie.v;
+        champ.addEventListener("input", () => { saisie = { k: e.defi.k, v: champ.value }; });
         ok.type = "submit";
         f.append(champ, ok);
         f.addEventListener("submit", ev => {
@@ -599,6 +687,7 @@
       appel("plateauMoi", o.cours).then(e => {
         if(!vivant() || vivantes !== v) return;
         if(!e || e.ferme) return montre(e);
+        if(signature(e) !== signature(v.e)) return montre(e);   // un clan, un défi de clan qui commence ou finit : tout se redessine (la saisie est gardée)
         if(e.case !== v.e.case || e.perso !== v.e.perso || (e.defi ? e.defi.k : 0) !== (v.e.defi ? v.e.defi.k : 0)) return;   // mon état a bougé ailleurs : le prochain dessin complet s'en charge
         dernier = e; recus(e);
         const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
@@ -651,7 +740,7 @@
       vuTableau = { classe: etat.classe, vu, porte: porteCase };
       // Le plateau a bougé (un pion, une clé, une porte) : un signal vers srv-campin, et les postes branchés relisent tout
       // de suite. Au plus un toutes les 8 s ; sans direct (signalDirect absent ou serveur éteint), rien ne change.
-      const forme = JSON.stringify([etat.classe, e.cles, porteCase, (e.pions || []).map(x => x.c)]);
+      const forme = JSON.stringify([etat.classe, e.cles, porteCase, (e.pions || []).map(x => x.c), e.dc ? [e.dc.n, !!e.dc.gagnants] : 0]);
       if(etat.forme && etat.forme !== forme && typeof window.signalDirect === "function" && Date.now() - (etat.signal || 0) > 8000){ etat.signal = Date.now(); window.signalDirect(); }
       etat.forme = forme;
       if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
@@ -662,6 +751,21 @@
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       if(e.carte === "tire") cote.append(el("div", "pl-carte", e.tire ? "🎲 Tiré au sort : " + e.tire + ". Sa bonne réponse compte double !" : "🎲 Un élève va être tiré au sort…"));
       else if(e.carte === "voisin") cote.append(el("div", "pl-carte", "🤝 Case entraide : on peut demander à son voisin. Il explique, il ne touche ni la souris ni le clavier."));
+      // Les clans et le défi de clan (Vincent, 15/12/2026) : les noms des clans, jamais ceux des élèves.
+      if(e.dc){
+        const sig = e.dc.n + (e.dc.gagnants ? "g" : ""), g = gagnantsDc(e, e.dc), dc = el("div", "pl-dc");
+        if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true);
+        etat.dcSig = sig;
+        if(e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " ! Chacun de ses membres avance d'une case." : "personne n'a trouvé.")), el("p", null, "« " + e.dc.q + " » La réponse : " + e.dc.vu + "."));
+        else dc.append(el("h3", null, "⚔️ Défi de clan" + (e.dc.p ? ", lancé par " + e.dc.p : "") + " !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q),
+          el("p", null, "⏱ " + Math.ceil((e.dc.reste || 0) / 1000) + " s · " + (e.dcRepondus || 0) + " réponse" + ((e.dcRepondus || 0) > 1 ? "s" : "") + " reçue" + ((e.dcRepondus || 0) > 1 ? "s" : "")));
+        cote.append(dc);
+      } else etat.dcSig = "";
+      if(e.clan && (e.clan.clans || []).some(x => x.membres)){
+        const cl = el("div", "pl-carte pl-clan");
+        cl.append(el("h3", null, "⚔️ Les clans" + (e.clan.reste > 0 ? " se forment : encore " + Math.ceil(e.clan.reste / 1000) + " s" : "")), scoresClans(e));
+        cote.append(cl);
+      } else if(e.clan && e.clan.reste > 0) cote.append(el("div", "pl-carte pl-clan", "⚔️ Chacun rejoint un clan sur son poste : encore " + Math.ceil(e.clan.reste / 1000) + " s."));
       cote.append(cartePorte(e));
       // Le trésor caché, puis la plus belle énigme et le bilan de la partie (Vincent, 14/12/2026).
       if(e.tresor){
