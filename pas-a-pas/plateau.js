@@ -616,6 +616,7 @@
 .pl-qui summary{cursor:pointer;font-weight:800}
 .pl-qui-liste{columns:2;margin:6px 0 0;padding-left:0;list-style:none;font-size:1.05rem}
 .pl-qui-liste li{break-inside:avoid;padding:2px 0}
+.pl-regles{margin-top:12px}.pl-regles ul{columns:2 320px;column-gap:28px}.pl-regles li{break-inside:avoid}
 .pl-regles summary{cursor:pointer;font-weight:800}
 .pl-regles ul{margin:6px 0 0;padding-left:1.1em}.pl-regles li{margin:4px 0}
 .pl-pret{font-size:1.25rem;padding:12px 20px;margin-top:8px;animation:pl-pulse 1.4s ease-in-out infinite}
@@ -1150,9 +1151,9 @@
       const det = el("details", "pl-plus"); det.open = plusOuvert; det.addEventListener("toggle", () => { plusOuvert = det.open; });
       det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
       cote.append(det); if(e.idees) cote.append(boiteIdees(e));
-      cote.append(regles(reglesEtat));   // l'enveloppe, petite, en bas ; seulement avec un serveur qui la reçoit
+      // Les règles sous le plateau, en pleine largeur (Vincent, 15/12/2026 : « il y a déjà beaucoup à droite »).
       grille.append(dessin, cote);
-      corps.replaceChildren(grille);
+      corps.replaceChildren(grille, regles(reglesEtat));
       vivantes = { e, porte, dessin };
     }
     /* Le plateau vit pendant que l'élève réfléchit (Vincent, 13/12/2026 : « que tout soit dynamique ») : toutes les
@@ -1306,9 +1307,9 @@
         qui.append(el("summary", null, "🧭 Qui est où ? (" + e.pions.length + ")"), l); cote.append(qui);
       }
       const c = el("div", "pl-carte"); c.append(el("h3", null, "Ils ont trouvé"), (e.fil || []).length ? fil : el("p", null, "Le premier défi réussi s'affichera ici."));
-      cote.append(c, regles(etat));
+      cote.append(c);
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
-      corps.replaceChildren(grille);
+      corps.replaceChildren(grille, regles(etat));
     }
     function lit(){ o.serveur("plateauClasse", etat.classe).then(dessine, e => { if(ouvert === etat) note.textContent = "Lecture impossible, nouvel essai dans 6 s."; }); }
     lit(); etat.minuterie = setInterval(lit, LECTURE);
