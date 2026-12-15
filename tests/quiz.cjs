@@ -29,7 +29,7 @@ assert.match(tableau, /serveurCl\("quizEnsemble", cl, j\.quiz\)/);
 assert.match(tableau, /"quizClasse"\]\);/, 'la relecture du tableau ne fait pas relire les postes');
 assert.match(fiche, /\(m\.qz && m\.qz\.id\)\)\) sansJournal/, 'le quiz passe devant le journal');
 assert.match(fiche, /window\.Quiz && window\.Quiz\.relire\) window\.Quiz\.relire\(\)/);
-assert.match(qz, /window\.Quiz = \{ eleve, tableau, ferme, relire, charge \}/);
+assert.match(qz, /window\.Quiz = \{ eleve, tableau, ferme, reduit, reprend, relire, charge \}/);
 // Jamais les derniers : rang seulement dans les cinq premiers (serveur), podium de cinq.
 assert.match(qz, /slice\(0, 5\)/);
 console.log('Quiz de la classe : ' + n + ' questions, ' + jeux.filter(j => j.quiz).length + ' jeux, chargé au lancement.');
