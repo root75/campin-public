@@ -126,7 +126,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const essai = await nav.newPage({ viewport: { width: 1280, height: 800 } });
     const erreursEssai = []; essai.on('pageerror', e => erreursEssai.push(String(e)));
     await sert(essai, '');
-    await essai.addInitScript(() => { window.PL_DES = Array(60).fill(1); });   // des dés à 1 : les cases attendues restent sûres
+    await essai.addInitScript(() => { window.PL_DES = Array(60).fill(1); window.PL_CLAN_MS = 1; });   // le clan placé tout de suite : les défis d'abord, les clans plus bas   // des dés à 1 : les cases attendues restent sûres
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve');
     await essai.locator('#sq-pl .pl-persos button:not(:disabled)').first().click();
     for (const r of ['soleil', '50', '21']) {
@@ -225,6 +225,36 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.fill('#sq-pl .pl-idee textarea', 'Plus de mini-jeux svp');
     await essai.locator('#sq-pl .pl-idee .pl-b').click();
     await essai.waitForFunction(() => /Merci pour ton idée/.test((document.querySelector('#sq-pl .pl-idee') || {}).textContent || ''));
+    // Les clans (Vincent, 15/12/2026) : on rejoint un clan ; un clan complet refuse. Puis le défi de clan : une réponse, le résultat au bout du chrono.
+    await essai.addInitScript(() => { window.PL_DC_MS = 5000; window.PL_CLAN_MS = 120000; });
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&dc=1');
+    await essai.waitForSelector('#sq-pl .pl-choix-clan button');
+    assert.equal(await essai.locator('#sq-pl .pl-choix-clan button').count(), 4);
+    assert.match(await essai.locator('#sq-pl .pl-clan').textContent(), /Rejoins un clan.*s pour choisir/s);
+    await essai.locator('#sq-pl .pl-choix-clan button', { hasText: 'Soleil' }).click();
+    await essai.waitForFunction(() => /complet/.test((document.querySelector('#sq-pl') || {}).textContent || ''));
+    await essai.waitForSelector('#sq-pl .pl-choix-clan button:not(:disabled)');
+    await essai.locator('#sq-pl .pl-choix-clan button', { hasText: 'Lune' }).click();
+    await essai.waitForFunction(() => /Ton clan : 🌙 Lune/.test((document.querySelector('#sq-pl .pl-clan') || {}).textContent || ''));
+    // Le clan d'abord : pas de défi avant le vote du drapeau ; on vote, le drapeau est sur son pion, les défis arrivent.
+    assert.equal(await essai.locator('#sq-pl .pl-defi').count(), 0, 'le clan et le drapeau d\'abord');
+    assert.equal(await essai.locator('#sq-pl .pl-emblemes button').count(), 6);
+    await essai.locator('#sq-pl .pl-emblemes button', { hasText: '🔥' }).click();
+    await essai.waitForSelector('#sq-pl .pl-defi');
+    assert.match(await essai.locator('#sq-pl .pl-clan').textContent(), /Ton vote est compté/);
+    assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-fanion').textContent(), '🔥');
+    assert.ok(await essai.locator('#sq-pl .pl-pion .pl-fanion').count() >= 10, 'un drapeau sur chaque pion');
+    assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Défi de clan.*gardiens/s);
+    await essai.fill('#sq-pl .pl-dc input', 'Le secret'); await essai.keyboard.press('Enter');
+    await essai.waitForFunction(() => /Ta réponse est partie/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''));
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
+    await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 15000 });
+    assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Ton clan avance d'une case/);
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
+    await essai.waitForSelector('#pl-ensemble .pl-clan');
+    assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
+    assert.match(await essai.locator('#pl-ensemble .pl-dc').textContent(), /Lune gagne.*La réponse : secret/s);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - clans.png') });
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');

@@ -4,7 +4,11 @@
    Les défis d'ici ne sont que pour l'essai : ceux de la classe sont dans la feuille du professeur, jamais sur le site. */
 (function(){
   const CLE = "plateau-essai", CASES = 30, PORTES = [{ c: 10, cles: 3 }, { c: 20, cles: 7 }], DEFIS_PARTIE = 10;
-  const SPECIALES = { 4: "fusee", 15: "fusee", 24: "fusee", 7: "trou", 18: "trou", 27: "trou", 13: "prison", 23: "prison", 9: "de", 19: "de", 26: "de", 11: "etoile", 21: "etoile", 5: "jeu", 16: "jeu", 29: "jeu" };
+  const SPECIALES = { 4: "fusee", 15: "fusee", 24: "fusee", 7: "trou", 18: "trou", 27: "trou", 13: "prison", 23: "prison", 9: "de", 19: "de", 26: "de", 11: "etoile", 21: "etoile", 5: "jeu", 16: "jeu", 29: "jeu", 12: "clan", 25: "clan" };
+  // Les clans et le défi de clan, comme Code.gs (douze joueurs : quatre clans). « &dc=1 » lance un défi de clan tout de suite ;
+  // window.PL_DC_MS raccourcit son chrono pour les essais, window.PL_CLAN_MS la minute du choix.
+  const CLANS = [["☀️", "Soleil", "#e0a100"], ["🌙", "Lune", "#5b4fc4"], ["⚡", "Éclair", "#d9512c"], ["❄️", "Flocon", "#1f8fc4"]], EMBLEMES = ["🐉", "🦅", "🌟", "🔥", "🌊", "🍀"], DC = ["Énigme", "Plus j'ai de gardiens, moins je suis gardé. Qui suis-je ?", ["secret", "un secret", "le secret"]];
+  const dcMs = () => window.PL_DC_MS || 90000, clanMs = () => window.PL_CLAN_MS || 120000;
   // Les mini-jeux, comme Code.gs : la grille est corrigée ici ; « ?vue=eleve&jeu=course » (ou grille) en donne un tout de suite.
   const GRILLE = [["Animal qui miaule", "chat"], ["Il éclaire la nuit dans le ciel", "lune"], ["Elle sert à ouvrir une porte", "cle"]];
   const jeuNeuf = (c, t) => t === "grille" ? { c, t, mots: GRILLE.map(m => ({ indice: m[0], n: m[1].length, premiere: m[1][0].toUpperCase() })) } : { c, t: ["paires", "trois"].includes(t) ? t : "course", ms: t === "paires" ? 8000 : 15000 };
@@ -59,14 +63,36 @@
     return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
-      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", a: (S.acc || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
+      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
+      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, clan: clans(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
     if(k >= MISE_DES){ r.mises = [1, 2, 3]; r.mise = m; r.choisir = !m; }
     return r;
   }
+  function clans(){
+    if(S.clan === undefined) S.clan = -1; if(!S.debut) S.debut = 1;
+    if(S.clan < 0 && Date.now() - S.debut >= clanMs()) S.clan = 3;   // les deux minutes passées : le clan le moins nombreux
+    const membres = [3, 3, 3, 2].map((n, c) => n + (S.clan === c ? 1 : 0));
+    const ouvert = Date.now() - S.debut < clanMs();
+    return { mien: S.clan, vote: ouvert && S.clan >= 0, monVote: S.ve === undefined ? -1 : S.ve, emblemes: EMBLEMES, choisir: !!S.perso && S.clan < 0, reste: Math.max(0, clanMs() - (Date.now() - S.debut)), max: 4,
+      clans: CLANS.map((x, c) => ({ i: x[0], n: x[1], coul: x[2], d: c === S.clan && S.ve >= 0 ? EMBLEMES[S.ve] : EMBLEMES[[1, 0, 3, 4][c]],
+        votes: EMBLEMES.map((_, k) => c === S.clan && k === S.ve ? 1 : 0), membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0 })) };
+  }
+  function dcVu(moi){
+    if(!S.dc) return null;
+    const r = { n: S.dc.n, genre: DC[0], q: DC[1], reste: Math.max(0, S.dc.fin - Date.now()), p: S.dc.p };
+    if(Date.now() >= S.dc.fin && !S.dc.g){
+      S.dc.g = S.dc.ok && S.clan >= 0 ? [S.clan] : [0]; S.dcw = S.dcw || {}; S.dc.g.forEach(c => { S.dcw[c] = (S.dcw[c] || 0) + 1; });
+      if(S.dc.g.includes(S.clan)){ S.x += 1; S.evts.unshift({ p: S.perso, type: "clanok", t: Date.now() }); }
+      ecris(S);
+    }
+    if(moi) r.repondu = S.dc.rep;
+    if(S.dc.g){ r.gagnants = S.dc.g; r.vu = DC[2][0]; if(moi) r.moi = S.dc.rep ? !!S.dc.ok : null; }
+    return r;
+  }
+  const lanceDc = p => { if(S.dc && !S.dc.g) return false; S.dc = { n: (S.dc ? S.dc.n : 0) + 1, fin: Date.now() + dcMs(), p, rep: false, ok: false }; return true; };
   // À chaque défi joué, quelques camarades trouvent aussi : la classe avance pendant que tu joues.
   function camarades(){ S.autres.forEach((a, k) => { if((k + S.tour) % 6 === 0){ a.b++; a.g++; } }); S.tour++; }
   const serveur = {
@@ -92,6 +118,7 @@
           else if(sorte === "etoile"){ S.dbl = 1; effet = { type: sorte }; }
           else if(sorte === "prison"){ S.pr = 1; effet = { type: sorte }; }
           else if(sorte === "jeu"){ S.jeu = jeuNeuf(ici, ici % 2 ? "course" : "grille"); effet = { type: sorte, jeu: S.jeu.t }; }
+          else if(sorte === "clan") effet = { type: sorte, lance: lanceDc(S.perso) };
         }
         if(effet) S.evts.unshift({ p: S.perso, type: effet.type, t: Date.now() });
         S.acc = S.acc || [];
@@ -108,8 +135,8 @@
       return { id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
-        pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), a: (S.acc || []).slice(-1)[0] || "" }] : []),
-        tresor: S.tresor || null,
+        pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
+        tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 } },
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
@@ -122,6 +149,9 @@
     },
     plateauSuggestion: (c, id, t) => { t = String(t || "").trim(); if(t.length < 5) throw new Error("Écris ton idée en quelques mots."); if(S.idee) throw new Error("Tu as déjà envoyé ton idée pour cette partie. Merci !"); S.idee = t; ecris(S); return { ok: true }; },
     plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
+    plateauClan: (c, id, k) => { if(S.clan < 0){ if(!(k >= 0 && k < 4)) throw new Error("Clan inconnu."); if(k === 0) throw new Error("Ce clan est complet : choisis-en un autre."); S.clan = k; S.ve = -1; ecris(S); } return etat(); },
+    plateauEmbleme: (c, id, k) => { if(S.clan < 0) throw new Error("Rejoins d'abord un clan."); if(Date.now() - S.debut >= clanMs()) throw new Error("Le vote est fini : le drapeau est choisi."); S.ve = k; ecris(S); return etat(); },
+    plateauDefiClan: (c, id, n, rep) => { if(S.dc && !S.dc.g && n === S.dc.n && !S.dc.rep && Date.now() < S.dc.fin){ S.dc.rep = true; S.dc.ok = DC[2].map(norm).includes(norm(rep)); ecris(S); } return etat(); },
     arreterPlateau: () => true
   };
   const appel = (fn, ...a) => new Promise((oui, non) => setTimeout(() => { try { oui(serveur[fn](...a)); } catch(e){ non(e); } }, 150));
@@ -129,7 +159,8 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : trois défis à nouveau, comme à la séance suivante.
-    S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.jeu = vue.get("jeu") ? jeuNeuf(16, vue.get("jeu")) : null; S.idee = ""; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; }); ecris(S);
+    S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.jeu = vue.get("jeu") ? jeuNeuf(16, vue.get("jeu")) : null; S.idee = ""; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; });
+    S.debut = Date.now(); S.clan = -1; S.ve = -1; S.dc = null; S.dcw = {}; if(vue.get("dc")) lanceDc("🐼"); ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();
