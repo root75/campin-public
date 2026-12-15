@@ -43,6 +43,26 @@
     22: "Les manchots offrent parfois un galet à celui ou celle qu'ils aiment.",
     25: "Le cœur d'une baleine bleue est grand comme une petite voiture.",
     28: "Il y a plus d'arbres sur Terre que d'étoiles dans notre galaxie." };
+  /* Les règles du plateau, repliées (Vincent, 15/12/2026 : « un petit truc à déplier qui explique le règlement »). */
+  function regles(etat){
+    const d = el("details", "pl-carte pl-regles"); d.open = !!(etat && etat.regles); d.addEventListener("toggle", () => { if(etat) etat.regles = d.open; });
+    const l = el("ul");
+    ["🎯 Réponds à un défi : bonne réponse = une clé pour la classe et un lancer de dé pour avancer. Choisis ta mise : plus c'est corsé, plus tu avances.",
+     "🌄 Les petits dessins des cases : le paysage du monde de la semaine. Ils ne changent rien au jeu ; ❔ = case pas encore découverte.",
+     "🚪 Porte : elle bloque tant que la classe n'a pas assez de clés, et tant que tout ton clan n'est pas arrivé. Aide les autres !",
+     "🎁 Cadeau : un fait étonnant à ouvrir. 🏰 Arrivée : le bout du plateau.",
+     "🚀 Fusée +2 · 🕳️ Trou −2 · 🎲 Dé de la chance +1 à +3 · ✨ Étoile : prochaine bonne réponse double · ⛓️ Prison : la prochaine bonne réponse libère.",
+     "🕹️ Mini-jeu : réussi, une case de plus. ⚔️ Défi de clan : la même question pour tous ; le clan qui répond le mieux avance.",
+     "🛡️ Protecteur · 🔑 Porte-clés · 💪 Encourageur · 🧭 Capitaine : ton rôle change à chaque manche.",
+     "⭐ a passé une porte · 👑 en a passé deux · 🙋 demande de l'aide · 🎒 ton sac : choisis l'accessoire de ton personnage."
+    ].forEach(t => l.append(el("li", null, t)));
+    d.append(el("summary", null, "📖 Les règles du plateau"), l);
+    return d;
+  }
+  // La légende en survol (Vincent, 15/12/2026 : « c'est quoi les petits symboles ? »).
+  const LEGENDE = { fusee: "🚀 Fusée : 2 cases de plus", trou: "🕳️ Trou : 2 cases en arrière", de: "🎲 Dé de la chance : 1 à 3 cases de plus",
+    etoile: "✨ Étoile : ta prochaine bonne réponse compte double", prison: "⛓️ Prison : ta prochaine bonne réponse te libère, sans avancer",
+    jeu: "🕹️ Mini-jeu à débloquer : réussi, une case de plus", clan: "⚔️ Défi de clan : la même question pour toute la classe" };
   // Sur le plateau de 60 cases, les mêmes cadeaux et le même paysage, étalés sur deux fois plus de cases.
   const CADEAUX_LONG = {}; [3, 9, 15, 27, 33, 39, 45, 51, 57].forEach((c, i) => { CADEAUX_LONG[c] = Object.values(CADEAUX)[i]; });
   const cadeau = (i, total) => (Number(total) > 30 ? CADEAUX_LONG : CADEAUX)[i];
@@ -473,6 +493,13 @@
 .pl-aide-moi{position:absolute;top:-.55em;left:-.3em;font-size:.6em;animation:pl-pulse 1s ease-in-out infinite}
 .pl-role-choix{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pl-role-choix button{font:inherit;font-size:1.05rem;padding:6px 12px;border-radius:10px;border:2px solid #1f8fc4;background:#fff;cursor:pointer}
 .pl-role-choix button:disabled{opacity:.45;cursor:default}
+.pl-role-choix button.pl-choisi{background:#fff3c9;border-color:#e3a922}
+.pl-qui summary{cursor:pointer;font-weight:800}
+.pl-qui-liste{columns:2;margin:6px 0 0;padding-left:0;list-style:none;font-size:1.05rem}
+.pl-qui-liste li{break-inside:avoid;padding:2px 0}
+.pl-regles summary{cursor:pointer;font-weight:800}
+.pl-regles ul{margin:6px 0 0;padding-left:1.1em}.pl-regles li{margin:4px 0}
+.pl-pret{font-size:1.25rem;padding:12px 20px;margin-top:8px;animation:pl-pulse 1.4s ease-in-out infinite}
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
@@ -567,8 +594,8 @@
       } else {
         if(i > vuAvant && i <= vu) c.classList.add("pl-neuve");
         const sp = SPECIALES[(e.speciales || {})[i]];
-        if(sp){ c.classList.add("pl-speciale"); c.append(el("span", "pl-decor pl-icone", sp.i)); }
-        else if(decor(i, total) && !porte) c.append(el("span", "pl-decor", decor(i, total)));
+        if(sp){ c.classList.add("pl-speciale"); c.append(el("span", "pl-decor pl-icone", sp.i)); c.title = LEGENDE[(e.speciales || {})[i]] || ""; }
+        else if(decor(i, total) && !porte){ c.append(el("span", "pl-decor", decor(i, total))); c.title = "Le paysage du monde de la semaine"; }
       }
       (parCase[i] || []).forEach(p => {
         const m = moi && p === moi && !moiPlace; if(m) moiPlace = true;
@@ -756,7 +783,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let pret = "", pauseDe = {}, reglesEtat = {}, vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     /* Les rôles (Vincent, 15/12/2026 : des rôles « qui ont un vrai effet », joués d'un clic). */
     function carteRole(e){
       const r = e.role, c = el("div", "pl-role");
@@ -958,7 +985,21 @@
          le défi de clan ou un mini-jeu s'ouvrent au centre, en grand, le plateau estompé derrière. « 👀 Voir le plateau »
          la range jusqu'au prochain défi ; après la réponse, elle se referme et le dé roule sur le plateau. */
       const cle = action ? (action.classList.contains("pl-appris") ? "a" : action.classList.contains("pl-dc") ? "dc" + (e.dc ? e.dc.n : "") : e.defi && (action.classList.contains("pl-defi")) ? "d" + e.defi.k + (e.defi.choisir ? "m" : "") : e.jeu && action.classList.contains("pl-jeu") ? "j" + (e.jeu.c || 0) : "") : "";
-      if(cle && cle !== rangee){
+      // Le temps de souffler (Vincent, 15/12/2026 : « pas bombardé de questions », le temps de customiser, d'encourager, de
+      // découvrir le plateau) : après une réponse, le défi suivant attend « 🎯 Je suis prêt ! ».
+      if(cle && cle !== rangee && retour && cle.charAt(0) === "d" && pret !== cle){
+        const cache = [...action.children].filter(x => !x.classList.contains("pl-dans"));
+        cache.forEach(x => { x.hidden = true; });
+        const go = el("button", "pl-b pl-pret", "🎯 Je suis prêt pour le défi suivant !"); go.type = "button";
+        go.addEventListener("click", () => { pret = cle; montre(e); });
+        // 20 s pour souffler (Vincent : « quelque chose de collectif qui avance doucement »).
+        if(!pauseDe[cle]) pauseDe[cle] = Date.now() + 20000;
+        const reste = () => Math.ceil((pauseDe[cle] - Date.now()) / 1000), attente = el("p", "pl-etat");
+        const tic = () => { if(!go.isConnected) return; const n = reste();
+          if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : habille ton personnage (🎒 dans « Plus d'infos »), encourage ton clan, regarde le plateau."; setTimeout(tic, 1000); }
+          else { go.disabled = false; attente.remove(); } };
+        action.append(attente, go); tic();
+      } else if(cle && cle !== rangee){
         action.classList.add("pl-focus");
         const voir = el("span", "pl-voir", "👀 Voir le plateau"); voir.setAttribute("role", "button"); voir.tabIndex = 0;   // pas un <button> : les boutons de la carte restent les réponses
         const range = () => { rangee = cle; action.classList.remove("pl-focus"); voir.remove(); };
@@ -966,14 +1007,26 @@
         action.prepend(voir);
       }
       plus.push(porte);
-      if((e.acc || []).length) plus.push(el("p", "pl-etat", "🎒 Ton sac à dos : " + e.acc.join(" ") + ". Sur ton pion, on voit le dernier gagné."));
+      if((e.acc || []).length){   // le sac à dos : l'élève choisit ce que porte son personnage (Vincent, 15/12/2026)
+        const sac = el("div", "pl-sac"), porte_ = e.porte_acc !== undefined ? e.porte_acc : e.acc[e.acc.length - 1];
+        sac.append(el("p", null, "🎒 Ton sac à dos : choisis ce que porte " + e.perso + "."));
+        const l = el("div", "pl-role-choix");
+        [...new Set(e.acc)].concat(["-"]).forEach(x => {
+          const b = el("button", x === porte_ || (x === "-" && !porte_) ? "pl-choisi" : null, x === "-" ? "Rien" : x); b.type = "button";
+          b.addEventListener("click", () => { l.querySelectorAll("button").forEach(y => { y.disabled = true; });
+            appel("plateauPorte", o.cours, x).then(r => { if(vivant()) montre(r); }, err => { if(vivant()) sac.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."))); }); });
+          l.append(b);
+        });
+        sac.append(l); plus.push(sac);
+      }
       if(e.changer){   // changer de personnage (Vincent, 15/12/2026) : une fois par partie, parmi ceux qui sont libres
         const ch = el("button", "pl-b", "🔁 Changer de personnage (une fois par partie)"); ch.type = "button";
         ch.addEventListener("click", () => choix(e, "", true)); plus.push(ch);
       }
       const det = el("details", "pl-plus"); det.open = plusOuvert; det.addEventListener("toggle", () => { plusOuvert = det.open; });
       det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
-      cote.append(det); if(e.idees) cote.append(boiteIdees(e));   // l'enveloppe, petite, en bas ; seulement avec un serveur qui la reçoit
+      cote.append(det); if(e.idees) cote.append(boiteIdees(e));
+      cote.append(regles(reglesEtat));   // l'enveloppe, petite, en bas ; seulement avec un serveur qui la reçoit
       grille.append(dessin, cote);
       corps.replaceChildren(grille);
       vivantes = { e, porte, dessin };
@@ -1120,8 +1173,16 @@
         e.evts.slice(0, 5).forEach(x => { const sp = SPECIALES[x.type]; if(sp) l.append(el("li", null, sp.i + " " + x.p + " " + sp.tous)); });
         sur.append(el("h3", null, "Sur le plateau"), l); cote.append(sur);
       }
+      // Qui est où (Vincent, 15/12/2026 : « je n'arrivais pas du tout à voir quel élève était sur quelle case ») : repliée par
+      // défaut (on ne projette pas un classement), par ordre alphabétique, pas par case ; il l'ouvre quand il en a besoin.
+      if((e.pions || []).some(p => p.n)){
+        const qui = el("details", "pl-carte pl-qui"); qui.open = !!etat.quiOuvert; qui.addEventListener("toggle", () => { etat.quiOuvert = qui.open; });
+        const l = el("ul", "pl-qui-liste");
+        [...e.pions].filter(p => p.n).sort((a, b) => a.n.localeCompare(b.n, "fr")).forEach(p => l.append(el("li", p.h ? "pl-neuf" : null, p.p + " " + p.n + " · case " + p.c + (p.h ? " 🙋" : ""))));
+        qui.append(el("summary", null, "🧭 Qui est où ? (" + e.pions.length + ")"), l); cote.append(qui);
+      }
       const c = el("div", "pl-carte"); c.append(el("h3", null, "Ils ont trouvé"), (e.fil || []).length ? fil : el("p", null, "Le premier défi réussi s'affichera ici."));
-      cote.append(c);
+      cote.append(c, regles(etat));
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
       corps.replaceChildren(grille);
     }
