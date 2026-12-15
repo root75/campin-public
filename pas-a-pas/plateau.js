@@ -116,7 +116,7 @@
   function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-pip"; de.append(p); } }
   /* Le voyage (Vincent, 15/12/2026 : « un zoom où on voit le personnage avancer de 1, 2, 3 cases, avec un petit décor
      qui défile, puis on remet le zoom sur le plateau ») : en gros plan, le personnage saute case par case sur le
-     paysage du monde de la semaine. Que du dessin ; 4 s au plus, et s'il plante, le jeu continue sans lui. */
+     paysage du monde de la semaine. Que du dessin ; 9 s au plus (Vincent : « va un peu trop vite », « plus 3D »), et s'il plante, le jeu continue sans lui. */
   function voyage(dans, perso, de, a, total){
     return new Promise(fin => {
       let fini = false; const termine = () => { if(fini) return; fini = true; try { z.remove(); } catch(_){} fin(); };
@@ -131,20 +131,24 @@
           if(i >= 0 && i <= total){ t.append(el("span", "pl-voyage-num", i === 0 ? "Départ" : String(i)), el("span", "pl-voyage-decor", decor(i, total) || "")); }
           piste.append(t);
         }
-        const heros = el("div", "pl-voyage-heros", perso || "🙂"), titre = el("p", "pl-voyage-titre", "Case " + de);
-        z.append(titre, piste, heros); dans.append(z);
+        const heros = el("div", "pl-voyage-heros", perso || "🙂"), ombre = el("div", "pl-voyage-ombre"), titre = el("p", "pl-voyage-titre", "Case " + de);
+        const scene = el("div", "pl-voyage-scene"), loin = el("div", "pl-voyage-loin");
+        for(let i = 0; i < 14; i++) loin.append(el("span", null, decor((de + i * 3) % (total || 30), total) || "🌲"));
+        scene.append(piste); z.append(loin, titre, scene, ombre, heros); dans.append(z);
         const pas = () => piste.firstChild ? piste.firstChild.getBoundingClientRect().width + 14 : 160;
         let k = 0; piste.style.transform = "translateX(" + (-pas() * 1) + "px)";
         requestAnimationFrame(() => z.classList.add("pl-voyage-ouvert"));
         const saute = () => {
           if(fini) return;
-          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose"); return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 350); }, 650); }
+          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose"); return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 450); }, 1100); }
           k++; heros.classList.remove("pl-voyage-saut"); void heros.offsetWidth; heros.classList.add("pl-voyage-saut");
           piste.style.transform = "translateX(" + (-pas() * (1 + k)) + "px)"; titre.textContent = "Case " + (de + k);
-          setTimeout(saute, 360);
+          loin.style.transform = "translateX(" + (-28 * k) + "px)";   // le lointain défile plus lentement : la profondeur
+          ombre.classList.remove("pl-voyage-saut-ombre"); void ombre.offsetWidth; ombre.classList.add("pl-voyage-saut-ombre");
+          setTimeout(saute, 720);
         };
-        setTimeout(saute, 450);
-        setTimeout(termine, 4200);   // le minuteur maximum
+        setTimeout(saute, 700);
+        setTimeout(termine, 9000);   // le minuteur maximum
       } catch(_){ termine(); }
     });
   }
@@ -474,16 +478,22 @@
 .pl-voyage[data-monde="3"]{background:radial-gradient(circle at 30% 20%,#3a3f8f,#141a3a 60%,#0a0d22)}
 .pl-voyage[data-monde="4"]{background:linear-gradient(180deg,#c9f0c0,#86cf7a 55%,#4f9e48)}
 .pl-voyage-titre{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-weight:900;font-size:clamp(1.4rem,3.5vw,2.4rem);color:#1f2a33;text-shadow:0 2px 0 #fff}
-.pl-voyage-piste{position:absolute;left:calc(50% - 73px);bottom:28px;display:flex;gap:14px;transition:transform .33s ease-in-out}
-.pl-voyage-case{flex:none;width:146px;height:120px;border-radius:16px;background:#ffffffcc;border:3px solid #cfc6ad;position:relative;display:grid;place-items:center}
+.pl-voyage-scene{position:absolute;inset:0;perspective:520px;perspective-origin:50% 10%}
+.pl-voyage-loin{position:absolute;left:0;top:78px;display:flex;gap:46px;font-size:2.6rem;opacity:.55;filter:blur(.6px);transition:transform .7s ease-in-out;white-space:nowrap}
+.pl-voyage-piste{position:absolute;left:calc(50% - 73px);bottom:-6px;display:flex;gap:14px;transform-style:preserve-3d;transition:transform .66s cubic-bezier(.45,.05,.3,1);transform-origin:50% 100%}
+.pl-voyage-scene .pl-voyage-piste{rotate:x 52deg}
+.pl-voyage-ombre{position:absolute;left:50%;bottom:92px;width:90px;height:22px;margin-left:-45px;border-radius:50%;background:radial-gradient(#0006,#0000 70%)}
+.pl-voyage-ombre.pl-voyage-saut-ombre{animation:pl-ombre .66s ease-out}
+@keyframes pl-ombre{45%{transform:scale(.55);opacity:.5}}
+.pl-voyage-case{flex:none;width:146px;height:150px;border-radius:16px;background:linear-gradient(#fff,#ece6d6);border:3px solid #cfc6ad;box-shadow:0 10px 0 #b9b09a;position:relative;display:grid;place-items:center}
 .pl-voyage-case.pl-vide{visibility:hidden}
 .pl-voyage-num{position:absolute;top:6px;left:10px;font-weight:800;color:#5b6873}
 .pl-voyage-decor{font-size:3.2rem;opacity:.85}
-.pl-voyage-heros{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);font-size:5.5rem;line-height:1;filter:drop-shadow(0 6px 4px #0004)}
-.pl-voyage-heros.pl-voyage-saut{animation:pl-saut .36s ease-out}
+.pl-voyage-heros{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);font-size:5.5rem;line-height:1;filter:drop-shadow(0 6px 4px #0004)}
+.pl-voyage-heros.pl-voyage-saut{animation:pl-saut .66s ease-out}
 .pl-voyage-heros.pl-voyage-pose{animation:pl-voyage-pose .35s ease-out}
 @keyframes pl-voyage-pose{0%{transform:translateX(-50%) scale(1.3)}100%{transform:translateX(-50%) scale(1)}}
-@keyframes pl-saut{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-70px) rotate(-8deg)}100%{transform:translateX(-50%) translateY(0)}}
+@keyframes pl-saut{0%{transform:translateX(-50%) translateY(0) scale(1,1)}12%{transform:translateX(-50%) translateY(0) scale(1.12,.86)}50%{transform:translateX(-50%) translateY(-90px) rotate(-10deg) scale(.95,1.08)}88%{transform:translateX(-50%) translateY(0) scale(1.1,.9)}100%{transform:translateX(-50%) translateY(0) scale(1,1)}}
 .pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
