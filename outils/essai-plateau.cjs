@@ -125,6 +125,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const essai = await nav.newPage({ viewport: { width: 1280, height: 800 } });
     const erreursEssai = []; essai.on('pageerror', e => erreursEssai.push(String(e)));
     await sert(essai, '');
+    await essai.addInitScript(() => { try { localStorage.setItem('plateau-essai-prof', '1'); } catch (e) {} });   // la page d'essai est réservée au poste du professeur
     await essai.addInitScript(() => { window.PL_DES = Array(60).fill(1); window.PL_CLAN_MS = 1; });   // le clan placé tout de suite : les défis d'abord, les clans plus bas   // des dés à 1 : les cases attendues restent sûres
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve');
     await essai.locator('#sq-pl .pl-persos button:not(:disabled)').first().click();
