@@ -793,9 +793,23 @@ const demandeExtension = (action, url) => new Promise(ok => {
 });
 function lienPortail(l){
   if(seanceOuverte) return;
-  // L'adresse de points/ n'est pas un lien à ouvrir : c'est le signal « on note ses points » du tableau (fiche de cours).
-  const bon = l && typeof l.url === "string" && /^https:\/\//.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now())
-    && !/^https:\/\/(?:root75\.github\.io|louviaux\.com)\/campin-public\/points\/(?:[?#].*)?$/.test(l.url);
+  // L'adresse de points/ n'est pas un lien à ouvrir : c'est le signal « on note ses points » du tableau. Les points
+  // s'affichent sur la fiche de cours ; ici, une carte le dit (15/12/2026, 1B : les élèves étaient sur le portail).
+  const pts = l && typeof l.url === "string" && /^https:\/\/(?:root75\.github\.io|louviaux\.com)\/campin-public\/points\/(?:[?#].*)?$/.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now());
+  if(pts){
+    if(lienMontre === "points:" + l.id) return;
+    if(carteLien) carteLien.remove();
+    lienMontre = "points:" + l.id;
+    if(!document.getElementById("style-pt-lien")){ const st = document.createElement("style"); st.id = "style-pt-lien"; st.textContent = STYLE_LIEN; document.head.append(st); }
+    const c = carteLien = document.createElement("div"); c.className = "pt-lien"; c.setAttribute("role", "status");
+    [["small", "Ton professeur le demande"], ["b", "🧮 On note ses points"], ["i", "Ouvre ton cours : tes points s'y affichent."]].forEach(x => { const e = document.createElement(x[0]); e.textContent = x[1]; c.append(e); });
+    document.body.append(c);
+    clearTimeout(finLien);
+    const r = Number(l.jusqua) - Date.now();
+    if(r > 0 && r < 4 * 3600000) finLien = setTimeout(() => { if(lienMontre === "points:" + l.id) lienPortail(null); }, r);
+    return;
+  }
+  const bon = l && typeof l.url === "string" && /^https:\/\//.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now());
   if(!bon){ if(carteLien){ carteLien.remove(); carteLien = null; } lienMontre = ""; return; }
   const id = String(l.id);
   if(lienMontre === id) return;

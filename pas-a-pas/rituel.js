@@ -566,10 +566,14 @@ const Rituel = (() => {
     const z = txt("section", "rituel-plein"); z.id = "rituel-points"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "On note ses points");
     const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
     const etat = txt("p", "rituel-astuce", demo() ? "Aperçu : rien ne part aux postes." : "Envoi aux postes…");
+    // 1re et 2e : la page « Communication(s) » du JDC (Vincent, 15/12/2026, photos : Date / Motif / Nom et paraphe /
+    // Signature du responsable). Le JDC des 3e est différent : consigne neutre tant que sa page n'est pas connue.
+    const communication = cls.length > 0 && cls.every(c => /^[12]/.test(c));
     corps.append(txt("h2", null, "🧮 On note ses points"),
-      txt("p", "rituel-points-quoi", "Sors ton journal de classe, à la page « Communication(s) ». Tes points sont sur ton écran : recopie-les, une ligne par évaluation."),
-      // Vincent, 15/12/2026 (photos du JDC) : « On met les points sur la page communication » (Date / Motif / Nom et paraphe / Signature du responsable).
-      txt("p", "rituel-astuce", "Date : la date. Motif : le cours, l’évaluation, ton résultat. Le professeur paraphe."),
+      txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) ». Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
+        : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),
+      txt("p", "rituel-astuce", communication ? "Date : la date. Motif : le cours, l’évaluation, ton résultat. Le professeur paraphe." : "Le professeur paraphe."),
+      txt("p", "rituel-astuce", "Rien à l’écran ? Ouvre ton cours : les points ne s’affichent pas sur la page d’accueil."),
       txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
     const f = txt("button", "btn vide", "Fermer"); f.type = "button"; f.title = "Revenir à ce qu’on projetait"; f.addEventListener("click", fermePoints); pied.append(f);
     z.append(corps, pied);

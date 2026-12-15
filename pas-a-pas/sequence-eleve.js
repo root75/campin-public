@@ -405,7 +405,10 @@
       const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
       ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
       boite.append(el("h2", null, "🧮 Mes résultats"), t,
-        el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "." : "Recopie-le dans ton journal de classe, à la page « Communication(s) » : la date, puis le motif (cours, évaluation, résultat)."), ok);
+        el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
+          // 1re et 2e : la page « Communication(s) » (Vincent, 15/12/2026). Le journal des 3e est différent : consigne neutre.
+          : r.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)) ? "Recopie-le dans ton journal de classe."
+          : "Recopie-le dans ton journal de classe, à la page « Communication(s) » : la date, puis le motif (cours, évaluation, résultat)."), ok);
       fond.append(boite); document.body.append(fond);
     }
     const ATTENTE_JOURNAL = 60;
