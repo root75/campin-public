@@ -1,6 +1,12 @@
 {
- "maj": "2026-12-14",
+ "maj": "2026-12-15",
  "actus": [
+  {
+   "titre": "Le gouvernement belge est tombé",
+   "lien": "https://www.lejde.be/belgique/2026/12/14/le-gouvernement-belge-est-tombe-48144/",
+   "source": "Le JDE",
+   "date": "2026-12-14"
+  },
   {
    "titre": "Cinéma : comment Ahmed Sylla a prêté sa voix au \"Chat Chapeauté\" ?",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/cinema-comment-ahmed-sylla-a-prete-sa-voix-au-chat-chapeaute_8282990.html",
@@ -52,12 +58,6 @@
   {
    "titre": "Le feu a ravagé l’hôtel de ville de Namur",
    "lien": "https://www.lejde.be/belgique/2026/12/02/le-feu-a-ravage-lhotel-de-ville-de-namur-47940/",
-   "source": "Le JDE",
-   "date": "2026-12-02"
-  },
-  {
-   "titre": "Quel est le rôle d’une députée européenne?",
-   "lien": "https://www.lejde.be/monde/2026/12/02/quel-est-le-role-dun-depute-europeen-47332/",
    "source": "Le JDE",
    "date": "2026-12-02"
   },
