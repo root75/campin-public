@@ -70,10 +70,11 @@ assert.match(script, /theme\(garde === "dark" \? "dark" : "light"\)/);
 assert.match(html, /:root:not\(\[data-mes-cours\]\) :is\(\.portes,#du-jour,#cette-annee,\.pied \.du-cours\)\{display:none!important\}/);
 assert.match(html, /<a class="du-cours"[^>]*>Toutes les révisions<\/a>/);
 assert.equal(p.ctx.document.documentElement.dataset.mesCours, 'oui', 'élève d\'une classe : les blocs du cours s\'affichent');
-assert.equal(p.$('lien-choisir').hidden, true);
 { const x = lance({ email:'autre@example.test', prenom:'Alex', classe:'', prof:false, mesCours:'https://x/exec', devoirs:'', seance:null, tableau:'' });
   assert.equal(x.ctx.document.documentElement.dataset.mesCours, undefined, 'élève hors de ses classes : rien du cours');
-  assert.equal(x.$('lien-choisir').hidden, false); assert.equal(x.$('lien-choisir').href, 'https://x/exec');
+  // Aucun lien pour choisir une classe (Vincent, 15/12/2026) : les élèves des autres professeurs passent ici.
+  assert.ok(!/Choisir ma classe|lien-choisir/.test(html + script), 'pas de lien « Choisir ma classe »');
+  assert.ok(!/classe à choisir|Choisir ma classe/.test(x.$('compte').textContent + JSON.stringify(x.$('compte').children)), 'pas de lien dans le bandeau du compte');
   const pr = lance({ email:'prof@example.test', prenom:'Vincent', classe:'', prof:true, mesCours:'https://x/exec', tableau:'https://x/exec?vue=prof', classes:[] });
   assert.equal(pr.ctx.document.documentElement.dataset.mesCours, 'oui', 'le professeur voit tout'); }
 // Outlook dans « Mon école », pour tous, à côté d'École en ligne.

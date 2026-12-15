@@ -32,18 +32,15 @@ function affiche(d){
   if(!d || !d.email){ mathsAnnee(""); return; }   // compte hors école : la page reste dans son état public
   $("non-connecte").hidden = true;
   $("bonjour").textContent = "Bonjour " + (d.prenom || "") + ", par où commences-tu ?";
-  /* Élève sans classe (Vincent, 08/12/2026 : Abdiqani ne trouvait pas où la choisir) : le lien est ici, en haut, en clair. */
-  let choisir = "classe à choisir";
-  if(!d.prof && !d.classe && d.mesCours){ choisir = document.createElement("a"); choisir.href = d.mesCours; choisir.target = "_top"; choisir.textContent = "Choisir ma classe ▸"; }
-  $("compte").replaceChildren("Connecté avec ", gras(d.email), d.prof ? " · professeur" : d.classe ? " · classe " : " · ", d.prof ? "" : d.classe ? gras(d.classe) : choisir);
+  /* Élève sans classe : aucun lien pour choisir une classe (Vincent, 15/12/2026). Les élèves des autres professeurs
+     passent par ce portail, et le premier choix est définitif côté serveur ; les siens arrivent par le lien de « Mes cours » donné au cours. */
+  $("compte").replaceChildren("Connecté avec ", gras(d.email), d.prof ? " · professeur" : d.classe ? " · classe " : "", d.prof ? "" : d.classe ? gras(d.classe) : "");
   if(d.apercu) $("compte").replaceChildren("Aperçu : tu vois le portail comme un élève de ", gras(d.apercu), " (rien n'est enregistré)");
   $("compte").hidden = false;
   voirEnTantQue(d);
   $("porte-cours").href = d.mesCours;
   // Les blocs des cours (class « du-cours ») : pour le professeur et pour un élève de ses classes, pas pour les autres.
-  // Un élève sans classe ne voit qu'un lien discret, en bas, pour choisir la sienne dans « Mes cours ».
   if(d.prof || d.classe) racine.dataset.mesCours = "oui";
-  else { $("lien-choisir").href = d.mesCours; $("lien-choisir").hidden = false; }
   if(d.devoirs){
     $("porte-devoirs").href = d.devoirs;
     $("devoirs-detail").textContent = "Ouvrir le Classroom de " + d.classe + " ▸";
