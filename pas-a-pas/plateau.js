@@ -468,6 +468,7 @@
 .pl-voir{float:right;margin:0 0 6px 8px;padding:4px 10px;border-radius:8px;border:2px solid #cfc6ad;background:#fff;font-size:.95rem;cursor:pointer}
 .pl-role{margin:0;padding:6px 10px;border-radius:10px;background:#eef6ff;border:2px solid #1f8fc4;font-weight:700}
 .pl-role p{margin:0}
+.pl-role-grand .pl-mini-boite{font-size:1.25rem;text-align:center;animation:pl-glisse .6s ease-out}.pl-role-grand h2{font-size:2rem;margin:.2em 0}.pl-role-grand .pl-role-choix{justify-content:center}.pl-role-grand .pl-role-choix button{font-size:1.3rem;padding:10px 16px}
 .pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
 .pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
 .pl-plus[open]{display:grid;gap:10px}
@@ -940,7 +941,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let pret = "", pauseDe = {}, reglesEtat = {}, vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, clanVu = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let pret = "", pauseDe = {}, reglesEtat = {}, vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, clanVu = false, roleVu = "", saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     /* Les rôles (Vincent, 15/12/2026 : des rôles « qui ont un vrai effet », joués d'un clic). */
     function carteRole(e){
       const r = e.role, c = el("div", "pl-role");
@@ -1023,7 +1024,21 @@
           cote.append(b);
         } catch(_){}
       }
-      if(e.role) cote.append(carteRole(e));   // une ligne, qui tourne à chaque manche ; protecteur et capitaine agissent d'un clic
+      if(e.role) cote.append(carteRole(e));
+      // Un rôle qui demande un choix (Vincent, 15/12/2026 : « ils ne voient pas quand ils sont protecteur qu'ils doivent choisir
+      // qui protéger », « un grand pop-up tranquille, puis on continue ») : une fois par manche, en grand, sans minuteur.
+      try {
+        const r = e.role, aChoisir = r && ((r.c === "prot" && !r.fait && (r.cibles || []).length) || (r.c === "cap" && !r.fait && !r.choisi && (r.sujets || []).length));
+        const cle = e.id + ":" + (e.manche ? e.manche.n : 1) + ":" + (r && r.c);
+        if(aChoisir && roleVu !== cle){
+          roleVu = cle;
+          const z = el("div", "pl-mini pl-role-grand"), b = el("div", "pl-mini-boite"); z.setAttribute("role", "dialog");
+          const plusTard = el("button", "pl-b pl-vide", "Plus tard"); plusTard.type = "button"; plusTard.addEventListener("click", () => z.remove());
+          b.append(el("h2", null, r.i + " Tu es " + r.n + " cette manche !"), el("p", null, r.m), carteRole(e), plusTard);
+          b.addEventListener("click", ev => { if(ev.target.tagName === "BUTTON" && ev.target !== plusTard) setTimeout(() => z.remove(), 300); });
+          z.append(b); fond.append(z);
+        }
+      } catch(_){}   // une ligne, qui tourne à chaque manche ; protecteur et capitaine agissent d'un clic
       if(e.protege) cote.append(el("p", "pl-etat", "🛡️ Un camarade te protège : si tu rates ta prochaine réponse, tu auras un second essai."));
       if(e.coupPouce) cote.append(el("p", "pl-etat", "💪 Coup de pouce reçu : ta prochaine bonne réponse te fait avancer d'une case de plus."));
       const pcl = e.porteClan;
