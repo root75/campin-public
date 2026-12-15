@@ -82,9 +82,22 @@
     dans.append(z); setTimeout(() => z.remove(), 3200);
   }
   /** Une annonce en grand au milieu de l'écran, qui s'efface seule (la porte qui s'ouvre, l'arrivée). */
+  /* Une annonce à la fois (Vincent, 15/12/2026 : « beaucoup d'animations qui s'enchaînent les unes au-dessus des
+     autres ; une animation à la fois, avec un timer maximum ») : elles font la file, 2,6 s chacune, trois au plus
+     en attente (les plus anciennes tombent). */
+  const fileAnnonces = []; let annonceEnCours = false, desEnCours = false;
+  function annonceSuivante(){
+    if(desEnCours && fileAnnonces.length){ annonceEnCours = true; return setTimeout(annonceSuivante, 300); }   // le dé d'abord
+    const x = fileAnnonces.shift(); if(!x){ annonceEnCours = false; return; }
+    annonceEnCours = true;
+    if(!x.dans.isConnected) return annonceSuivante();
+    const a = el("div", "pl-annonce" + (x.super_ ? " pl-super" : ""), x.texte); a.setAttribute("role", "status");
+    x.dans.append(a); confettis(x.dans, 70); setTimeout(() => { a.remove(); annonceSuivante(); }, 2600);
+  }
   function annonce(dans, texte, super_){
-    const a = el("div", "pl-annonce" + (super_ ? " pl-super" : ""), texte); a.setAttribute("role", "status");
-    dans.append(a); confettis(dans, 70); setTimeout(() => a.remove(), 4200);
+    if(fileAnnonces.some(x => x.texte === texte)) return;
+    fileAnnonces.push({ dans, texte, super_ }); while(fileAnnonces.length > 3) fileAnnonces.shift();
+    if(!annonceEnCours) annonceSuivante();
   }
   /** Le dé qui roule après une bonne réponse (Vincent, 13/12/2026 : « on lance les dés, un peu de suspense, j'ai fait
      un double »). Il tombe toujours sur le vrai nombre de cases que le serveur a donné : le suspense est dans le
@@ -92,6 +105,13 @@
   const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-pip"; de.append(p); } }
   function lanceDe(dans, des, avance, double, bonus, titre){
+    // Le dé attend la fin de l'annonce en cours (3 s au plus), puis les annonces attendent le dé.
+    const t0 = Date.now();
+    return new Promise(pret => { const attends = () => (annonceEnCours && Date.now() - t0 < 3000) ? setTimeout(attends, 200) : pret(); attends(); })
+      .then(() => { desEnCours = true; return lanceDe_(dans, des, avance, double, bonus, titre); })
+      .finally(() => { desEnCours = false; });
+  }
+  function lanceDe_(dans, des, avance, double, bonus, titre){
     return new Promise(fin => {
       des = (des || []).filter(n => n >= 1 && n <= 6).slice(0, 2);
       if(!dans || !des.length) return fin();
@@ -143,7 +163,7 @@
     }
     const minimum = Math.max(1000, Number(jeu.ms) || 8000), debut = Date.now();
     // Le jeu fini trop tôt attend sa durée minimale (le serveur l'exige) : on le dit, puis on envoie.
-    const termine = (ok, mot) => { const reste = ok ? Math.max(0, minimum - (Date.now() - debut)) : 0; const f = el("p", "pl-compte", mot); b.append(f); setTimeout(() => ferme({ ok }), reste + 1100); };
+    const termine = (ok, mot) => { const reste = ok ? Math.max(0, minimum - (Date.now() - debut)) : 0; const f = el("p", "pl-compte", mot); b.append(f); setTimeout(() => ferme({ ok }), reste + 2400); };   // le temps de voir le résultat (Vincent, 15/12/2026)
     if(jeu.t === "paires"){
       // Les paires : six paires de cartes, les décors du monde de la semaine. 90 secondes.
       const motifs = DECOR.filter((x, i) => i && i !== 10 && i !== 20 && i !== 30).filter((x, i, l) => l.indexOf(x) === i).sort(() => Math.random() - .5).slice(0, 6);
@@ -232,7 +252,7 @@
         fin = true; document.removeEventListener("keydown", clavier);
         const gagne = nVies > 0;
         compte.textContent = gagne ? "🏆 Bravo !" : "💥 Perdu…";
-        return setTimeout(() => ferme({ ok: gagne }), 1200);
+        return setTimeout(() => ferme({ ok: gagne }), 2400);
       }
       requestAnimationFrame(boucle);
     };
