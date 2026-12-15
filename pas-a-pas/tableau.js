@@ -917,6 +917,11 @@ async function demarrer(cours, classes, cadenas, b){
   /* « Classes devant moi » dit tout : « Voir aussi » devient exactement les autres classes choisies. */
   classesVues = classes.slice(1);
   try { localStorage.setItem("tableau:classes-vues", JSON.stringify(classesVues)); } catch(e){}
+  // ▶ Démarrer un cours met les jeux en pause sur ces postes (Vincent, 15/12/2026, en 2B : « il relance encore le plateau
+  // en plein cours ») : une partie lancée avant tournait encore 45 min et ramenait les postes au plateau.
+  const arrets = ["arreterPlateau", "arreterMotsCroises", "arreterQuiz"];
+  await Promise.all(arrets.map(f=>serveurCl(f, classes.slice()).catch(()=>{})));
+  if(window.Plateau) Plateau.ferme();
   await ouvrirPour(cours, classes.slice(), { cadenas, bouton:b });
   demoApres(cours, classes, cadenas);
 }
@@ -1392,7 +1397,7 @@ async function lanceJeu(j, classes, b, avant){
       MotsCroisesEnsemble.ouvre({ classes: servies, grille: j.id, base: SITE_JEUX, serveur: serveurCl, erreur });
     } else if(j.type === "plateau"){
       if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
-      const parties = await serveurCl("plateauEnsemble", cl), servies = Object.keys(parties || {});
+      const parties = await serveurCl("plateauEnsemble", cl, "lancer"), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
       Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
     } else if(j.type === "quiz"){

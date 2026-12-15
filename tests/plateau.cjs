@@ -14,7 +14,7 @@ assert.equal((etape.match(/\bb\("/g) || []).length, 3, 'trois boutons à l\'éta
 // Le bouton de fin déplie le choix des jeux (Vincent, 13/12/2026 : « moi je clique sur quel jeu on lance ») : plus d'alternance.
 // Depuis l'espace jeux (13/12/2026 au soir) : le bouton ouvre la liste des jeux, qui lance l'un ou l'autre.
 assert.match(etape, /ouvreJeux\(cl\)/);
-assert.match(etape, /serveurCl\("plateauEnsemble", cl\)/); assert.match(etape, /serveurCl\("motsCroisesEnsemble", cl, j\.id\)/);
+assert.match(etape, /serveurCl\("plateauEnsemble", cl, "lancer"\)/); assert.match(etape, /serveurCl\("motsCroisesEnsemble", cl, j\.id\)/);
 assert.ok(!/finEnsemble/.test(etape), 'plus d\'alternance décidée par le serveur');
 // Au tableau du plateau : une nouvelle manche, et la partie prolongée tant que le plateau est ouvert.
 assert.match(js, /Nouvelle manche/); assert.match(js, /etat\.prolonge = setInterval/); assert.match(js, /clearInterval\(ouvert\.prolonge\)/);
