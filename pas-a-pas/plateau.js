@@ -1315,7 +1315,7 @@
     lit(); etat.minuterie = setInterval(lit, LECTURE);
     /* Tant que le plateau est ouvert au tableau, la partie reste ouverte sur les postes : le serveur la ferme d'elle-même
        après quinze minutes, le tableau la prolonge toutes les dix (même partie, mêmes défis). */
-    etat.prolonge = setInterval(() => { if(ouvert === etat) o.serveur("plateauEnsemble", o.classes).catch(() => {}); }, 10 * 60000);
+    etat.prolonge = setInterval(() => { if(ouvert === etat) o.serveur("plateauEnsemble", o.classes, true).catch(() => {}); }, 10 * 60000);   // true : prolonger seulement, jamais relancer une partie arrêtée
     return etat;
   }
 
