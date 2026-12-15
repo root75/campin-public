@@ -791,24 +791,64 @@ const demandeExtension = (action, url) => new Promise(ok => {
   addEventListener("message", ecoute);
   postMessage({ campin: "demande", id, action, url }, "*");
 });
+/* « 🧮 Noter les points » du tableau, sur le portail aussi (Vincent, 15/12/2026, en classe avec la 1B : « il faudrait que
+   ça marche sur le portail directement »). Le signal arrive par le lien de la classe ; les points de l'élève sont lus par
+   moment() d'un de ses cours (le serveur les y joint déjà : rien à publier), puis affichés ici comme sur la fiche. Une
+   fois par signal ; « J'ai noté ✓ » range ce contenu (même mémoire que la fiche : il ne revient pas dans le cours). */
+const STYLE_POINTS = "#pt-resultats{position:fixed;inset:0;z-index:91;display:grid;place-items:center;padding:16px;background:rgba(20,28,36,.55)}"
+  + "#pt-resultats .pt-r{box-sizing:border-box;width:min(52rem,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:24px clamp(16px,4vw,36px);border:4px solid #e3a922;border-radius:16px;background:#fff;color:#1f2a33;box-shadow:0 12px 40px rgba(0,0,0,.35)}"
+  + "#pt-resultats h2{margin:0;text-align:center;font-size:clamp(1.4rem,4vw,2rem)}"
+  + "#pt-resultats table{width:100%;border-collapse:collapse;background:#fff;color:#1f2a33;font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.4}"
+  + "#pt-resultats th,#pt-resultats td{border:1.5px solid #6b7680;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}"
+  + "#pt-resultats th{background:#c9ced3}#pt-resultats th.pt-r-titre{background:#1f2a33;color:#fff}"
+  + "#pt-resultats .pt-r-res{font-weight:800;font-size:1.2em;white-space:nowrap}"
+  + "#pt-resultats .pt-r-couleur{display:inline-block;padding:.05em .7em;border-radius:8px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45)}"
+  + "#pt-resultats .pt-r-note{margin:0;text-align:center;color:#5b6873}"
+  + "#pt-resultats button{justify-self:center;font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid #1f4e79;background:#1f4e79;color:#fff}"
+  + "#pt-resultats button:disabled{opacity:.6;cursor:default}";
+const COULEURS_POINTS = { bleu: "#1f5fa8", vert: "#2e9e5b", jaune: "#e3a922", orange: "#d9691e" };
+let pointsVus = "";
+function pointsPortail(l){
+  if(pointsVus === String(l.id)) return;
+  pointsVus = String(l.id);
+  const lit = (fn, ...a) => new Promise((ok, ko) => { const pont = google.script.run.withSuccessHandler(ok).withFailureHandler(ko); if(typeof pont[fn] === "function") pont[fn](...a); else ko(new Error(fn)); });
+  lit("mesCours").then(r => { const c = r && Array.isArray(r.cours) && r.cours[0]; if(!c || !c.cle) throw new Error("aucun cours"); return lit("moment", c.cle); })
+    .then(m => montrePoints(m && m.resultats), () => { pointsVus = ""; });   // raté : le prochain tour réessaie
+}
+function montrePoints(r){
+  if(!r || !r.id || !Array.isArray(r.lignes) || !r.lignes.length || document.getElementById("pt-resultats")) return;
+  try { if(localStorage.getItem("campin-resultats:" + r.id) === "1") return; } catch(e) {}
+  if(!document.getElementById("style-pt-points")){ const st = document.createElement("style"); st.id = "style-pt-points"; st.textContent = STYLE_POINTS; document.head.append(st); }
+  const el = (b, c, t) => { const e = document.createElement(b); if(c) e.className = c; if(t !== undefined) e.textContent = t; return e; };
+  const fond = el("div"); fond.id = "pt-resultats"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Mes résultats");
+  const boite = el("div", "pt-r"), t = el("table"), tete = el("tr"), th = el("th", "pt-r-titre", "Mes points"); th.colSpan = 3;
+  tete.append(th); t.append(tete);
+  const noms = el("tr"); noms.append(el("th", null, "Cours"), el("th", null, "Évaluation"), el("th", null, "Résultat")); t.append(noms);
+  r.lignes.forEach(x => {
+    const tr = el("tr"), res = el("td", "pt-r-res"), mc = /^(bleu|vert|jaune|orange)\b\s*(.*)$/i.exec(String(x.resultat || "").trim());
+    if(mc){ const p = el("span", "pt-r-couleur", mc[1]); p.style.background = COULEURS_POINTS[mc[1].toLowerCase()]; res.append(p); if(mc[2]) res.append(document.createTextNode(" " + mc[2])); } else res.textContent = x.resultat || "";
+    tr.append(el("td", null, x.cours || ""), el("td", null, x.evaluation || ""), res); t.append(tr);
+    if(x.commentaire){ const tc = el("tr"), td = el("td"); td.colSpan = 3; td.append(el("b", null, "Commentaire : "), document.createTextNode(x.commentaire)); tc.append(td); t.append(tc); }
+  });
+  const ok = el("button", null, ""); ok.type = "button"; ok.disabled = true;
+  let reste = 20;
+  const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
+  compte();
+  const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
+  ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
+  const page = (r.lignes.find(x => x.page) || {}).page;
+  boite.append(el("h2", null, "🧮 Mes résultats"), t,
+    el("p", "pt-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
+      : r.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)) ? "Recopie-le dans ton journal de classe."
+      : "Recopie-le dans ton journal de classe, à la page « Communication(s) » : la date, puis le motif (cours, évaluation, résultat)."), ok);
+  fond.append(boite); document.body.append(fond);
+}
 function lienPortail(l){
   if(seanceOuverte) return;
   // L'adresse de points/ n'est pas un lien à ouvrir : c'est le signal « on note ses points » du tableau. Les points
-  // s'affichent sur la fiche de cours ; ici, une carte le dit (15/12/2026, 1B : les élèves étaient sur le portail).
+  // s'affichent ici aussi (pointsPortail, 15/12/2026, 1B : les élèves étaient sur le portail).
   const pts = l && typeof l.url === "string" && /^https:\/\/(?:root75\.github\.io|louviaux\.com)\/campin-public\/points\/(?:[?#].*)?$/.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now());
-  if(pts){
-    if(lienMontre === "points:" + l.id) return;
-    if(carteLien) carteLien.remove();
-    lienMontre = "points:" + l.id;
-    if(!document.getElementById("style-pt-lien")){ const st = document.createElement("style"); st.id = "style-pt-lien"; st.textContent = STYLE_LIEN; document.head.append(st); }
-    const c = carteLien = document.createElement("div"); c.className = "pt-lien"; c.setAttribute("role", "status");
-    [["small", "Ton professeur le demande"], ["b", "🧮 On note ses points"], ["i", "Ouvre ton cours : tes points s'y affichent."]].forEach(x => { const e = document.createElement(x[0]); e.textContent = x[1]; c.append(e); });
-    document.body.append(c);
-    clearTimeout(finLien);
-    const r = Number(l.jusqua) - Date.now();
-    if(r > 0 && r < 4 * 3600000) finLien = setTimeout(() => { if(lienMontre === "points:" + l.id) lienPortail(null); }, r);
-    return;
-  }
+  if(pts){ pointsPortail(l); return; }
   const bon = l && typeof l.url === "string" && /^https:\/\//.test(l.url) && l.id && !(Number(l.jusqua) <= Date.now());
   if(!bon){ if(carteLien){ carteLien.remove(); carteLien = null; } lienMontre = ""; return; }
   const id = String(l.id);

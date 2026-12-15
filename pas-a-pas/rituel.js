@@ -573,7 +573,6 @@ const Rituel = (() => {
       txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) ». Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
         : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),
       txt("p", "rituel-astuce", communication ? "Date : la date. Motif : le cours, l’évaluation, ton résultat. Le professeur paraphe." : "Le professeur paraphe."),
-      txt("p", "rituel-astuce", "Rien à l’écran ? Ouvre ton cours : les points ne s’affichent pas sur la page d’accueil."),
       txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
     const f = txt("button", "btn vide", "Fermer"); f.type = "button"; f.title = "Revenir à ce qu’on projetait"; f.addEventListener("click", fermePoints); pied.append(f);
     z.append(corps, pied);
