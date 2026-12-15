@@ -90,8 +90,13 @@
       if(S.dc.g.includes(S.clan)){ S.x += 1; S.evts.unshift({ p: S.perso, type: "clanok", t: Date.now() }); }
       ecris(S);
     }
-    if(moi) r.repondu = S.dc.rep;
-    if(S.dc.g){ r.gagnants = S.dc.g; r.vu = DC[2][0]; if(moi) r.moi = S.dc.rep ? !!S.dc.ok : null; }
+    if(moi && S.clan >= 0){
+      // Toi, capitaine 🧭 de ton clan ; un camarade imaginaire a déjà proposé une piste.
+      r.capitaine = 1; r.repondu = !!S.dc.rep; if(S.dc.rep) r.reponse = { x: S.dc.rep, par: "Moi" };
+      r.props = [{ i: "a", p: S.autres[1].p, n: S.autres[1].prenom, x: "La clé", v: 1 + (S.dc.pa ? 1 : 0), moi: S.dc.pa ? 1 : 0, mien: 0 }]
+        .concat(S.dc.prop ? [{ i: "b", p: S.perso, n: "Moi", x: S.dc.prop, v: S.dc.pb ? 1 : 0, moi: S.dc.pb ? 1 : 0, mien: 1 }] : []);
+    }
+    if(S.dc.g){ r.gagnants = S.dc.g; r.vu = DC[2][0]; if(moi){ r.moi = S.dc.rep ? !!S.dc.ok : null; if(S.dc.rep) r.notre = S.dc.rep; } }
     return r;
   }
   const lanceDc = p => { if(S.dc && !S.dc.g) return false; S.dc = { n: (S.dc ? S.dc.n : 0) + 1, fin: Date.now() + dcMs(), p, rep: false, ok: false }; return true; };
@@ -138,11 +143,18 @@
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
-        tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") ? 1 : 2, total: 2, finis: 8, pause: vue.has("pause") ? 15000 : 0 }, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
+        pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") ? 1 : 2, total: 2, finis: 8, pause: vue.has("pause") ? 15000 : 0 }, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 },
           medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
+    // Le chat du clan, en essai : un camarade imaginaire répond une fois.
+    plateauChatLire: () => ({ messages: (S.chat || [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "On s'aide ! Demandez si vous bloquez 🙂" }]) }),
+    plateauChatEcrire: (c, id, texte, q) => { S.chat = S.chat || [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "On s'aide ! Demandez si vous bloquez 🙂" }];
+      const x = q ? "❓ Aidez-moi : « la question de mon défi »" + (texte ? " " + texte : "") : String(texte || "").slice(0, 200);
+      S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
+    plateauAideVoir: (c, id, p) => { const a = S.autres.find(x => x.p === p) || {}; return { p, prenom: a.prenom || "", aide: p === S.autres[1].p ? 1 : 0, genre: "Énigme", q: "Qu'est-ce qui a des dents mais ne mord jamais ?" }; },
+    plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
     plateauSkin: (c, sk) => { S.sw = sk; ecris(S); return etat(); },
     plateauJeu: (c, id, res) => {
       if(!S.jeu) return { deja: true, etat: etat() };
@@ -157,7 +169,9 @@
     plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
     plateauClan: (c, id, k) => { if(S.clan < 0){ if(!(k >= 0 && k < 4)) throw new Error("Clan inconnu."); if(k === 0) throw new Error("Ce clan est complet : choisis-en un autre."); S.clan = k; S.ve = -1; ecris(S); } return etat(); },
     plateauEmbleme: (c, id, k) => { if(S.clan < 0) throw new Error("Rejoins d'abord un clan."); if(Date.now() - S.debut >= clanMs()) throw new Error("Le vote est fini : le drapeau est choisi."); S.ve = k; ecris(S); return etat(); },
-    plateauDefiClan: (c, id, n, rep) => { if(S.dc && !S.dc.g && n === S.dc.n && !S.dc.rep && Date.now() < S.dc.fin){ S.dc.rep = true; S.dc.ok = DC[2].map(norm).includes(norm(rep)); ecris(S); } return etat(); },
+    plateauDefiClan: (c, id, n, rep) => { if(S.dc && !S.dc.g && n === S.dc.n && Date.now() < S.dc.fin){ if(S.dc.rep) throw new Error("La réponse du clan est déjà partie."); S.dc.rep = String(rep); S.dc.ok = DC[2].map(norm).includes(norm(rep)); ecris(S); } return etat(); },
+    plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
+    plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
     arreterPlateau: () => true
   };
   const appel = (fn, ...a) => new Promise((oui, non) => setTimeout(() => { try { oui(serveur[fn](...a)); } catch(e){ non(e); } }, 150));
