@@ -1,5 +1,5 @@
 {
- "note": "Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous »). Une question au tableau, chacun répond sur son poste, puis la bonne réponse et les meilleurs de la manche. Dans « c », la PREMIÈRE réponse est la bonne : le serveur mélange l'ordre (sauf vrai/faux). Types : qcm, vf (vrai ou faux), img (une image de ce site). Le serveur relit ce fichier toutes les 10 minutes : une question ajoutée ici sert sans publier le serveur. Messagerie et Python : reprises de « Quiz de fin d'année — questions à relire ».",
+ "note": "Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous »). Une question au tableau, chacun répond sur son poste, puis la bonne réponse et les meilleurs de la manche. Dans « c », la PREMIÈRE réponse est la bonne : le serveur mélange l'ordre (sauf vrai/faux). « x » : l'explication montrée après la réponse (Vincent, 15/12/2026 : calmer le jeu). Types : qcm, vf (vrai ou faux), img (une image de ce site). Le serveur relit ce fichier toutes les 10 minutes : une question ajoutée ici sert sans publier le serveur. Messagerie et Python : reprises de « Quiz de fin d'année — questions à relire ».",
  "quiz": {
   "culture": {
    "titre": "Le quiz culture",
@@ -12,7 +12,8 @@
       "Anvers",
       "Liège",
       "Namur"
-     ]
+     ],
+     "x": "Bruxelles est la capitale de la Belgique, et aussi l'une des capitales de l'Union européenne."
     },
     {
      "t": "qcm",
@@ -22,7 +23,8 @@
       "2",
       "4",
       "10"
-     ]
+     ],
+     "x": "La Flandre, la Wallonie et la Région de Bruxelles-Capitale. À ne pas confondre avec les trois communautés (française, flamande, germanophone)."
     },
     {
      "t": "vf",
@@ -30,7 +32,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : la petite statue est à deux pas de la Grand-Place. Elle a plus de 1 000 costumes !"
     },
     {
      "t": "qcm",
@@ -40,7 +43,8 @@
       "L'océan Atlantique",
       "L'océan Indien",
       "L'océan Arctique"
-     ]
+     ],
+     "x": "Le Pacifique couvre à lui seul près d'un tiers de la surface de la Terre."
     },
     {
      "t": "qcm",
@@ -50,7 +54,8 @@
       "Vénus",
       "Mars",
       "La Terre"
-     ]
+     ],
+     "x": "Mercure. Ordre des planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune."
     },
     {
      "t": "vf",
@@ -58,7 +63,8 @@
      "c": [
       "Faux",
       "Vrai"
-     ]
+     ],
+     "x": "Faux : l'araignée a 8 pattes, c'est un arachnide. Les insectes en ont 6."
     },
     {
      "t": "qcm",
@@ -68,7 +74,8 @@
       "106",
       "306",
       "156"
-     ]
+     ],
+     "x": "206. Un bébé en a davantage : certains os se soudent en grandissant."
     },
     {
      "t": "qcm",
@@ -78,7 +85,8 @@
       "Le Mont-Blanc",
       "Le Kilimandjaro",
       "Le Cervin"
-     ]
+     ],
+     "x": "L'Everest, dans l'Himalaya, entre le Népal et la Chine : 8 849 m."
     },
     {
      "t": "qcm",
@@ -88,7 +96,8 @@
       "Pablo Picasso",
       "Vincent van Gogh",
       "René Magritte"
-     ]
+     ],
+     "x": "Léonard de Vinci, au début des années 1500. Le tableau est au musée du Louvre, à Paris."
     },
     {
      "t": "qcm",
@@ -98,7 +107,8 @@
       "Pierre Paul Rubens",
       "Claude Monet",
       "Salvador Dalí"
-     ]
+     ],
+     "x": "René Magritte, peintre surréaliste belge. Ce n'est pas une pipe… c'est l'image d'une pipe !"
     },
     {
      "t": "vf",
@@ -106,7 +116,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : c'est l'étoile la plus proche de nous. Sa lumière met environ 8 minutes à nous parvenir."
     },
     {
      "t": "qcm",
@@ -116,7 +127,8 @@
       "L'oxygène",
       "L'hélium",
       "L'azote"
-     ]
+     ],
+     "x": "Le dioxyde de carbone (CO2). Avec la lumière et l'eau, elles en font du sucre et rejettent de l'oxygène : c'est la photosynthèse."
     },
     {
      "t": "qcm",
@@ -126,7 +138,8 @@
       "La Loire",
       "Le Rhône",
       "La Meuse"
-     ]
+     ],
+     "x": "La Seine. La Meuse, elle, traverse Namur et Liège."
     },
     {
      "t": "qcm",
@@ -136,7 +149,8 @@
       "Anvers",
       "Gand",
       "Charleroi"
-     ]
+     ],
+     "x": "À Bruxelles, construit pour l'Exposition universelle de 1958. Il représente un cristal de fer agrandi 165 milliards de fois."
     },
     {
      "t": "qcm",
@@ -146,7 +160,8 @@
       "Spirou",
       "Lucky Luke",
       "Gaston Lagaffe"
-     ]
+     ],
+     "x": "Tintin, créé par le Belge Hergé en 1929."
     },
     {
      "t": "qcm",
@@ -156,7 +171,8 @@
       "Hergé",
       "Franquin",
       "Goscinny"
-     ]
+     ],
+     "x": "Peyo, un dessinateur belge, en 1958."
     },
     {
      "t": "qcm",
@@ -166,7 +182,8 @@
       "1 240",
       "1 000",
       "2 400"
-     ]
+     ],
+     "x": "24 heures × 60 minutes = 1 440 minutes."
     },
     {
      "t": "qcm",
@@ -176,7 +193,8 @@
       "Le lion",
       "Le cheval",
       "L'autruche"
-     ]
+     ],
+     "x": "Le guépard : plus de 100 km/h en pointe, mais seulement sur quelques centaines de mètres."
     },
     {
      "t": "vf",
@@ -184,7 +202,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : elle allaite ses petits. C'est le seul mammifère qui vole vraiment."
     },
     {
      "t": "qcm",
@@ -194,7 +213,8 @@
       "L'espagnol",
       "Le brésilien",
       "L'anglais"
-     ]
+     ],
+     "x": "Le portugais : le Brésil a été une colonie du Portugal."
     },
     {
      "t": "qcm",
@@ -204,7 +224,8 @@
       "1959",
       "1979",
       "1989"
-     ]
+     ],
+     "x": "En 1969 : Neil Armstrong, mission Apollo 11."
     },
     {
      "t": "qcm",
@@ -214,7 +235,8 @@
       "CO2",
       "O2",
       "HO"
-     ]
+     ],
+     "x": "H2O : deux atomes d'hydrogène et un atome d'oxygène."
     },
     {
      "t": "vf",
@@ -222,7 +244,8 @@
      "c": [
       "Faux",
       "Vrai"
-     ]
+     ],
+     "x": "Faux : un kilo, c'est un kilo ! Les plumes prennent juste beaucoup plus de place."
     },
     {
      "t": "qcm",
@@ -232,7 +255,8 @@
       "L'Espagne",
       "La Grèce",
       "Le Portugal"
-     ]
+     ],
+     "x": "L'Italie. La « balle » au bout de la botte, c'est la Sicile."
     },
     {
      "t": "qcm",
@@ -242,7 +266,8 @@
       "Kyoto",
       "Osaka",
       "Séoul"
-     ]
+     ],
+     "x": "Tokyo. Kyoto était l'ancienne capitale ; Séoul est la capitale de la Corée du Sud."
     },
     {
      "t": "vf",
@@ -250,7 +275,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : deux oreillettes et deux ventricules."
     },
     {
      "t": "qcm",
@@ -260,7 +286,8 @@
       "Le Canada",
       "La Chine",
       "Les États-Unis"
-     ]
+     ],
+     "x": "La Russie, presque deux fois le Canada, qui est deuxième."
     },
     {
      "t": "vf",
@@ -268,7 +295,8 @@
      "c": [
       "Faux",
       "Vrai"
-     ]
+     ],
+     "x": "Faux : le pingouin vole, il vit dans l'hémisphère Nord. Le manchot ne vole pas, il vit dans l'hémisphère Sud."
     },
     {
      "t": "qcm",
@@ -278,7 +306,8 @@
       "5",
       "8",
       "7"
-     ]
+     ],
+     "x": "6 côtés (« hexa » = six). La France est surnommée l'Hexagone à cause de sa forme."
     },
     {
      "t": "qcm",
@@ -288,7 +317,8 @@
       "6",
       "10",
       "4"
-     ]
+     ],
+     "x": "8 pattes : c'est ce qui la distingue des insectes, qui en ont 6."
     }
    ]
   },
@@ -303,7 +333,8 @@
       "10",
       "9",
       "12"
-     ]
+     ],
+     "x": "11, gardien compris."
     },
     {
      "t": "qcm",
@@ -313,7 +344,8 @@
       "6",
       "7",
       "4"
-     ]
+     ],
+     "x": "5 joueurs par équipe sur le terrain."
     },
     {
      "t": "qcm",
@@ -323,7 +355,8 @@
       "Les Lions",
       "Les Coqs",
       "Les Oranjes"
-     ]
+     ],
+     "x": "Les Diables Rouges. Les Coqs, c'est la France ; les Oranjes, les Pays-Bas."
     },
     {
      "t": "vf",
@@ -331,7 +364,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : 0, 15, 30, 40, puis jeu. Une vieille tradition, sans doute venue d'une horloge."
     },
     {
      "t": "qcm",
@@ -341,7 +375,8 @@
       "2 ans",
       "5 ans",
       "3 ans"
-     ]
+     ],
+     "x": "Tous les 4 ans. Les Jeux d'hiver aussi, en décalé de 2 ans."
     },
     {
      "t": "qcm",
@@ -351,7 +386,8 @@
       "4",
       "6",
       "7"
-     ]
+     ],
+     "x": "5 anneaux entrelacés, pour les continents qui participent aux Jeux."
     },
     {
      "t": "qcm",
@@ -361,7 +397,8 @@
       "Le volley",
       "Le rugby",
       "Le handball"
-     ]
+     ],
+     "x": "Au basket : on enfonce le ballon dans le panier, par-dessus l'anneau."
     },
     {
      "t": "qcm",
@@ -371,7 +408,8 @@
       "à pied",
       "en voiture",
       "à la nage"
-     ]
+     ],
+     "x": "… à vélo, depuis 1903, chaque été en juillet."
     },
     {
      "t": "qcm",
@@ -381,7 +419,8 @@
       "60 minutes",
       "80 minutes",
       "100 minutes"
-     ]
+     ],
+     "x": "2 mi-temps de 45 minutes, donc 90 minutes, plus le temps additionnel."
     },
     {
      "t": "qcm",
@@ -391,7 +430,8 @@
       "Le zombie",
       "L'Enderman",
       "Le squelette"
-     ]
+     ],
+     "x": "Le Creeper : il siffle, puis explose."
     },
     {
      "t": "qcm",
@@ -401,7 +441,8 @@
       "Le diamant",
       "La pierre",
       "L'or"
-     ]
+     ],
+     "x": "L'obsidienne, qu'on obtient quand l'eau touche la lave. Il faut une pioche en diamant pour la miner."
     },
     {
      "t": "qcm",
@@ -411,7 +452,8 @@
       "Luigi",
       "Wario",
       "Link"
-     ]
+     ],
+     "x": "Mario. Luigi est son frère ; Link est le héros de Zelda."
     },
     {
      "t": "qcm",
@@ -421,7 +463,8 @@
       "Tails",
       "Knuckles",
       "Shadow"
-     ]
+     ],
+     "x": "Sonic, connu pour sa vitesse, depuis 1991."
     },
     {
      "t": "qcm",
@@ -431,7 +474,8 @@
       "Feu",
       "Eau",
       "Plante"
-     ]
+     ],
+     "x": "Électrik : il stocke l'électricité dans ses joues."
     },
     {
      "t": "qcm",
@@ -441,7 +485,8 @@
       "50",
       "64",
       "200"
-     ]
+     ],
+     "x": "100 joueurs, et il n'en reste qu'un à la fin."
     },
     {
      "t": "qcm",
@@ -451,7 +496,8 @@
       "Au Japon",
       "Aux États-Unis",
       "En France"
-     ]
+     ],
+     "x": "En URSS (l'actuelle Russie), en 1984, par Alexeï Pajitnov."
     },
     {
      "t": "qcm",
@@ -461,7 +507,8 @@
       "4",
       "5",
       "8"
-     ]
+     ],
+     "x": "6 cordes. Une basse en a souvent 4."
     },
     {
      "t": "qcm",
@@ -471,7 +518,8 @@
       "66",
       "100",
       "76"
-     ]
+     ],
+     "x": "88 touches : 52 blanches et 36 noires."
     },
     {
      "t": "qcm",
@@ -481,7 +529,8 @@
       "La France",
       "La Suisse",
       "Le Canada"
-     ]
+     ],
+     "x": "De Belgique : il a grandi à Bruxelles."
     },
     {
      "t": "qcm",
@@ -491,7 +540,8 @@
       "Dernière danse",
       "Je veux",
       "Djadja"
-     ]
+     ],
+     "x": "« Alors on danse » (2009). « Dernière danse », c'est Indila ; « Je veux », Zaz ; « Djadja », Aya Nakamura."
     },
     {
      "t": "qcm",
@@ -501,7 +551,8 @@
       "La France",
       "Le Québec",
       "Le Luxembourg"
-     ]
+     ],
+     "x": "De Belgique, comme Stromae."
     },
     {
      "t": "vf",
@@ -509,7 +560,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : son album « Thriller » est l'un des plus vendus de l'histoire."
     },
     {
      "t": "qcm",
@@ -519,7 +571,8 @@
       "Londres",
       "Manchester",
       "Dublin"
-     ]
+     ],
+     "x": "De Liverpool, en Angleterre, dans les années 1960."
     },
     {
      "t": "qcm",
@@ -529,7 +582,8 @@
       "Beyoncé",
       "Rihanna",
       "Adele"
-     ]
+     ],
+     "x": "Taylor Swift, de 2023 à 2024 : l'une des tournées les plus suivies de l'histoire."
     },
     {
      "t": "qcm",
@@ -539,7 +593,8 @@
       "Mufasa",
       "Scar",
       "Nala"
-     ]
+     ],
+     "x": "Simba. Mufasa est son père ; Scar, son oncle."
     },
     {
      "t": "qcm",
@@ -549,7 +604,8 @@
       "Sven",
       "Kristoff",
       "Hans"
-     ]
+     ],
+     "x": "Olaf, qui rêve de l'été. Sven est le renne."
     },
     {
      "t": "qcm",
@@ -559,7 +615,8 @@
       "Iron Man",
       "Thor",
       "Hulk"
-     ]
+     ],
+     "x": "Captain America."
     },
     {
      "t": "qcm",
@@ -569,7 +626,8 @@
       "Beauxbâtons",
       "Durmstrang",
       "Gringotts"
-     ]
+     ],
+     "x": "Poudlard (Hogwarts en anglais). Gringotts, c'est la banque des sorciers."
     },
     {
      "t": "vf",
@@ -577,7 +635,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : « Je suis ton père », dans « L'Empire contre-attaque » (1980)."
     },
     {
      "t": "qcm",
@@ -587,7 +646,8 @@
       "LinkedIn",
       "Wikipédia",
       "Gmail"
-     ]
+     ],
+     "x": "TikTok. Attention : la page « Pour toi » est choisie par un algorithme, pas par hasard."
     },
     {
      "t": "vf",
@@ -595,7 +655,8 @@
      "c": [
       "Vrai",
       "Faux"
-     ]
+     ],
+     "x": "Vrai : 42,195 km exactement."
     }
    ]
   },
@@ -611,7 +672,8 @@
       "Croatie",
       "Bulgarie",
       "Bosnie-Herzégovine"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Danemark."
     },
     {
      "t": "img",
@@ -622,7 +684,8 @@
       "Espagne",
       "Hongrie",
       "Portugal"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Autriche."
     },
     {
      "t": "img",
@@ -633,7 +696,8 @@
       "Bénin",
       "Nigeria",
       "Burundi"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Éthiopie."
     },
     {
      "t": "img",
@@ -644,7 +708,8 @@
       "RD Congo",
       "Niger",
       "Tanzanie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Afrique du Sud."
     },
     {
      "t": "img",
@@ -655,7 +720,8 @@
       "Liban",
       "Israël",
       "Inde"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Asie : Irak."
     },
     {
      "t": "img",
@@ -666,7 +732,8 @@
       "Belgique",
       "Serbie",
       "Lettonie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Suède."
     },
     {
      "t": "img",
@@ -677,7 +744,8 @@
       "Pérou",
       "États-Unis",
       "Équateur"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Amérique : Argentine."
     },
     {
      "t": "img",
@@ -688,7 +756,8 @@
       "Bénin",
       "Gabon",
       "Burundi"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Ouganda."
     },
     {
      "t": "img",
@@ -699,7 +768,8 @@
       "Philippines",
       "Japon",
       "Pakistan"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Asie : Thaïlande."
     },
     {
      "t": "img",
@@ -710,7 +780,8 @@
       "Madagascar",
       "Angola",
       "Burkina Faso"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Togo."
     },
     {
      "t": "img",
@@ -721,7 +792,8 @@
       "Lituanie",
       "Bulgarie",
       "Monténégro"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Bosnie-Herzégovine."
     },
     {
      "t": "img",
@@ -732,7 +804,8 @@
       "Mali",
       "Afrique du Sud",
       "Bénin"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Niger."
     },
     {
      "t": "img",
@@ -743,7 +816,8 @@
       "Burundi",
       "Madagascar",
       "Maroc"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Bénin."
     },
     {
      "t": "img",
@@ -754,7 +828,8 @@
       "Togo",
       "Rwanda",
       "Angola"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Ghana."
     },
     {
      "t": "img",
@@ -765,7 +840,8 @@
       "RD Congo",
       "Algérie",
       "Mauritanie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Afrique : Tanzanie."
     },
     {
      "t": "img",
@@ -776,7 +852,8 @@
       "Bosnie-Herzégovine",
       "Pays-Bas",
       "Slovénie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Moldavie."
     },
     {
      "t": "img",
@@ -787,7 +864,8 @@
       "Iran",
       "Chine",
       "Bangladesh"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Asie : Corée du Sud."
     },
     {
      "t": "img",
@@ -798,7 +876,8 @@
       "Danemark",
       "Suisse",
       "Lettonie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : France."
     },
     {
      "t": "img",
@@ -809,7 +888,8 @@
       "Arabie saoudite",
       "Iran",
       "Liban"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Asie : Viêt Nam."
     },
     {
      "t": "img",
@@ -820,7 +900,8 @@
       "Macédoine du Nord",
       "Ukraine",
       "Moldavie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Irlande."
     },
     {
      "t": "img",
@@ -831,7 +912,8 @@
       "Slovaquie",
       "Autriche",
       "Moldavie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Norvège."
     },
     {
      "t": "img",
@@ -842,7 +924,8 @@
       "Bosnie-Herzégovine",
       "Lituanie",
       "Slovaquie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Roumanie."
     },
     {
      "t": "img",
@@ -853,7 +936,8 @@
       "Islande",
       "Suède",
       "Albanie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Pologne."
     },
     {
      "t": "img",
@@ -864,7 +948,8 @@
       "Ukraine",
       "France",
       "Allemagne"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Chypre."
     },
     {
      "t": "img",
@@ -875,7 +960,8 @@
       "Irlande",
       "Géorgie",
       "Lettonie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Belgique."
     },
     {
      "t": "img",
@@ -886,7 +972,8 @@
       "Népal",
       "Iran",
       "Pakistan"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Asie : Liban."
     },
     {
      "t": "img",
@@ -897,7 +984,8 @@
       "Jamaïque",
       "Brésil",
       "Argentine"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Amérique : Équateur."
     },
     {
      "t": "img",
@@ -908,7 +996,8 @@
       "Bolivie",
       "Colombie",
       "Uruguay"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Amérique : Mexique."
     },
     {
      "t": "img",
@@ -919,7 +1008,8 @@
       "Bosnie-Herzégovine",
       "Russie",
       "Slovénie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Europe : Lettonie."
     },
     {
      "t": "img",
@@ -930,7 +1020,8 @@
       "Irak",
       "Arabie saoudite",
       "Turquie"
-     ]
+     ],
+     "x": "C'est le drapeau de ce pays en Asie : Inde."
     }
    ]
   },
@@ -945,7 +1036,8 @@
       "Objet",
       "Cci",
       "Dans le texte"
-     ]
+     ],
+     "x": "Dans « À » : c'est le destinataire principal."
     },
     {
      "t": "qcm",
@@ -955,7 +1047,8 @@
       "À écrire l'adresse",
       "À signer",
       "À joindre un fichier"
-     ]
+     ],
+     "x": "L'objet dit en quelques mots de quoi parle le message, avant même de l'ouvrir."
     },
     {
      "t": "qcm",
@@ -965,7 +1058,8 @@
       "Dans Éléments envoyés",
       "Dans Courrier indésirable",
       "Il est perdu"
-     ]
+     ],
+     "x": "Dans Brouillons : Outlook l'y garde jusqu'à ce que tu l'envoies."
     },
     {
      "t": "qcm",
@@ -975,7 +1069,8 @@
       "Dans Boîte de réception",
       "Dans Brouillons",
       "Dans Éléments supprimés"
-     ]
+     ],
+     "x": "Dans Éléments envoyés : s'il y est, il est parti."
     },
     {
      "t": "qcm",
@@ -985,7 +1080,8 @@
       "Il est barré",
       "Il est en italique",
       "Il est en rouge"
-     ]
+     ],
+     "x": "Il est en gras dans la liste, avec souvent une barre bleue sur le côté."
     },
     {
      "t": "qcm",
@@ -995,7 +1091,8 @@
       "Un vrai message",
       "Un message de l'école",
       "Un brouillon"
-     ]
+     ],
+     "x": "Un spam : une publicité non demandée, d'un expéditeur inconnu. Trop beau pour être vrai !"
     },
     {
      "t": "qcm",
@@ -1005,7 +1102,8 @@
       "Un vrai message",
       "Un message poli",
       "Une pièce jointe"
-     ]
+     ],
+     "x": "De l'hameçonnage : on te fait peur pour voler ton mot de passe. Aucun service sérieux ne le demande par mail."
     },
     {
      "t": "qcm",
@@ -1015,7 +1113,8 @@
       "Je clique pour voir",
       "Je donne mon mot de passe",
       "Je l'envoie à mes amis"
-     ]
+     ],
+     "x": "Je ne clique sur rien, je ne réponds pas, je le signale (et j'en parle à un adulte)."
     },
     {
      "t": "qcm",
@@ -1025,7 +1124,8 @@
       "Dans Cc",
       "Dans À",
       "Dans l'objet"
-     ]
+     ],
+     "x": "En Cci (copie cachée) : personne ne voit les adresses des autres."
     },
     {
      "t": "qcm",
@@ -1035,7 +1135,8 @@
       "Ils voient toutes les adresses",
       "Ils voient mon mot de passe",
       "Ils ne reçoivent rien"
-     ]
+     ],
+     "x": "Rien : les adresses en Cci restent invisibles pour tous les autres."
     },
     {
      "t": "qcm",
@@ -1045,7 +1146,8 @@
       "Snapchat",
       "Un chat de groupe",
       "Un commentaire TikTok"
-     ]
+     ],
+     "x": "Un courriel avec ton adresse de l'école : c'est l'outil officiel."
     },
     {
      "t": "qcm",
@@ -1055,7 +1157,8 @@
       "Salut !",
       "Yo",
       "Rien, on écrit directement"
-     ]
+     ],
+     "x": "Une formule de politesse : « Bonjour Monsieur, » ou « Bonjour Madame, »."
     },
     {
      "t": "qcm",
@@ -1065,7 +1168,8 @@
       "Chuchoter",
       "Être très poli",
       "Signer"
-     ]
+     ],
+     "x": "… crier. Les majuscules s'utilisent pour un mot important, pas pour tout le message."
     },
     {
      "t": "qcm",
@@ -1075,7 +1179,8 @@
       "Je laisse tout ouvert",
       "Je l'éteins",
       "Je donne mon mot de passe au voisin"
-     ]
+     ],
+     "x": "Je le verrouille (touche Windows + L) : personne ne peut utiliser ma session."
     }
    ]
   },
@@ -1090,7 +1195,8 @@
       "5",
       "\"2\" + \"3\"",
       "Une erreur"
-     ]
+     ],
+     "x": "Avec des guillemets, ce sont des textes : + les colle. « 2 » puis « 3 » = 23."
     },
     {
      "t": "qcm",
@@ -1100,7 +1206,8 @@
       "23",
       "2 + 3",
       "Une erreur"
-     ]
+     ],
+     "x": "Sans guillemets, ce sont des nombres : + calcule. 2 + 3 = 5."
     },
     {
      "t": "qcm",
@@ -1110,7 +1217,8 @@
       "bip2",
       "bip bip",
       "Une erreur"
-     ]
+     ],
+     "x": "Un texte multiplié par 2 est répété 2 fois : bipbip."
     },
     {
      "t": "qcm",
@@ -1120,7 +1228,8 @@
       "Léa",
       "\"Léa\"",
       "Une erreur"
-     ]
+     ],
+     "x": "Entre guillemets, « prenom » est un texte, pas la variable : Python affiche le mot prenom."
     },
     {
      "t": "qcm",
@@ -1130,7 +1239,8 @@
       "Score : 10",
       "Score : + 10",
       "10"
-     ]
+     ],
+     "x": "On ne peut pas coller un texte et un nombre avec + : TypeError."
     },
     {
      "t": "qcm",
@@ -1140,7 +1250,8 @@
       "print(\"Score : \" + 10)",
       "print(Score : 10)",
       "print(\"Score :\" 10)"
-     ]
+     ],
+     "x": "La virgule dans print affiche les deux, séparés par une espace, sans les coller."
     },
     {
      "t": "qcm",
@@ -1150,7 +1261,8 @@
       "un nombre",
       "une erreur",
       "rien"
-     ]
+     ],
+     "x": "… un texte, même si on tape un nombre. Pour calculer, il faut int()."
     },
     {
      "t": "qcm",
@@ -1160,7 +1272,8 @@
       "8",
       "n * 2",
       "Une erreur"
-     ]
+     ],
+     "x": "n vaut le texte « 4 » : × 2 le répète, donc 44."
     },
     {
      "t": "qcm",
@@ -1170,7 +1283,8 @@
       "44",
       "4 * 2",
       "Une erreur"
-     ]
+     ],
+     "x": "int() transforme « 4 » en nombre : 4 × 2 = 8."
     },
     {
      "t": "qcm",
@@ -1180,7 +1294,8 @@
       "121",
       "12 + 1",
       "Une erreur"
-     ]
+     ],
+     "x": "int(\"12\") donne le nombre 12, et 12 + 1 = 13."
     },
     {
      "t": "qcm",
@@ -1190,7 +1305,8 @@
       "12",
       "douze",
       "0"
-     ]
+     ],
+     "x": "int() ne sait lire que des chiffres : « douze » donne ValueError."
     },
     {
      "t": "qcm",
@@ -1200,7 +1316,8 @@
       "ab",
       "a, b",
       "Une erreur"
-     ]
+     ],
+     "x": "La virgule met une espace entre les deux : a b."
     },
     {
      "t": "qcm",
@@ -1210,7 +1327,8 @@
       "5",
       "x + 1",
       "51"
-     ]
+     ],
+     "x": "On prend l'ancienne valeur (5), on ajoute 1, et on range le résultat dans x : 6."
     },
     {
      "t": "qcm",
@@ -1220,7 +1338,8 @@
       "age = input(\"Âge ? \")",
       "age = int(\"Âge ? \")",
       "int(age) = input()"
-     ]
+     ],
+     "x": "input() lit un texte, int() en fait un nombre : int(input(...))."
     }
    ]
   },
