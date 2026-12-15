@@ -70,18 +70,18 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Le dé roule d'abord (suspense), puis tombe sur le vrai nombre de cases donné par le serveur.
     await poste.waitForSelector('#sq-pl .pl-des .pl-de');
     await poste.waitForFunction(() => /Tu avances de 1 case !/.test((document.querySelector('#sq-pl .pl-des') || {}).textContent || ''));
-    assert.equal(await poste.locator('#sq-pl .pl-des .pl-point').count(), 1, 'le dé posé montre un point');
+    assert.equal(await poste.locator('#sq-pl .pl-des .pl-pip').count(), 1, 'le dé posé montre un point');
     if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - le de.png') });
-    await poste.waitForSelector('#sq-pl .pl-retour.pl-ok');
+    await poste.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     assert.equal(await poste.locator('#sq-pl .pl-des').count(), 0, 'le dé s\'efface tout seul');
-    assert.match(await poste.locator('#sq-pl .pl-retour.pl-ok').textContent(), /avances de 1 case/);
+    assert.match(await poste.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /avances de 1 case/);
     assert.equal(await poste.locator('.pl-confettis').count(), 1, 'une bonne réponse : des confettis');
     assert.equal(await poste.locator('#sq-pl .pl-pion.pl-moi.pl-arrive').count(), 1, 'le pion saute sur sa nouvelle case');
     assert.match(await poste.locator('#sq-pl .pl-note').textContent(), /case 1 sur 30/);
     assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Suite/);
     await poste.fill('#sq-pl .pl-defi input', '31'); await poste.keyboard.press('Enter');
-    await poste.waitForSelector('#sq-pl .pl-retour.pl-non');
-    assert.match(await poste.locator('#sq-pl .pl-retour.pl-non').textContent(), /La réponse était : 32/);
+    await poste.waitForSelector('#sq-pl .pl-retour.pl-non:not(.pl-dans)');
+    assert.match(await poste.locator('#sq-pl .pl-retour.pl-non:not(.pl-dans)').textContent(), /La réponse était : 32/);
     assert.equal(await poste.locator('#sq-pl .pl-defi').count(), 0);
     assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /Tous tes défis sont joués/);
     assert.deepEqual(await poste.evaluate(() => window.appels), [['perso', '🦊'], ['reponse', 'p1', 1, 'Feu'], ['reponse', 'p1', 2, '31']]);
@@ -132,7 +132,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     for (const r of ['soleil', '50', '21']) {
       await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
       await essai.fill('#sq-pl .pl-defi input', r); await essai.keyboard.press('Enter');
-      await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
+      await essai.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     }
     await essai.waitForSelector('#sq-pl .pl-cadeau button');
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 3 sur 30/);
@@ -173,8 +173,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-defi').textContent(), /ta mise : 🔥 Corsé/);
     const q6 = await essai.locator('#sq-pl .pl-defi .pl-q').textContent();
     await essai.fill('#sq-pl .pl-defi input', /angles/.test(q6) ? '180' : /Canada/.test(q6) ? 'Ottawa' : 'faites'); await essai.keyboard.press('Enter');
-    await essai.waitForSelector('#sq-pl .pl-retour.pl-ok');
-    assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok').textContent(), /Ta mise 🔥 Corsé rapporte \+2/);
+    await essai.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
+    assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Ta mise 🔥 Corsé rapporte \+2/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 8 sur 30/);
     // Le prénom d'un camarade au survol de son personnage (sur le poste seulement).
     assert.match(await essai.locator('#sq-pl .pl-pion:not(.pl-moi)').first().getAttribute('title'), /^\S+ [A-ZÉ][a-zé]+$/);
@@ -192,16 +192,16 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const valeurs = await essai.$$eval('.pl-mini .pl-lettres input', l => l.map(x => x.value).join(''));
     assert.equal(valeurs.toLowerCase(), 'chatlunecle', 'les lettres sont dans la grille');
     await essai.locator('.pl-mini .pl-b').click();
-    await essai.waitForSelector('#sq-pl .pl-retour');
-    assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok').textContent(), /Mini-jeu réussi/);
+    await essai.waitForSelector('#sq-pl .pl-retour:not(.pl-dans)');
+    assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Mini-jeu réussi/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
     assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=course');
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
     await essai.waitForSelector('.pl-mini canvas');
     if (captures) { await essai.waitForTimeout(3500); await essai.screenshot({ path: path.join(captures, 'Plateau - poste - la course.png') }); }
-    await essai.waitForSelector('#sq-pl .pl-retour.pl-non', { timeout: 30000 });
-    assert.match(await essai.locator('#sq-pl .pl-retour.pl-non').textContent(), /Pas cette fois/);
+    await essai.waitForSelector('#sq-pl .pl-retour.pl-non:not(.pl-dans)', { timeout: 30000 });
+    assert.match(await essai.locator('#sq-pl .pl-retour.pl-non:not(.pl-dans)').textContent(), /Pas cette fois/);
     // Les paires : on retourne tout, paire par paire (le test lit les motifs), et le jeu se gagne.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=paires');
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });

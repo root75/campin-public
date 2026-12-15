@@ -90,7 +90,7 @@
      un double »). Il tombe toujours sur le vrai nombre de cases que le serveur a donné : le suspense est dans le
      dessin, jamais dans le résultat. « Double ! » quand la réponse comptait double (étoile, tiré au sort). */
   const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-point"; de.append(p); } }
+  function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-pip"; de.append(p); } }
   function lanceDe(dans, des, avance, double, bonus, titre){
     return new Promise(fin => {
       des = (des || []).filter(n => n >= 1 && n <= 6).slice(0, 2);
@@ -288,6 +288,8 @@
 .pl-persos button:hover:not(:disabled),.pl-persos button:focus-visible{border-color:#e3a922;background:#fff3c9}
 .pl-persos button:disabled{opacity:.25;cursor:not-allowed}
 .pl-defi{border:3px solid var(--pl-genre,#5b6873);border-radius:14px;padding:12px 14px;background:#fff}
+.pl-retour.pl-dans{margin:0 0 10px;font-size:clamp(1.15rem,2.4vw,1.6rem);font-weight:800}
+.pl-sujet{margin:10px 0 6px;font-size:clamp(1.6rem,3.2vw,2.4rem);font-weight:800;color:var(--pl-genre,#5b6873);line-height:1.15}
 .pl-genre{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--pl-genre,#5b6873);color:#fff;font-weight:700;font-size:.95rem}
 .pl-defi .pl-q{font-size:1.25rem;font-weight:700;margin:10px 0}
 .pl-mises{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -383,7 +385,7 @@
 .pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
-.pl-de span{border-radius:50%}.pl-de .pl-point{background:#c2337a}
+.pl-de span{border-radius:50%}.pl-de .pl-pip{background:#c2337a}
 .pl-de.pl-de-pose{animation:pl-pose .35s ease-out}
 @keyframes pl-pose{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .pl-bravo{margin:0;font-weight:900;font-size:clamp(1.8rem,4.5vw,3.4rem);color:#ffe9a8;text-align:center}
@@ -482,11 +484,11 @@
     const vivant = () => partie === p;
     const panne = e => { if(vivant()) corps.replaceChildren(el("p", "pl-erreur", String(e && e.message || e).replace(/^Error:\s*/, "") || "Le plateau ne répond pas : recharge la page (F5).")); };
 
-    function choix(e, message){
-      note.textContent = "Choisis ton personnage. Tu le gardes toute l'année.";
+    function choix(e, message, changer){
+      note.textContent = changer ? "Choisis ton nouveau personnage. Une seule fois par partie !" : "Choisis ton personnage. Tu le gardes toute l'année.";
       const grille = el("div", "pl-persos");
       (e.persos || []).forEach(x => {
-        const b = el("button", null, x); b.type = "button"; b.disabled = (e.pris || []).indexOf(x) >= 0;
+        const b = el("button", null, x); b.type = "button"; b.disabled = (e.pris || []).indexOf(x) >= 0 || (changer && x === e.perso);
         b.setAttribute("aria-label", "Personnage " + x + (b.disabled ? " (déjà pris)" : ""));
         b.addEventListener("click", () => {
           grille.querySelectorAll("button").forEach(y => { y.disabled = true; });
@@ -495,7 +497,9 @@
         });
         grille.append(b);
       });
-      corps.replaceChildren(...(message ? [el("p", "pl-erreur", message)] : []), grille);
+      const retour = changer ? el("button", "pl-b", "↩️ Garder " + e.perso) : null;
+      if(retour){ retour.type = "button"; retour.addEventListener("click", () => montre(e)); }
+      corps.replaceChildren(...(message ? [el("p", "pl-erreur", message)] : []), grille, ...(retour ? [retour] : []));
       const premier = grille.querySelector("button:not(:disabled)"); if(premier) premier.focus();
     }
     /* Les petits mots entre joueurs (Vincent, 13/12/2026 : « un petit message qui part à un camarade ») : un clic sur
@@ -728,7 +732,7 @@
           rangee.append(b);
         });
         d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total),
-          el("p", "pl-q", "🎯 Combien tu mises ?"),
+          el("p", "pl-sujet", e.defi.genre + " : tu mises combien ?"),   // Vincent, 15/12/2026 : le sujet en grand, avant de choisir
           el("p", null, "Choisis avant de voir la question. Bonne réponse : le dé, plus le bonus de ta mise. Raté : tu ne perds rien."), rangee);
         action = d;
         setTimeout(() => { const b = rangee.querySelector("button"); if(b) b.focus(); }, 0);
@@ -775,6 +779,9 @@
       }
       const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
       if(action){ action.classList.add("pl-action"); cote.append(action); }
+      // Le résultat du défi précédent, en tête de la carte suivante (Vincent, 15/12/2026 : « il faudrait que ça apparaisse
+      // aussi sur la fiche avant la question suivante »), surtout la bonne réponse quand c'est raté.
+      if(action && retour) action.prepend(el("p", "pl-retour pl-dans " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
       /* La grande carte (Vincent, 15/12/2026 : « une grande carte où on est concentré sur la question ») : un défi, une mise,
          le défi de clan ou un mini-jeu s'ouvrent au centre, en grand, le plateau estompé derrière. « 👀 Voir le plateau »
          la range jusqu'au prochain défi ; après la réponse, elle se referme et le dé roule sur le plateau. */
@@ -787,6 +794,10 @@
         action.prepend(voir);
       }
       plus.push(porte);
+      if(e.changer){   // changer de personnage (Vincent, 15/12/2026) : une fois par partie, parmi ceux qui sont libres
+        const ch = el("button", "pl-b", "🔁 Changer de personnage (une fois par partie)"); ch.type = "button";
+        ch.addEventListener("click", () => choix(e, "", true)); plus.push(ch);
+      }
       const det = el("details", "pl-plus"); det.open = plusOuvert; det.addEventListener("toggle", () => { plusOuvert = det.open; });
       det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
       cote.append(det); if(e.idees) cote.append(boiteIdees(e));   // l'enveloppe, petite, en bas ; seulement avec un serveur qui la reçoit
