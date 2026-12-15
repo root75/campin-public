@@ -15,7 +15,7 @@
 (function(){
   const LECTURE = 6000, COLONNES = 8;
   const COULEURS = { "Énigme": "#7b4fc4", "Suite": "#1f6fb5", "Calcul malin": "#c9661a", "Culture": "#2e7d3a", "Mots": "#c2337a",
-    "Maths": "#b5452b", "Géo": "#14806f", "Histoire": "#8a5a1c", "Français": "#3b4fb0", "Messagerie": "#0f6c8c" };
+    "Maths": "#b5452b", "Géo": "#14806f", "Histoire": "#8a5a1c", "Français": "#3b4fb0", "Messagerie": "#0f6c8c", "Sport": "#1d7f3f", "Réseaux sociaux": "#b0357f" };
   // « Combien tu mises ? » (Vincent, 14/12/2026, à notre façon) : la mise se choisit avant de voir la question.
   const MISES = [{ t: "🙂 Facile", b: "" }, { t: "😎 Moyen", b: "+1 case" }, { t: "🔥 Corsé", b: "+2 cases" }];
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
