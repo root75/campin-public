@@ -648,6 +648,18 @@
       const clanAction = !!(e.clan && (e.clan.choisir || (e.clan.vote && e.clan.monVote < 0)));
       let action = clanAction ? cClan : (e.dc && !e.dc.gagnants && !e.dc.repondu) ? cDc : null;
       if(cClan && cClan !== action) plus.push(cClan);
+      // La minute « ce que j'ai appris » (Vincent, 15/12/2026) : ses défis joués, une phrase avant les défis bonus.
+      if(!action && e.appris && !e.appris.envoye){
+        const ap = el("div", "pl-carte pl-appris"), t = el("textarea"), ok = el("button", "pl-b", "Envoyer ma phrase"), msg = el("p");
+        t.maxLength = 150; t.rows = 2; t.placeholder = "Aujourd'hui, j'ai appris que… (150 caractères)"; ok.type = "button";
+        ok.addEventListener("click", () => {
+          if(ok.disabled || t.value.trim().length < 5) return; ok.disabled = true;
+          appel("plateauAppris", o.cours, e.id, t.value).then(x => { if(!vivant()) return; if(x && x.ferme) return montre(x); annonce(fond, "📝 Merci ! Ta phrase est partie au tableau.", true); appel("plateauMoi", o.cours).then(y => { if(vivant()) montre(y); }, () => {}); },
+            err => { ok.disabled = false; msg.className = "pl-erreur"; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Recharge la page (F5)."); });
+        });
+        ap.append(el("h3", null, "📝 Une minute : ce que j'ai appris"), el("p", null, "Tes défis sont joués. Écris une phrase sur une chose que tu as apprise pendant le jeu."), t, ok, msg);
+        action = ap;
+      }
       if(cDc && cDc !== action) cote.append(cDc);
       if(e.role) cote.append(el("p", "pl-role", e.role.i + " Ton rôle cette manche : " + e.role.n + ". " + e.role.m));   // une ligne, qui tourne à chaque manche
       const pcl = e.porteClan;
@@ -764,7 +776,7 @@
       /* La grande carte (Vincent, 15/12/2026 : « une grande carte où on est concentré sur la question ») : un défi, une mise,
          le défi de clan ou un mini-jeu s'ouvrent au centre, en grand, le plateau estompé derrière. « 👀 Voir le plateau »
          la range jusqu'au prochain défi ; après la réponse, elle se referme et le dé roule sur le plateau. */
-      const cle = action ? (action.classList.contains("pl-dc") ? "dc" + (e.dc ? e.dc.n : "") : e.defi && (action.classList.contains("pl-defi")) ? "d" + e.defi.k + (e.defi.choisir ? "m" : "") : e.jeu && action.classList.contains("pl-jeu") ? "j" + (e.jeu.c || 0) : "") : "";
+      const cle = action ? (action.classList.contains("pl-appris") ? "a" : action.classList.contains("pl-dc") ? "dc" + (e.dc ? e.dc.n : "") : e.defi && (action.classList.contains("pl-defi")) ? "d" + e.defi.k + (e.defi.choisir ? "m" : "") : e.jeu && action.classList.contains("pl-jeu") ? "j" + (e.jeu.c || 0) : "") : "";
       if(cle && cle !== rangee){
         action.classList.add("pl-focus");
         const voir = el("span", "pl-voir", "👀 Voir le plateau"); voir.setAttribute("role", "button"); voir.tabIndex = 0;   // pas un <button> : les boutons de la carte restent les réponses
@@ -884,6 +896,11 @@
         cl.append(el("h3", null, "⚔️ Les clans" + (e.clan.reste > 0 ? " se forment : encore " + Math.ceil(e.clan.reste / 1000) + " s" : "")), scoresClans(e));
         cote.append(cl);
       } else if(e.clan && e.clan.reste > 0) cote.append(el("div", "pl-carte pl-clan", "⚔️ Chacun rejoint un clan sur son poste : encore " + Math.ceil(e.clan.reste / 1000) + " s."));
+      if((e.appris || []).length){   // la minute « ce que j'ai appris » : les trois dernières phrases, avec le prénom
+        const ap = el("div", "pl-carte pl-appris"), l = el("ul", "pl-fil");
+        e.appris.forEach(x => l.append(el("li", null, "📝 " + x.prenom + " : « " + x.texte + " »")));
+        ap.append(el("h3", null, "📝 Ce que nous avons appris"), l); cote.append(ap);
+      }
       cote.append(cartePorte(e));
       // Le trésor caché, puis la plus belle énigme et le bilan de la partie (Vincent, 14/12/2026).
       if(e.tresor){
