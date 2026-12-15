@@ -666,6 +666,8 @@
       if(pcl && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
         + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
       if(e.idees && !bulleVue && e.defi && !e.defi.bonus && e.defi.k === 4){ bulleVue = true; const t = el("div", "pl-toast pl-bulle", "🐞 Tu as vu un bug ou tu as une idée ? Le bouton « Une idée, un bug, une faille » est en bas : tu es testeur du jeu !"); toasts.append(t); setTimeout(() => t.remove(), 9000); }
+      // La reprise après une pause (Vincent, 15/12/2026) : annoncée une fois par reprise.
+      if(e.repris){ const k = "pl-repris:" + e.id + ":" + e.repris; let vu = false; try { vu = sessionStorage.getItem(k) === "1"; sessionStorage.setItem(k, "1"); } catch (x) {} if(!vu) annonce(fond, "▶️ On reprend la partie là où elle en était !", true); }
       if(e.pousse && pousseVu !== null && e.pousse.t > pousseVu) annonce(fond, "💪 Ton clan t'a poussé d'une case !", true);
       pousseVu = e.pousse ? e.pousse.t : 0;
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
@@ -840,10 +842,10 @@
        « 15 minutes, ça peut être court avec des grands groupes »). */
     const manche = b("🔄 Nouvelle manche", true, () => {
       manche.disabled = true;
-      o.serveur("arreterPlateau", o.classes).then(() => o.serveur("plateauEnsemble", o.classes))
+      o.serveur("arreterPlateau", o.classes, true).then(() => o.serveur("plateauEnsemble", o.classes))   // true : repartir à zéro, pas la pause
         .then(() => { manche.disabled = false; annonce(z, "🔄 Nouvelle manche : de nouveaux défis pour tout le monde !"); lit(); }, e => { manche.disabled = false; o.erreur(e); });
     });
-    b("Arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
+    b("⏸️ Pause : arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
     b("Fermer (Esc)", true, ferme);
     tete.append(titre, note, boutons); z.append(tete, corps); document.body.append(z);
     z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); ferme(); } }); z.focus();
@@ -853,6 +855,7 @@
       if(!e || e.ferme){ note.textContent = "Le plateau est refermé sur les postes."; return; }
       const avant = vuTableau && vuTableau.classe === etat.classe ? vuTableau : null, porteCase = e.porte ? e.porte.c : 0;
       const vu = (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0);
+      if(e.repris && etat.reprisVu !== e.repris && Date.now() - e.repris < 120000){ etat.reprisVu = e.repris; annonce(z, "▶️ On reprend la partie là où elle en était !"); }   // la reprise après une pause
       vuTableau = { classe: etat.classe, vu, porte: porteCase };
       // Le plateau a bougé (un pion, une clé, une porte) : un signal vers srv-campin, et les postes branchés relisent tout
       // de suite. Au plus un toutes les 8 s ; sans direct (signalDirect absent ou serveur éteint), rien ne change.
