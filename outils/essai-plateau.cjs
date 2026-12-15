@@ -263,6 +263,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pause=1');
     await essai.waitForSelector('.pl-point');
     assert.match(await essai.locator('.pl-point').textContent(), /Le podium des clans · fin de la manche 1.*Soleil/s);
+    assert.match(await essai.locator('.pl-point').textContent(), /médailles des gestes.*Noah.*a aidé son clan.*Inès/s);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - point des clans.png') });
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');

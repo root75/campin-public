@@ -648,6 +648,10 @@
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
+.pl-medailles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.pl-medaille{display:flex;flex-direction:column;align-items:center;min-width:120px;max-width:170px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid #e3a922;box-shadow:0 2px 0 #c98f10;animation:pl-medaille .6s ease-out both}
+.pl-medaille b{font-size:2.2rem;line-height:1}.pl-medaille strong{font-size:1.15rem;margin-top:4px}.pl-medaille span{font-size:.85rem;text-align:center;color:#555}
+@keyframes pl-medaille{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
 .pl-pion sup{font-size:.55em;margin-left:-.35em}
 .pl-pion.pl-arrive{animation:pl-bond .8s ease-out}
 @keyframes pl-bond{0%{transform:translateY(-26px) scale(1.5)}60%{transform:translateY(3px) scale(.95)}100%{transform:none}}
@@ -1392,7 +1396,14 @@
         const bb = e.bilan && e.bilan.belle, belle = bb ? el("div", "pl-carte pl-belle") : null;
         if(bb) belle.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bb.q + " »"),
           el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
-        pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(belle ? [belle] : []), ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
+        // Les médailles des gestes (Vincent, 15/12/2026 : « valoriser chacun dans son geste ») : des élèves qui changent à chaque manche.
+        const md = (e.bilan && e.bilan.medailles) || [], meds = md.length ? el("div", "pl-carte pl-belle") : null;
+        if(meds){
+          const ml = el("div", "pl-medailles");
+          md.forEach((m, i) => { const c = el("div", "pl-medaille"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
+          meds.append(el("h3", null, "🎖️ Les médailles des gestes"), ml);
+        }
+        pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(meds ? [meds] : []), ...(belle ? [belle] : []), ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
           ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
         // La manche suivante part sur le clic du professeur (Vincent, 15/12/2026 : « un peu moins dynamique »).
         if(e.manche.prof){
