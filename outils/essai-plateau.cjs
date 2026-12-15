@@ -155,8 +155,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
     // Un camarade (imaginaire) m'a écrit : le mot glisse en bas de l'écran, signé de son personnage.
-    await essai.waitForSelector('#sq-pl .pl-toast');
-    assert.match(await essai.locator('#sq-pl .pl-toast').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
+    await essai.waitForSelector('#sq-pl .pl-toast:not(.pl-bulle)');
+    assert.match(await essai.locator('#sq-pl .pl-toast:not(.pl-bulle)').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-speciale').count() >= 1, true, 'la fusée découverte se voit sur sa case');
     await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
     await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');

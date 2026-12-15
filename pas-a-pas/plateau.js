@@ -268,6 +268,9 @@
 .pl-action .pl-q{font-size:1.35rem}
 .pl-action input,.pl-action button{font-size:1.15rem}
 .pl-aide{background:#fff3c9;border:2px solid #e3a922;border-radius:10px;padding:8px 10px;font-weight:700}
+.pl-action.pl-focus{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(42rem,92vw);max-height:88vh;overflow:auto;z-index:1100;font-size:1.35rem;box-shadow:0 0 0 100vmax #1f2a3388,0 12px 40px #0006}
+.pl-action.pl-focus .pl-q{font-size:1.8rem}
+.pl-voir{float:right;margin:0 0 6px 8px;padding:4px 10px;border-radius:8px;border:2px solid #cfc6ad;background:#fff;font-size:.95rem;cursor:pointer}
 .pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
 .pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
 .pl-plus[open]{display:grid;gap:10px}
@@ -338,7 +341,7 @@
 .pl-choix-clan button:disabled{opacity:.45;cursor:default}
 .pl-dc{border:3px solid #c9661a;border-radius:14px;padding:10px 12px;background:#fff7ec}
 .pl-dc h3{margin:0 0 4px}
-.pl-idee button.pl-env{font:inherit;font-size:1.6rem;border:0;background:none;cursor:pointer}
+.pl-idee button.pl-env{font:inherit;font-weight:700;font-size:1rem;padding:6px 12px;border:2px dashed #7b4fc4;border-radius:10px;background:#f4efff;color:#4b2f8a;cursor:pointer}
 .pl-idee textarea{width:100%;min-height:4rem;font:inherit;border:2px solid #7b4fc4;border-radius:8px;padding:6px}
 .pl-annonce.pl-super{background:linear-gradient(90deg,#7b4fc4,#c2337a,#e3a922);color:#fff}
 .pl-defi form{display:flex;gap:8px;flex-wrap:wrap}
@@ -503,15 +506,16 @@
     function boiteIdees(e){
       const z = el("div", "pl-idee");
       if(ideeEnvoyee){ z.append(el("p", null, "✉️ Merci pour ton idée !")); return z; }
-      const env = el("button", "pl-env", "✉️"); env.type = "button"; env.title = "Une idée pour améliorer le jeu ?"; env.setAttribute("aria-label", "Envoyer une idée pour améliorer le jeu");
+      // Tous testeurs (Vincent, 15/12/2026) : le bouton se voit, avec ses mots.
+      const env = el("button", "pl-env", "🐞 Une idée, un bug, une faille ?"); env.type = "button"; env.title = "Dis-le au professeur : tu aides à améliorer le jeu"; env.setAttribute("aria-label", "Envoyer une idée, un bug ou une faille");
       env.addEventListener("click", () => {
-        const t = el("textarea"), ok = el("button", "pl-b", "Envoyer mon idée"), msg = el("p"); t.maxLength = 200; t.placeholder = "Ton idée pour améliorer le jeu (200 caractères)"; ok.type = "button";
+        const t = el("textarea"), ok = el("button", "pl-b", "Envoyer mon idée"), msg = el("p"); t.maxLength = 200; t.placeholder = "Ce que tu as vu ou ton idée (200 caractères)"; ok.type = "button";
         ok.addEventListener("click", () => {
           if(ok.disabled) return; ok.disabled = true;
           appel("plateauSuggestion", o.cours, e.id, t.value).then(r => { if(r && r.ok){ ideeEnvoyee = true; z.replaceChildren(el("p", null, "✉️ Merci pour ton idée ! Ton professeur la lira.")); } else { ok.disabled = false; } },
             err => { ok.disabled = false; msg.className = "pl-erreur"; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "La boîte à idées ne répond pas : recharge la page (F5)."); });
         });
-        z.replaceChildren(el("p", null, "✉️ Une idée pour améliorer le jeu ?"), t, ok, msg); t.focus();
+        z.replaceChildren(el("p", null, "🐞 Une idée, un bug, une faille ? Explique en une phrase ce que tu as vu."), t, ok, msg); t.focus();
       });
       z.append(env); return z;
     }
@@ -610,7 +614,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
@@ -647,6 +651,7 @@
       const pcl = e.porteClan;
       if(pcl && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
         + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
+      if(e.idees && !bulleVue && e.defi && !e.defi.bonus && e.defi.k === 4){ bulleVue = true; const t = el("div", "pl-toast pl-bulle", "🐞 Tu as vu un bug ou tu as une idée ? Le bouton « Une idée, un bug, une faille » est en bas : tu es testeur du jeu !"); toasts.append(t); setTimeout(() => t.remove(), 9000); }
       if(e.pousse && pousseVu !== null && e.pousse.t > pousseVu) annonce(fond, "💪 Ton clan t'a poussé d'une case !", true);
       pousseVu = e.pousse ? e.pousse.t : 0;
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
@@ -754,6 +759,17 @@
       }
       const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
       if(action){ action.classList.add("pl-action"); cote.append(action); }
+      /* La grande carte (Vincent, 15/12/2026 : « une grande carte où on est concentré sur la question ») : un défi, une mise,
+         le défi de clan ou un mini-jeu s'ouvrent au centre, en grand, le plateau estompé derrière. « 👀 Voir le plateau »
+         la range jusqu'au prochain défi ; après la réponse, elle se referme et le dé roule sur le plateau. */
+      const cle = action ? (action.classList.contains("pl-dc") ? "dc" + (e.dc ? e.dc.n : "") : e.defi && (action.classList.contains("pl-defi")) ? "d" + e.defi.k + (e.defi.choisir ? "m" : "") : e.jeu && action.classList.contains("pl-jeu") ? "j" + (e.jeu.c || 0) : "") : "";
+      if(cle && cle !== rangee){
+        action.classList.add("pl-focus");
+        const voir = el("span", "pl-voir", "👀 Voir le plateau"); voir.setAttribute("role", "button"); voir.tabIndex = 0;   // pas un <button> : les boutons de la carte restent les réponses
+        const range = () => { rangee = cle; action.classList.remove("pl-focus"); voir.remove(); };
+        voir.addEventListener("click", range); voir.addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); range(); } });
+        action.prepend(voir);
+      }
       plus.push(porte);
       const det = el("details", "pl-plus"); det.open = plusOuvert; det.addEventListener("toggle", () => { plusOuvert = det.open; });
       det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
