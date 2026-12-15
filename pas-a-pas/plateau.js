@@ -64,7 +64,8 @@
   function drapeau(x, cls){ const d = el("span", "pl-drapeau" + (cls ? " " + cls : ""), x && x.d || "🚩"); if(x && x.coul) d.style.background = x.coul; d.title = x ? "Clan " + x.n : ""; return d; }
   function scoresClans(e){
     const l = el("ul", "pl-clans");
-    (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
+    (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); const pc = (e.portesClans || {})[c];   // au tableau : combien du clan sont à la porte, jamais qui
+      li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (pc ? " · 🚪 " + pc.la + " sur " + pc.total + " à la porte " + pc.c : ""))); l.append(li); });
     return l;
   }
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -266,6 +267,7 @@
 .pl-action{font-size:1.15rem;box-shadow:0 0 0 4px #ffe9a8}
 .pl-action .pl-q{font-size:1.35rem}
 .pl-action input,.pl-action button{font-size:1.15rem}
+.pl-aide{background:#fff3c9;border:2px solid #e3a922;border-radius:10px;padding:8px 10px;font-weight:700}
 .pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
 .pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
 .pl-plus[open]{display:grid;gap:10px}
@@ -440,8 +442,18 @@
     return z;
   }
   /** La carte de la porte : combien de clés la classe a, combien il en faut. */
+  /* La porte du clan (Vincent, 15/12/2026) : elle s'ouvre quand tout le clan y est (ou 3 min après le premier). Ceux qui
+     y sont voient qui manque, pour aller l'aider ; leurs bonnes réponses le poussent d'une case. */
   function cartePorte(e){
     const c = el("div", "pl-carte");
+    const pc = e.porteClan;
+    if(pc){
+      const min = Math.max(1, Math.ceil((pc.reste || 0) / 60000));
+      c.append(el("h3", null, "🚪 Porte du clan, case " + pc.c + " : " + pc.la + " sur " + pc.total + " arrivés"));
+      if(pc.arrive) c.append(el("p", null, "Elle s'ouvre quand tout ton clan est là (au plus tard dans " + min + " min)."));
+      else c.append(el("p", null, "Ton clan t'attend à la case " + pc.c + " : chaque bonne réponse te rapproche !"));
+      return c;
+    }
     if(!e.porte){ c.append(el("h3", null, "🔓 Toutes les portes sont ouvertes"), el("p", null, "La classe a " + e.cles + " clés. En route vers l'arrivée !")); return c; }
     const j = el("div", "pl-jauge"), b = el("span"); b.style.width = Math.min(100, Math.round(100 * e.cles / e.porte.besoin)) + "%"; j.append(b);
     c.append(el("h3", null, "🔒 Porte de la case " + e.porte.c), el("p", null, e.cles + " clés sur " + e.porte.besoin + ". Chaque bonne réponse de la classe donne une clé."), j);
@@ -574,7 +586,7 @@
       c.append(el("p", null, "⏱ " + s + " s · un seul essai, tu peux continuer tes défis à côté."), f);
       return c;
     }
-    const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0]);
+    const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0]);
     let dcAvant, mAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
@@ -598,7 +610,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let vuPoste = null, tresorVu = false, plusOuvert = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
@@ -632,6 +644,11 @@
       let action = clanAction ? cClan : (e.dc && !e.dc.gagnants && !e.dc.repondu) ? cDc : null;
       if(cClan && cClan !== action) plus.push(cClan);
       if(cDc && cDc !== action) cote.append(cDc);
+      const pcl = e.porteClan;
+      if(pcl && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
+        + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
+      if(e.pousse && pousseVu !== null && e.pousse.t > pousseVu) annonce(fond, "💪 Ton clan t'a poussé d'une case !", true);
+      pousseVu = e.pousse ? e.pousse.t : 0;
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
       if(retour && retour.effet) cote.append(el("p", "pl-etat pl-effet", retour.effet));
       else if(e.prison) cote.append(el("p", "pl-etat", "⛓️ Tu es en prison : ta prochaine bonne réponse te libère."));
@@ -719,7 +736,7 @@
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
