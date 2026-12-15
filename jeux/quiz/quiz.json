@@ -1,5 +1,5 @@
 {
- "note": "Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous »). Une question au tableau, chacun répond sur son poste, puis la bonne réponse et les meilleurs de la manche. Dans « c », la PREMIÈRE réponse est la bonne : le serveur mélange l'ordre (sauf vrai/faux). « x » : l'explication montrée après la réponse (Vincent, 15/12/2026 : calmer le jeu). Types : qcm, vf (vrai ou faux), img (une image de ce site). Le serveur relit ce fichier toutes les 10 minutes : une question ajoutée ici sert sans publier le serveur. Messagerie et Python : reprises de « Quiz de fin d'année — questions à relire ».",
+ "note": "Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous »). Une question au tableau, chacun répond sur son poste, puis la bonne réponse et les meilleurs de la manche. Dans « c », la PREMIÈRE réponse est la bonne : le serveur mélange l'ordre (sauf vrai/faux). « x » : l'explication montrée après la réponse (Vincent, 15/12/2026 : calmer le jeu). Types : qcm, vf (vrai ou faux), img (une image de ce site). Le serveur relit ce fichier toutes les 10 minutes : une question ajoutée ici sert sans publier le serveur. Messagerie et Python : reprises de « Quiz de fin d'année — questions à relire ». Illustrations : émojis Twemoji (CC BY 4.0), voir jeux/quiz/img/LICENCE.md ; une image montre le sujet, jamais la réponse.",
  "quiz": {
   "culture": {
    "titre": "Le quiz culture",
@@ -13,7 +13,8 @@
       "Liège",
       "Namur"
      ],
-     "x": "Bruxelles est la capitale de la Belgique, et aussi l'une des capitales de l'Union européenne."
+     "x": "Bruxelles est la capitale de la Belgique, et aussi l'une des capitales de l'Union européenne.",
+     "img": "jeux/quiz/img/1f3d9.svg"
     },
     {
      "t": "qcm",
@@ -24,7 +25,8 @@
       "4",
       "10"
      ],
-     "x": "La Flandre, la Wallonie et la Région de Bruxelles-Capitale. À ne pas confondre avec les trois communautés (française, flamande, germanophone)."
+     "x": "La Flandre, la Wallonie et la Région de Bruxelles-Capitale. À ne pas confondre avec les trois communautés (française, flamande, germanophone).",
+     "img": "jeux/quiz/img/1f5fa.svg"
     },
     {
      "t": "vf",
@@ -33,7 +35,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : la petite statue est à deux pas de la Grand-Place. Elle a plus de 1 000 costumes !"
+     "x": "Vrai : la petite statue est à deux pas de la Grand-Place. Elle a plus de 1 000 costumes !",
+     "img": "jeux/quiz/img/26f2.svg"
     },
     {
      "t": "qcm",
@@ -44,7 +47,8 @@
       "L'océan Indien",
       "L'océan Arctique"
      ],
-     "x": "Le Pacifique couvre à lui seul près d'un tiers de la surface de la Terre."
+     "x": "Le Pacifique couvre à lui seul près d'un tiers de la surface de la Terre.",
+     "img": "jeux/quiz/img/1f30a.svg"
     },
     {
      "t": "qcm",
@@ -55,7 +59,8 @@
       "Mars",
       "La Terre"
      ],
-     "x": "Mercure. Ordre des planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune."
+     "x": "Mercure. Ordre des planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.",
+     "img": "jeux/quiz/img/1fa90.svg"
     },
     {
      "t": "vf",
@@ -64,7 +69,8 @@
       "Faux",
       "Vrai"
      ],
-     "x": "Faux : l'araignée a 8 pattes, c'est un arachnide. Les insectes en ont 6."
+     "x": "Faux : l'araignée a 8 pattes, c'est un arachnide. Les insectes en ont 6.",
+     "img": "jeux/quiz/img/1f577.svg"
     },
     {
      "t": "qcm",
@@ -75,7 +81,8 @@
       "306",
       "156"
      ],
-     "x": "206. Un bébé en a davantage : certains os se soudent en grandissant."
+     "x": "206. Un bébé en a davantage : certains os se soudent en grandissant.",
+     "img": "jeux/quiz/img/1f9b4.svg"
     },
     {
      "t": "qcm",
@@ -86,7 +93,8 @@
       "Le Kilimandjaro",
       "Le Cervin"
      ],
-     "x": "L'Everest, dans l'Himalaya, entre le Népal et la Chine : 8 849 m."
+     "x": "L'Everest, dans l'Himalaya, entre le Népal et la Chine : 8 849 m.",
+     "img": "jeux/quiz/img/1f3d4.svg"
     },
     {
      "t": "qcm",
@@ -97,7 +105,8 @@
       "Vincent van Gogh",
       "René Magritte"
      ],
-     "x": "Léonard de Vinci, au début des années 1500. Le tableau est au musée du Louvre, à Paris."
+     "x": "Léonard de Vinci, au début des années 1500. Le tableau est au musée du Louvre, à Paris.",
+     "img": "jeux/quiz/img/1f5bc.svg"
     },
     {
      "t": "qcm",
@@ -108,7 +117,8 @@
       "Claude Monet",
       "Salvador Dalí"
      ],
-     "x": "René Magritte, peintre surréaliste belge. Ce n'est pas une pipe… c'est l'image d'une pipe !"
+     "x": "René Magritte, peintre surréaliste belge. Ce n'est pas une pipe… c'est l'image d'une pipe !",
+     "img": "jeux/quiz/img/1f3a8.svg"
     },
     {
      "t": "vf",
@@ -117,7 +127,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : c'est l'étoile la plus proche de nous. Sa lumière met environ 8 minutes à nous parvenir."
+     "x": "Vrai : c'est l'étoile la plus proche de nous. Sa lumière met environ 8 minutes à nous parvenir.",
+     "img": "jeux/quiz/img/2600.svg"
     },
     {
      "t": "qcm",
@@ -128,7 +139,8 @@
       "L'hélium",
       "L'azote"
      ],
-     "x": "Le dioxyde de carbone (CO2). Avec la lumière et l'eau, elles en font du sucre et rejettent de l'oxygène : c'est la photosynthèse."
+     "x": "Le dioxyde de carbone (CO2). Avec la lumière et l'eau, elles en font du sucre et rejettent de l'oxygène : c'est la photosynthèse.",
+     "img": "jeux/quiz/img/1f331.svg"
     },
     {
      "t": "qcm",
@@ -139,7 +151,8 @@
       "Le Rhône",
       "La Meuse"
      ],
-     "x": "La Seine. La Meuse, elle, traverse Namur et Liège."
+     "x": "La Seine. La Meuse, elle, traverse Namur et Liège.",
+     "img": "jeux/quiz/img/1f309.svg"
     },
     {
      "t": "qcm",
@@ -150,7 +163,8 @@
       "Gand",
       "Charleroi"
      ],
-     "x": "À Bruxelles, construit pour l'Exposition universelle de 1958. Il représente un cristal de fer agrandi 165 milliards de fois."
+     "x": "À Bruxelles, construit pour l'Exposition universelle de 1958. Il représente un cristal de fer agrandi 165 milliards de fois.",
+     "img": "jeux/quiz/img/269b.svg"
     },
     {
      "t": "qcm",
@@ -161,7 +175,8 @@
       "Lucky Luke",
       "Gaston Lagaffe"
      ],
-     "x": "Tintin, créé par le Belge Hergé en 1929."
+     "x": "Tintin, créé par le Belge Hergé en 1929.",
+     "img": "jeux/quiz/img/1f436.svg"
     },
     {
      "t": "qcm",
@@ -172,7 +187,8 @@
       "Franquin",
       "Goscinny"
      ],
-     "x": "Peyo, un dessinateur belge, en 1958."
+     "x": "Peyo, un dessinateur belge, en 1958.",
+     "img": "jeux/quiz/img/1f344.svg"
     },
     {
      "t": "qcm",
@@ -183,7 +199,8 @@
       "1 000",
       "2 400"
      ],
-     "x": "24 heures × 60 minutes = 1 440 minutes."
+     "x": "24 heures × 60 minutes = 1 440 minutes.",
+     "img": "jeux/quiz/img/23f0.svg"
     },
     {
      "t": "qcm",
@@ -194,7 +211,8 @@
       "Le cheval",
       "L'autruche"
      ],
-     "x": "Le guépard : plus de 100 km/h en pointe, mais seulement sur quelques centaines de mètres."
+     "x": "Le guépard : plus de 100 km/h en pointe, mais seulement sur quelques centaines de mètres.",
+     "img": "jeux/quiz/img/1f4a8.svg"
     },
     {
      "t": "vf",
@@ -203,7 +221,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : elle allaite ses petits. C'est le seul mammifère qui vole vraiment."
+     "x": "Vrai : elle allaite ses petits. C'est le seul mammifère qui vole vraiment.",
+     "img": "jeux/quiz/img/1f987.svg"
     },
     {
      "t": "qcm",
@@ -214,7 +233,8 @@
       "Le brésilien",
       "L'anglais"
      ],
-     "x": "Le portugais : le Brésil a été une colonie du Portugal."
+     "x": "Le portugais : le Brésil a été une colonie du Portugal.",
+     "img": "jeux/quiz/img/1f5e3.svg"
     },
     {
      "t": "qcm",
@@ -225,7 +245,8 @@
       "1979",
       "1989"
      ],
-     "x": "En 1969 : Neil Armstrong, mission Apollo 11."
+     "x": "En 1969 : Neil Armstrong, mission Apollo 11.",
+     "img": "jeux/quiz/img/1f680.svg"
     },
     {
      "t": "qcm",
@@ -236,7 +257,8 @@
       "O2",
       "HO"
      ],
-     "x": "H2O : deux atomes d'hydrogène et un atome d'oxygène."
+     "x": "H2O : deux atomes d'hydrogène et un atome d'oxygène.",
+     "img": "jeux/quiz/img/1f4a7.svg"
     },
     {
      "t": "vf",
@@ -245,7 +267,8 @@
       "Faux",
       "Vrai"
      ],
-     "x": "Faux : un kilo, c'est un kilo ! Les plumes prennent juste beaucoup plus de place."
+     "x": "Faux : un kilo, c'est un kilo ! Les plumes prennent juste beaucoup plus de place.",
+     "img": "jeux/quiz/img/2696.svg"
     },
     {
      "t": "qcm",
@@ -256,7 +279,8 @@
       "La Grèce",
       "Le Portugal"
      ],
-     "x": "L'Italie. La « balle » au bout de la botte, c'est la Sicile."
+     "x": "L'Italie. La « balle » au bout de la botte, c'est la Sicile.",
+     "img": "jeux/quiz/img/1f462.svg"
     },
     {
      "t": "qcm",
@@ -267,7 +291,8 @@
       "Osaka",
       "Séoul"
      ],
-     "x": "Tokyo. Kyoto était l'ancienne capitale ; Séoul est la capitale de la Corée du Sud."
+     "x": "Tokyo. Kyoto était l'ancienne capitale ; Séoul est la capitale de la Corée du Sud.",
+     "img": "jeux/quiz/img/1f5fe.svg"
     },
     {
      "t": "vf",
@@ -276,7 +301,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : deux oreillettes et deux ventricules."
+     "x": "Vrai : deux oreillettes et deux ventricules.",
+     "img": "jeux/quiz/img/1fac0.svg"
     },
     {
      "t": "qcm",
@@ -287,7 +313,8 @@
       "La Chine",
       "Les États-Unis"
      ],
-     "x": "La Russie, presque deux fois le Canada, qui est deuxième."
+     "x": "La Russie, presque deux fois le Canada, qui est deuxième.",
+     "img": "jeux/quiz/img/1f30d.svg"
     },
     {
      "t": "vf",
@@ -296,7 +323,8 @@
       "Faux",
       "Vrai"
      ],
-     "x": "Faux : le pingouin vole, il vit dans l'hémisphère Nord. Le manchot ne vole pas, il vit dans l'hémisphère Sud."
+     "x": "Faux : le pingouin vole, il vit dans l'hémisphère Nord. Le manchot ne vole pas, il vit dans l'hémisphère Sud.",
+     "img": "jeux/quiz/img/1f427.svg"
     },
     {
      "t": "qcm",
@@ -307,7 +335,8 @@
       "8",
       "7"
      ],
-     "x": "6 côtés (« hexa » = six). La France est surnommée l'Hexagone à cause de sa forme."
+     "x": "6 côtés (« hexa » = six). La France est surnommée l'Hexagone à cause de sa forme.",
+     "img": "jeux/quiz/img/1f4d0.svg"
     },
     {
      "t": "qcm",
@@ -318,7 +347,8 @@
       "10",
       "4"
      ],
-     "x": "8 pattes : c'est ce qui la distingue des insectes, qui en ont 6."
+     "x": "8 pattes : c'est ce qui la distingue des insectes, qui en ont 6.",
+     "img": "jeux/quiz/img/1f577.svg"
     }
    ]
   },
@@ -334,7 +364,8 @@
       "9",
       "12"
      ],
-     "x": "11, gardien compris."
+     "x": "11, gardien compris.",
+     "img": "jeux/quiz/img/26bd.svg"
     },
     {
      "t": "qcm",
@@ -345,7 +376,8 @@
       "7",
       "4"
      ],
-     "x": "5 joueurs par équipe sur le terrain."
+     "x": "5 joueurs par équipe sur le terrain.",
+     "img": "jeux/quiz/img/1f3c0.svg"
     },
     {
      "t": "qcm",
@@ -356,7 +388,8 @@
       "Les Coqs",
       "Les Oranjes"
      ],
-     "x": "Les Diables Rouges. Les Coqs, c'est la France ; les Oranjes, les Pays-Bas."
+     "x": "Les Diables Rouges. Les Coqs, c'est la France ; les Oranjes, les Pays-Bas.",
+     "img": "jeux/quiz/img/1f3df.svg"
     },
     {
      "t": "vf",
@@ -365,7 +398,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : 0, 15, 30, 40, puis jeu. Une vieille tradition, sans doute venue d'une horloge."
+     "x": "Vrai : 0, 15, 30, 40, puis jeu. Une vieille tradition, sans doute venue d'une horloge.",
+     "img": "jeux/quiz/img/1f3be.svg"
     },
     {
      "t": "qcm",
@@ -376,7 +410,8 @@
       "5 ans",
       "3 ans"
      ],
-     "x": "Tous les 4 ans. Les Jeux d'hiver aussi, en décalé de 2 ans."
+     "x": "Tous les 4 ans. Les Jeux d'hiver aussi, en décalé de 2 ans.",
+     "img": "jeux/quiz/img/1f3c5.svg"
     },
     {
      "t": "qcm",
@@ -387,7 +422,8 @@
       "6",
       "7"
      ],
-     "x": "5 anneaux entrelacés, pour les continents qui participent aux Jeux."
+     "x": "5 anneaux entrelacés, pour les continents qui participent aux Jeux.",
+     "img": "jeux/quiz/img/1f3c5.svg"
     },
     {
      "t": "qcm",
@@ -398,7 +434,8 @@
       "Le rugby",
       "Le handball"
      ],
-     "x": "Au basket : on enfonce le ballon dans le panier, par-dessus l'anneau."
+     "x": "Au basket : on enfonce le ballon dans le panier, par-dessus l'anneau.",
+     "img": "jeux/quiz/img/1f938.svg"
     },
     {
      "t": "qcm",
@@ -409,7 +446,8 @@
       "en voiture",
       "à la nage"
      ],
-     "x": "… à vélo, depuis 1903, chaque été en juillet."
+     "x": "… à vélo, depuis 1903, chaque été en juillet.",
+     "img": "jeux/quiz/img/1f3c6.svg"
     },
     {
      "t": "qcm",
@@ -420,7 +458,8 @@
       "80 minutes",
       "100 minutes"
      ],
-     "x": "2 mi-temps de 45 minutes, donc 90 minutes, plus le temps additionnel."
+     "x": "2 mi-temps de 45 minutes, donc 90 minutes, plus le temps additionnel.",
+     "img": "jeux/quiz/img/23f1.svg"
     },
     {
      "t": "qcm",
@@ -431,7 +470,8 @@
       "L'Enderman",
       "Le squelette"
      ],
-     "x": "Le Creeper : il siffle, puis explose."
+     "x": "Le Creeper : il siffle, puis explose.",
+     "img": "jeux/quiz/img/1f4a5.svg"
     },
     {
      "t": "qcm",
@@ -442,7 +482,8 @@
       "La pierre",
       "L'or"
      ],
-     "x": "L'obsidienne, qu'on obtient quand l'eau touche la lave. Il faut une pioche en diamant pour la miner."
+     "x": "L'obsidienne, qu'on obtient quand l'eau touche la lave. Il faut une pioche en diamant pour la miner.",
+     "img": "jeux/quiz/img/1f300.svg"
     },
     {
      "t": "qcm",
@@ -453,7 +494,8 @@
       "Wario",
       "Link"
      ],
-     "x": "Mario. Luigi est son frère ; Link est le héros de Zelda."
+     "x": "Mario. Luigi est son frère ; Link est le héros de Zelda.",
+     "img": "jeux/quiz/img/1f527.svg"
     },
     {
      "t": "qcm",
@@ -464,7 +506,8 @@
       "Knuckles",
       "Shadow"
      ],
-     "x": "Sonic, connu pour sa vitesse, depuis 1991."
+     "x": "Sonic, connu pour sa vitesse, depuis 1991.",
+     "img": "jeux/quiz/img/1f994.svg"
     },
     {
      "t": "qcm",
@@ -475,7 +518,8 @@
       "Eau",
       "Plante"
      ],
-     "x": "Électrik : il stocke l'électricité dans ses joues."
+     "x": "Électrik : il stocke l'électricité dans ses joues.",
+     "img": "jeux/quiz/img/1f3ae.svg"
     },
     {
      "t": "qcm",
@@ -486,7 +530,8 @@
       "64",
       "200"
      ],
-     "x": "100 joueurs, et il n'en reste qu'un à la fin."
+     "x": "100 joueurs, et il n'en reste qu'un à la fin.",
+     "img": "jeux/quiz/img/1f68c.svg"
     },
     {
      "t": "qcm",
@@ -497,7 +542,8 @@
       "Aux États-Unis",
       "En France"
      ],
-     "x": "En URSS (l'actuelle Russie), en 1984, par Alexeï Pajitnov."
+     "x": "En URSS (l'actuelle Russie), en 1984, par Alexeï Pajitnov.",
+     "img": "jeux/quiz/img/1f9f1.svg"
     },
     {
      "t": "qcm",
@@ -508,7 +554,8 @@
       "5",
       "8"
      ],
-     "x": "6 cordes. Une basse en a souvent 4."
+     "x": "6 cordes. Une basse en a souvent 4.",
+     "img": "jeux/quiz/img/1f3b8.svg"
     },
     {
      "t": "qcm",
@@ -519,7 +566,8 @@
       "100",
       "76"
      ],
-     "x": "88 touches : 52 blanches et 36 noires."
+     "x": "88 touches : 52 blanches et 36 noires.",
+     "img": "jeux/quiz/img/1f3b9.svg"
     },
     {
      "t": "qcm",
@@ -530,7 +578,8 @@
       "La Suisse",
       "Le Canada"
      ],
-     "x": "De Belgique : il a grandi à Bruxelles."
+     "x": "De Belgique : il a grandi à Bruxelles.",
+     "img": "jeux/quiz/img/1f3a4.svg"
     },
     {
      "t": "qcm",
@@ -541,7 +590,8 @@
       "Je veux",
       "Djadja"
      ],
-     "x": "« Alors on danse » (2009). « Dernière danse », c'est Indila ; « Je veux », Zaz ; « Djadja », Aya Nakamura."
+     "x": "« Alors on danse » (2009). « Dernière danse », c'est Indila ; « Je veux », Zaz ; « Djadja », Aya Nakamura.",
+     "img": "jeux/quiz/img/1f3b6.svg"
     },
     {
      "t": "qcm",
@@ -552,7 +602,8 @@
       "Le Québec",
       "Le Luxembourg"
      ],
-     "x": "De Belgique, comme Stromae."
+     "x": "De Belgique, comme Stromae.",
+     "img": "jeux/quiz/img/1f3a4.svg"
     },
     {
      "t": "vf",
@@ -561,7 +612,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : son album « Thriller » est l'un des plus vendus de l'histoire."
+     "x": "Vrai : son album « Thriller » est l'un des plus vendus de l'histoire.",
+     "img": "jeux/quiz/img/1f57a.svg"
     },
     {
      "t": "qcm",
@@ -572,7 +624,8 @@
       "Manchester",
       "Dublin"
      ],
-     "x": "De Liverpool, en Angleterre, dans les années 1960."
+     "x": "De Liverpool, en Angleterre, dans les années 1960.",
+     "img": "jeux/quiz/img/1f941.svg"
     },
     {
      "t": "qcm",
@@ -583,7 +636,8 @@
       "Rihanna",
       "Adele"
      ],
-     "x": "Taylor Swift, de 2023 à 2024 : l'une des tournées les plus suivies de l'histoire."
+     "x": "Taylor Swift, de 2023 à 2024 : l'une des tournées les plus suivies de l'histoire.",
+     "img": "jeux/quiz/img/1f39f.svg"
     },
     {
      "t": "qcm",
@@ -594,7 +648,8 @@
       "Scar",
       "Nala"
      ],
-     "x": "Simba. Mufasa est son père ; Scar, son oncle."
+     "x": "Simba. Mufasa est son père ; Scar, son oncle.",
+     "img": "jeux/quiz/img/1f981.svg"
     },
     {
      "t": "qcm",
@@ -605,7 +660,8 @@
       "Kristoff",
       "Hans"
      ],
-     "x": "Olaf, qui rêve de l'été. Sven est le renne."
+     "x": "Olaf, qui rêve de l'été. Sven est le renne.",
+     "img": "jeux/quiz/img/2744.svg"
     },
     {
      "t": "qcm",
@@ -616,7 +672,8 @@
       "Thor",
       "Hulk"
      ],
-     "x": "Captain America."
+     "x": "Captain America.",
+     "img": "jeux/quiz/img/1f6e1.svg"
     },
     {
      "t": "qcm",
@@ -627,7 +684,8 @@
       "Durmstrang",
       "Gringotts"
      ],
-     "x": "Poudlard (Hogwarts en anglais). Gringotts, c'est la banque des sorciers."
+     "x": "Poudlard (Hogwarts en anglais). Gringotts, c'est la banque des sorciers.",
+     "img": "jeux/quiz/img/1f9d9.svg"
     },
     {
      "t": "vf",
@@ -636,7 +694,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : « Je suis ton père », dans « L'Empire contre-attaque » (1980)."
+     "x": "Vrai : « Je suis ton père », dans « L'Empire contre-attaque » (1980).",
+     "img": "jeux/quiz/img/1f30c.svg"
     },
     {
      "t": "qcm",
@@ -647,7 +706,8 @@
       "Wikipédia",
       "Gmail"
      ],
-     "x": "TikTok. Attention : la page « Pour toi » est choisie par un algorithme, pas par hasard."
+     "x": "TikTok. Attention : la page « Pour toi » est choisie par un algorithme, pas par hasard.",
+     "img": "jeux/quiz/img/1f4f1.svg"
     },
     {
      "t": "vf",
@@ -656,7 +716,8 @@
       "Vrai",
       "Faux"
      ],
-     "x": "Vrai : 42,195 km exactement."
+     "x": "Vrai : 42,195 km exactement.",
+     "img": "jeux/quiz/img/1f3c3.svg"
     }
    ]
   },
@@ -1037,7 +1098,8 @@
       "Cci",
       "Dans le texte"
      ],
-     "x": "Dans « À » : c'est le destinataire principal."
+     "x": "Dans « À » : c'est le destinataire principal.",
+     "img": "jeux/quiz/img/1f4e7.svg"
     },
     {
      "t": "qcm",
@@ -1048,7 +1110,8 @@
       "À signer",
       "À joindre un fichier"
      ],
-     "x": "L'objet dit en quelques mots de quoi parle le message, avant même de l'ouvrir."
+     "x": "L'objet dit en quelques mots de quoi parle le message, avant même de l'ouvrir.",
+     "img": "jeux/quiz/img/1f3f7.svg"
     },
     {
      "t": "qcm",
@@ -1059,7 +1122,8 @@
       "Dans Courrier indésirable",
       "Il est perdu"
      ],
-     "x": "Dans Brouillons : Outlook l'y garde jusqu'à ce que tu l'envoies."
+     "x": "Dans Brouillons : Outlook l'y garde jusqu'à ce que tu l'envoies.",
+     "img": "jeux/quiz/img/1f4dd.svg"
     },
     {
      "t": "qcm",
@@ -1070,7 +1134,8 @@
       "Dans Brouillons",
       "Dans Éléments supprimés"
      ],
-     "x": "Dans Éléments envoyés : s'il y est, il est parti."
+     "x": "Dans Éléments envoyés : s'il y est, il est parti.",
+     "img": "jeux/quiz/img/1f4e4.svg"
     },
     {
      "t": "qcm",
@@ -1081,7 +1146,8 @@
       "Il est en italique",
       "Il est en rouge"
      ],
-     "x": "Il est en gras dans la liste, avec souvent une barre bleue sur le côté."
+     "x": "Il est en gras dans la liste, avec souvent une barre bleue sur le côté.",
+     "img": "jeux/quiz/img/1f4ec.svg"
     },
     {
      "t": "qcm",
@@ -1092,7 +1158,8 @@
       "Un message de l'école",
       "Un brouillon"
      ],
-     "x": "Un spam : une publicité non demandée, d'un expéditeur inconnu. Trop beau pour être vrai !"
+     "x": "Un spam : une publicité non demandée, d'un expéditeur inconnu. Trop beau pour être vrai !",
+     "img": "jeux/quiz/img/1f381.svg"
     },
     {
      "t": "qcm",
@@ -1103,7 +1170,8 @@
       "Un message poli",
       "Une pièce jointe"
      ],
-     "x": "De l'hameçonnage : on te fait peur pour voler ton mot de passe. Aucun service sérieux ne le demande par mail."
+     "x": "De l'hameçonnage : on te fait peur pour voler ton mot de passe. Aucun service sérieux ne le demande par mail.",
+     "img": "jeux/quiz/img/26a0.svg"
     },
     {
      "t": "qcm",
@@ -1114,7 +1182,8 @@
       "Je donne mon mot de passe",
       "Je l'envoie à mes amis"
      ],
-     "x": "Je ne clique sur rien, je ne réponds pas, je le signale (et j'en parle à un adulte)."
+     "x": "Je ne clique sur rien, je ne réponds pas, je le signale (et j'en parle à un adulte).",
+     "img": "jeux/quiz/img/26a0.svg"
     },
     {
      "t": "qcm",
@@ -1125,7 +1194,8 @@
       "Dans À",
       "Dans l'objet"
      ],
-     "x": "En Cci (copie cachée) : personne ne voit les adresses des autres."
+     "x": "En Cci (copie cachée) : personne ne voit les adresses des autres.",
+     "img": "jeux/quiz/img/1f46a.svg"
     },
     {
      "t": "qcm",
@@ -1136,7 +1206,8 @@
       "Ils voient mon mot de passe",
       "Ils ne reçoivent rien"
      ],
-     "x": "Rien : les adresses en Cci restent invisibles pour tous les autres."
+     "x": "Rien : les adresses en Cci restent invisibles pour tous les autres.",
+     "img": "jeux/quiz/img/1f440.svg"
     },
     {
      "t": "qcm",
@@ -1147,7 +1218,8 @@
       "Un chat de groupe",
       "Un commentaire TikTok"
      ],
-     "x": "Un courriel avec ton adresse de l'école : c'est l'outil officiel."
+     "x": "Un courriel avec ton adresse de l'école : c'est l'outil officiel.",
+     "img": "jeux/quiz/img/2753.svg"
     },
     {
      "t": "qcm",
@@ -1158,7 +1230,8 @@
       "Yo",
       "Rien, on écrit directement"
      ],
-     "x": "Une formule de politesse : « Bonjour Monsieur, » ou « Bonjour Madame, »."
+     "x": "Une formule de politesse : « Bonjour Monsieur, » ou « Bonjour Madame, ».",
+     "img": "jeux/quiz/img/1f44b.svg"
     },
     {
      "t": "qcm",
@@ -1169,7 +1242,8 @@
       "Être très poli",
       "Signer"
      ],
-     "x": "… crier. Les majuscules s'utilisent pour un mot important, pas pour tout le message."
+     "x": "… crier. Les majuscules s'utilisent pour un mot important, pas pour tout le message.",
+     "img": "jeux/quiz/img/1f520.svg"
     },
     {
      "t": "qcm",
@@ -1180,7 +1254,8 @@
       "Je l'éteins",
       "Je donne mon mot de passe au voisin"
      ],
-     "x": "Je le verrouille (touche Windows + L) : personne ne peut utiliser ma session."
+     "x": "Je le verrouille (touche Windows + L) : personne ne peut utiliser ma session.",
+     "img": "jeux/quiz/img/1f6bb.svg"
     }
    ]
   },

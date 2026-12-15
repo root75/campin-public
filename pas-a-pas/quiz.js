@@ -43,6 +43,8 @@ button.qz-tuile{cursor:pointer}button.qz-tuile:active{transform:translateY(2px)}
 .qz-confettis span{position:absolute;top:-12px;width:10px;height:16px;border-radius:2px;animation:qz-tombe 2s ease-in forwards}
 @keyframes qz-tombe{to{transform:translateY(105vh) rotate(540deg)}}
 .qz-img.qz-petit{max-height:14vh}
+.qz-img[src$=".svg"]{height:24vh;padding:12px;box-sizing:border-box}
+.qz-img.qz-petit[src$=".svg"]{height:12vh;padding:6px}
 .qz-puce{position:fixed;right:16px;bottom:16px;z-index:2147483000;background:#46178f;color:#fff;box-shadow:0 4px 16px #0005}
 @media (max-width:640px){.qz-tuiles{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.qz-confettis{display:none}}`;
