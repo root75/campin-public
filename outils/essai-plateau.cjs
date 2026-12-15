@@ -196,6 +196,15 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Mini-jeu réussi/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
     assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
+    // La porte-énigme du clan (15/12/2026) : la porte dessinée avec son cadenas, le pion qui attend devant, mon indice ;
+    // le mot de passe ouvre la porte pour tout le clan.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&porte=1');
+    await essai.waitForSelector('#sq-pl .pl-gauche .pl-enigme .pl-en-porte');
+    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /🔐 Le mot de passe est un fruit\..*🧩 Je suis jaune\..*🧩🧩/s);
+    assert.equal(await essai.locator('#sq-pl .pl-case.pl-porte .pl-cadenas').count(), 1, 'la porte fermée a son cadenas');
+    assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi.pl-devant').count(), 1, 'mon pion attend devant la porte');
+    await essai.fill('#sq-pl .pl-enigme input', 'Banane'); await essai.locator('#sq-pl .pl-enigme button').click();
+    await essai.waitForFunction(() => !document.querySelector('#sq-pl .pl-enigme'));
     // Le mini-jeu réussi donne un costume : le personnage le porte, et la garde-robe le propose.
     await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-skin', { state: 'attached' });
     assert.ok(await essai.locator('#sq-pl .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
@@ -247,12 +256,18 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Le défi de clan, un vrai moment (15/12/2026) : en grand, par-dessus tout le plateau.
     await essai.waitForSelector('#sq-pl .pl-dc-grand .pl-dc');
     assert.match(await essai.locator('#sq-pl .pl-dc-grand').textContent(), /DÉFI DE CLAN/);
-    assert.match(await essai.locator('#sq-pl .pl-plus .pl-clan').textContent(), /Ton vote est compté/);
+    assert.match(await essai.locator('#sq-pl .pl-bloc-clan .pl-clan').textContent(), /Ton vote est compté/);
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-fanion').textContent(), '🔥');
     assert.ok(await essai.locator('#sq-pl .pl-pion .pl-fanion').count() >= 10, 'un drapeau sur chaque pion');
     assert.match(await essai.locator('#sq-pl .pl-dc-grand .pl-dc').textContent(), /Défi de clan.*gardiens/s);
-    await essai.fill('#sq-pl .pl-dc-grand .pl-dc input', 'Le secret'); await essai.keyboard.press('Enter');
-    await essai.waitForFunction(() => /Ta réponse est partie/.test((document.querySelector('#sq-pl .pl-dc-grand .pl-dc') || {}).textContent || ''));
+    // Une seule réponse par clan (15/12/2026) : chacun propose, le clan vote d'un 👍, le capitaine 🧭 envoie.
+    assert.match(await essai.locator('#sq-pl .pl-dc-grand .pl-dc h3').textContent(), /Défi de clan en cours/);
+    await essai.fill('#sq-pl .pl-dc-grand .pl-dc-f:not(.pl-dc-cap) input', 'Le secret'); await essai.keyboard.press('Enter');
+    await essai.waitForFunction(() => document.querySelectorAll('#sq-pl .pl-dc-grand .pl-dc-prop').length === 2, null, { timeout: 8000 });
+    await essai.locator('#sq-pl .pl-dc-grand .pl-dc-prop', { hasText: 'La clé' }).locator('.pl-dc-pouce').click();
+    await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc-grand .pl-dc-prop.pl-vote')].some(x => /La clé/.test(x.textContent) && /👍 2/.test(x.textContent)));
+    await essai.locator('#sq-pl .pl-dc-grand .pl-dc-prop', { hasText: 'Le secret' }).locator('.pl-dc-choisir').click();
+    await essai.waitForFunction(() => /📨 « Le secret »/.test((document.querySelector('#sq-pl .pl-dc-grand .pl-dc') || {}).textContent || ''));
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
     await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 40000 });
     await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc')].some(x => /Ton clan avance d'une case/.test(x.textContent)));
@@ -260,11 +275,25 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // L'objectif commun du clan, sous le plateau : que tout le clan finisse la manche.
     await essai.waitForSelector('#sq-pl .pl-cg-obj');
     assert.match(await essai.locator('#sq-pl .pl-cg-obj').textContent(), /Objectif du clan.*sur 3/s);
+    // Aider un camarade : un clic sur son nom montre sa question, l'indice part dans le chat du clan.
+    if (await essai.locator('#sq-pl .pl-defi.pl-focus .pl-voir').count()) await essai.locator('#sq-pl .pl-defi.pl-focus .pl-voir').click();   // la question en grand se range
+    await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });   // la ligne de celui qui demande de l'aide palpite
+    await essai.waitForSelector('.pl-aide-boite .pl-aide-q');
+    await essai.locator('.pl-aide-boite input').fill('ça se trouve dans une trousse');
+    await essai.locator('.pl-aide-boite form button').click();
+    await essai.waitForFunction(() => [...document.querySelectorAll('.pl-chat-m')].some(x => /Pour .* : ça se trouve dans une trousse/.test(x.textContent)));
+    await essai.locator('.pl-aide-x').click();
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
     assert.match(await essai.locator('#pl-ensemble .pl-dc').textContent(), /Lune gagne.*La réponse : secret/s);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - clans.png') });
+    // Le verrou : une partie préparée attend « 📣 Ouvrir sur les postes ».
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pret=1');
+    await essai.waitForSelector('.pl-presente');
+    assert.match(await essai.locator('.pl-presente').textContent(), /Rien n'est encore ouvert sur les postes/);
+    await essai.locator('.pl-presente button').click();
+    await essai.waitForSelector('.pl-presente', { state: 'detached' });
     // Le point des clans au tableau, en grand, pendant la pause entre deux manches.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pause=1');
     await essai.waitForSelector('.pl-point');
