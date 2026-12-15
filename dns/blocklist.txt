@@ -405,3 +405,5 @@
 ! 2026-12-15 — jeux joués sur les labos ce matin (demande de Vincent) : course en navigateur, packs Minecraft
 ||librecorsa.org^$important
 ||pvprp.com^$important
+! 2026-12-15 après-midi — jeu de voitures-football en navigateur (demande de Vincent)
+||carsoccer.net^$important
