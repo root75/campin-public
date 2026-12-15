@@ -8,7 +8,7 @@
   // Les clans et le défi de clan, comme Code.gs (douze joueurs : quatre clans). « &dc=1 » lance un défi de clan tout de suite ;
   // window.PL_DC_MS raccourcit son chrono pour les essais, window.PL_CLAN_MS la minute du choix.
   const CLANS = [["☀️", "Soleil"], ["🌙", "Lune"], ["⚡", "Éclair"], ["❄️", "Flocon"]], DC = ["Énigme", "Plus j'ai de gardiens, moins je suis gardé. Qui suis-je ?", ["secret", "un secret", "le secret"]];
-  const dcMs = () => window.PL_DC_MS || 90000, clanMs = () => window.PL_CLAN_MS || 60000;
+  const dcMs = () => window.PL_DC_MS || 90000, clanMs = () => window.PL_CLAN_MS || 120000;
   // Les mini-jeux, comme Code.gs : la grille est corrigée ici ; « ?vue=eleve&jeu=course » (ou grille) en donne un tout de suite.
   const GRILLE = [["Animal qui miaule", "chat"], ["Il éclaire la nuit dans le ciel", "lune"], ["Elle sert à ouvrir une porte", "cle"]];
   const jeuNeuf = (c, t) => t === "grille" ? { c, t, mots: GRILLE.map(m => ({ indice: m[0], n: m[1].length, premiere: m[1][0].toUpperCase() })) } : { c, t: ["paires", "trois"].includes(t) ? t : "course", ms: t === "paires" ? 8000 : 15000 };
@@ -73,7 +73,7 @@
   }
   function clans(){
     if(S.clan === undefined) S.clan = -1; if(!S.debut) S.debut = 1;
-    if(S.clan < 0 && Date.now() - S.debut >= clanMs()) S.clan = 3;   // la minute passée : le clan le moins nombreux
+    if(S.clan < 0 && Date.now() - S.debut >= clanMs()) S.clan = 3;   // les deux minutes passées : le clan le moins nombreux
     const membres = [3, 3, 3, 2].map((n, c) => n + (S.clan === c ? 1 : 0));
     return { mien: S.clan, choisir: !!S.perso && S.clan < 0, reste: Math.max(0, clanMs() - (Date.now() - S.debut)), max: 4,
       clans: CLANS.map((x, c) => ({ i: x[0], n: x[1], membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0 })) };
