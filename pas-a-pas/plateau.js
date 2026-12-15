@@ -172,6 +172,68 @@
       } catch(_){ termine(); }
     });
   }
+  /* Les cases spéciales en scène (Vincent, 15/12/2026 : « voir la fusée qui décolle tranquillement, pas une demi-seconde »,
+     « un trou : le personnage tombe, et on le voit reculer ») : une scène dessinée, lente (5 s environ), une à la fois. */
+  const SCENES = ["fusee", "trou", "prison", "libre", "etoile", "de"];
+  function scene(dans, type, perso, n, arrivee){
+    return new Promise(fin => {
+      let fini = false, z = null; const termine = () => { if(fini) return; fini = true; desEnCours = false; try { z.remove(); } catch(_){} fin(); };
+      try {
+        if(!dans || calme() || !SCENES.includes(type)) return fin();
+        desEnCours = true;
+        z = el("div", "pl-scene pl-scene-" + type); z.setAttribute("role", "status");
+        const titre = el("p", "pl-scene-titre", type === "fusee" ? "🚀 Une fusée !" : "😮 Attention…"), heros = el("div", "pl-scene-heros", perso || "🙂");
+        if(type === "fusee"){
+          const fusee = el("div", "pl-scene-fusee"), flamme = el("div", "pl-scene-flamme", "🔥"), fumee = el("div", "pl-scene-fumee", "☁️☁️☁️");
+          fusee.append(heros, el("div", "pl-scene-engin", "🚀"), flamme);
+          z.append(el("div", "pl-scene-etoiles", "✨ ⭐ ✨ ⭐ ✨"), titre, fumee, fusee, el("div", "pl-scene-sol"));
+          dans.append(z); requestAnimationFrame(() => z.classList.add("pl-scene-ouverte"));
+          setTimeout(() => { titre.textContent = "3… 2… 1…"; fusee.classList.add("pl-tremble"); }, 900);
+          setTimeout(() => { titre.textContent = "🚀 Décollage ! +" + n + " cases"; fusee.classList.remove("pl-tremble"); fusee.classList.add("pl-decolle"); fumee.classList.add("pl-fume"); }, 2300);
+          setTimeout(() => { titre.textContent = "Atterrissage case " + arrivee + " !"; }, 5200);
+        } else if(type === "prison" || type === "libre"){
+          const barreaux = el("div", "pl-scene-barreaux" + (type === "libre" ? " pl-baisses" : "")), cadenas = el("div", "pl-scene-cadenas", type === "libre" ? "🔒" : "");
+          heros.classList.add("pl-centre"); titre.textContent = type === "libre" ? "⛓️ En prison…" : "⛓️ La prison !";
+          z.append(titre, el("div", "pl-scene-sol"), heros, barreaux, cadenas);
+          dans.append(z); requestAnimationFrame(() => z.classList.add("pl-scene-ouverte"));
+          if(type === "prison"){
+            setTimeout(() => barreaux.classList.add("pl-baisses"), 1200);
+            setTimeout(() => { cadenas.textContent = "🔒"; titre.textContent = "🔒 Enfermé !"; heros.classList.add("pl-triste"); }, 2600);
+            setTimeout(() => { titre.textContent = "Ta prochaine bonne réponse te libère."; }, 4000);
+          } else {
+            setTimeout(() => { cadenas.textContent = "🔓"; titre.textContent = "🔑 La bonne réponse !"; }, 1300);
+            setTimeout(() => { barreaux.classList.remove("pl-baisses"); }, 2300);
+            setTimeout(() => { titre.textContent = "🔓 Libéré !"; cadenas.textContent = ""; heros.classList.add("pl-saute"); }, 3600);
+          }
+        } else if(type === "etoile"){
+          const etoile = el("div", "pl-scene-etoile", "⭐");
+          heros.classList.add("pl-centre"); titre.textContent = "✨ Une étoile !";
+          z.append(titre, el("div", "pl-scene-sol"), heros, etoile);
+          dans.append(z); requestAnimationFrame(() => z.classList.add("pl-scene-ouverte"));
+          setTimeout(() => etoile.classList.add("pl-pose"), 900);
+          setTimeout(() => { titre.textContent = "✨ Ta prochaine bonne réponse compte double !"; heros.classList.add("pl-brille"); }, 3200);
+        } else if(type === "de"){
+          const de = el("div", "pl-scene-de", "🎲");
+          heros.classList.add("pl-centre"); titre.textContent = "🎲 Le dé de la chance !";
+          z.append(titre, el("div", "pl-scene-sol"), de, heros);
+          dans.append(z); requestAnimationFrame(() => z.classList.add("pl-scene-ouverte"));
+          setTimeout(() => de.classList.add("pl-roule"), 700);
+          setTimeout(() => { de.classList.remove("pl-roule"); de.textContent = String(n); de.classList.add("pl-chiffre"); titre.textContent = "🎲 " + n + " !"; }, 3000);
+          setTimeout(() => { heros.classList.add("pl-saute"); titre.textContent = "+" + n + " case" + (n > 1 ? "s" : "") + " : case " + arrivee + " !"; }, 4200);
+        } else {
+          const trou = el("div", "pl-scene-trou");
+          z.append(titre, el("div", "pl-scene-sol"), trou, heros);
+          dans.append(z); requestAnimationFrame(() => z.classList.add("pl-scene-ouverte"));
+          setTimeout(() => heros.classList.add("pl-marche"), 400);
+          setTimeout(() => { titre.textContent = "🕳️ Oh non, un trou !"; heros.classList.remove("pl-marche"); heros.classList.add("pl-tombe"); }, 2000);
+          setTimeout(() => { titre.textContent = "⬅️ Tu recules de " + n + " cases…"; heros.classList.remove("pl-tombe"); heros.classList.add("pl-recule"); }, 3600);
+          setTimeout(() => { titre.textContent = "Case " + arrivee + ". Ça repart !"; }, 5400);
+        }
+        setTimeout(() => { z.classList.remove("pl-scene-ouverte"); setTimeout(termine, 450); }, 6400);
+        setTimeout(termine, 8000);   // le minuteur maximum
+      } catch(_){ termine(); }
+    });
+  }
   /* La carte du résultat (Vincent, 15/12/2026 : « j'avais pas vu le raté ; d'abord une petite carte, 1 ou 2 secondes, puis
      seulement la question ») : en grand, au centre, avec la bonne réponse. Elle attend son tour, comme le dé. */
   function carteResultat(dans, titre, detail, ok){
@@ -218,6 +280,21 @@
 
   /* Les mini-jeux (Vincent, 14/12/2026 : « une case, un mini-jeu », « varier les types », « il faut l'effet top »). Tous
      de notre création. Ils s'ouvrent par-dessus le plateau ; fini() reçoit ce qu'on envoie au serveur. */
+  // Les mini-jeux gagnés, retenus sur le poste ; à l'arrivée, on peut les rejouer sans rien gagner ni perdre.
+  const NOMS_JEUX = { course: "🏃 La course", paires: "🃏 Les paires", trois: "💎 Les trois pareils" };
+  function gagne(t){ try { const g = JSON.parse(localStorage.getItem("pl-gagnes") || "[]"); if(NOMS_JEUX[t] && !g.includes(t)){ g.push(t); localStorage.setItem("pl-gagnes", JSON.stringify(g)); } } catch(x){} }
+  function arcade(fond, perso){
+    let g = []; try { g = JSON.parse(localStorage.getItem("pl-gagnes") || "[]").filter(t => NOMS_JEUX[t]); } catch(x){}
+    if(!g.length) g = Object.keys(NOMS_JEUX);
+    const c = el("div", "pl-carte pl-arcade");
+    c.append(el("h3", null, "🏰 Arrivé ! Bravo " + perso), el("p", null, "Tes défis comptent maintenant pour ton clan : chaque bonne réponse donne une clé à la classe et un point à ton clan."),
+      el("p", null, "🕹️ La salle des mini-jeux est ouverte : rejoue tes mini-jeux, pour le plaisir."));
+    const l = el("div", "pl-arcade-l");
+    g.forEach(t => { const b = el("button", "pl-b", NOMS_JEUX[t]); b.type = "button";
+      b.addEventListener("click", () => { b.disabled = true; miniJeu(fond, { t, ms: 1000 }, perso, r => { b.disabled = false; annonce(fond, r && r.ok ? "🏆 Réussi ! Encore une ?" : "Presque ! Retente ta chance.", !!(r && r.ok)); }); });
+      l.append(b); });
+    c.append(l); return c;
+  }
   function miniJeu(fond, jeu, perso, fini){
     const z = el("div", "pl-mini"), b = el("div", "pl-mini-boite"); z.setAttribute("role", "dialog"); z.append(b); fond.append(z);
     const ferme = r => { z.remove(); fini(r); };
@@ -431,6 +508,48 @@
 .pl-lettres input:disabled{background:#efe7ff;color:#1f2a33}
 .pl-mini .pl-b{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:0;background:#7b4fc4;color:#fff;cursor:pointer;margin-top:8px}
 .pl-paires{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:28rem}
+.pl-scene{pointer-events:none;position:fixed;inset:0;z-index:2960;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#0d1b4a,#3a5aa8 60%,#9cc4ff);opacity:0;transition:opacity .4s}
+.pl-scene.pl-scene-trou{background:linear-gradient(#bfe3ff,#e8f6ff 60%,#c9e7b0)}
+.pl-scene.pl-scene-ouverte{opacity:1}
+.pl-scene-titre{position:absolute;top:8%;font-size:2.4rem;font-weight:800;color:#fff;text-shadow:0 3px 8px #0008;margin:0}
+.pl-scene-trou .pl-scene-titre{color:#5a2d00;text-shadow:0 2px 4px #fff}
+.pl-scene-sol{position:absolute;bottom:0;left:0;right:0;height:22%;background:#6a8f3c;border-top:6px solid #4f6e2a}
+.pl-scene-etoiles{position:absolute;top:22%;font-size:2rem;letter-spacing:2rem;opacity:.8}
+.pl-scene-fusee{position:absolute;bottom:20%;display:flex;flex-direction:column;align-items:center;transition:transform 3s cubic-bezier(.5,0,.8,.6)}
+.pl-scene-engin{font-size:7rem;transform:rotate(-45deg);line-height:1}
+.pl-scene-fusee .pl-scene-heros{font-size:3.5rem;margin-bottom:-1.2rem;z-index:1}
+.pl-scene-flamme{font-size:3rem;transform:rotate(180deg);opacity:0;transition:opacity .4s}
+.pl-scene-fusee.pl-tremble{animation:pl-tremble .12s linear infinite}
+.pl-scene-fusee.pl-decolle{transform:translateY(-120vh)}
+.pl-scene-fusee.pl-tremble .pl-scene-flamme,.pl-scene-fusee.pl-decolle .pl-scene-flamme{opacity:1}
+.pl-scene-fumee{position:absolute;bottom:18%;font-size:4rem;opacity:0;transition:opacity 1s,transform 3s}
+.pl-scene-fumee.pl-fume{opacity:.9;transform:scale(1.8)}
+@keyframes pl-tremble{0%{translate:-3px 0}50%{translate:3px 1px}100%{translate:-2px -1px}}
+.pl-scene-trou{position:absolute;bottom:14%;left:50%;width:220px;height:70px;margin-left:-110px;border-radius:50%;background:radial-gradient(#000 55%,#3b2410 75%,#6a8f3c00 76%);z-index:1}
+.pl-scene-trou .pl-scene-heros{position:absolute;bottom:22%;left:15%;font-size:5rem;z-index:2;transition:transform 1.5s ease-in-out}
+.pl-scene-heros.pl-marche{transform:translateX(calc(35vw - 2.5rem))}
+.pl-scene-heros.pl-tombe{transform:translateX(calc(35vw - 2.5rem)) translateY(90px) rotate(-200deg) scale(.6);transition:transform 1.2s cubic-bezier(.5,0,1,.5)}
+.pl-scene-heros.pl-recule{transform:translateX(5vw) rotate(-12deg);transition:transform 1.8s ease-out}
+.pl-scene-prison,.pl-scene-libre{background:linear-gradient(#5d6673,#8f99a6 60%,#6a8f3c)}
+.pl-scene-etoile.pl-scene,.pl-scene.pl-scene-etoile{background:linear-gradient(#20124d,#6b3fa0 60%,#6a8f3c)}
+.pl-scene.pl-scene-de{background:linear-gradient(#ffe9b0,#fff6dc 60%,#6a8f3c)}
+.pl-scene-de .pl-scene-titre{color:#5a2d00;text-shadow:0 2px 4px #fff}
+.pl-scene-heros.pl-centre{position:absolute;bottom:22%;left:50%;margin-left:-3rem;font-size:6rem;transition:transform .8s}
+.pl-scene-heros.pl-triste{transform:rotate(8deg) translateY(10px)}
+.pl-scene-heros.pl-saute{animation:pl-scene-saut .9s ease-out 2}
+@keyframes pl-scene-saut{50%{transform:translateY(-90px) scale(1.15)}}
+.pl-scene-heros.pl-brille{filter:drop-shadow(0 0 25px #ffe066) drop-shadow(0 0 12px #fff)}
+.pl-scene-barreaux{position:absolute;left:50%;bottom:20%;width:240px;height:260px;margin-left:-120px;background:repeating-linear-gradient(90deg,#2b2b2b 0 14px,#0000 14px 46px);border-top:16px solid #2b2b2b;transform:translateY(-120vh);transition:transform 1.3s cubic-bezier(.6,0,.9,.4)}
+.pl-scene-barreaux.pl-baisses{transform:none}
+.pl-scene-libre .pl-scene-barreaux{transition:transform 1.6s ease-in}
+.pl-scene-cadenas{position:absolute;left:50%;bottom:calc(20% + 110px);margin-left:-2rem;font-size:4rem}
+.pl-scene-etoile{position:absolute;top:-20%;left:50%;margin-left:-3rem;font-size:6rem;transition:top 2.2s cubic-bezier(.3,1.4,.6,1),transform 2.2s;transform:rotate(0)}
+.pl-scene-etoile.pl-pose{top:28%;transform:rotate(720deg)}
+.pl-scene-de{position:absolute;top:30%;left:50%;margin-left:-3.5rem;width:7rem;text-align:center;font-size:7rem;line-height:7rem}
+.pl-scene-de.pl-roule{animation:pl-scene-roule .5s linear infinite}
+.pl-scene-de.pl-chiffre{background:#fff;border:5px solid #333;border-radius:20px;font-weight:900;color:#222;font-size:5rem}
+@keyframes pl-scene-roule{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-40px)}100%{transform:rotate(360deg) translateY(0)}}
+.pl-arcade{border-color:#e3a922;background:#fff8e1}.pl-arcade-l{display:flex;flex-wrap:wrap;gap:.4rem}
 .pl-carte-jeu{font-size:2rem;aspect-ratio:1;border:3px solid #7b4fc4;border-radius:12px;background:#efe7ff;cursor:pointer;transition:transform .25s}
 .pl-carte-jeu.pl-retournee{background:#fff;transform:rotateY(180deg) scaleX(-1)}
 .pl-carte-jeu.pl-vue{background:#e3f6e0;border-color:#2e7d3a}
@@ -890,6 +1009,9 @@
       }
       if(e.double) cote.append(el("p", "pl-retour pl-ok", "🎲 Tu es tiré au sort : ta bonne réponse compte double !"));
       else if(CARTES[e.carte]) plus.push(el("p", "pl-carte", CARTES[e.carte]));
+      // L'arrivée (Vincent, 15/12/2026 : « je suis arrivé au bout et je peux toujours continuer à jouer », « il faut qu'ils
+      // aient des récompenses ») : ses défis comptent pour son clan, et la salle des mini-jeux s'ouvre, pour le plaisir.
+      if(e.case >= e.cases) cote.append(arcade(fond, e.perso));
       if(e.jeu){
         const j = el("div", "pl-jeu"), go = el("button", null, "🕹️ Jouer !"); go.type = "button";
         go.addEventListener("click", () => {
@@ -899,7 +1021,7 @@
               if(!vivant()) return;
               if(!r || r.ferme) return montre(r);
               if(r.deja) return montre(r.etat);
-              if(r.ok) annonce(fond, "🏆 Mini-jeu réussi ! +1 case", true);
+              if(r.ok){ annonce(fond, "🏆 Mini-jeu réussi ! +1 case", true); gagne(e.jeu.t); }
               montre(r.etat, r.ok ? { juste: true, texte: "🏆 Mini-jeu réussi : tu avances d'une case !" }
                 : { juste: false, texte: "Pas cette fois !" + ((r.attendu || []).length ? " Les mots étaient : " + r.attendu.join(", ") + "." : " Le prochain sera le bon.") });
             }, () => { if(!vivant()) return; j.replaceChildren(el("p", "pl-erreur", "Le mini-jeu ne répond pas : recharge la page (F5), il t'attendra.")); });
@@ -952,20 +1074,22 @@
             if(r.encore){ saisie = { k: 0, v: "" }; return montre(r.etat, { juste: false, texte: "🛡️ Raté… mais un camarade te protège : second essai !" }); }
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
-            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2)
-                .then(() => r.avance > 0 && r.etat ? voyage(fond, e.perso, r.etat.case - r.avance, r.etat.case, e.cases) : null)
+            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && (r.etat.case >= e.cases || r.etat.porte && r.etat.case >= r.etat.porte.c) ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2)
+                .then(() => { const sc = r.effet && (r.effet.type === "fusee" ? Number(r.effet.n) || 2 : r.effet.type === "de" ? Number(r.effet.n) || 1 : r.effet.type === "trou" ? -(Number(r.effet.n) || 2) : 0) || 0, avantSc = r.etat ? r.etat.case - sc : 0;
+                  return (r.etat && avantSc > r.etat.case - r.avance ? voyage(fond, e.perso, r.etat.case - r.avance, avantSc, e.cases) : Promise.resolve())
+                    .then(() => r.effet && r.etat && SCENES.includes(r.effet.type) ? scene(fond, r.effet.type, e.perso, Math.abs(sc), r.etat.case) : null); })
               : r.juste ? Promise.resolve(annonce(fond, r.presque ? "✅ Presque ! On écrit : " + r.presque : "✅ Bravo !", true)) : carteResultat(fond, "❌ Raté !", r.attendu ? "La bonne réponse : " + r.attendu : "", false)).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : r.etat && r.etat.case >= e.cases ? "✅ Bravo ! 🏰 Tu es arrivé : ta clé aide la classe et ton clan marque un point." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
         if(e.manche && e.manche.attente) cote.append(el("p", "pl-etat", "⏸️ Ta manche " + e.manche.n + " est finie ! Le point des clans arrive au tableau. En attendant, des défis bonus pour ton clan."));
-        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · une clé pour la classe et un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
+        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.case >= e.cases && !e.defi.bonus ? "  🏰 Pour ton clan · défi " + e.defi.k + " sur " + e.defi.total + " · une clé pour la classe et un point pour ton clan" : e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · une clé pour la classe et un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
           ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
           el("p", "pl-q", e.defi.q), f);
         action = d;
