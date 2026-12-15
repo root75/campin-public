@@ -14,7 +14,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { consol
   const r = await p.evaluate(async (code) => {
     const appels = [];
     const rep = { mesCours: () => ({ cours: [{ cle: 'messagerie' }] }),
-      moment: () => ({ type: 'atelier', repos: true, resultats: { id: 'r9', lignes: [{ cours: 'Form. Num.', evaluation: 'Bilan <b>x</b>', resultat: 'Vert (14/20)', commentaire: 'Bien.' }] } }) };
+      moment: () => ({ type: 'atelier', repos: true, resultats: { id: 'r9', lignes: [{ cours: 'Form. Num.', evaluation: 'Bilan <b>x</b>', resultat: 'Vert (14/20)', commentaire: 'Bien.', page: '57' }] } }) };
     window.google = { script: { run: { withSuccessHandler(ok){ return { withFailureHandler(){ return new Proxy({}, { get: (_, fn) => rep[fn] ? (...a) => { appels.push([fn, ...a]); setTimeout(() => ok(rep[fn](...a)), 5); } : undefined }); } }; } } } };
     const f = new Function('let seanceOuverte = false, carteLien = null, lienMontre = "", finLien = 0;\n' + code + '  return "autre"; }\nreturn { lienPortail, montrePoints };')();
     const L = { id: 4, url: 'https://louviaux.com/campin-public/points/', jusqua: Date.now() + 60000 };
@@ -31,7 +31,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { consol
   await b.close();
   assert.ok(!r.erreur, r.erreur);
   assert.deepEqual(r.appels, [['mesCours'], ['moment', 'messagerie']], 'une seule lecture par signal');
-  assert.ok(/Mes résultats/.test(r.texte) && /Vert/.test(r.texte) && /\(14\/20\)/.test(r.texte) && /Bilan <b>x<\/b>/.test(r.texte) && /Communication\(s\)/.test(r.texte), r.texte);
+  assert.ok(/Mes résultats/.test(r.texte) && /Vert/.test(r.texte) && /\(14\/20\)/.test(r.texte) && /Bilan <b>x<\/b>/.test(r.texte) && /Communication\(s\) », p\. 57\. Date/.test(r.texte), r.texte);
   assert.equal(r.balises, 1, 'le texte de la feuille reste du texte');
   assert.equal(r.bouton, true); assert.equal(r.range, '4'); assert.equal(r.parti, true); assert.equal(r.revient, false); assert.equal(r.nouveauClic, true, 'un nouveau clic du professeur remontre les points');
   console.log('points-portail : ok');
