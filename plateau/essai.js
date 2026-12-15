@@ -60,7 +60,7 @@
   const defi = (k, m) => m > 1 ? MISES[m][k % MISES[m].length] : defi1(k);
   function etat(){
     const P = portes();
-    return { id: "essai-" + S.partie, av: S.av || "", perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
+    return { id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
@@ -95,6 +95,7 @@
     if(Date.now() >= S.dc.fin && !S.dc.g){
       S.dc.g = S.dc.ok && S.clan >= 0 ? [S.clan] : [0]; S.dcw = S.dcw || {}; S.dc.g.forEach(c => { S.dcw[c] = (S.dcw[c] || 0) + 1; });
       if(S.dc.g.includes(S.clan)){ S.x += 1; S.evts.unshift({ p: S.perso, type: "clanok", t: Date.now() }); }
+      S.dc.g.forEach(c => conquiert(c));
       ecris(S);
     }
     if(moi && S.clan >= 0){
@@ -106,6 +107,10 @@
     if(S.dc.g){ r.gagnants = S.dc.g; r.vu = DC[2][0]; if(moi){ r.moi = S.dc.rep ? !!S.dc.ok : null; if(S.dc.rep) r.notre = S.dc.rep; } }
     return r;
   }
+  // La conquête (comme Code.gs, en plus simple) : la première zone libre, sinon la première d'un autre clan.
+  function conquiert(cl){ S.terr = S.terr || { 0: 1, 1: 2 }; let z = [0, 1, 2, 3, 4, 5].find(k => S.terr[k] === undefined), de = -1;
+    if(z === undefined){ z = [0, 1, 2, 3, 4, 5].find(k => S.terr[k] !== cl); if(z === undefined) return; de = S.terr[z]; }
+    S.terr[z] = cl; S.tdern = { z, cl, de, t: Date.now() }; }
   const lanceDc = p => { if(S.dc && !S.dc.g) return false; S.dc = { n: (S.dc ? S.dc.n : 0) + 1, fin: Date.now() + dcMs(), p, rep: false, ok: false }; return true; };
   // À chaque défi joué, quelques camarades trouvent aussi : la classe avance pendant que tu joues.
   function camarades(){ S.autres.forEach((a, k) => { if((k + S.tour) % 6 === 0){ a.b++; a.g++; } }); S.tour++; }
@@ -150,7 +155,7 @@
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
-        pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") ? 1 : 2, total: 2, finis: 8, pause: vue.has("pause") ? 15000 : 0 }, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
+        terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") ? 1 : 2, total: 2, finis: 8, pause: vue.has("pause") ? 15000 : 0 }, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 },
           medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
@@ -179,7 +184,7 @@
     plateauDefiClan: (c, id, n, rep) => { if(S.dc && !S.dc.g && n === S.dc.n && Date.now() < S.dc.fin){ if(S.dc.rep) throw new Error("La réponse du clan est déjà partie."); S.dc.rep = String(rep); S.dc.ok = DC[2].map(norm).includes(norm(rep)); ecris(S); } return etat(); },
     plateauAvatar: (c, v) => { v = String(v || ""); if(v && !/^\d{8}$/.test(v)) throw new Error("Personnage inconnu."); S.av = v; ecris(S); return etat(); },
     plateauAideIndice: () => ({ ok: true }),
-    plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const ok = norm(v) === "banane"; if(ok) S.enOk = true; ecris(S); return { ok, porte: 10, etat: etat() }; },
+    plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const ok = norm(v) === "banane"; if(ok){ S.enOk = true; conquiert(S.clan); } ecris(S); return { ok, porte: 10, etat: etat() }; },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
     arreterPlateau: () => true

@@ -148,10 +148,22 @@
   /** Le personnage d'un élève : son dessin s'il l'a créé, sinon son émoji. */
   function persoDe(p, v, cls){ const x = el("span", "pl-perso" + (cls ? " " + cls : "")); if(avOk(v)){ x.innerHTML = avatarSvg(v); x.title = x.title || ""; } else x.textContent = p; return x; }
   function drapeau(x, cls){ const d = el("span", "pl-drapeau" + (cls ? " " + cls : ""), x && x.d || "🚩"); if(x && x.coul) d.style.background = x.coul; d.title = x ? "Clan " + x.n : ""; return d; }
+  /** Le territoire d'un clan : le nombre de zones du plateau à sa couleur. */
+  const zonesDe = (e, c) => Object.values(e.terr || {}).filter(x => Number(x) === c).length;
+  /** L'annonce d'une conquête (une fois par conquête, sur le poste et au tableau). */
+  let terrVu = null;
+  function annonceTerr(dans, e){
+    const t = e.tdern, cl = t && e.clan && (e.clan.clans || [])[t.cl];
+    if(terrVu !== null && t && t.t > terrVu && cl){
+      const z = Number(e.zone) || 5, de = t.de >= 0 && (e.clan.clans || [])[t.de];
+      annonce(dans, (de ? "⚔️ " + cl.i + " " + cl.n + " reprend à " + de.i + " " + de.n : "🏴 " + cl.i + " " + cl.n + " conquiert") + " les cases " + (t.z * z + 1) + " à " + (t.z * z + z) + " !", true, 3);
+    }
+    terrVu = t ? t.t : 0;
+  }
   function scoresClans(e){
     const l = el("ul", "pl-clans");
     (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); const pc = (e.portesClans || {})[c];   // au tableau : combien du clan sont à la porte, jamais qui
-      li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (x.objectifs ? " · " + x.objectifs + " 🎯" : "") + (pc ? " · 🚪 " + pc.la + " sur " + pc.total + " à la porte " + pc.c : ""))); l.append(li); });
+      li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (x.objectifs ? " · " + x.objectifs + " 🎯" : "") + (zonesDe(e, c) ? " · " + zonesDe(e, c) + " 🗺️" : "") + (pc ? " · 🚪 " + pc.la + " sur " + pc.total + " à la porte " + pc.c : ""))); l.append(li); });
     return l;
   }
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -532,6 +544,7 @@
 .pl-case .pl-num{position:absolute;top:1px;left:5px;font-size:.7rem;font-weight:700;color:#6b6453}
 .pl-case.pl-depart,.pl-case.pl-arrivee{background:#fff3c9;border-color:#e3a922}
 .pl-case.pl-porte{border-color:#8a5a2b;border-width:3px;background:#f3e3cf}
+.pl-pastilles{letter-spacing:1px;font-size:.85em}
 .pl-av{width:1.5em;height:1.5em;vertical-align:middle;display:inline-block}.pl-pion.pl-a-av{line-height:1}.pl-perso{display:inline-block;line-height:1}
 .pl-atelier{position:fixed;inset:0;z-index:3100;background:#1f2a33cc;display:flex;align-items:center;justify-content:center;padding:10px}
 .pl-at-boite{background:#fffdf7;border:5px solid #7b4fc4;border-radius:20px;padding:14px 18px;width:min(980px,98vw);max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:16px}
@@ -541,6 +554,8 @@
 .pl-at-ligne button.pl-pris{border-color:#7b4fc4;background:#efe7ff}.pl-at-pastille{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #0002}
 .pl-at-actions{display:flex;flex-direction:column;gap:8px;width:100%}.pl-at-actions button{font-size:1.1rem}
 @media (max-width:700px){.pl-at-boite{grid-template-columns:1fr}}
+.pl-case.pl-terr{box-shadow:inset 0 0 0 4px var(--terr);background:color-mix(in srgb,var(--terr) 26%,#fff) !important;transition:background .8s}
+.pl-terr-dr{position:absolute;left:4px;bottom:4px;font-size:.8em;animation:pl-flotte 2.5s ease-in-out infinite}@keyframes pl-flotte{50%{transform:rotate(-8deg)}}
 .pl-case.pl-porte{position:relative}.pl-cadenas{position:absolute;right:-6px;top:-10px;font-size:1.9em;filter:drop-shadow(0 2px 2px #0005);animation:pl-cadenas 2.4s ease-in-out infinite;pointer-events:none;z-index:2}
 @keyframes pl-cadenas{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}85%{transform:rotate(-8deg)}90%{transform:rotate(5deg)}}
 .pl-pion.pl-devant{animation:pl-pietine 1.1s ease-in-out infinite}@keyframes pl-pietine{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -856,6 +871,9 @@
       const c = el("div", "pl-case" + (i === 0 ? " pl-depart" : "") + (i === total ? " pl-arrivee" : "") +
         (porte ? " pl-porte" + (ouverte ? " pl-ouverte" : "") : "") + (fermee && i > fermee ? " pl-apres" : ""));
       c.style.gridRow = String(rang + 1); c.style.gridColumn = String(col + 1);
+      // La conquête du territoire : la case prend la couleur du clan qui tient sa zone ; son drapeau sur la première case.
+      const zt = Number(e.zone) || 5, zi = Math.floor((i - 1) / zt), maitre = i > 0 && i < total && e.terr && e.clan ? (e.clan.clans || [])[Number(e.terr[zi])] : null;
+      if(maitre && e.terr[zi] !== undefined){ c.classList.add("pl-terr"); c.style.setProperty("--terr", maitre.coul || "#999"); if((i - 1) % zt === 0) c.append(drapeau(maitre, "pl-terr-dr")); }
       c.append(el("span", "pl-num", i === 0 ? "Départ" : i === total ? "🏁 " + i : porte ? (ouverte ? "🔓 " : "🔒 ") + i : String(i)));
       if(porte && !ouverte && i === fermee) c.append(el("span", "pl-cadenas", "🔒"));   // la porte fermée se voit : un gros cadenas
       const cachee = i > vu && !porte && i !== total;
@@ -927,7 +945,7 @@
     membres.forEach(m => { const li = el("li", (m.fait >= ce.total ? "pl-fini" : "pl-attendu") + (m.h ? " pl-cg-sos" : "") + (!m.moi && aider ? " pl-cg-clic" : ""));
       if(!m.moi && aider){ li.tabIndex = 0; li.title = "Voir sa question et l'aider"; li.addEventListener("click", () => aider(m)); li.addEventListener("keydown", ev => { if(ev.key === "Enter") aider(m); }); }
       li.append(persoDe(m.p, m.v, "pl-cg-perso"), el("b", null, m.moi ? "Toi" : m.n || "?"),
-        el("span", null, m.fait >= ce.total ? "✅ manche finie" : "⏳ " + m.fait + " sur " + ce.total), el("span", "pl-petit", "case " + m.c + (m.h ? " · 🙋 demande de l'aide" : "")), ...(!m.moi && aider ? [el("span", "pl-cg-btn", "🤝 Aider")] : []));
+        el("span", "pl-pastilles", m.fait >= ce.total ? "✅" : "🟢".repeat(Math.min(m.fait, ce.total)) + "⚪".repeat(Math.max(0, ce.total - m.fait))), el("span", "pl-petit", "case " + m.c + (m.h ? " · 🙋 demande de l'aide" : "")), ...(!m.moi && aider ? [el("span", "pl-cg-btn", "🤝 Aider")] : []));
       l.append(li); });
     const attendus = membres.filter(m => m.fait < ce.total && !m.moi);
     const aide = el("div", "pl-cg-aide");
@@ -1426,6 +1444,7 @@
       // La porte du clan vient de s'ouvrir (un camarade a trouvé le mot de passe) : en grand.
       if(porteClanVu && (!pcl || pcl.c !== porteClanVu) && e.case >= porteClanVu) annonce(fond, "🔓 Ton clan a ouvert la porte " + porteClanVu + " !", true, 3);
       porteClanVu = pcl ? pcl.c : 0;
+      annonceTerr(fond, e);
       // Le guide : son indice a aidé un camarade à trouver (une clé pour lui).
       if(guidesVu !== null && (e.guides || 0) > guidesVu) annonce(fond, "🗝️ Ton indice a aidé ton clan : une clé de plus !", true);
       guidesVu = e.guides || 0;
@@ -1573,7 +1592,7 @@
       // découvrir le plateau) : après une réponse, le défi suivant attend « 🎯 Je suis prêt ! ».
       if(cle && cle !== rangee && retour && cle.charAt(0) === "d" && pret !== cle){
         const cache = [...action.children].filter(x => !x.classList.contains("pl-dans"));
-        cache.forEach(x => { x.hidden = true; });
+        cache.forEach(x => { x.hidden = true; x.style.display = "none"; });   // display : le CSS des formulaires et des étiquettes passait outre « hidden »
         const go = el("button", "pl-b pl-pret", "🎯 Je suis prêt pour le défi suivant !"); go.type = "button";
         go.addEventListener("click", () => { pret = cle; montre(e); });
         // 20 s pour souffler (Vincent : « quelque chose de collectif qui avance doucement »).
@@ -1582,7 +1601,7 @@
         const tic = () => { if(!go.isConnected) return; const n = reste();
           if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : habille ton personnage (🎒 dans « Plus d'infos »), encourage ton clan, regarde le plateau."; setTimeout(tic, 1000); }
           else { go.disabled = false; attente.remove(); } };
-        action.append(attente, go); tic();
+        action.append(attente, go); setTimeout(tic, 0);   // après la mise en page : la carte n'est pas encore dans la page, sinon le compte à rebours restait vide
       } else if(cle && cle !== rangee && !(e.dc && !e.dc.gagnants) && !(e.porteClan && e.porteClan.enigme && e.porteClan.arrive)){   // le défi de clan ou la porte-énigme d'abord : une chose à la fois
         action.classList.add("pl-focus");
         const voir = el("span", "pl-voir", "👀 Voir le plateau"); voir.setAttribute("role", "button"); voir.tabIndex = 0;   // pas un <button> : les boutons de la carte restent les réponses
@@ -1661,6 +1680,7 @@
         const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
         vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
         if(avant && avant.porte && avant.porte !== porteCase) annonce(fond, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
+        annonceTerr(fond, e);
         const garde = v.porte.contains(document.activeElement) || v.porte.querySelector(".pl-ouvre");   // on tape le mot de passe : on n'y touche pas
         const porte = garde ? v.porte : portePoste(e), dessin = plateau(e, e.perso, avant ? { vu: avant.vu, moi: e.case } : null);
         if(!garde) v.porte.replaceWith(porte); v.dessin.replaceWith(dessin);
@@ -1731,6 +1751,7 @@
       if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true, 3);
       etat.mSig = mSig;
       const vieux = z.querySelector(".pl-point:not(.pl-presente)"); if(vieux) vieux.remove();
+      try { annonceTerr(z, e); } catch(_){}
       if(e.manche && e.manche.pause && e.clan){
         // Le podium des clans (Vincent, 15/12/2026 : « un podium de fin quand même », à chaque fin de manche) : les trois
         // premiers clans montent, avec leurs membres ; les autres sont cités sans rang (jamais « le dernier »).

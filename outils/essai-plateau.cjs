@@ -214,6 +214,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi.pl-devant').count(), 1, 'mon pion attend devant la porte');
     await essai.fill('#sq-pl .pl-enigme input', 'Banane'); await essai.locator('#sq-pl .pl-enigme button').click();
     await essai.waitForFunction(() => !document.querySelector('#sq-pl .pl-enigme'));
+    // La conquête : la porte ouverte colore une zone de plus aux couleurs du clan (deux zones au départ dans l'essai).
+    await essai.waitForFunction(() => document.querySelectorAll('#sq-pl .pl-plateau .pl-case.pl-terr').length >= 15);
+    assert.ok(await essai.locator('#sq-pl .pl-terr-dr').count() >= 3, 'un drapeau par zone conquise');
     // Le mini-jeu réussi donne un costume : le personnage le porte, et la garde-robe le propose.
     await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-skin', { state: 'attached' });
     assert.ok(await essai.locator('#sq-pl .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
