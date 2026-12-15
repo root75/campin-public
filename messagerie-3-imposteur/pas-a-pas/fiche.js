@@ -19,8 +19,9 @@ const PREUVES = 'https://root75.github.io/campin-public/messagerie-3-imposteur/p
 const HORS_SUIVI = 'Entraînement libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 let EMAIL = '';   // rempli par le moteur (etat du serveur)
 
-const REEL = '<p class="reel"><span>Ici, <b>tout est réel</b> : tu travailles dans Outlook. Garde deux onglets : cette fiche et Courrier.</span> <a class="btn vide" data-a-cote href="https://outlook.cloud.microsoft/mail/" target="_blank" rel="noopener">Ouvrir Courrier ↗</a></p><details class="cote"><summary>🪟 Mettre le cours et Courrier côte à côte</summary><ol class="etapes"><li>Clique sur l’onglet de <b>ce cours</b>, en haut de Chrome.</li><li><span class="droit">🖱️ clic <b>DROIT</b></span> sur l’onglet de <b>Courrier</b> ▸ <b>Ajouter l’onglet à une nouvelle vue fractionnée</b>.</li><li>Le cours et Courrier s’affichent côte à côte, dans la même fenêtre. Clique dans Courrier pour y travailler.</li></ol></details>';
-const OUVRIR = 'Ouvre Courrier : le bouton ci-dessus, ou ton portail ▸ <b>Applications</b> ▸ rangée Microsoft 365 ▸ <b>Outlook</b>.';
+const REEL = '<p class="reel"><span>Ici, <b>tout est réel</b> : tu travailles dans Outlook. Garde deux onglets : cette fiche et Outlook.</span></p><details class="cote"><summary>🪟 Mettre le cours et Courrier côte à côte</summary><ol class="etapes"><li>Clique sur l’onglet de <b>ce cours</b>, en haut de Chrome.</li><li><span class="droit">🖱️ clic <b>DROIT</b></span> sur l’onglet de <b>Courrier</b> ▸ <b>Ajouter l’onglet à une nouvelle vue fractionnée</b>.</li><li>Le cours et Courrier s’affichent côte à côte, dans la même fenêtre. Clique dans Courrier pour y travailler.</li></ol></details>';
+/* Outlook par la grille ⋮⋮⋮ en haut à droite de la page (assets/lanceur.js), le geste des pages Google (Vincent, 15/12/2026). */
+const OUVRIR = 'Ouvre Outlook : clique sur la grille <b>⋮⋮⋮</b>, en haut à droite de cette page ▸ rangée Microsoft 365 ▸ <b>Outlook</b>.';
 const OBJET = 'Feuille de révision';
 
 /* ===== Les cartes =====
@@ -126,16 +127,18 @@ function juge(api, essai){
 }
 
 const BLOCS = [
- {partie:'À toi', titre:'Ta carte secrète, puis ton message', min:10, ensembles:[[1,2,3],[4,5,6]],
+ /* Une seule vue (Vincent, 15/12/2026, à l'essai : la « partie 1 » cochée, on ne revoyait plus le camarade ni la carte) :
+    le camarade tiré au sort s'affiche sous le geste « À », la carte secrète sous le geste du texte. */
+ {partie:'À toi', titre:'Ta carte secrète, puis ton message', min:10, ensembles:[[1,2,3,4,5,6]],
   veux:'Écrire un vrai message à un camarade : honnête, ou piégé si je suis l’imposteur.',
-  avant:TIRE+CARTE+REEL,
+  avant:REEL,
   arrive:api=>{ correspondant(api); montreCarte(api); },
-  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).','Dans <b>À</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 au-dessus) : choisis la ligne qui finit par @arcampin.be.','Dans <b>Ajouter un objet</b>, tape : '+OBJET+'.','Dans le <b>corps</b>, recopie le texte de ta carte secrète, puis signe de ton prénom.',{geste:'Relis, puis clique sur <b>Envoyer</b>.',attention:'⚠️ Ne montre ta carte à personne, pas même à ton voisin : ton camarade doit deviner.'}],
+  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).',{geste:'Dans <b>À</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 juste en dessous) : choisis la ligne qui finit par @arcampin.be.',sous:TIRE},'Dans <b>Ajouter un objet</b>, tape : '+OBJET+'.',{geste:'Dans le <b>corps</b>, recopie le texte de ta <b>carte secrète</b> (juste en dessous), puis signe de ton prénom.',sous:CARTE},{geste:'Relis, puis clique sur <b>Envoyer</b>.',attention:'⚠️ Ne montre ta carte à personne, pas même à ton voisin : ton camarade doit deviner.'}],
   vois:'Dans Outlook, ton message est dans Éléments envoyés : ton camarade dans À, l’objet « '+OBJET+' », le texte de ta carte.',
   demos:{'cote 1.2':['cote']},
   coince:['Pas de nom dans l’encadré 🎲 : attends quelques secondes, le site attend qu’un camarade arrive à ce bloc. Toujours rien ? Ton professeur te donne un nom.','Ma carte ne se retourne pas : clique sur la ligne « 🃏 Ta carte secrète ». Toujours rien ? Ouvre le cours depuis Mes cours.','Outlook propose plusieurs lignes : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».','Je suis l’imposteur et j’ai peur de mal faire : recopie simplement le texte de ta carte. Les indices y sont déjà.'],
   q:{serveur:true}},
- {partie:'À toi', titre:'Fiable ou piège ?', min:6, ensembles:[[1,2],[3,4]],
+ {partie:'À toi', titre:'Fiable ou piège ?', min:6, ensembles:[[1,2,3,4]],
   veux:'Juger le message que j’ai reçu, et dire à quel indice je reconnais un piège.',
   avant:JUGE+REEL,
   arrive:api=>juge(api),
@@ -149,10 +152,6 @@ const BLOCS = [
 
 /* Un but par vue, en titre, puis les gestes (règle du 30/11/2026). Clé = « bloc.rang » de la PREMIÈRE case de la vue. */
 const BUTS = {
-  '1.1': 'Ouvre un message pour le camarade tiré au sort',
-  '1.4': 'Écris le texte de ta carte, puis envoie',
-  '2.1': 'Lis le message que tu as reçu',
-  '2.3': 'Décide : fiable ou piège ?'
 };
 Object.keys(BUTS).forEach(cle => {
   const [bloc, rang] = cle.split('.').map(Number), G = BLOCS[bloc - 1].gestes, g = G[rang - 1];
