@@ -90,20 +90,24 @@
      dessin, jamais dans le résultat. « Double ! » quand la réponse comptait double (étoile, tiré au sort). */
   const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-point"; de.append(p); } }
-  function lanceDe(dans, des, avance, double){
+  function lanceDe(dans, des, avance, double, bonus, titre){
     return new Promise(fin => {
       des = (des || []).filter(n => n >= 1 && n <= 6).slice(0, 2);
       if(!dans || !des.length) return fin();
       const z = el("div", "pl-des"), rang = el("div", "pl-des-rang"), faces = des.map(() => el("div", "pl-de")), mot = el("p", "pl-de-mot", "🎲 Les dés roulent…");
       if(des.length === 1) mot.textContent = "🎲 Le dé roule…";
-      z.setAttribute("role", "status"); rang.append(...faces); z.append(rang, mot); dans.append(z);
+      // « Bravo ! » en grand au-dessus des dés (Vincent, 15/12/2026 : « bien mettre bravo quand il répond juste »).
+      z.setAttribute("role", "status"); rang.append(...faces); z.append(el("p", "pl-bravo", titre || "✅ Bravo !"), rang, mot); dans.append(z);
       let tour = 0; const tours = calme() ? 0 : 12, total = des.reduce((a, x) => a + x, 0), pareil = des.length === 2 && des[0] === des[1];
       const roule = () => {
         if(tour < tours){ faces.forEach((de, i) => { face(de, 1 + Math.floor(Math.random() * 6)); de.style.transform = "rotate(" + ((tour + i) % 2 ? -14 : 14) + "deg)"; }); tour++; return setTimeout(roule, 60 + tour * tour * 2); }
         faces.forEach((de, i) => { face(de, des[i]); de.style.transform = "none"; de.classList.add("pl-de-pose"); });
-        const cases = n => n + " case" + (n > 1 ? "s" : "");
+        // Le message dit le vrai nombre de cases : les dés, plus le bonus de la mise ; la porte fermée, si elle l'arrête.
+        const cases = n => n + " case" + (n > 1 ? "s" : ""), b = Math.max(0, bonus || 0), voulu = total + b;
         mot.textContent = (pareil ? "Double ! " : "") + (des.length === 2 ? des.join(" + ") + " = " + total + ". " : "")
-          + (avance >= total ? "Tu avances de " + cases(total) + " !" : avance > 0 ? "Tu avances de " + cases(avance) + " : la porte t'arrête." : "La porte t'arrête : ta clé aide la classe à l'ouvrir.");
+          + (avance >= voulu ? "Tu avances de " + cases(voulu) + (b ? " (" + total + " + " + b + " de ta mise)" : "") + " !"
+            : avance > 0 ? "Tu avances de " + cases(avance) + " : la porte fermée t'arrête. Ta clé aide la classe à l'ouvrir !"
+            : "La porte fermée t'arrête : ta clé aide la classe à l'ouvrir !");
         if(pareil || double) confettis(dans, 50);
         setTimeout(() => { z.remove(); fin(); }, calme() ? 1100 : 1700);
       };
@@ -376,6 +380,7 @@
 .pl-de span{border-radius:50%}.pl-de .pl-point{background:#c2337a}
 .pl-de.pl-de-pose{animation:pl-pose .35s ease-out}
 @keyframes pl-pose{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pl-bravo{margin:0;font-weight:900;font-size:clamp(1.8rem,4.5vw,3.4rem);color:#ffe9a8;text-align:center}
 .pl-de-mot{margin:0;font-weight:800;font-size:clamp(1.3rem,3vw,2.2rem);text-align:center}
 .pl-annonce{pointer-events:none;position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2900;padding:18px 28px;border-radius:18px;background:#1f2a33;color:#fff;font-weight:800;font-size:clamp(1.6rem,4vw,3.2rem);text-align:center;box-shadow:0 10px 40px #0006;animation:pl-annonce 4.2s ease-in-out forwards}
 @keyframes pl-annonce{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
@@ -395,7 +400,7 @@
     const total = Number(e.cases) || 30, fermee = e.porte ? Number(e.porte.c) : 0, parCase = {};
     let moiPlace = false;
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
-    const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // les prénoms : sur les postes seulement, jamais au tableau
+    const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // le prénom au survol seulement (title), sur les postes et au tableau (Vincent, 15/12/2026)
     const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
     const clanDe = {}; (e.pions || []).forEach(p => { const x = e.clan && p.k >= 0 && (e.clan.clans || [])[p.k]; if(x) clanDe[p.p] = x; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
@@ -707,13 +712,14 @@
             if(r.deja) return montre(r.etat);
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
-            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double) : Promise.resolve()).then(() => {
+            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "")
+              : r.juste ? Promise.resolve(annonce(fond, r.presque ? "✅ Presque ! On écrit : " + r.presque : "✅ Bravo !", true)) : Promise.resolve()).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
