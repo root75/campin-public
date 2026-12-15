@@ -1372,7 +1372,9 @@ async function lanceJeu(j, classes, b, avant){
     // Un jeu qui est une page (« lien » dans jeux.json) : « Ouvrir un lien » sur chaque classe, rien d'autre. La page se
     // charge seulement sur les postes, au lancement ; le tableau n'en porte que le nom.
     if(j.type === "lien"){
-      await Promise.all(cl.map(c=>serveurCl("ouvrirLien", c, j.lien)));
+      // Une page de ce site porte la clé du jour (jeux/garde.js) : sans elle, la page reste fermée (Vincent, 15/12/2026).
+      const adresse = j.lien.indexOf(SITE_JEUX) === 0 ? j.lien + (j.lien.includes("?") ? "&" : "?") + "cle=" + cleJeuxJour() : j.lien;
+      await Promise.all(cl.map(c=>serveurCl("ouvrirLien", c, adresse)));
       if(b) b.textContent = "✓ " + j.icone + " " + j.titre + " ouvert sur les postes (" + cl.join(", ") + ")";
       fermeJeux(); return;
     }
@@ -1403,6 +1405,13 @@ async function lanceJeu(j, classes, b, avant){
     fermeJeux();
   }catch(e){ erreur(e); }
   finally{ if(b) b.disabled = false; }
+}
+/* La clé du jour des pages de jeu, calculée comme jeux/garde.js (cleJour) : une page lancée hier ne s'ouvre plus. */
+function cleJeuxJour(){
+  let j; try { j = new Intl.DateTimeFormat("fr-CA", { timeZone:"Europe/Brussels" }).format(new Date()); } catch(e){ j = new Date().toISOString().slice(0, 10); }
+  const s = "campin-jeux|" + j; let h = 2166136261;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(36);
 }
 let quizOutil = null;
 function chargeQuiz(){
