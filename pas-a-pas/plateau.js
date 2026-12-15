@@ -1315,7 +1315,11 @@
         [1, 0, 2].forEach(i => { if(tries[i]) l.append(marche(tries[i], i + 1)); });
         const autres = tries.slice(3).sort((a, b) => a.n < b.n ? -1 : 1);
         const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
-        pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
+        // On prend le temps de lire la plus belle énigme ensemble (Vincent, 15/12/2026), l'écran reste jusqu'au clic du professeur.
+        const bb = e.bilan && e.bilan.belle, belle = bb ? el("div", "pl-carte pl-belle") : null;
+        if(bb) belle.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bb.q + " »"),
+          el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
+        pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(belle ? [belle] : []), ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
           ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
         // La manche suivante part sur le clic du professeur (Vincent, 15/12/2026 : « un peu moins dynamique »).
         if(e.manche.prof){
