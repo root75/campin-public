@@ -259,6 +259,12 @@
 @keyframes pl-saute{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.pl-pion.pl-moi{animation:none}}
 .pl-cote{display:grid;gap:14px}
+.pl-action{font-size:1.15rem;box-shadow:0 0 0 4px #ffe9a8}
+.pl-action .pl-q{font-size:1.35rem}
+.pl-action input,.pl-action button{font-size:1.15rem}
+.pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
+.pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
+.pl-plus[open]{display:grid;gap:10px}
 .pl-carte{border:2px solid #cfc6ad;border-radius:12px;padding:10px 12px;background:#fff}
 .pl-carte h3{margin:0 0 6px;font-size:1.1rem}
 .pl-carte p{margin:4px 0}
@@ -587,7 +593,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let vuPoste = null, tresorVu = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let vuPoste = null, tresorVu = false, plusOuvert = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
@@ -613,7 +619,14 @@
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
       if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "🚀 Manche " + e.manche.n + " : c'est reparti !", true); }
       mAvant = mSig;
-      const cartesClan = [carteClan(e), carteDc(e)].filter(Boolean); cote.append(...cartesClan);
+      /* Passe « simplicité » (Vincent, 15/12/2026 : « pas compliqué, surprenant, que tout le monde puisse participer ») :
+         une seule chose à faire à la fois, en grand (le clan, puis le défi de clan, puis le mini-jeu, puis le défi) ;
+         le reste (scores des clans, porte, carte du jour, boîte à idées) se range dans « Plus d'infos », fermé. */
+      const plus = [], cClan = carteClan(e), cDc = carteDc(e);
+      const clanAction = !!(e.clan && (e.clan.choisir || (e.clan.vote && e.clan.monVote < 0)));
+      let action = clanAction ? cClan : (e.dc && !e.dc.gagnants && !e.dc.repondu) ? cDc : null;
+      if(cClan && cClan !== action) plus.push(cClan);
+      if(cDc && cDc !== action) cote.append(cDc);
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
       if(retour && retour.effet) cote.append(el("p", "pl-etat pl-effet", retour.effet));
       else if(e.prison) cote.append(el("p", "pl-etat", "⛓️ Tu es en prison : ta prochaine bonne réponse te libère."));
@@ -632,7 +645,7 @@
         }
       }
       if(e.double) cote.append(el("p", "pl-retour pl-ok", "🎲 Tu es tiré au sort : ta bonne réponse compte double !"));
-      else if(CARTES[e.carte]) cote.append(el("p", null, CARTES[e.carte]));
+      else if(CARTES[e.carte]) plus.push(el("p", "pl-carte", CARTES[e.carte]));
       if(e.jeu){
         const j = el("div", "pl-jeu"), go = el("button", null, "🕹️ Jouer !"); go.type = "button";
         go.addEventListener("click", () => {
@@ -650,12 +663,12 @@
         });
         const nomJeu = ({ course: "🏃 la course", grille: "🧩 la mini-grille", paires: "🃏 les paires", trois: "💎 les trois pareils" })[e.jeu.t] || "un mini-jeu";
         j.append(el("p", null, (e.jeu.c ? "🕹️ Mini-jeu de la case " + e.jeu.c : "🎁 Mini-jeu surprise") + " : " + nomJeu + ". Réussi, tu avances d'une case !"), go);
-        cote.append(j);
+        if(!action) action = j;
       }
       // Le clan d'abord (Vincent, 15/12/2026 : « on commence par ça ») : ses défis arrivent quand il a rejoint son clan et
       // voté pour le drapeau (ou quand les deux minutes sont passées). Il n'attend personne.
       const clanDabord = e.clan && (e.clan.choisir || (e.clan.vote && e.clan.monVote < 0));
-      if(clanDabord && e.defi) cote.append(el("p", "pl-etat", "⚔️ D'abord ton clan et votre drapeau, ensuite tes défis !"));
+      if(e.defi && (clanDabord || action)) cote.append(el("p", "pl-etat pl-ensuite", clanDabord ? "⚔️ D'abord ton clan et votre drapeau, ensuite tes défis !" : "Ensuite, ton défi."));
       else if(e.defi && e.defi.choisir){
         const d = el("div", "pl-defi"), rangee = el("div", "pl-mises");
         d.style.setProperty("--pl-genre", COULEURS[e.defi.genre] || "#5b6873");
@@ -674,7 +687,7 @@
         d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total),
           el("p", "pl-q", "🎯 Combien tu mises ?"),
           el("p", null, "Choisis avant de voir la question. Bonne réponse : le dé, plus le bonus de ta mise. Raté : tu ne perds rien."), rangee);
-        cote.append(d);
+        action = d;
         setTimeout(() => { const b = rangee.querySelector("button"); if(b) b.focus(); }, 0);
       } else if(e.defi){
         const d = el("div", "pl-defi"), f = el("form"), champ = el("input"), ok = el("button", null, "Répondre");
@@ -708,16 +721,20 @@
         d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · une clé pour la classe et un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
           ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
           el("p", "pl-q", e.defi.q), f);
-        cote.append(d);
+        action = d;
         setTimeout(() => champ.focus(), 0);
-      } else {
+      } else if(!action){
         // Fini, il reste dans le jeu (Vincent, 15/12/2026 : « on est encore en mode jeu ») : pas de bouton pour en sortir.
         const fin = el("div", "pl-carte");
         fin.append(el("h3", null, "🎉 Tous tes défis sont joués !"), el("p", null, "Reste avec la classe : clique sur le personnage d'un camarade pour lui envoyer un encouragement, et regarde le plateau au tableau."));
-        cote.append(fin);
+        action = fin;
       }
       const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
-      cote.append(porte); if(e.idees) cote.append(boiteIdees(e));   // l'enveloppe seulement avec un serveur qui la reçoit
+      if(action){ action.classList.add("pl-action"); cote.append(action); }
+      plus.push(porte);
+      const det = el("details", "pl-plus"); det.open = plusOuvert; det.addEventListener("toggle", () => { plusOuvert = det.open; });
+      det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
+      cote.append(det); if(e.idees) cote.append(boiteIdees(e));   // l'enveloppe, petite, en bas ; seulement avec un serveur qui la reçoit
       grille.append(dessin, cote);
       corps.replaceChildren(grille);
       vivantes = { e, porte, dessin };
