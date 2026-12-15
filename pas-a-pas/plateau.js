@@ -706,7 +706,7 @@
 .pl-point h2{margin:0 0 12px}
 .pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
 .pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
-.pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-aide-recue{background:#fff6d6;border:2px solid #e8b400;border-radius:12px;padding:8px 10px;margin:6px 0}.pl-aide-recue .pl-b{margin-left:6px}.pl-muet{margin-left:6px;border:0;background:none;cursor:pointer;opacity:.5}.pl-muet:hover{opacity:1}.pl-point-poste{position:fixed;inset:4vh 4vw;z-index:2900;overflow:auto;box-shadow:0 10px 40px #0008}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 .pl-bandeau{position:fixed;left:0;right:0;bottom:0;z-index:2700;background:#1f2933ee;color:#fff;font-size:clamp(1.1rem,2.2vw,1.9rem);font-weight:700;padding:10px 24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-bandeau span{display:inline-block}.pl-tableau{padding-bottom:64px}.pl-bande-in{animation:pl-bande 1.2s ease-out}@keyframes pl-bande{from{opacity:0}to{opacity:1}}
 .pl-porte-cles{position:absolute;left:4px;right:4px;bottom:4px;background:#fffdf6e6;border-radius:8px;padding:2px 4px;font-size:.78em;text-align:center;z-index:2}
@@ -1332,10 +1332,14 @@
         if(r.q) parts.push(el("p", "pl-aide-genre", (r.aide ? "🙋 " + (m.n || "") + " demande de l'aide · " : "") + (r.genre || "")), el("p", "pl-aide-q", "« " + r.q + " »"));
         else parts.push(el("p", null, (m.n || "Ton camarade") + " n'a pas de question en cours : encourage-le !"));
         if(r.q){
-          const f = el("form", "pl-aide-f"), t = el("input"), ok = el("button", "pl-b", "💡 Envoyer dans le chat du clan"), msg = el("p", "pl-petit");
+          const f = el("form", "pl-aide-f"), t = el("input"), ok = el("button", "pl-b", "💡 Envoyer à " + (m.n || "lui") + " seulement"), msg = el("p", "pl-petit");
           t.maxLength = 160; t.placeholder = "Un indice, une proposition, une piste…"; ok.type = "submit";
           f.addEventListener("submit", ev => { ev.preventDefault(); const v = t.value.trim(); if(!v) return; ok.disabled = true;
-            chatEcris("💡 Pour " + (m.n || m.p) + " : " + v, false).then(bon => { ok.disabled = false; if(bon){ t.value = ""; appel("plateauAideIndice", o.cours, e.id, m.p).catch(() => {}); msg.textContent = "✅ Parti dans le chat du clan. " + (m.n || "Il") + " répond lui-même, avec son essai."; } else msg.textContent = chatM.textContent; }); });
+            // L'indice ne va qu'au camarade (Vincent, 15/12/2026) ; un serveur plus ancien le garde dans le chat du clan.
+            appel("plateauAideIndice", o.cours, e.id, m.p, v).then(r => {
+              if(r && r.prive){ ok.disabled = false; t.value = ""; msg.textContent = "✅ Envoyé à " + (m.n || "ton camarade") + " seulement. Il répond lui-même, avec son essai."; return; }
+              chatEcris("💡 Pour " + (m.n || m.p) + " : " + v, false).then(bon => { ok.disabled = false; if(bon){ t.value = ""; msg.textContent = "✅ Parti dans le chat du clan. " + (m.n || "Il") + " répond lui-même, avec son essai."; } else msg.textContent = chatM.textContent; });
+            }, err => { ok.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error: /, ""); }); });
           f.append(t, ok); parts.push(f, msg);
         }
         if((e.mots || []).length){
@@ -1457,6 +1461,21 @@
       // Les manches : le point des clans au tableau, puis la manche suivante pour tous.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
       if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "🚀 Manche " + e.manche.n + " : c'est reparti !", true); }
+      // Le bilan aussi sur les postes, au même écran que le tableau (Vincent, 15/12/2026) ; il ne rebouge pas au redessin.
+      try {
+        const bv = e.manche && e.manche.pause && e.bilanVu, vieuxB = fond.querySelector(".pl-point-poste");
+        if(!bv){ if(vieuxB) vieuxB.remove(); }
+        else {
+          const ecr = bilanEcrans(bv), k = Math.max(0, Math.min(ecr.length - 1, Number(bv.ecran) || 0)), cleB = e.id + ":" + e.manche.n + ":" + k;
+          if(!vieuxB || vieuxB.dataset.k !== cleB){
+            if(vieuxB) vieuxB.remove();
+            const pb = el("div", "pl-point pl-point-poste"); pb.dataset.k = cleB;
+            ecr.forEach((x, n) => { x.hidden = n !== k; if(n === k) x.classList.add("pl-ecran-neuf"); pb.append(x); });
+            pb.append(el("p", "pl-petit", "📺 Le bilan se suit au tableau, avec toute la classe."));
+            fond.append(pb);
+          }
+        }
+      } catch(_){}
       mAvant = mSig;
       // Un costume neuf (gagné par un mini-jeu, un défi de clan ou l'arrivée) : on le dit en grand.
       const skN = (e.skins || []).length;
@@ -1639,6 +1658,12 @@
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
+        // L'aide reçue, pour moi seul (Vincent, 15/12/2026) : 👍 « ça m'a aidé » fait la médaille de celui qui aide.
+        (e.aides || []).forEach(a => { const c = el("div", "pl-aide-recue"); c.append(el("b", null, "💡 " + a.p + " " + (a.n || "") + " t'aide : "), el("span", null, "« " + a.x + " »"));
+          if(a.m) c.append(el("span", "pl-petit", " 👍 merci envoyé"));
+          else { const bt = el("button", "pl-b pl-vide", "👍 Ça m'a aidé"); bt.type = "button";
+            bt.addEventListener("click", () => { bt.disabled = true; appel("plateauAideMerci", o.cours, e.id, a.i).then(() => bt.replaceWith(el("span", "pl-petit", " 👍 merci envoyé")), () => { bt.disabled = false; }); }); c.append(bt); }
+          cote.append(c); });
         if(e.manche && e.manche.attente) cote.append(el("p", "pl-etat", "⏸️ Ta manche " + e.manche.n + " est finie ! Le point des clans arrive au tableau. En attendant, des défis bonus pour ton clan."));
         d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.case >= e.cases && !e.defi.bonus ? "  🏰 Pour ton clan · défi " + e.defi.k + " sur " + e.defi.total + " · un point pour ton clan" : e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
           ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
@@ -1788,6 +1813,53 @@
   let ouvert = null;
   function ferme(){ if(!ouvert) return; clearInterval(ouvert.minuterie); clearInterval(ouvert.prolonge); ouvert.z.remove(); ouvert = null; }
   /** Le bandeau du tableau : une ligne, une info à la fois, fondu toutes les 8 s ; une nouvelle réussite passe devant. */
+  /* Les écrans du bilan de manche, au tableau et sur les postes (Vincent, 15/12/2026 : « que ça apparaisse aussi sur les
+     écrans des élèves ») : le podium, les bravos, la belle énigme, les rôles. */
+  function bilanEcrans(e){
+        const l = el("div", "pl-podium");
+        const tries = (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires + 3 * (b.objectifs || 0)) - (a.bonnes + 3 * a.victoires + 3 * (a.objectifs || 0)));
+        const marche = (x, rang) => { const m = el("div", "pl-marche pl-rang" + rang); m.style.setProperty("--pl-clan", x.coul || "#5b6873");
+          const gens = ((e.equipes || [])[x.c] || []).map(g => g.p + " " + (g.n || "")).join(" · ");
+          m.append(el("div", "pl-medaille", ["🥇", "🥈", "🥉"][rang - 1]), drapeau(x, "pl-grand"), el("b", null, x.i + " " + x.n), el("span", null, x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (x.objectifs ? " · " + x.objectifs + " 🎯" : "")),
+            el("p", "pl-gens", gens), el("div", "pl-socle", String(rang))); return m; };
+        [1, 0, 2].forEach(i => { if(tries[i]) l.append(marche(tries[i], i + 1)); });
+        const autres = tries.slice(3).sort((a, b) => a.n < b.n ? -1 : 1);
+        const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
+        // On prend le temps de lire la plus belle énigme ensemble (Vincent, 15/12/2026), l'écran reste jusqu'au clic du professeur.
+        const bb = e.bilan && e.bilan.belle, belle = bb ? el("div", "pl-carte pl-belle") : null;
+        if(bb) belle.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bb.q + " »"),
+          el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
+        // Les médailles des gestes (Vincent, 15/12/2026 : « valoriser chacun dans son geste ») : des élèves qui changent à chaque manche.
+        const md = (e.bilan && e.bilan.medailles) || [], meds = md.length ? el("div", "pl-carte pl-belle") : null;
+        if(meds){
+          const ml = el("div", "pl-gestes");
+          md.forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
+          meds.append(el("h3", null, "🎖️ Les médailles des gestes"), ml);
+        }
+        /* Le bilan, tous ensemble (Vincent, 15/12/2026 : « en fin de manche, on fait un résumé tous ensemble ») : un écran à
+           la fois, le professeur passe au suivant d'un clic ; le dernier lance la manche suivante. */
+        const ecrans = [];
+        const e1 = el("div", "pl-ecran"); e1.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : [])); ecrans.push(e1);
+        // Au plus quatre écrans courts (Vincent, 15/12/2026 : « 3 ou 4 écrans maximum, on dit bravo machin ») : les bravos
+        // regroupent trois médailles des gestes et un ou deux champions de thème.
+        const champs = ((e.bilan && e.bilan.champions) || []).filter(c => !md.slice(0, 3).some(m => m.prenom === c.prenom)).slice(0, 2);
+        if(md.length || champs.length){
+          const e2 = el("div", "pl-ecran"), ml = el("div", "pl-gestes");
+          md.slice(0, 3).concat(champs.map(c => ({ i: "⭐", prenom: c.prenom, n: "champion·ne « " + c.genre + " » (" + c.n + " trouvé" + (c.n > 1 ? "s" : "") + ")" })))
+            .forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
+          e2.append(el("h2", null, "👏 Bravo !"), ml); ecrans.push(e2);
+        }
+        if(belle){ const e3 = el("div", "pl-ecran"); e3.append(belle); ecrans.push(e3); }
+        // Les rôles de la manche (Vincent, 15/12/2026 : « qui était sauveur, qui avait telle fonction ») : clan par clan.
+        if((e.equipes || []).some(l => (l || []).some(g => g.r))){
+          const e5 = el("div", "pl-ecran"), gl = el("div", "pl-roles-bilan");
+          (e.clan.clans || []).forEach((x, c) => { const l = (e.equipes || [])[c] || []; if(!x.membres || !l.length) return;
+            const bc = el("div", "pl-role-clan"); bc.style.setProperty("--pl-clan", x.coul || "#5b6873");
+            bc.append(el("b", null, x.i + " " + x.n), ...l.map(g => el("p", null, g.p + " " + (g.n || "") + (g.r ? " · " + g.r : "")))); gl.append(bc); });
+          e5.append(el("h2", null, "🧭 Les rôles de la manche"), gl); ecrans.push(e5);
+        }
+        return ecrans;
+  }
   function bandeau(etat, z, items, neuf){
     let b = z.querySelector(".pl-bandeau");
     if(!b){ b = el("div", "pl-bandeau"); b.setAttribute("aria-live", "polite"); b.append(el("span")); z.append(b); }
@@ -1854,48 +1926,7 @@
       if(e.manche && e.manche.pause && e.clan){
         // Le podium des clans (Vincent, 15/12/2026 : « un podium de fin quand même », à chaque fin de manche) : les trois
         // premiers clans montent, avec leurs membres ; les autres sont cités sans rang (jamais « le dernier »).
-        const pt = el("div", "pl-point"), l = el("div", "pl-podium");
-        const tries = (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires + 3 * (b.objectifs || 0)) - (a.bonnes + 3 * a.victoires + 3 * (a.objectifs || 0)));
-        const marche = (x, rang) => { const m = el("div", "pl-marche pl-rang" + rang); m.style.setProperty("--pl-clan", x.coul || "#5b6873");
-          const gens = ((e.equipes || [])[x.c] || []).map(g => g.p + " " + (g.n || "")).join(" · ");
-          m.append(el("div", "pl-medaille", ["🥇", "🥈", "🥉"][rang - 1]), drapeau(x, "pl-grand"), el("b", null, x.i + " " + x.n), el("span", null, x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (x.objectifs ? " · " + x.objectifs + " 🎯" : "")),
-            el("p", "pl-gens", gens), el("div", "pl-socle", String(rang))); return m; };
-        [1, 0, 2].forEach(i => { if(tries[i]) l.append(marche(tries[i], i + 1)); });
-        const autres = tries.slice(3).sort((a, b) => a.n < b.n ? -1 : 1);
-        const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
-        // On prend le temps de lire la plus belle énigme ensemble (Vincent, 15/12/2026), l'écran reste jusqu'au clic du professeur.
-        const bb = e.bilan && e.bilan.belle, belle = bb ? el("div", "pl-carte pl-belle") : null;
-        if(bb) belle.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bb.q + " »"),
-          el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
-        // Les médailles des gestes (Vincent, 15/12/2026 : « valoriser chacun dans son geste ») : des élèves qui changent à chaque manche.
-        const md = (e.bilan && e.bilan.medailles) || [], meds = md.length ? el("div", "pl-carte pl-belle") : null;
-        if(meds){
-          const ml = el("div", "pl-gestes");
-          md.forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
-          meds.append(el("h3", null, "🎖️ Les médailles des gestes"), ml);
-        }
-        /* Le bilan, tous ensemble (Vincent, 15/12/2026 : « en fin de manche, on fait un résumé tous ensemble ») : un écran à
-           la fois, le professeur passe au suivant d'un clic ; le dernier lance la manche suivante. */
-        const ecrans = [];
-        const e1 = el("div", "pl-ecran"); e1.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : [])); ecrans.push(e1);
-        // Au plus quatre écrans courts (Vincent, 15/12/2026 : « 3 ou 4 écrans maximum, on dit bravo machin ») : les bravos
-        // regroupent trois médailles des gestes et un ou deux champions de thème.
-        const champs = ((e.bilan && e.bilan.champions) || []).filter(c => !md.slice(0, 3).some(m => m.prenom === c.prenom)).slice(0, 2);
-        if(md.length || champs.length){
-          const e2 = el("div", "pl-ecran"), ml = el("div", "pl-gestes");
-          md.slice(0, 3).concat(champs.map(c => ({ i: "⭐", prenom: c.prenom, n: "champion·ne « " + c.genre + " » (" + c.n + " trouvé" + (c.n > 1 ? "s" : "") + ")" })))
-            .forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
-          e2.append(el("h2", null, "👏 Bravo !"), ml); ecrans.push(e2);
-        }
-        if(belle){ const e3 = el("div", "pl-ecran"); e3.append(belle); ecrans.push(e3); }
-        // Les rôles de la manche (Vincent, 15/12/2026 : « qui était sauveur, qui avait telle fonction ») : clan par clan.
-        if((e.equipes || []).some(l => (l || []).some(g => g.r))){
-          const e5 = el("div", "pl-ecran"), gl = el("div", "pl-roles-bilan");
-          (e.clan.clans || []).forEach((x, c) => { const l = (e.equipes || [])[c] || []; if(!x.membres || !l.length) return;
-            const bc = el("div", "pl-role-clan"); bc.style.setProperty("--pl-clan", x.coul || "#5b6873");
-            bc.append(el("b", null, x.i + " " + x.n), ...l.map(g => el("p", null, g.p + " " + (g.n || "") + (g.r ? " · " + g.r : "")))); gl.append(bc); });
-          e5.append(el("h2", null, "🧭 Les rôles de la manche"), gl); ecrans.push(e5);
-        }
+        const pt = el("div", "pl-point"), ecrans = bilanEcrans(e);
         const e4 = ecrans[ecrans.length - 1];   // la fin de la manche, sur le dernier écran
         e4.append(...(e.tresor ? [el("p", null, "💎 " + e.tresor.prenom + " a trouvé le trésor caché.")] : []),
           ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
@@ -1911,7 +1942,7 @@
         if(etat.bil.anime === k) pt.classList.add("pl-deja");
         ecrans.forEach((x, n) => { x.hidden = n !== k; if(n === k && etat.bil.anime !== k) x.classList.add("pl-ecran-neuf"); pt.append(x); });
         etat.bil.anime = k;
-        const va = (d) => { etat.bil.i = Math.max(0, Math.min(ecrans.length - 1, k + d)); dessine(e); };
+        const va = (d) => { etat.bil.i = Math.max(0, Math.min(ecrans.length - 1, k + d)); dessine(e); try { o.serveur("plateauBilanEcran", o.classes, etat.bil.i).catch(() => {}); } catch(_){} };   // les postes suivent
         if(k > 0){ const p_ = el("button", "pl-b pl-vide", "◀"); p_.type = "button"; p_.addEventListener("click", () => va(-1)); nav_.append(p_); }
         nav_.append(pts);
         if(k < ecrans.length - 1){ const s_ = el("button", "pl-b pl-go", "Suivant ▶"); s_.type = "button"; s_.addEventListener("click", () => va(1)); nav_.append(s_); }
@@ -1981,7 +2012,11 @@
         ch.append(el("summary", null, "💬 Les chats des clans"));
         (e.chats || []).forEach((l, c) => { const x = e.clan && (e.clan.clans || [])[c]; if(!l || !l.length || !x) return;
           const bl = el("div", "pl-chat-l"); bl.append(el("b", null, x.i + " " + x.n));
-          l.forEach(m => { const li = el("div", "pl-chat-m"); if(m.b) li.style.background = "#ffd9d9"; li.append(el("b", null, m.p + " " + (m.n || "") + " : "), el("span", null, (m.b ? "🚫 " : "") + m.x)); bl.append(li); });
+          l.forEach(m => { const li = el("div", "pl-chat-m"); if(m.b) li.style.background = "#ffd9d9"; li.append(el("b", null, m.p + " " + (m.n || "") + " : "), el("span", null, (m.b ? "🚫 " : "") + m.x));
+            // Couper l'écriture d'un élève, d'un clic (Vincent, 15/12/2026).
+            const mu = el("button", "pl-muet", "🔇"); mu.type = "button"; mu.title = "Couper l'écriture de " + (m.n || m.p) + " pour la partie";
+            mu.addEventListener("click", () => { mu.disabled = true; o.serveur("plateauMuet", o.classes, m.p, true).then(() => { mu.textContent = "🔇 coupé"; }, err => { mu.disabled = false; o.erreur(err); }); });
+            li.append(mu); bl.append(li); });
           ch.append(bl); });
         cote.append(ch);
       }
