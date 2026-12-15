@@ -99,9 +99,14 @@
     const a = el("div", "pl-annonce" + (x.super_ ? " pl-super" : ""), x.texte); a.setAttribute("role", "status");
     x.dans.append(a); confettis(x.dans, 70); setTimeout(() => { a.remove(); annonceSuivante(); }, 2600);
   }
-  function annonce(dans, texte, super_){
+  // prio (Vincent, 15/12/2026 : au tableau, « trier les éléments les plus importants ») : 3 = porte, défi de clan, manche,
+  // trésor ; 1 = ordinaire ; 0 = mineure, jetée dès qu'autre chose attend. La plus importante passe d'abord.
+  function annonce(dans, texte, super_, prio){
     if(fileAnnonces.some(x => x.texte === texte)) return;
-    fileAnnonces.push({ dans, texte, super_ }); while(fileAnnonces.length > 3) fileAnnonces.shift();
+    prio = prio === undefined ? 1 : prio;
+    if(prio === 0 && (annonceEnCours || fileAnnonces.length)) return;
+    fileAnnonces.push({ dans, texte, super_, prio }); fileAnnonces.sort((a, b) => b.prio - a.prio);
+    while(fileAnnonces.length > 3) fileAnnonces.pop();
     if(!annonceEnCours) annonceSuivante();
   }
   /** Le dé qui roule après une bonne réponse (Vincent, 13/12/2026 : « on lance les dés, un peu de suspense, j'ai fait
@@ -109,6 +114,40 @@
      dessin, jamais dans le résultat. « Double ! » quand la réponse comptait double (étoile, tiré au sort). */
   const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-pip"; de.append(p); } }
+  /* Le voyage (Vincent, 15/12/2026 : « un zoom où on voit le personnage avancer de 1, 2, 3 cases, avec un petit décor
+     qui défile, puis on remet le zoom sur le plateau ») : en gros plan, le personnage saute case par case sur le
+     paysage du monde de la semaine. Que du dessin ; 4 s au plus, et s'il plante, le jeu continue sans lui. */
+  function voyage(dans, perso, de, a, total){
+    return new Promise(fin => {
+      let fini = false; const termine = () => { if(fini) return; fini = true; try { z.remove(); } catch(_){} fin(); };
+      let z = null;
+      try {
+        de = Math.max(0, Number(de) || 0); a = Number(a) || 0; const n = Math.min(8, a - de);
+        if(!dans || calme() || n <= 0) return fin();
+        z = el("div", "pl-voyage"); z.setAttribute("aria-hidden", "true"); z.dataset.monde = String(MONDES.indexOf(MONDE));
+        const piste = el("div", "pl-voyage-piste");
+        for(let i = de - 1; i <= a + 2; i++){
+          const t = el("div", "pl-voyage-case" + (i < 0 || i > total ? " pl-vide" : ""));
+          if(i >= 0 && i <= total){ t.append(el("span", "pl-voyage-num", i === 0 ? "Départ" : String(i)), el("span", "pl-voyage-decor", decor(i, total) || "")); }
+          piste.append(t);
+        }
+        const heros = el("div", "pl-voyage-heros", perso || "🙂"), titre = el("p", "pl-voyage-titre", "Case " + de);
+        z.append(titre, piste, heros); dans.append(z);
+        const pas = () => piste.firstChild ? piste.firstChild.getBoundingClientRect().width + 14 : 160;
+        let k = 0; piste.style.transform = "translateX(" + (-pas() * 1) + "px)";
+        requestAnimationFrame(() => z.classList.add("pl-voyage-ouvert"));
+        const saute = () => {
+          if(fini) return;
+          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose"); return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 350); }, 650); }
+          k++; heros.classList.remove("pl-voyage-saut"); void heros.offsetWidth; heros.classList.add("pl-voyage-saut");
+          piste.style.transform = "translateX(" + (-pas() * (1 + k)) + "px)"; titre.textContent = "Case " + (de + k);
+          setTimeout(saute, 360);
+        };
+        setTimeout(saute, 450);
+        setTimeout(termine, 4200);   // le minuteur maximum
+      } catch(_){ termine(); }
+    });
+  }
   function lanceDe(dans, des, avance, double, bonus, titre, plus2){
     // Le dé attend la fin de l'annonce en cours (3 s au plus), puis les annonces attendent le dé.
     const t0 = Date.now();
@@ -279,6 +318,20 @@
 .pl-corps{display:grid;grid-template-columns:minmax(0,3fr) minmax(16rem,1fr);gap:20px;align-items:start}
 @media (max-width:900px){.pl-corps{grid-template-columns:1fr}}
 .pl-plateau{display:grid;grid-template-columns:repeat(${COLONNES},minmax(0,1fr));gap:6px}
+.pl-plateau[data-monde]{position:relative;overflow:hidden;padding:10px;border-radius:18px}
+.pl-plateau[data-monde]>*{position:relative;z-index:1}
+.pl-plateau[data-monde] .pl-case:not(.pl-cachee):not(.pl-speciale):not(.pl-porte):not(.pl-depart):not(.pl-arrivee){background:#ffffffa8;backdrop-filter:blur(1px)}
+.pl-plateau[data-monde] .pl-case.pl-cachee{opacity:.9}
+.pl-plateau[data-monde]::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.pl-plateau[data-monde="0"]{background:linear-gradient(180deg,#d8f0ff,#e9f7d8 45%,#bfe3a4)}
+.pl-plateau[data-monde="1"]{background:linear-gradient(180deg,#cfeaff,#e8f6ff 50%,#b8dcf2)}
+.pl-plateau[data-monde="1"]::before{background-image:radial-gradient(circle,#fff 0 2.5px,transparent 3.5px),radial-gradient(circle,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle,#fffffff0 0 3.5px,transparent 4.5px);background-size:70px 70px,110px 110px,160px 160px;background-position:0 0,35px 20px,80px 60px;animation:pl-neige 14s linear infinite;opacity:.95}
+@keyframes pl-neige{to{background-position:0 280px,35px 460px,80px 700px}}
+.pl-plateau[data-monde="2"]{background:linear-gradient(180deg,#bfe9ff,#7cc8ec 55%,#4aa6d6)}
+.pl-plateau[data-monde="3"]{background:radial-gradient(circle at 20% 20%,#3a3f8f,#141a3a 60%,#0a0d22)}
+.pl-plateau[data-monde="3"]::before{background-image:radial-gradient(circle,#fff 0 1.2px,transparent 2px),radial-gradient(circle,#ffe9a8 0 1.6px,transparent 2.4px);background-size:90px 90px,130px 130px;background-position:10px 10px,60px 70px}
+.pl-plateau[data-monde="4"]{background:linear-gradient(180deg,#c9f0c0,#86cf7a 55%,#4f9e48)}
+@media (prefers-reduced-motion:reduce){.pl-plateau[data-monde]::before{animation:none}}
 .pl-plateau.pl-long{grid-template-columns:repeat(${COLONNES_LONG},minmax(0,1fr));gap:4px}
 .pl-plateau.pl-long .pl-case{min-height:clamp(2.9rem,6vw,4.8rem)}
 .pl-case{position:relative;min-height:clamp(3.6rem,8.5vw,6.4rem);border:2px solid #cfc6ad;border-radius:12px;background:#fff;padding:14px 3px 3px;display:flex;flex-wrap:wrap;gap:0 1px;align-content:center;justify-content:center;line-height:1.05}
@@ -300,6 +353,7 @@
 .pl-action.pl-focus .pl-q{font-size:1.8rem}
 .pl-voir{float:right;margin:0 0 6px 8px;padding:4px 10px;border-radius:8px;border:2px solid #cfc6ad;background:#fff;font-size:.95rem;cursor:pointer}
 .pl-role{margin:0;padding:6px 10px;border-radius:10px;background:#eef6ff;border:2px solid #1f8fc4;font-weight:700}
+.pl-role p{margin:0}
 .pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
 .pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
 .pl-plus[open]{display:grid;gap:10px}
@@ -401,6 +455,9 @@
 @keyframes pl-decouvre{0%{transform:rotateY(90deg) scale(.8);background:#ffd54d}60%{transform:rotateY(0) scale(1.08);background:#ffe9a8}100%{transform:none}}
 @keyframes pl-balance{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .pl-acc{font-size:.55em;vertical-align:top;margin-left:-.2em}
+.pl-aide-moi{position:absolute;top:-.55em;left:-.3em;font-size:.6em;animation:pl-pulse 1s ease-in-out infinite}
+.pl-role-choix{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pl-role-choix button{font:inherit;font-size:1.05rem;padding:6px 12px;border-radius:10px;border:2px solid #1f8fc4;background:#fff;cursor:pointer}
+.pl-role-choix button:disabled{opacity:.45;cursor:default}
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
@@ -410,6 +467,23 @@
 .pl-confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3000}
 .pl-confettis span{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:pl-tombe 2s linear forwards}
 @keyframes pl-tombe{to{transform:translateY(105vh) rotate(720deg)}}
+.pl-voyage{pointer-events:none;position:fixed;left:50%;top:50%;z-index:2940;width:min(860px,92vw);height:min(340px,60vh);transform:translate(-50%,-50%) scale(.3);opacity:0;transition:transform .35s ease,opacity .35s ease;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #0007;border:5px solid #fff;background:linear-gradient(180deg,#d8f0ff,#e9f7d8 55%,#bfe3a4)}
+.pl-voyage.pl-voyage-ouvert{transform:translate(-50%,-50%) scale(1);opacity:1}
+.pl-voyage[data-monde="1"]{background:linear-gradient(180deg,#bfe4ff,#e8f6ff 55%,#f4fbff)}
+.pl-voyage[data-monde="2"]{background:linear-gradient(180deg,#bfe9ff,#7cc8ec 55%,#4aa6d6)}
+.pl-voyage[data-monde="3"]{background:radial-gradient(circle at 30% 20%,#3a3f8f,#141a3a 60%,#0a0d22)}
+.pl-voyage[data-monde="4"]{background:linear-gradient(180deg,#c9f0c0,#86cf7a 55%,#4f9e48)}
+.pl-voyage-titre{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-weight:900;font-size:clamp(1.4rem,3.5vw,2.4rem);color:#1f2a33;text-shadow:0 2px 0 #fff}
+.pl-voyage-piste{position:absolute;left:calc(50% - 73px);bottom:28px;display:flex;gap:14px;transition:transform .33s ease-in-out}
+.pl-voyage-case{flex:none;width:146px;height:120px;border-radius:16px;background:#ffffffcc;border:3px solid #cfc6ad;position:relative;display:grid;place-items:center}
+.pl-voyage-case.pl-vide{visibility:hidden}
+.pl-voyage-num{position:absolute;top:6px;left:10px;font-weight:800;color:#5b6873}
+.pl-voyage-decor{font-size:3.2rem;opacity:.85}
+.pl-voyage-heros{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);font-size:5.5rem;line-height:1;filter:drop-shadow(0 6px 4px #0004)}
+.pl-voyage-heros.pl-voyage-saut{animation:pl-saut .36s ease-out}
+.pl-voyage-heros.pl-voyage-pose{animation:pl-voyage-pose .35s ease-out}
+@keyframes pl-voyage-pose{0%{transform:translateX(-50%) scale(1.3)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes pl-saut{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-70px) rotate(-8deg)}100%{transform:translateX(-50%) translateY(0)}}
 .pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
@@ -435,10 +509,12 @@
     const z = el("div", "pl-plateau"); z.setAttribute("role", "img");
     const total = Number(e.cases) || 30, fermee = e.porte ? Number(e.porte.c) : 0, parCase = {}, COL = total > 30 ? COLONNES_LONG : COLONNES;
     if(total > 30) z.classList.add("pl-long");
+    z.dataset.monde = String(MONDES.indexOf(MONDE));   // le fond du monde de la semaine (Vincent, 15/12/2026 : « qu'on voie que c'est le grand Nord »)
     let moiPlace = false;
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
     const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // le prénom au survol seulement (title), sur les postes et au tableau (Vincent, 15/12/2026)
     const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
+    const aideDe = {}; (e.pions || []).forEach(p => { if(p.h) aideDe[p.p] = 1; });   // « 🙋 Aide-moi ! » envoyé il y a moins de 2 min
     const clanDe = {}; (e.pions || []).forEach(p => { const x = e.clan && p.k >= 0 && (e.clan.clans || [])[p.k]; if(x) clanDe[p.p] = x; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
     // précédent, pour animer les cases qui viennent d'apparaître et le pion qui vient d'arriver.
@@ -468,6 +544,7 @@
         const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
         pion.dataset.p = p; if(nomDe[p] && !m) pion.title = p + " " + nomDe[p];
         if(ins) pion.append(el("sup", null, ins));
+        if(aideDe[p]) pion.append(el("span", "pl-aide-moi", "🙋"));
         if(accDe[p]) pion.append(el("span", "pl-acc", accDe[p]));   // le dernier accessoire gagné (Vincent, 14/12/2026)
         if(clanDe[p]) pion.append(drapeau(clanDe[p], "pl-fanion"));   // le drapeau de son clan (Vincent, 15/12/2026)
         c.append(pion);
@@ -641,7 +718,7 @@
         const b = el("button", null, m); b.type = "button";
         b.addEventListener("click", () => {
           boite.querySelectorAll("button").forEach(x => { x.disabled = true; });
-          appel("plateauMot", o.cours, e.id, a, k).then(r => { boite.replaceChildren(el("p", null, r && r.ferme ? "La partie est finie." : "💌 Envoyé à " + nom + " ! Il te reste " + r.reste + " mot" + (r.reste > 1 ? "s" : "") + ".")); },
+          appel("plateauMot", o.cours, e.id, a, k).then(r => { boite.replaceChildren(el("p", null, r && r.ferme ? "La partie est finie." : "💌 Envoyé à " + nom + " !" + (r.coupPouce ? " 💪 Coup de pouce : +1 case à sa prochaine bonne réponse." : "") + " Il te reste " + r.reste + " mot" + (r.reste > 1 ? "s" : "") + ".")); },
             err => { boite.replaceChildren(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); });
         });
         boite.append(b);
@@ -649,12 +726,33 @@
       zoneMots.replaceChildren(boite);
     });
     let vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    /* Les rôles (Vincent, 15/12/2026 : des rôles « qui ont un vrai effet », joués d'un clic). */
+    function carteRole(e){
+      const r = e.role, c = el("div", "pl-role");
+      c.append(el("p", null, r.i + " Ton rôle cette manche : " + r.n + ". " + r.m));
+      const agit = (fn, arg) => { c.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        appel(fn, o.cours, e.id, arg).then(x => { if(vivant()) montre(x); }, err => { if(vivant()) { c.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); } }); };
+      if(r.c === "prot"){
+        const prot = (r.cibles || []).find(x => x.ok);
+        if(r.fait) c.append(el("p", "pl-etat", "🛡️ Tu protèges " + (prot ? prot.p + " " + prot.n : "un camarade") + " pour cette manche."));
+        else if((r.cibles || []).length){ const l = el("div", "pl-role-choix");
+          r.cibles.forEach(x => { const b = el("button", null, "🛡️ " + x.p + " " + x.n); b.type = "button"; b.addEventListener("click", () => agit("plateauProtege", x.p)); l.append(b); });
+          c.append(l); }
+      }
+      if(r.c === "cap"){
+        if(r.fait || r.choisi) c.append(el("p", "pl-etat", "🧭 Sujet du prochain défi de clan : " + (r.choisi || "choisi") + "."));
+        else { const l = el("div", "pl-role-choix");
+          (r.sujets || []).forEach(g => { const b = el("button", null, g); b.type = "button"; b.style.borderColor = COULEURS[g] || ""; b.addEventListener("click", () => agit("plateauSujet", g)); l.append(b); });
+          c.append(l); }
+      }
+      return c;
+    }
     function montre(e, retour){
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
       const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
-      note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  Tes accessoires : " + e.acc.join(" ") : "") + "  Monde de la semaine : " + MONDE.nom;
+      note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  🎒 Ton sac : " + (e.acc || []).length + " accessoire" + ((e.acc || []).length > 1 ? "s" : "") : "") + "  Monde de la semaine : " + MONDE.nom;
       if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       dernier = e; recus(e); cote.append(zoneMots);
@@ -694,7 +792,9 @@
         action = ap;
       }
       if(cDc && cDc !== action) cote.append(cDc);
-      if(e.role) cote.append(el("p", "pl-role", e.role.i + " Ton rôle cette manche : " + e.role.n + ". " + e.role.m));   // une ligne, qui tourne à chaque manche
+      if(e.role) cote.append(carteRole(e));   // une ligne, qui tourne à chaque manche ; protecteur et capitaine agissent d'un clic
+      if(e.protege) cote.append(el("p", "pl-etat", "🛡️ Un camarade te protège : si tu rates ta prochaine réponse, tu auras un second essai."));
+      if(e.coupPouce) cote.append(el("p", "pl-etat", "💪 Coup de pouce reçu : ta prochaine bonne réponse te fait avancer d'une case de plus."));
       const pcl = e.porteClan;
       if(pcl && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
         + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
@@ -781,16 +881,18 @@
             if(!vivant()) return;
             if(!r || r.ferme) return montre(r);
             if(r.deja) return montre(r.etat);
+            if(r.encore){ saisie = { k: 0, v: "" }; return montre(r.etat, { juste: false, texte: "🛡️ Raté… mais un camarade te protège : second essai !" }); }
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
             (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2)
+                .then(() => r.avance > 0 && r.etat ? voyage(fond, e.perso, r.etat.case - r.avance, r.etat.case, e.cases) : null)
               : r.juste ? Promise.resolve(annonce(fond, r.presque ? "✅ Presque ! On écrit : " + r.presque : "✅ Bravo !", true)) : Promise.resolve()).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
@@ -823,6 +925,7 @@
         action.prepend(voir);
       }
       plus.push(porte);
+      if((e.acc || []).length) plus.push(el("p", "pl-etat", "🎒 Ton sac à dos : " + e.acc.join(" ") + ". Sur ton pion, on voit le dernier gagné."));
       if(e.changer){   // changer de personnage (Vincent, 15/12/2026) : une fois par partie, parmi ceux qui sont libres
         const ch = el("button", "pl-b", "🔁 Changer de personnage (une fois par partie)"); ch.type = "button";
         ch.addEventListener("click", () => choix(e, "", true)); plus.push(ch);
@@ -902,14 +1005,14 @@
       const forme = JSON.stringify([etat.classe, e.cles, porteCase, (e.pions || []).map(x => x.c), e.dc ? [e.dc.n, !!e.dc.gagnants] : 0]);
       if(etat.forme && etat.forme !== forme && typeof window.signalDirect === "function" && Date.now() - (etat.signal || 0) > 8000){ etat.signal = Date.now(); window.signalDirect(); }
       etat.forme = forme;
-      if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
-      else if(avant && vu > avant.vu && cadeau(vu, e.cases)) annonce(z, "🎁 Case cadeau découverte !");
+      if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !", true, 3);
+      else if(avant && vu > avant.vu && cadeau(vu, e.cases)) annonce(z, "🎁 Case cadeau découverte !", false, 0);
       const dejaVus = avant && filVu ? filVu : null; filVu = {};
       titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "") + " · " + MONDE.nom;
       note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés" + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total + " (" + e.manche.finis + " l'ont finie)" : "");
       // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
-      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true);
+      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true, 3);
       etat.mSig = mSig;
       const vieux = z.querySelector(".pl-point"); if(vieux) vieux.remove();
       if(e.manche && e.manche.pause && e.clan){
@@ -927,7 +1030,7 @@
       // Les clans et le défi de clan (Vincent, 15/12/2026) : les noms des clans, jamais ceux des élèves.
       if(e.dc){
         const sig = e.dc.n + (e.dc.gagnants ? "g" : ""), g = gagnantsDc(e, e.dc), dc = el("div", "pl-dc");
-        if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true);
+        if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true, 3);
         etat.dcSig = sig;
         if(e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " ! Chacun de ses membres avance d'une case." : "personne n'a trouvé.")), el("p", null, "« " + e.dc.q + " » La réponse : " + e.dc.vu + "."));
         else dc.append(el("h3", null, "⚔️ Défi de clan" + (e.dc.p ? ", lancé par " + e.dc.p : "") + " !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q),
@@ -947,7 +1050,7 @@
       cote.append(cartePorte(e));
       // Le trésor caché, puis la plus belle énigme et le bilan de la partie (Vincent, 14/12/2026).
       if(e.tresor){
-        if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎");
+        if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎", true, 3);
         cote.append(el("div", "pl-carte pl-tresor", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : toute la classe reçoit 💎."));
       } else if(e.bilan !== undefined) cote.append(el("div", "pl-carte pl-tresor", "💎 Un trésor est caché sur une case du plateau. Qui le trouvera ?"));
       vuTableau.tresor = !!e.tresor;
@@ -961,15 +1064,15 @@
       if(bi && bi.essais) cote.append(el("div", "pl-carte", "📊 Aujourd'hui : " + bi.justes + " bonne" + (bi.justes > 1 ? "s" : "") + " réponse" + (bi.justes > 1 ? "s" : "") + " sur " + bi.essais + ", " + bi.ouvertes + " porte" + (bi.ouvertes > 1 ? "s" : "") + " ouverte" + (bi.ouvertes > 1 ? "s" : "") + "."));
       const fil = el("ul", "pl-fil");
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
-      (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
+      (e.fil || []).slice(0, 6).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
       if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)){
         confettis(z, 18);
         // Les prénoms de ceux qui viennent de réussir, en grand (Vincent, 15/12/2026 : « X a réussi son énigme »).
         const neufs = (e.fil || []).filter(f => dejaVus[f.prenom] !== f.n).map(f => f.prenom).slice(0, 3);
-        if(neufs.length && !(e.manche && e.manche.pause)) annonce(z, "🎉 " + neufs.join(", ") + (neufs.length > 1 ? " ont réussi leur énigme !" : " a réussi son énigme !"));
+        if(neufs.length && !(e.manche && e.manche.pause)) annonce(z, "🎉 " + neufs.join(", ") + (neufs.length > 1 ? " ont réussi leur énigme !" : " a réussi son énigme !"), false, 0);
       }
       const nouveaux = (e.evts || []).filter(x => x.type === "jeuok" && x.t > (etat.jeuVu || 0));
-      if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", true);
+      if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", false, 0);
       etat.jeuVu = Math.max(etat.jeuVu || 0, ...(e.evts || []).map(x => x.t || 0));
       if((e.evts || []).length){
         const sur = el("div", "pl-carte"), l = el("ul", "pl-fil");
@@ -989,5 +1092,5 @@
     return etat;
   }
 
-  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES, MONDE, MONDES, semaine, miniJeu };
+  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES, MONDE, MONDES, semaine, miniJeu, voyage };
 })();

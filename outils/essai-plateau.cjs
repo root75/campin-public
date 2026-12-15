@@ -136,7 +136,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     }
     await essai.waitForSelector('#sq-pl .pl-cadeau button');
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 3 sur 30/);
-    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /Tes accessoires : 🎩/, 'un accessoire à la 3e bonne réponse');
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /🎒 Ton sac : 1 accessoire/, 'un accessoire à la 3e bonne réponse');
     assert.ok(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-acc').count() === 1, 'il se voit sur le personnage');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case cadeau.png') });
     await essai.locator('#sq-pl .pl-cadeau button').click({ force: true });   // le cadeau se balance : jamais « stable »
