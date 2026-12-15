@@ -549,6 +549,13 @@
 .pl-scene-de.pl-roule{animation:pl-scene-roule .5s linear infinite}
 .pl-scene-de.pl-chiffre{background:#fff;border:5px solid #333;border-radius:20px;font-weight:900;color:#222;font-size:5rem}
 @keyframes pl-scene-roule{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-40px)}100%{transform:rotate(360deg) translateY(0)}}
+.pl-clan-grand{border:4px solid var(--pl-clan,#5b6873);border-radius:16px;padding:12px 16px;background:#fff;font-size:1.25rem}
+.pl-clan-grand h3{margin:0 0 8px;font-size:1.6rem}.pl-clan-grand ul{list-style:none;margin:0;padding:0}
+.pl-clan-grand li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0;border-bottom:1px dashed #ddd}
+.pl-clan-grand li.pl-attendu{font-weight:700}.pl-clan-grand li.pl-fini{opacity:.75}
+.pl-cg-perso{font-size:2.2rem}.pl-cg-aide p{margin:8px 0}
+.pl-attente-go{border-color:#2e7d3a;background:#eef9ec}.pl-go{font-size:1.3rem;padding:10px 18px}
+:fullscreen .pl-fond{position:fixed;inset:0;overflow:auto}
 .pl-arcade{border-color:#e3a922;background:#fff8e1}.pl-arcade-l{display:flex;flex-wrap:wrap;gap:.4rem}
 .pl-carte-jeu{font-size:2rem;aspect-ratio:1;border:3px solid #7b4fc4;border-radius:12px;background:#efe7ff;cursor:pointer;transition:transform .25s}
 .pl-carte-jeu.pl-retournee{background:#fff;transform:rotateY(180deg) scaleX(-1)}
@@ -754,6 +761,34 @@
 
   /* ===== Sur le poste de l'élève ===== */
   let partie = null;
+  // Le plein écran (Vincent, 15/12/2026 : « un bouton plein écran », sur le poste et au tableau).
+  function boutonPleinEcran(cible){
+    const x = el("button", "pl-b pl-vide pl-plein", "⛶ Plein écran"); x.type = "button";
+    const maj = () => { x.textContent = document.fullscreenElement ? "⤡ Quitter le plein écran" : "⛶ Plein écran"; };
+    x.addEventListener("click", () => { try { if(document.fullscreenElement) document.exitFullscreen(); else if(cible.requestFullscreen) cible.requestFullscreen(); } catch(_){} });
+    document.addEventListener("fullscreenchange", maj);
+    return x;
+  }
+  /* Mon clan en grand (Vincent, 15/12/2026 : « voir en grand le statut de son clan, qui attend quoi, comment on l'aide ») :
+     chaque membre, où il en est dans la manche, et ce qu'on peut faire pour lui. Ouvert tout seul quand on attend. */
+  function clanGrand(e){
+    const ce = e.clanEtat, mon = e.clan && e.clan.clans ? e.clan.clans[e.clan.mien] : null;
+    const c = el("div", "pl-clan-grand"); if(mon) c.style.setProperty("--pl-clan", mon.coul || "#5b6873");
+    c.append(el("h3", null, (mon ? mon.i + " " + mon.n : "Mon clan") + " · manche " + ce.manche));
+    const l = el("ul");
+    const membres = ce.membres.slice().sort((a, b) => a.fait - b.fait);
+    membres.forEach(m => { const li = el("li", m.fait >= ce.total ? "pl-fini" : "pl-attendu");
+      li.append(el("span", "pl-cg-perso", m.p), el("b", null, m.moi ? "Toi" : m.n || "?"),
+        el("span", null, m.fait >= ce.total ? "✅ manche finie" : "⏳ " + m.fait + " sur " + ce.total), el("span", "pl-petit", "case " + m.c + (m.h ? " · 🙋 demande de l'aide" : "")));
+      l.append(li); });
+    const attendus = membres.filter(m => m.fait < ce.total && !m.moi);
+    const aide = el("div", "pl-cg-aide");
+    aide.append(el("p", null, attendus.length ? "⏳ On attend : " + attendus.map(m => m.p + " " + (m.n || "")).join(", ") + "." : "🎉 Tout ton clan a fini la manche !"),
+      el("p", null, "⭐ Pour aider : réponds aux défis bonus, chaque bonne réponse donne une clé à la classe et un point à ton clan."),
+      ...(attendus.length ? [el("p", null, "💬 Envoie-leur un petit mot (« 💪 Courage ! ») : « Plus d'infos » ▸ petits mots.")] : []));
+    c.append(l, aide);
+    return c;
+  }
   function eleve(o){
     const pl = o && o.pl;
     if(partie && (!pl || pl.id !== partie.id)){ partie.fond.remove(); partie = null; }
@@ -762,7 +797,7 @@
     const appel = o.appel || ((fn, ...a) => new Promise((oui, non) => google.script.run.withSuccessHandler(oui).withFailureHandler(non)[fn](...a)));
     const fond = el("div", "pl-fond"); fond.id = "sq-pl"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Le plateau de la classe");
     const tete = el("div", "pl-tete"), note = el("p", "pl-note", "Le plateau arrive…"), corps = el("div");
-    tete.append(el("h2", null, "🎲 Le plateau de la classe"), note);
+    tete.append(el("h2", null, "🎲 Le plateau de la classe"), note, boutonPleinEcran(document.documentElement));
     fond.append(tete, corps); document.body.append(fond);
     const p = partie = { id: pl.id, fond };
     const vivant = () => partie === p;
@@ -903,7 +938,7 @@
       });
       zoneMots.replaceChildren(boite);
     });
-    let pret = "", pauseDe = {}, reglesEtat = {}, vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
+    let pret = "", pauseDe = {}, reglesEtat = {}, vuPoste = null, tresorVu = false, plusOuvert = false, pousseVu = null, rangee = "", bulleVue = false, clanVu = false, saisie = { k: 0, v: "" };   // { vu, moi, porte } du dessin précédent ; le trésor de la partie déjà annoncé
     /* Les rôles (Vincent, 15/12/2026 : des rôles « qui ont un vrai effet », joués d'un clic). */
     function carteRole(e){
       const r = e.role, c = el("div", "pl-role");
@@ -970,6 +1005,14 @@
         action = ap;
       }
       if(cDc && cDc !== action) cote.append(cDc);
+      if(e.clanEtat && e.clanEtat.membres && e.clan && e.clan.mien >= 0 && !e.clan.choisir){
+        try {
+          const grand = clanVu || (e.manche && e.manche.attente);
+          const t = el("button", "pl-b pl-vide pl-cg-bouton", grand ? "👥 Replier mon clan" : "👥 Mon clan en grand"); t.type = "button";
+          t.addEventListener("click", () => { clanVu = !grand; relu = 0; relire(); });
+          cote.append(t); if(grand) cote.append(clanGrand(e));
+        } catch(_){}
+      }
       if(e.clan && e.clan.mien >= 0 && !e.clan.choisir){   // la bande du clan, toujours visible (Vincent, 15/12/2026 : « voir ce qui se passe dans le clan »)
         try {
           const mon = e.clan.clans[e.clan.mien], b = el("div", "pl-bande"); b.style.setProperty("--pl-clan", mon.coul || "#5b6873");
@@ -1095,6 +1138,11 @@
           el("p", "pl-q", e.defi.q), f);
         action = d;
         setTimeout(() => champ.focus(), 0);
+      } else if(!action && e.attendGo){
+        // Le départ (Vincent, 15/12/2026) : les clans sont faits, le professeur lance les défis.
+        const at = el("div", "pl-carte pl-attente-go");
+        at.append(el("h3", null, "⏳ Les clans sont prêts !"), el("p", null, "Les défis arrivent quand le professeur dit « C'est parti ! ». En attendant : choisis ton accessoire, regarde le plateau, vote pour l'emblème de ton clan."));
+        cote.append(at); action = at;
       } else if(!action){
         // Fini, il reste dans le jeu (Vincent, 15/12/2026 : « on est encore en mode jeu ») : pas de bouton pour en sortir.
         const fin = el("div", "pl-carte");
@@ -1209,6 +1257,7 @@
     });
     b("⏸️ Pause : arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
     b("Fermer (Esc) · le jeu continue", true, ferme);
+    boutons.append(boutonPleinEcran(document.documentElement));
     tete.append(titre, note, boutons); z.append(tete, corps); document.body.append(z);
     z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); ferme(); } }); z.focus();
     let vuTableau = null, filVu = null;
@@ -1244,6 +1293,11 @@
         z.append(pt);
       }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
+      if(e.attendGo){
+        const go = el("button", "pl-b pl-go", "▶️ C'est parti ! Lancer les défis"); go.type = "button";
+        go.addEventListener("click", () => { go.disabled = true; o.serveur("plateauGo", o.classes).then(() => { annonce(z, "▶️ C'est parti ! Les défis arrivent sur les postes."); lit(); }, err => { go.disabled = false; o.erreur(err); }); });
+        const cg = el("div", "pl-carte pl-attente-go"); cg.append(el("h3", null, "⚔️ Les clans se forment"), el("p", null, "Quand tout le monde a son clan, lance les défis."), go); cote.append(cg);
+      }
       if(e.carte === "tire") cote.append(el("div", "pl-carte", e.tire ? "🎲 Tiré au sort : " + e.tire + ". Sa bonne réponse compte double !" : "🎲 Un élève va être tiré au sort…"));
       else if(e.carte === "voisin") cote.append(el("div", "pl-carte", "🤝 Case entraide : on peut demander à son voisin. Il explique, il ne touche ni la souris ni le clavier."));
       // Les clans et le défi de clan (Vincent, 15/12/2026) : les noms des clans, jamais ceux des élèves.

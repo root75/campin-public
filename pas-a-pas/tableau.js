@@ -1397,7 +1397,7 @@ async function lanceJeu(j, classes, b, avant){
       MotsCroisesEnsemble.ouvre({ classes: servies, grille: j.id, base: SITE_JEUX, serveur: serveurCl, erreur });
     } else if(j.type === "plateau"){
       if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
-      const parties = await serveurCl("plateauEnsemble", cl), servies = Object.keys(parties || {});
+      const parties = await serveurCl("plateauEnsemble", cl, "lancer"), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
       Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
     } else if(j.type === "quiz"){
