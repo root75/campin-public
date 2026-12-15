@@ -99,9 +99,14 @@
     const a = el("div", "pl-annonce" + (x.super_ ? " pl-super" : ""), x.texte); a.setAttribute("role", "status");
     x.dans.append(a); confettis(x.dans, 70); setTimeout(() => { a.remove(); annonceSuivante(); }, 2600);
   }
-  function annonce(dans, texte, super_){
+  // prio (Vincent, 15/12/2026 : au tableau, « trier les éléments les plus importants ») : 3 = porte, défi de clan, manche,
+  // trésor ; 1 = ordinaire ; 0 = mineure, jetée dès qu'autre chose attend. La plus importante passe d'abord.
+  function annonce(dans, texte, super_, prio){
     if(fileAnnonces.some(x => x.texte === texte)) return;
-    fileAnnonces.push({ dans, texte, super_ }); while(fileAnnonces.length > 3) fileAnnonces.shift();
+    prio = prio === undefined ? 1 : prio;
+    if(prio === 0 && (annonceEnCours || fileAnnonces.length)) return;
+    fileAnnonces.push({ dans, texte, super_, prio }); fileAnnonces.sort((a, b) => b.prio - a.prio);
+    while(fileAnnonces.length > 3) fileAnnonces.pop();
     if(!annonceEnCours) annonceSuivante();
   }
   /** Le dé qui roule après une bonne réponse (Vincent, 13/12/2026 : « on lance les dés, un peu de suspense, j'ai fait
@@ -109,6 +114,40 @@
      dessin, jamais dans le résultat. « Double ! » quand la réponse comptait double (étoile, tiré au sort). */
   const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function face(de, n){ de.replaceChildren(); for(let i = 0; i < 9; i++){ const p = el("span"); if(POINTS[n].includes(i)) p.className = "pl-pip"; de.append(p); } }
+  /* Le voyage (Vincent, 15/12/2026 : « un zoom où on voit le personnage avancer de 1, 2, 3 cases, avec un petit décor
+     qui défile, puis on remet le zoom sur le plateau ») : en gros plan, le personnage saute case par case sur le
+     paysage du monde de la semaine. Que du dessin ; 4 s au plus, et s'il plante, le jeu continue sans lui. */
+  function voyage(dans, perso, de, a, total){
+    return new Promise(fin => {
+      let fini = false; const termine = () => { if(fini) return; fini = true; try { z.remove(); } catch(_){} fin(); };
+      let z = null;
+      try {
+        de = Math.max(0, Number(de) || 0); a = Number(a) || 0; const n = Math.min(8, a - de);
+        if(!dans || calme() || n <= 0) return fin();
+        z = el("div", "pl-voyage"); z.setAttribute("aria-hidden", "true"); z.dataset.monde = String(MONDES.indexOf(MONDE));
+        const piste = el("div", "pl-voyage-piste");
+        for(let i = de - 1; i <= a + 2; i++){
+          const t = el("div", "pl-voyage-case" + (i < 0 || i > total ? " pl-vide" : ""));
+          if(i >= 0 && i <= total){ t.append(el("span", "pl-voyage-num", i === 0 ? "Départ" : String(i)), el("span", "pl-voyage-decor", decor(i, total) || "")); }
+          piste.append(t);
+        }
+        const heros = el("div", "pl-voyage-heros", perso || "🙂"), titre = el("p", "pl-voyage-titre", "Case " + de);
+        z.append(titre, piste, heros); dans.append(z);
+        const pas = () => piste.firstChild ? piste.firstChild.getBoundingClientRect().width + 14 : 160;
+        let k = 0; piste.style.transform = "translateX(" + (-pas() * 1) + "px)";
+        requestAnimationFrame(() => z.classList.add("pl-voyage-ouvert"));
+        const saute = () => {
+          if(fini) return;
+          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose"); return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 350); }, 650); }
+          k++; heros.classList.remove("pl-voyage-saut"); void heros.offsetWidth; heros.classList.add("pl-voyage-saut");
+          piste.style.transform = "translateX(" + (-pas() * (1 + k)) + "px)"; titre.textContent = "Case " + (de + k);
+          setTimeout(saute, 360);
+        };
+        setTimeout(saute, 450);
+        setTimeout(termine, 4200);   // le minuteur maximum
+      } catch(_){ termine(); }
+    });
+  }
   function lanceDe(dans, des, avance, double, bonus, titre, plus2){
     // Le dé attend la fin de l'annonce en cours (3 s au plus), puis les annonces attendent le dé.
     const t0 = Date.now();
@@ -428,6 +467,23 @@
 .pl-confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3000}
 .pl-confettis span{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:pl-tombe 2s linear forwards}
 @keyframes pl-tombe{to{transform:translateY(105vh) rotate(720deg)}}
+.pl-voyage{pointer-events:none;position:fixed;left:50%;top:50%;z-index:2940;width:min(860px,92vw);height:min(340px,60vh);transform:translate(-50%,-50%) scale(.3);opacity:0;transition:transform .35s ease,opacity .35s ease;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #0007;border:5px solid #fff;background:linear-gradient(180deg,#d8f0ff,#e9f7d8 55%,#bfe3a4)}
+.pl-voyage.pl-voyage-ouvert{transform:translate(-50%,-50%) scale(1);opacity:1}
+.pl-voyage[data-monde="1"]{background:linear-gradient(180deg,#bfe4ff,#e8f6ff 55%,#f4fbff)}
+.pl-voyage[data-monde="2"]{background:linear-gradient(180deg,#bfe9ff,#7cc8ec 55%,#4aa6d6)}
+.pl-voyage[data-monde="3"]{background:radial-gradient(circle at 30% 20%,#3a3f8f,#141a3a 60%,#0a0d22)}
+.pl-voyage[data-monde="4"]{background:linear-gradient(180deg,#c9f0c0,#86cf7a 55%,#4f9e48)}
+.pl-voyage-titre{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-weight:900;font-size:clamp(1.4rem,3.5vw,2.4rem);color:#1f2a33;text-shadow:0 2px 0 #fff}
+.pl-voyage-piste{position:absolute;left:calc(50% - 73px);bottom:28px;display:flex;gap:14px;transition:transform .33s ease-in-out}
+.pl-voyage-case{flex:none;width:146px;height:120px;border-radius:16px;background:#ffffffcc;border:3px solid #cfc6ad;position:relative;display:grid;place-items:center}
+.pl-voyage-case.pl-vide{visibility:hidden}
+.pl-voyage-num{position:absolute;top:6px;left:10px;font-weight:800;color:#5b6873}
+.pl-voyage-decor{font-size:3.2rem;opacity:.85}
+.pl-voyage-heros{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);font-size:5.5rem;line-height:1;filter:drop-shadow(0 6px 4px #0004)}
+.pl-voyage-heros.pl-voyage-saut{animation:pl-saut .36s ease-out}
+.pl-voyage-heros.pl-voyage-pose{animation:pl-voyage-pose .35s ease-out}
+@keyframes pl-voyage-pose{0%{transform:translateX(-50%) scale(1.3)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes pl-saut{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-70px) rotate(-8deg)}100%{transform:translateX(-50%) translateY(0)}}
 .pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
@@ -829,6 +885,7 @@
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
             (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2)
+                .then(() => r.avance > 0 && r.etat ? voyage(fond, e.perso, r.etat.case - r.avance, r.etat.case, e.cases) : null)
               : r.juste ? Promise.resolve(annonce(fond, r.presque ? "✅ Presque ! On écrit : " + r.presque : "✅ Bravo !", true)) : Promise.resolve()).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
@@ -948,14 +1005,14 @@
       const forme = JSON.stringify([etat.classe, e.cles, porteCase, (e.pions || []).map(x => x.c), e.dc ? [e.dc.n, !!e.dc.gagnants] : 0]);
       if(etat.forme && etat.forme !== forme && typeof window.signalDirect === "function" && Date.now() - (etat.signal || 0) > 8000){ etat.signal = Date.now(); window.signalDirect(); }
       etat.forme = forme;
-      if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
-      else if(avant && vu > avant.vu && cadeau(vu, e.cases)) annonce(z, "🎁 Case cadeau découverte !");
+      if(avant && avant.porte && avant.porte !== porteCase) annonce(z, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !", true, 3);
+      else if(avant && vu > avant.vu && cadeau(vu, e.cases)) annonce(z, "🎁 Case cadeau découverte !", false, 0);
       const dejaVus = avant && filVu ? filVu : null; filVu = {};
       titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "") + " · " + MONDE.nom;
       note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés" + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total + " (" + e.manche.finis + " l'ont finie)" : "");
       // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
-      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true);
+      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true, 3);
       etat.mSig = mSig;
       const vieux = z.querySelector(".pl-point"); if(vieux) vieux.remove();
       if(e.manche && e.manche.pause && e.clan){
@@ -973,7 +1030,7 @@
       // Les clans et le défi de clan (Vincent, 15/12/2026) : les noms des clans, jamais ceux des élèves.
       if(e.dc){
         const sig = e.dc.n + (e.dc.gagnants ? "g" : ""), g = gagnantsDc(e, e.dc), dc = el("div", "pl-dc");
-        if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true);
+        if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true, 3);
         etat.dcSig = sig;
         if(e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " ! Chacun de ses membres avance d'une case." : "personne n'a trouvé.")), el("p", null, "« " + e.dc.q + " » La réponse : " + e.dc.vu + "."));
         else dc.append(el("h3", null, "⚔️ Défi de clan" + (e.dc.p ? ", lancé par " + e.dc.p : "") + " !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q),
@@ -993,7 +1050,7 @@
       cote.append(cartePorte(e));
       // Le trésor caché, puis la plus belle énigme et le bilan de la partie (Vincent, 14/12/2026).
       if(e.tresor){
-        if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎");
+        if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎", true, 3);
         cote.append(el("div", "pl-carte pl-tresor", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : toute la classe reçoit 💎."));
       } else if(e.bilan !== undefined) cote.append(el("div", "pl-carte pl-tresor", "💎 Un trésor est caché sur une case du plateau. Qui le trouvera ?"));
       vuTableau.tresor = !!e.tresor;
@@ -1007,15 +1064,15 @@
       if(bi && bi.essais) cote.append(el("div", "pl-carte", "📊 Aujourd'hui : " + bi.justes + " bonne" + (bi.justes > 1 ? "s" : "") + " réponse" + (bi.justes > 1 ? "s" : "") + " sur " + bi.essais + ", " + bi.ouvertes + " porte" + (bi.ouvertes > 1 ? "s" : "") + " ouverte" + (bi.ouvertes > 1 ? "s" : "") + "."));
       const fil = el("ul", "pl-fil");
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
-      (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
+      (e.fil || []).slice(0, 6).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
       if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)){
         confettis(z, 18);
         // Les prénoms de ceux qui viennent de réussir, en grand (Vincent, 15/12/2026 : « X a réussi son énigme »).
         const neufs = (e.fil || []).filter(f => dejaVus[f.prenom] !== f.n).map(f => f.prenom).slice(0, 3);
-        if(neufs.length && !(e.manche && e.manche.pause)) annonce(z, "🎉 " + neufs.join(", ") + (neufs.length > 1 ? " ont réussi leur énigme !" : " a réussi son énigme !"));
+        if(neufs.length && !(e.manche && e.manche.pause)) annonce(z, "🎉 " + neufs.join(", ") + (neufs.length > 1 ? " ont réussi leur énigme !" : " a réussi son énigme !"), false, 0);
       }
       const nouveaux = (e.evts || []).filter(x => x.type === "jeuok" && x.t > (etat.jeuVu || 0));
-      if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", true);
+      if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", false, 0);
       etat.jeuVu = Math.max(etat.jeuVu || 0, ...(e.evts || []).map(x => x.t || 0));
       if((e.evts || []).length){
         const sur = el("div", "pl-carte"), l = el("ul", "pl-fil");
@@ -1035,5 +1092,5 @@
     return etat;
   }
 
-  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES, MONDE, MONDES, semaine, miniJeu };
+  window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES, MONDE, MONDES, semaine, miniJeu, voyage };
 })();
