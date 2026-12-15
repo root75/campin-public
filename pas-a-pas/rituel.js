@@ -567,7 +567,9 @@ const Rituel = (() => {
     const corps = txt("div", "rituel-corps"), pied = txt("div", "rituel-pied");
     const etat = txt("p", "rituel-astuce", demo() ? "Aperçu : rien ne part aux postes." : "Envoi aux postes…");
     corps.append(txt("h2", null, "🧮 On note ses points"),
-      txt("p", "rituel-points-quoi", "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les à la page des points."),
+      txt("p", "rituel-points-quoi", "Sors ton journal de classe, à la page « Communication(s) ». Tes points sont sur ton écran : recopie-les, une ligne par évaluation."),
+      // Vincent, 15/12/2026 (photos du JDC) : « On met les points sur la page communication » (Date / Motif / Nom et paraphe / Signature du responsable).
+      txt("p", "rituel-astuce", "Date : la date. Motif : le cours, l’évaluation, ton résultat. Le professeur paraphe."),
       txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
     const f = txt("button", "btn vide", "Fermer"); f.type = "button"; f.title = "Revenir à ce qu’on projetait"; f.addEventListener("click", fermePoints); pied.append(f);
     z.append(corps, pied);

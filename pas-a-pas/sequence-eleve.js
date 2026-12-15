@@ -405,7 +405,7 @@
       const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
       ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
       boite.append(el("h2", null, "🧮 Mes résultats"), t,
-        el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "." : "Recopie-le dans ton journal de classe, à la page des points."), ok);
+        el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "." : "Recopie-le dans ton journal de classe, à la page « Communication(s) » : la date, puis le motif (cours, évaluation, résultat)."), ok);
       fond.append(boite); document.body.append(fond);
     }
     const ATTENTE_JOURNAL = 60;
