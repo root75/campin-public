@@ -83,11 +83,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await poste.waitForSelector('#sq-pl .pl-retour.pl-non');
     assert.match(await poste.locator('#sq-pl .pl-retour.pl-non').textContent(), /La réponse était : 32/);
     assert.equal(await poste.locator('#sq-pl .pl-defi').count(), 0);
-    assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /défis du jour sont joués/);
+    assert.match(await poste.locator('#sq-pl .pl-cote').textContent(), /Tous tes défis sont joués/);
     assert.deepEqual(await poste.evaluate(() => window.appels), [['perso', '🦊'], ['reponse', 'p1', 1, 'Feu'], ['reponse', 'p1', 2, '31']]);
-    // « Reprendre mon travail » rend la fiche ; le professeur referme : le plateau disparaît.
-    await poste.locator('#sq-pl .pl-b').click();
-    assert.equal(await poste.locator('#sq-pl').isVisible(), false);
+    // Fini, il reste dans le jeu (pas de bouton pour en sortir) ; le professeur referme : le plateau disparaît.
+    assert.equal(await poste.locator('#sq-pl .pl-cote .pl-b').count(), 0);
     await poste.evaluate(() => { window.pl = null; });
     await poste.waitForSelector('#sq-pl', { state: 'detached', timeout: 15000 });
     assert.deepEqual(erreurs, []);
@@ -255,6 +254,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
     assert.match(await essai.locator('#pl-ensemble .pl-dc').textContent(), /Lune gagne.*La réponse : secret/s);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - clans.png') });
+    // Le point des clans au tableau, en grand, pendant la pause entre deux manches.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pause=1');
+    await essai.waitForSelector('.pl-point');
+    assert.match(await essai.locator('.pl-point').textContent(), /Le point des clans · fin de la manche 1.*Soleil/s);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - point des clans.png') });
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');
