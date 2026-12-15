@@ -186,6 +186,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
     await essai.waitForSelector('.pl-mini .pl-lettres input');
     assert.equal(await essai.locator('.pl-mini .pl-ligne').count(), 3);
+    await essai.waitForTimeout(700);   // la boîte entre en s'agrandissant (0,45 s) : un clic pendant l'entrée tombe à côté de la case
     for (const [i, mot] of ['chat', 'lune', 'cle'].entries())
       { await essai.locator('.pl-mini .pl-ligne').nth(i).locator('input').nth(1).click({ force: true }); await essai.keyboard.type(mot.slice(1), { delay: 30 }); }   // comme un élève : la case suivante prend le focus
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - mini-grille.png') });
@@ -196,6 +197,14 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Mini-jeu réussi/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
     assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
+    // Crée ton perso (15/12/2026) : l'atelier, un choix, « C'est moi ! » : le perso dessiné remplace l'émoji sur le plateau.
+    await essai.locator('#sq-pl .pl-btn-atelier').click();
+    await essai.waitForSelector('.pl-atelier .pl-at-ligne');
+    assert.equal(await essai.locator('.pl-atelier .pl-at-ligne').count(), 8, 'huit couches');
+    await essai.locator('.pl-atelier .pl-at-ligne').nth(7).locator('button').nth(1).click();   // les lunettes
+    await essai.locator('.pl-atelier .pl-at-actions button', { hasText: "C'est moi" }).click();
+    await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-a-av svg.pl-av', { state: 'attached' });
+    assert.equal(await essai.locator('.pl-atelier').count(), 0);
     // La porte-énigme du clan (15/12/2026) : la porte dessinée avec son cadenas, le pion qui attend devant, mon indice ;
     // le mot de passe ouvre la porte pour tout le clan.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&porte=1');

@@ -89,6 +89,64 @@
   const SKINS = { or: { n: "Doré" }, feu: { n: "Flammes" }, glace: { n: "Glace" }, arc: { n: "Arc-en-ciel" }, nuit: { n: "Nuit étoilée" },
     foret: { n: "Forêt" }, pixel: { n: "Pixel" }, neon: { n: "Néon" }, lave: { n: "Lave" }, bulle: { n: "Bulle" } };
   /** Le drapeau d'un clan : sa couleur et son emblème (voté par ses membres). */
+  /* Crée ton perso (Vincent, 15/12/2026 : « mettre des petits cheveux, la couleur des cheveux, les habits, les vêtements ») :
+     un personnage dessiné par nous, en couches, d'après huit chiffres (peau, coiffure, couleur des cheveux, yeux, haut,
+     couleur du haut, accessoire, bouche). Le serveur ne garde que les chiffres ; sans perso créé, l'émoji reste. */
+  const AV = {
+    peau: ["#f9dcc4", "#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#5c3a21"],
+    chev: ["#1d1a19", "#4a2c1a", "#7b4a26", "#e3b74c", "#c4552b", "#3b6fd6", "#e06aa8", "#3fae6a", "#f2f2f2", "#9b59b6"],
+    haut: ["#e74c3c", "#3b82f6", "#22a35a", "#f5b400", "#8e44ad", "#ff7a1a", "#1f2a33", "#eeeeee", "#14b8a6", "#ec4899"],
+    n: [6, 10, 10, 5, 5, 10, 8, 5]   // le nombre de choix de chaque couche
+  };
+  const avOk = v => /^\d{8}$/.test(String(v || "")) && String(v).split("").every((c, i) => Number(c) < AV.n[i]);
+  function avatarSvg(v){
+    const d = String(v).split("").map(Number), [pe, co, cc, ye, ha, hc, ac, bo] = d;
+    const P = AV.peau[pe], C = AV.chev[cc], H = AV.haut[hc], f = (x, c) => x.replace(/<(path|circle|ellipse|rect|polygon)(?![^>]*fill=)/g, "<$1 fill=\"" + c + "\"");
+    let s = '<svg class="pl-av" viewBox="0 0 64 64" aria-hidden="true">';
+    // les cheveux derrière la tête
+    s += f(["", "", '<path d="M15 30 Q15 11 32 11 Q49 11 49 30 L49 42 L15 42 Z"/>', '<path d="M14 30 Q14 10 32 10 Q50 10 50 30 L53 52 L11 52 Z"/>',
+      '<circle cx="32" cy="25" r="20"/>', '<ellipse cx="50" cy="32" rx="5" ry="10"/>', "", '<circle cx="13" cy="33" r="6.5"/><circle cx="51" cy="33" r="6.5"/>', '<circle cx="32" cy="9" r="7"/>', ""][co], C);
+    // le haut
+    s += '<rect x="27" y="38" width="10" height="10" fill="' + P + '"/>';
+    s += '<path d="M9 64 Q9 46 32 46 Q55 46 55 64 Z" fill="' + H + '"/>';
+    s += ["", '<path d="M18 52 Q32 38 46 52 L41 54 Q32 46 23 54 Z" fill="#0003"/><path d="M29 50 L28 58 M35 50 L36 58" stroke="#fff" stroke-width="1.2"/>',
+      '<path d="M26 46 L32 54 L38 46 L35 46 L32 50 L29 46 Z" fill="#fff"/><circle cx="32" cy="58" r="1" fill="#fff"/><circle cx="32" cy="62" r="1" fill="#fff"/>',
+      '<path d="M11 55 H53 M10 60 H54" stroke="#fff" stroke-width="2.4" opacity=".75"/>',
+      '<path d="M32 47 V64" stroke="#0006" stroke-width="1.6"/><path d="M9 64 Q9 46 22 46 L22 64 Z M55 64 Q55 46 42 46 L42 64 Z" fill="#0002"/>'][ha];
+    // la tête
+    s += '<circle cx="18.5" cy="29" r="3" fill="' + P + '"/><circle cx="45.5" cy="29" r="3" fill="' + P + '"/><circle cx="32" cy="28" r="14" fill="' + P + '"/>';
+    s += '<circle cx="24" cy="32" r="2.2" fill="#ff6b81" opacity=".3"/><circle cx="40" cy="32" r="2.2" fill="#ff6b81" opacity=".3"/>';
+    // les yeux
+    const arc = x => '<path d="M' + (x - 2.6) + ' 28 Q' + x + ' 25.4 ' + (x + 2.6) + ' 28" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+    const pt = x => '<circle cx="' + x + '" cy="27.5" r="1.8" fill="#222"/>';
+    s += [pt(26.5) + pt(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="3" fill="#fff" stroke="#0002"/><circle cx="' + (x + .5) + '" cy="28" r="1.5" fill="#222"/>').join(""),
+      arc(26.5) + arc(37.5), pt(26.5) + arc(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="2.3" fill="#222"/><circle cx="' + (x + .8) + '" cy="26.7" r=".8" fill="#fff"/>').join("")][ye];
+    // la bouche
+    s += ['<path d="M27.5 34 Q32 37.5 36.5 34" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+      '<path d="M26.5 33.2 Q32 40.5 37.5 33.2 Z" fill="#7a2e2e"/><path d="M28 33.6 H36 L35.4 34.8 H28.6 Z" fill="#fff"/>',
+      '<circle cx="32" cy="35" r="1.8" fill="#7a2e2e"/>',
+      '<path d="M27.5 34 Q32 37.5 36.5 34" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M30.5 35.6 Q32 39.5 33.5 35.6 Z" fill="#ff6b81"/>',
+      '<path d="M28.5 35 H35.5" stroke="#7a2e2e" stroke-width="1.6" stroke-linecap="round"/>'][bo];
+    // les cheveux devant
+    s += f(["", '<path d="M18 26 Q18 13 32 13 Q46 13 46 26 Q40 19 32 19 Q24 19 18 26 Z"/>', '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
+      '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
+      '<circle cx="20" cy="19" r="5"/><circle cx="26" cy="14.5" r="5"/><circle cx="32" cy="13" r="5"/><circle cx="38" cy="14.5" r="5"/><circle cx="44" cy="19" r="5"/>',
+      '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
+      '<path d="M17 25 L19 11 L25 17 L28 7 L33 16 L38 7 L41 17 L46 11 L47 25 Q40 18 32 18 Q24 18 17 25 Z"/>',
+      '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>', '<path d="M17 27 Q16 12 32 12 Q48 12 47 27 Q44 18 32 18 Q22 18 17 27 Z"/>',
+      '<path d="M17 28 Q16 11 32 11 Q48 11 47 28 L47 22 Q42 25 37 21 Q32 25 27 21 Q22 25 17 22 Z"/>'][co], C);
+    // l'accessoire
+    s += ["", '<circle cx="26.5" cy="27.5" r="4.3" fill="none" stroke="#222" stroke-width="1.4"/><circle cx="37.5" cy="27.5" r="4.3" fill="none" stroke="#222" stroke-width="1.4"/><path d="M30.8 27.5 H33.2" stroke="#222" stroke-width="1.4"/>',
+      '<rect x="21" y="24.5" width="10" height="6" rx="2.5" fill="#111"/><rect x="33" y="24.5" width="10" height="6" rx="2.5" fill="#111"/><path d="M31 26.5 H33" stroke="#111" stroke-width="1.6"/>',
+      '<path d="M17 23 Q17 10 32 10 Q47 10 47 23 Z" fill="#d33"/><path d="M30 21.5 L55 21.5 Q55 25 47 25 L30 25 Z" fill="#a21"/>',
+      '<path d="M16 24 Q16 7 32 7 Q48 7 48 24 Z" fill="#3b82f6"/><rect x="15" y="21" width="34" height="5" rx="2.5" fill="#fff"/><circle cx="32" cy="6.5" r="3.2" fill="#fff"/>',
+      '<path d="M17 28 Q17 9 32 9 Q47 9 47 28" fill="none" stroke="#333" stroke-width="3"/><rect x="13" y="24" width="7" height="11" rx="3" fill="#333"/><rect x="44" y="24" width="7" height="11" rx="3" fill="#333"/>',
+      '<path d="M40 13 L48 9 L48 19 Z M40 13 L32 9 L32 19 Z" fill="#ec4899"/><circle cx="40" cy="14" r="2.2" fill="#be185d"/>',
+      '<path d="M20 17 L22 7 L27 12 L32 5 L37 12 L42 7 L44 17 Z" fill="#f5c518" stroke="#b8860b" stroke-width=".8"/>'][ac];
+    return s + "</svg>";
+  }
+  /** Le personnage d'un élève : son dessin s'il l'a créé, sinon son émoji. */
+  function persoDe(p, v, cls){ const x = el("span", "pl-perso" + (cls ? " " + cls : "")); if(avOk(v)){ x.innerHTML = avatarSvg(v); x.title = x.title || ""; } else x.textContent = p; return x; }
   function drapeau(x, cls){ const d = el("span", "pl-drapeau" + (cls ? " " + cls : ""), x && x.d || "🚩"); if(x && x.coul) d.style.background = x.coul; d.title = x ? "Clan " + x.n : ""; return d; }
   function scoresClans(e){
     const l = el("ul", "pl-clans");
@@ -474,6 +532,15 @@
 .pl-case .pl-num{position:absolute;top:1px;left:5px;font-size:.7rem;font-weight:700;color:#6b6453}
 .pl-case.pl-depart,.pl-case.pl-arrivee{background:#fff3c9;border-color:#e3a922}
 .pl-case.pl-porte{border-color:#8a5a2b;border-width:3px;background:#f3e3cf}
+.pl-av{width:1.5em;height:1.5em;vertical-align:middle;display:inline-block}.pl-pion.pl-a-av{line-height:1}.pl-perso{display:inline-block;line-height:1}
+.pl-atelier{position:fixed;inset:0;z-index:3100;background:#1f2a33cc;display:flex;align-items:center;justify-content:center;padding:10px}
+.pl-at-boite{background:#fffdf7;border:5px solid #7b4fc4;border-radius:20px;padding:14px 18px;width:min(980px,98vw);max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:16px}
+.pl-at-vue{display:flex;flex-direction:column;align-items:center;gap:10px}.pl-at-vue .pl-av{width:200px;height:200px;background:radial-gradient(#fff,#efe7ff);border-radius:50%;border:4px solid #7b4fc4}
+.pl-at-lignes{display:grid;gap:8px}.pl-at-ligne{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl-at-ligne > b{width:2em;font-size:1.5rem;text-align:center}
+.pl-at-ligne button{border:3px solid transparent;border-radius:12px;background:#fff;padding:2px;cursor:pointer;line-height:0}.pl-at-ligne button .pl-av{width:44px;height:44px}
+.pl-at-ligne button.pl-pris{border-color:#7b4fc4;background:#efe7ff}.pl-at-pastille{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #0002}
+.pl-at-actions{display:flex;flex-direction:column;gap:8px;width:100%}.pl-at-actions button{font-size:1.1rem}
+@media (max-width:700px){.pl-at-boite{grid-template-columns:1fr}}
 .pl-case.pl-porte{position:relative}.pl-cadenas{position:absolute;right:-6px;top:-10px;font-size:1.9em;filter:drop-shadow(0 2px 2px #0005);animation:pl-cadenas 2.4s ease-in-out infinite;pointer-events:none;z-index:2}
 @keyframes pl-cadenas{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}85%{transform:rotate(-8deg)}90%{transform:rotate(5deg)}}
 .pl-pion.pl-devant{animation:pl-pietine 1.1s ease-in-out infinite}@keyframes pl-pietine{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -774,6 +841,7 @@
     const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // le prénom au survol seulement (title), sur les postes et au tableau (Vincent, 15/12/2026)
     const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
     const skinDe = {}; (e.pions || []).forEach(p => { if(p.s && SKINS[p.s]) skinDe[p.p] = p.s; });
+    const avDe = {}; (e.pions || []).forEach(p => { if(avOk(p.v)) avDe[p.p] = p.v; });   // son perso dessiné (Crée ton perso)
     const aideDe = {}; (e.pions || []).forEach(p => { if(p.h) aideDe[p.p] = 1; });   // « 🙋 Aide-moi ! » envoyé il y a moins de 2 min
     const clanDe = {}; (e.pions || []).forEach(p => { const x = e.clan && p.k >= 0 && (e.clan.clans || [])[p.k]; if(x) clanDe[p.p] = x; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
@@ -804,6 +872,7 @@
         const m = moi && p === moi && !moiPlace; if(m) moiPlace = true;
         const pion = el("span", "pl-pion" + (m ? " pl-moi" : "") + (m && avant && avant.moi !== undefined && avant.moi !== i ? " pl-arrive" : ""), p), ins = insigne(i, e.portes);
         pion.dataset.p = p; if(nomDe[p] && !m) pion.title = p + " " + nomDe[p];
+        if(avDe[p]){ pion.textContent = ""; pion.insertAdjacentHTML("afterbegin", avatarSvg(avDe[p])); pion.classList.add("pl-a-av"); }
         if(ins) pion.append(el("sup", null, ins));
         if(aideDe[p]) pion.append(el("span", "pl-aide-moi", "🙋"));
         if(skinDe[p]) pion.classList.add("pl-skin", "pl-skin-" + skinDe[p]);   // son costume (Vincent, 15/12/2026 : « faire des skins »)
@@ -857,7 +926,7 @@
     const membres = ce.membres.slice().sort((a, b) => a.fait - b.fait);
     membres.forEach(m => { const li = el("li", (m.fait >= ce.total ? "pl-fini" : "pl-attendu") + (m.h ? " pl-cg-sos" : "") + (!m.moi && aider ? " pl-cg-clic" : ""));
       if(!m.moi && aider){ li.tabIndex = 0; li.title = "Voir sa question et l'aider"; li.addEventListener("click", () => aider(m)); li.addEventListener("keydown", ev => { if(ev.key === "Enter") aider(m); }); }
-      li.append(el("span", "pl-cg-perso", m.p), el("b", null, m.moi ? "Toi" : m.n || "?"),
+      li.append(persoDe(m.p, m.v, "pl-cg-perso"), el("b", null, m.moi ? "Toi" : m.n || "?"),
         el("span", null, m.fait >= ce.total ? "✅ manche finie" : "⏳ " + m.fait + " sur " + ce.total), el("span", "pl-petit", "case " + m.c + (m.h ? " · 🙋 demande de l'aide" : "")), ...(!m.moi && aider ? [el("span", "pl-cg-btn", "🤝 Aider")] : []));
       l.append(li); });
     const attendus = membres.filter(m => m.fait < ce.total && !m.moi);
@@ -880,7 +949,9 @@
     const appel = o.appel || ((fn, ...a) => new Promise((oui, non) => google.script.run.withSuccessHandler(oui).withFailureHandler(non)[fn](...a)));
     const fond = el("div", "pl-fond"); fond.id = "sq-pl"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Le plateau de la classe");
     const tete = el("div", "pl-tete"), note = el("p", "pl-note", "Le plateau arrive…"), corps = el("div");
-    tete.append(el("h2", null, "🎲 Le plateau de la classe"), note, boutonPleinEcran(document.documentElement));
+    const btnAtelier = el("button", "pl-b pl-vide pl-btn-atelier", "🎨 Crée ton perso"); btnAtelier.type = "button"; btnAtelier.hidden = true;
+    btnAtelier.addEventListener("click", () => atelier());
+    tete.append(el("h2", null, "🎲 Le plateau de la classe"), note, btnAtelier, boutonPleinEcran(document.documentElement));
     fond.append(tete, corps); document.body.append(fond);
     const p = partie = { id: pl.id, fond };
     const vivant = () => partie === p;
@@ -1070,7 +1141,7 @@
       const pc = e.porteClan, en = pc.enigme, c = el("div", "pl-carte pl-enigme");
       const scene = el("div", "pl-en-scene"), la = el("div", "pl-en-la"), route = el("div", "pl-en-route");
       const monClan = e.clan ? e.clan.mien : -1;
-      (e.pions || []).filter(x => x.k === monClan && x.c >= pc.c).forEach(x => { const s = el("span", null, x.p); if(x.p === e.perso) s.title = "Toi"; else if(x.n) s.title = x.p + " " + x.n; la.append(s); });
+      (e.pions || []).filter(x => x.k === monClan && x.c >= pc.c).forEach(x => { const s = persoDe(x.p, x.v); if(x.p === e.perso) s.title = "Toi"; else if(x.n) s.title = x.p + " " + x.n; la.append(s); });
       (pc.manquent || []).forEach(x => route.append(el("span", null, x.p + " " + (x.n || "") + " ➜ " + x.c + "/" + pc.c)));
       if(!pc.arrive) route.prepend(el("span", null, e.perso + " Toi ➜ " + e.case + "/" + pc.c));
       const porteD = el("div", "pl-en-porte"); porteD.append(el("b", null, "🔒"));
@@ -1100,6 +1171,42 @@
       return c;
     }
     const portePoste = e => e.porteClan && e.porteClan.enigme ? carteEnigme(e) : cartePorte(e);
+    /* L'atelier « Crée ton perso » : l'aperçu en grand, une ligne par couche, chaque choix montré en petit sur son propre
+       perso. « C'est moi ! » l'enregistre pour toute l'année ; « Mon émoji » revient à l'émoji. */
+    function atelier(){
+      const e = dernier; if(!e || !e.perso) return;
+      fond.querySelectorAll(".pl-atelier").forEach(x => x.remove());
+      let v = (avOk(e.av) ? e.av : "1" + String(Math.floor(Math.random() * 10)) + "1" + "0" + "0" + String([0, 1, 2, 3, 4, 5, 8, 9][Math.floor(Math.random() * 8)]) + "00").split("").map(Number);
+      const z = el("div", "pl-atelier"), b = el("div", "pl-at-boite"), vue = el("div", "pl-at-vue"), grand = el("div"), lignes = el("div", "pl-at-lignes");
+      z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Crée ton perso");
+      const COUCHES = [["🙂", 0, "peau"], ["💇", 1], ["🎨", 2, "chev"], ["👀", 3], ["👄", 7], ["👕", 4], ["🖌️", 5, "haut"], ["🧢", 6]];
+      const dessine = () => {
+        grand.innerHTML = avatarSvg(v.join(""));
+        lignes.replaceChildren(...COUCHES.map(([ic, k, pal]) => {
+          const l = el("div", "pl-at-ligne"); l.append(el("b", null, ic));
+          for(let i = 0; i < AV.n[k]; i++){
+            const bt = el("button", i === v[k] ? "pl-pris" : null); bt.type = "button";
+            if(pal){ const pa = el("span", "pl-at-pastille"); pa.style.background = AV[pal][i]; bt.append(pa); }
+            else { const w = v.slice(); w[k] = i; bt.innerHTML = avatarSvg(w.join("")); }
+            bt.addEventListener("click", () => { v[k] = i; dessine(); });
+            l.append(bt);
+          }
+          return l;
+        }));
+      };
+      const hasard = el("button", "pl-b pl-vide", "🎲 Au hasard"), ok = el("button", "pl-b", "✅ C'est moi !"), emoji = el("button", "pl-b pl-vide", "↩️ Mon émoji " + e.perso), msg = el("p", "pl-petit");
+      [hasard, ok, emoji].forEach(x => { x.type = "button"; });
+      hasard.addEventListener("click", () => { v = AV.n.map(n => Math.floor(Math.random() * n)); dessine(); });
+      const garde = val => { ok.disabled = emoji.disabled = true;
+        appel("plateauAvatar", o.cours, val).then(r => { z.remove(); if(vivant()) montre(r); if(val) confettis(fond, 30); },
+          err => { ok.disabled = emoji.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."); }); };
+      ok.addEventListener("click", () => garde(v.join("")));
+      emoji.addEventListener("click", () => garde(""));
+      const ferme = el("button", "pl-b pl-vide", "✖ Fermer"); ferme.type = "button"; ferme.addEventListener("click", () => z.remove());
+      const actions = el("div", "pl-at-actions"); actions.append(ok, hasard, emoji, ferme, msg);
+      vue.append(el("h3", null, "🎨 Crée ton perso"), grand, actions);
+      b.append(vue, lignes); z.append(b); fond.append(z); dessine();
+    }
     const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0]);
     let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
@@ -1235,7 +1342,7 @@
       if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       let clanBas = null;
-      dernier = e; recus(e); cote.append(zoneMots);
+      dernier = e; recus(e); cote.append(zoneMots); btnAtelier.hidden = false;
       // Les clans et le défi de clan : en tête, ils durent une minute ou deux. Le poste se relit à la fin de leur chrono.
       minuteurs.forEach(clearTimeout); minuteurs = [];
       const relisTout = () => { if(vivant()) appel("plateauMoi", o.cours).then(x => { if(vivant()) montre(x); }, () => {}); };

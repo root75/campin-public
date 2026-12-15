@@ -60,13 +60,13 @@
   const defi = (k, m) => m > 1 ? MISES[m][k % MISES[m].length] : defi1(k);
   function etat(){
     const P = portes();
-    return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
+    return { id: "essai-" + S.partie, av: S.av || "", perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
-      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
+      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
       reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(),
-      clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
-        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P) };
+      clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
+        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P) };
   }
   // « &porte=1 » : la porte-énigme du clan (comme Code.gs) ; « &secours=1 » : avec la première lettre.
   function porteEnigme(P){
@@ -177,6 +177,7 @@
     plateauClan: (c, id, k) => { if(S.clan < 0){ if(!(k >= 0 && k < 4)) throw new Error("Clan inconnu."); if(k === 0) throw new Error("Ce clan est complet : choisis-en un autre."); S.clan = k; S.ve = -1; ecris(S); } return etat(); },
     plateauEmbleme: (c, id, k) => { if(S.clan < 0) throw new Error("Rejoins d'abord un clan."); if(Date.now() - S.debut >= clanMs()) throw new Error("Le vote est fini : le drapeau est choisi."); S.ve = k; ecris(S); return etat(); },
     plateauDefiClan: (c, id, n, rep) => { if(S.dc && !S.dc.g && n === S.dc.n && Date.now() < S.dc.fin){ if(S.dc.rep) throw new Error("La réponse du clan est déjà partie."); S.dc.rep = String(rep); S.dc.ok = DC[2].map(norm).includes(norm(rep)); ecris(S); } return etat(); },
+    plateauAvatar: (c, v) => { v = String(v || ""); if(v && !/^\d{8}$/.test(v)) throw new Error("Personnage inconnu."); S.av = v; ecris(S); return etat(); },
     plateauAideIndice: () => ({ ok: true }),
     plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const ok = norm(v) === "banane"; if(ok) S.enOk = true; ecris(S); return { ok, porte: 10, etat: etat() }; },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
