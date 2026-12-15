@@ -1335,10 +1335,10 @@
           const f = el("form", "pl-aide-f"), t = el("input"), ok = el("button", "pl-b", "💡 Envoyer à " + (m.n || "lui") + " seulement"), msg = el("p", "pl-petit");
           t.maxLength = 160; t.placeholder = "Un indice, une proposition, une piste…"; ok.type = "submit";
           f.addEventListener("submit", ev => { ev.preventDefault(); const v = t.value.trim(); if(!v) return; ok.disabled = true;
-            // L'indice ne va qu'au camarade (Vincent, 15/12/2026) ; un serveur plus ancien le garde dans le chat du clan.
+            // L'indice ne va qu'au camarade (Vincent, 15/12/2026), jamais dans le chat du clan.
             appel("plateauAideIndice", o.cours, e.id, m.p, v).then(r => {
-              if(r && r.prive){ ok.disabled = false; t.value = ""; msg.textContent = "✅ Envoyé à " + (m.n || "ton camarade") + " seulement. Il répond lui-même, avec son essai."; return; }
-              chatEcris("💡 Pour " + (m.n || m.p) + " : " + v, false).then(bon => { ok.disabled = false; if(bon){ t.value = ""; msg.textContent = "✅ Parti dans le chat du clan. " + (m.n || "Il") + " répond lui-même, avec son essai."; } else msg.textContent = chatM.textContent; });
+              ok.disabled = false; if(r && r.ferme){ msg.textContent = "La partie est finie."; return; }
+              t.value = ""; msg.textContent = "✅ Envoyé à " + (m.n || "ton camarade") + " seulement : il est le seul à le lire. Il répond lui-même, avec son essai.";
             }, err => { ok.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error: /, ""); }); });
           f.append(t, ok); parts.push(f, msg);
         }
