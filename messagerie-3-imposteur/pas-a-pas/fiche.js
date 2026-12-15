@@ -140,7 +140,7 @@ const BLOCS = [
   q:{serveur:true}},
  {partie:'À toi', titre:'Fiable ou piège ?', min:6, ensembles:[[1,2,3,4]],
   veux:'Juger le message que j’ai reçu, et dire à quel indice je reconnais un piège.',
-  avant:JUGE+REEL,
+  avant:JUGE,   // « tout est réel » et le côte à côte : au bloc 1 seulement (Vincent, 15/12/2026)
   arrive:api=>juge(api),
   exerciceAvantPreuve:'[data-juge]',
   gestes:['Dans <b>Boîte de réception</b>, ouvre le message « '+OBJET+' » : son expéditeur est nommé dans l’encadré ⚖️.','Lis-le en cherchant les <b>indices d’un piège</b> : l’urgence, une demande de mot de passe, un site inconnu, un cadeau trop beau.','Dans l’encadré ⚖️, clique sur <b>Fiable</b> ou sur <b>Piège</b>, puis sur l’indice.',{geste:'Lis la <b>réponse du site</b> : avais-tu vu juste ?',attention:'⚠️ Ne réponds pas au message. N’envoie jamais ton mot de passe, même à un camarade.'}],
