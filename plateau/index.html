@@ -30,7 +30,24 @@ professeur et le serveur corrige.</p>
 <p>Chaque clic sur « Jouer une partie » ouvre une nouvelle partie de huit défis : c'est ce qui se passe d'une séance
 à l'autre. La porte de la case 10 s'ouvre quand la classe a assez de clés.</p>
 </main>
-<script src="../pas-a-pas/plateau.js?v=manches-20261215"></script>
-<script src="essai.js?v=aventure-20261214"></script>
+<script>
+/* Page d'essai réservée au professeur (Vincent, 15/12/2026 : un élève de 3e y jouait pendant le cours, la page étant
+   publique). Le poste du professeur l'ouvre une fois avec ?prof=chouette : le navigateur s'en souvient (localStorage)
+   et l'adresse est nettoyée. Ailleurs, la page dit que le jeu s'ouvre quand le professeur le lance, et rien ne se charge.
+   Le vrai plateau ne passe pas par ici : le serveur ne l'envoie qu'à une classe dont la partie est lancée. */
+(function () {
+  const CLE = 'plateau-essai-prof', q = new URLSearchParams(location.search);
+  try { if (q.get('prof') === 'chouette') { localStorage.setItem(CLE, '1'); q.delete('prof');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } } catch (e) {}
+  let ok = false; try { ok = localStorage.getItem(CLE) === '1'; } catch (e) {}
+  if (!ok) {
+    document.querySelector('main').innerHTML = '<h1>🎲 Le plateau de la classe</h1><p>Le jeu s\'ouvre quand le professeur le lance. '
+      + 'Retourne sur ton cours.</p><p><a class="b" href="../">Retour au site</a></p>';
+    return;
+  }
+  const charge = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; document.body.appendChild(s); });
+  charge('../pas-a-pas/plateau.js?v=manches-20261215').then(() => charge('essai.js?v=aventure-20261214'));
+})();
+</script>
 </body>
 </html>
