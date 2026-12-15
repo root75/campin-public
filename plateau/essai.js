@@ -155,7 +155,8 @@
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
-        terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") ? 1 : 2, total: 2, finis: 8, pause: vue.has("pause") ? 15000 : 0 }, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
+        terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") || S.finM ? 1 : 2, total: 3, finis: 8, pause: vue.has("pause") || S.finM ? 15000 : 0, prof: !!S.finM, suivante: true, but: 20, passage: { passes: 1, total: 4, clans: true } }, equipes: [[{ p: "🦊", n: "Léa", r: "🧭 Capitaine" }, { p: "🐼", n: "Noah", r: "🛡️ Protecteur" }, { p: "🦉", n: "Inès", r: "💪 Encourageur" }],
+          [{ p: "🐙", n: "Sami", r: "🧭 Capitaine" }, { p: "🦖", n: "Maya", r: "🔑 Porte-clés" }], [{ p: "🐝", n: "Lina", r: "🧭 Capitaine" }, { p: "🐢", n: "Tom", r: "🛡️ Protecteur" }]], dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 },
           medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
@@ -167,6 +168,8 @@
       S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
     plateauAideVoir: (c, id, p) => { const a = S.autres.find(x => x.p === p) || {}; return { p, prenom: a.prenom || "", aide: p === S.autres[1].p ? 1 : 0, genre: "Énigme", q: "Qu'est-ce qui a des dents mais ne mord jamais ?" }; },
     plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
+    plateauFinManche: () => { S.finM = 1; ecris(S); return {}; },
+    plateauGo: () => { S.finM = 0; ecris(S); return {}; },
     plateauSkin: (c, sk) => { S.sw = sk; ecris(S); return etat(); },
     plateauJeu: (c, id, res) => {
       if(!S.jeu) return { deja: true, etat: etat() };

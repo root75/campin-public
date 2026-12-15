@@ -3,6 +3,9 @@
    pris sont grisés), répond à ses défis (un essai chacun) et voit son pion avancer ; la partie refermée disparaît.
    Le tableau : Plateau.tableau montre les personnages sans les noms, la porte et « Prénom a trouvé ».
    node outils/essai-plateau.cjs [dossier des captures]   (demande Playwright) */
+// Après une réponse, le défi suivant attend « 🎯 Je suis prêt » (20 s pour souffler) : l'essai passe la pause.
+const pret = async (pg) => { await pg.waitForSelector('#sq-pl .pl-pret, #sq-pl .pl-defi input:not([style*="none"]), #sq-pl .pl-mises', { state: 'attached' });
+  await pg.evaluate(() => { const b = document.querySelector('#sq-pl .pl-pret'); if (b) { b.disabled = false; b.click(); } }); };
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const racine = path.join(__dirname, '..'), captures = process.argv[2] || '';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
@@ -66,7 +69,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Un champ vide ne part pas ; une bonne réponse fait avancer ; la mauvaise montre la réponse attendue.
     await poste.locator('#sq-pl .pl-defi button').click();
     assert.equal((await poste.evaluate(() => window.appels)).length, 1);
-    await poste.fill('#sq-pl .pl-defi input', 'Feu'); await poste.keyboard.press('Enter');
+    await pret(poste); await poste.fill('#sq-pl .pl-defi input', 'Feu'); await poste.keyboard.press('Enter');
     // Le dé roule d'abord (suspense), puis tombe sur le vrai nombre de cases donné par le serveur.
     await poste.waitForSelector('.pl-des .pl-de');
     await poste.waitForFunction(() => /Tu avances de 1 case !/.test((document.querySelector('.pl-des') || {}).textContent || ''));
@@ -79,7 +82,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.equal(await poste.locator('#sq-pl .pl-pion.pl-moi.pl-arrive').count(), 1, 'le pion saute sur sa nouvelle case');
     assert.match(await poste.locator('#sq-pl .pl-note').textContent(), /case 1 sur 30/);
     assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Suite/);
-    await poste.fill('#sq-pl .pl-defi input', '31'); await poste.keyboard.press('Enter');
+    await pret(poste); await poste.fill('#sq-pl .pl-defi input', '31'); await poste.keyboard.press('Enter');
     await poste.waitForSelector('#sq-pl .pl-retour.pl-non:not(.pl-dans)');
     assert.match(await poste.locator('#sq-pl .pl-retour.pl-non:not(.pl-dans)').textContent(), /La réponse était : 32/);
     assert.equal(await poste.locator('#sq-pl .pl-defi').count(), 0);
@@ -104,13 +107,15 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
           pions: persos.map((p, k) => ({ p, c: Math.min(10, 3 + (k * 7) % 9) })), fil: [{ prenom: 'Martin', n: 2, t: 2 }, { prenom: 'Lina', n: 1, t: 1 }] } : { ferme: true }); };
       Plateau.tableau({ classes: ['1C'], serveur, erreur: e => { window.erreurVue = String(e); } });
     });
-    await tableau.waitForSelector('#pl-ensemble .pl-fil li');
+    await tableau.waitForSelector('#pl-ensemble .pl-bandeau span');
     assert.equal(await tableau.locator('#pl-ensemble .pl-pion').count(), 20);
     assert.equal(await tableau.locator('#pl-ensemble .pl-pion.pl-moi').count(), 0);
-    assert.match(await tableau.locator('#pl-ensemble .pl-note').textContent(), /18 joueurs aujourd'hui · 131 clés/);
+    assert.match(await tableau.locator('#pl-ensemble .pl-note').textContent(), /18 joueurs aujourd'hui/);
+    assert.ok(!/clés/.test(await tableau.locator('#pl-ensemble .pl-note').textContent()), 'plus de total de clés');
     assert.match(await tableau.locator('#pl-ensemble .pl-cote').textContent(), /Tiré au sort : Martin/);
-    assert.match(await tableau.locator('#pl-ensemble .pl-cote').textContent(), /131 clés sur 140/);
-    assert.deepEqual(await tableau.locator('#pl-ensemble .pl-fil li').allTextContents(), ['✅ Martin a trouvé 2 défis', '✅ Lina a trouvé']);
+    assert.match(await tableau.locator('#pl-ensemble .pl-porte-cles').textContent(), /🔑 131 sur 140/, 'les clés sur la porte');
+    assert.equal(await tableau.locator('#pl-ensemble .pl-bandeau span').textContent(), '✅ Martin a trouvé 2 défis', 'une info à la fois dans le bandeau');
+    assert.match(await tableau.locator('#pl-ensemble .pl-bandeau').getAttribute('data-tout'), /Lina a trouvé/);
     assert.ok(!/@/.test(await tableau.locator('#pl-ensemble .pl-plateau').textContent()), 'aucun nom ni adresse sur le plateau');
     assert.equal(await tableau.locator('#pl-ensemble .pl-case.pl-porte').count(), 2);
     assert.equal(await tableau.locator('#pl-ensemble .pl-case.pl-porte.pl-ouverte').count(), 0);
@@ -130,8 +135,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve');
     await essai.locator('#sq-pl .pl-persos button:not(:disabled)').first().click();
     for (const r of ['soleil', '50', '21']) {
-      await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
-      await essai.fill('#sq-pl .pl-defi input', r); await essai.keyboard.press('Enter');
+      await pret(essai); await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
+      await pret(essai); await essai.fill('#sq-pl .pl-defi input', r); await essai.keyboard.press('Enter');
       await essai.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     }
     await essai.waitForSelector('#sq-pl .pl-cadeau button');
@@ -150,7 +155,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-mots button').nth(1).click();
     await essai.waitForFunction(() => /Envoyé à/.test((document.querySelector('#sq-pl .pl-mots') || {}).textContent || ''));
     // La suite de la partie : la fusée de la case 4 (deux cases de plus), puis le trou de la case 7 (deux en arrière).
-    await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
+    await pret(essai); await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-effet');
     assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
@@ -158,21 +163,21 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForSelector('#sq-pl .pl-toast:not(.pl-bulle)');
     assert.match(await essai.locator('#sq-pl .pl-toast:not(.pl-bulle)').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-speciale').count() >= 1, true, 'la fusée découverte se voit sur sa case');
-    await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
-    await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');
+    await pret(essai); await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
+    await pret(essai); await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');
     await essai.waitForFunction(() => /trou/.test((document.querySelector('#sq-pl .pl-effet') || {}).textContent || ''));
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 5 sur 30/);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case speciale.png') });
     // « Combien tu mises ? » : le genre d'abord, trois mises, la question seulement après ; 🔥 = le dé + 2 cases.
-    await essai.waitForSelector('#sq-pl .pl-mises button');
+    await pret(essai); await essai.waitForSelector('#sq-pl .pl-mises button');
     assert.equal(await essai.locator('#sq-pl .pl-mises button').count(), 3);
     assert.equal(await essai.locator('#sq-pl .pl-defi input').count(), 0, 'pas de question avant la mise');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - combien tu mises.png') });
     await essai.locator('#sq-pl .pl-mises button', { hasText: 'Corsé' }).click();
-    await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
+    await pret(essai); await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
     assert.match(await essai.locator('#sq-pl .pl-defi').textContent(), /ta mise : 🔥 Corsé/);
     const q6 = await essai.locator('#sq-pl .pl-defi .pl-q').textContent();
-    await essai.fill('#sq-pl .pl-defi input', /angles/.test(q6) ? '180' : /Canada/.test(q6) ? 'Ottawa' : 'faites'); await essai.keyboard.press('Enter');
+    await pret(essai); await essai.fill('#sq-pl .pl-defi input', /angles/.test(q6) ? '180' : /Canada/.test(q6) ? 'Ottawa' : 'faites'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Ta mise 🔥 Corsé rapporte \+2/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 8 sur 30/);
@@ -219,7 +224,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.ok(await essai.locator('#sq-pl .pl-terr-dr').count() >= 3, 'un drapeau par zone conquise');
     // Le mini-jeu réussi donne un costume : le personnage le porte, et la garde-robe le propose.
     await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-skin', { state: 'attached' });
-    assert.ok(await essai.locator('#sq-pl .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
+    await essai.locator('#sq-pl .pl-btn-atelier').click();   // « 🎨 Mon personnage » : l'apparence, le sac, les costumes
+    await essai.waitForSelector('.pl-atelier .pl-at-extras');
+    assert.ok(await essai.locator('.pl-atelier .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
+    await essai.locator('.pl-atelier .pl-b', { hasText: 'Fermer' }).click();
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=course');
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
     await essai.waitForSelector('.pl-mini canvas');
@@ -310,19 +318,28 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pause=1');
     await essai.waitForSelector('.pl-point');
     assert.match(await essai.locator('.pl-point').textContent(), /Le podium des clans · fin de la manche 1.*Soleil/s);
-    assert.match(await essai.locator('.pl-point').textContent(), /médailles des gestes.*Noah.*a aidé son clan.*Inès/s);
+    assert.match(await essai.locator('.pl-point').textContent(), /Bravo !.*Noah.*a aidé son clan.*Inès/s);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - point des clans.png') });
+    // Un écran à la fois, le professeur passe au suivant d'un clic.
+    assert.equal(await essai.locator('.pl-point .pl-ecran:not([hidden])').count(), 1);
+    await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).click();
+    await essai.waitForSelector('.pl-point .pl-ecran:not([hidden]) .pl-gestes');
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-pion');
-    await essai.waitForSelector('#pl-ensemble .pl-belle');
-    assert.match(await essai.locator('#pl-ensemble .pl-belle').textContent(), /La plus belle énigme.*Maya l'a trouvée \(1 sur 9\)/s);
-    assert.match(await essai.locator('#pl-ensemble .pl-cote').textContent(), /💎 Un trésor est caché/);
+    await essai.waitForSelector('#pl-ensemble .pl-bandeau');
+    assert.match(await essai.locator('#pl-ensemble .pl-bandeau').getAttribute('data-tout'), /La plus belle énigme.*Maya l'a trouvée \(1 sur 9\)/s);
+    assert.match(await essai.locator('#pl-ensemble .pl-bandeau').getAttribute('data-tout'), /💎 Un trésor est caché/);
     assert.match(await essai.locator('#pl-ensemble h2').textContent(), /Le plateau de la classe · /, 'le monde de la semaine au tableau');
     assert.equal(await essai.locator('#pl-ensemble .pl-pion[title]').count(), 0, 'pas de prénom au tableau');
-    assert.match(await essai.locator('#pl-ensemble .pl-cote').textContent(), /📊 Aujourd'hui : \d+ bonnes réponses sur \d+/);
     assert.ok(await essai.locator('#pl-ensemble .pl-case.pl-cachee').count() > 5);
     assert.ok(await essai.locator('#pl-ensemble .pl-decor').count() > 5);
+    // La porte de la manche : combien de clans l'ont passée ; « ⏭️ Finir la manche » amène le bilan.
+    assert.match(await essai.locator('#pl-ensemble .pl-porte-cles').first().textContent(), /🚪 1 sur 4 clans/);
+    assert.ok(!/clés/.test(await essai.locator('#pl-ensemble .pl-note').textContent()));
+    await essai.locator('#pl-ensemble .pl-b', { hasText: 'Finir la manche' }).click();
+    await essai.waitForSelector('.pl-point .pl-ecran:not([hidden])');
+    assert.ok(await essai.locator('.pl-point .pl-ecran').count() <= 4, 'au plus quatre écrans');
     assert.deepEqual(erreursEssai, []);
     console.log('essai-plateau : OK');
   } finally { await nav.close(); }

@@ -47,9 +47,9 @@
   function regles(etat){
     const d = el("details", "pl-carte pl-regles"); d.open = !!(etat && etat.regles); d.addEventListener("toggle", () => { if(etat) etat.regles = d.open; });
     const l = el("ul");
-    ["🎯 Réponds à un défi : bonne réponse = une clé pour la classe et un lancer de dé pour avancer. Choisis ta mise : plus c'est corsé, plus tu avances.",
+    ["🎯 Réponds à un défi : bonne réponse = un lancer de dé pour avancer. Choisis ta mise : plus c'est corsé, plus tu avances.",
      "🌄 Les petits dessins des cases : le paysage du monde de la semaine. Ils ne changent rien au jeu ; ❔ = case pas encore découverte.",
-     "🚪 Porte : une énigme 🔐. Chacun du clan a un indice 🧩 : partagez-les dans le chat, trouvez le mot de passe ensemble.",
+     "🚪 Une manche = jusqu'à la porte suivante. À la porte, une énigme 🔐 : chacun du clan a un indice 🧩, partagez-les dans le chat. Quand tous les clans sont passés, bilan tous ensemble.",
      "🎁 Cadeau : un fait étonnant à ouvrir. 🏰 Arrivée : le bout du plateau.",
      "🚀 Fusée +2 · 🕳️ Trou −2 · 🎲 Dé de la chance +1 à +3 · ✨ Étoile : prochaine bonne réponse double · ⛓️ Prison : la prochaine bonne réponse libère.",
      "🕹️ Mini-jeu : réussi, une case de plus. ⚔️ Défi de clan : la même question pour tous ; le clan qui répond le mieux avance.",
@@ -76,7 +76,7 @@
     de: { i: "🎲", moi: n => "🎲 Le dé de la chance fait " + n + " : tu avances de " + n + " case" + (n > 1 ? "s" : "") + " de plus.", tous: "lance le dé de la chance !" },
     etoile: { i: "✨", moi: () => "✨ Case étoile : ta prochaine bonne réponse comptera double.", tous: "gagne une étoile double !" },
     prison: { i: "⛓️", moi: () => "⛓️ Case prison ! Ta prochaine bonne réponse te libère, sans te faire avancer.", tous: "est en prison !" },
-    libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Et ta bonne réponse donne quand même une clé à la classe.", tous: "sort de prison !" },
+    libre: { i: "🔓", moi: () => "🔓 Libéré de prison ! Ta bonne réponse compte quand même pour ton clan.", tous: "sort de prison !" },
     jeu: { i: "🕹️", moi: () => "🕹️ Mini-jeu débloqué ! Joue-le quand tu veux : réussi, tu avances d'une case.", tous: "débloque un mini-jeu !" },
     jeuok: { i: "🏆", moi: () => "🏆 Mini-jeu réussi : une case de plus !", tous: "réussit son mini-jeu !" },
     clan: { i: "⚔️", moi: () => "⚔️ Case défi de clan ! Toute la classe reçoit la même question : le clan qui répond le mieux avance d'une case.", tous: "lance un défi de clan !" },
@@ -294,7 +294,7 @@
           setTimeout(() => etoile.classList.add("pl-pose"), 900);
           setTimeout(() => { titre.textContent = "✨ Ta prochaine bonne réponse compte double !"; heros.classList.add("pl-brille"); }, 3200);
         } else if(type === "de"){
-          const de = el("div", "pl-scene-de", "🎲");
+          const de = el("div", "pl-scene-d6", "🎲");   // pas « pl-scene-de » : c'est déjà la classe du fond, qui devenait une bande étroite
           heros.classList.add("pl-centre"); titre.textContent = "🎲 Le dé de la chance !";
           z.append(titre, el("div", "pl-scene-sol"), de, heros);
           hote(dans).append(z); requestAnimationFrame(() => z.classList.add("pl-scene-ouverte"));
@@ -350,8 +350,8 @@
         const detail = [b ? b + " de ta mise" : "", p2 ? p2 + " de la réponse double" : ""].filter(Boolean).join(" + ");
         mot.textContent = (pareil ? "Double ! " : "") + (des.length === 2 ? des.join(" + ") + " = " + total + ". " : "")
           + (avance >= voulu ? "Tu avances de " + cases(voulu) + (detail ? " (" + total + " + " + detail + ")" : "") + " !"
-            : avance > 0 ? "Tu avances de " + cases(avance) + " : la porte fermée t'arrête. Ta clé aide la classe à l'ouvrir !"
-            : "La porte fermée t'arrête : ta clé aide la classe à l'ouvrir !");
+            : avance > 0 ? "Tu avances de " + cases(avance) + " : la porte t'arrête. Aide ton clan à trouver l'énigme !"
+            : "La porte t'arrête : aide ton clan à trouver l'énigme !");
         if(pareil || double || p2) confettis(dans, 50);
         setTimeout(() => { z.remove(); fin(); }, calme() ? 1100 : 1700);
       };
@@ -368,7 +368,7 @@
     let g = []; try { g = JSON.parse(localStorage.getItem("pl-gagnes") || "[]").filter(t => NOMS_JEUX[t]); } catch(x){}
     if(!g.length) g = Object.keys(NOMS_JEUX);
     const c = el("div", "pl-carte pl-arcade");
-    c.append(el("h3", null, titre || "🏰 Arrivé ! Bravo " + perso), el("p", null, texte || "Tes défis comptent maintenant pour ton clan : chaque bonne réponse donne une clé à la classe et un point à ton clan."),
+    c.append(el("h3", null, titre || "🏰 Arrivé ! Bravo " + perso), el("p", null, texte || "Tes défis comptent maintenant pour ton clan : chaque bonne réponse donne un point à ton clan."),
       el("p", null, "🕹️ La salle des mini-jeux est ouverte : rejoue tes mini-jeux, pour le plaisir."));
     const l = el("div", "pl-arcade-l");
     g.forEach(t => { const b = el("button", "pl-b", NOMS_JEUX[t]); b.type = "button";
@@ -552,6 +552,7 @@
 .pl-at-lignes{display:grid;gap:8px}.pl-at-ligne{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl-at-ligne > b{width:2em;font-size:1.5rem;text-align:center}
 .pl-at-ligne button{border:3px solid transparent;border-radius:12px;background:#fff;padding:2px;cursor:pointer;line-height:0}.pl-at-ligne button .pl-av{width:44px;height:44px}
 .pl-at-ligne button.pl-pris{border-color:#7b4fc4;background:#efe7ff}.pl-at-pastille{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #0002}
+.pl-at-extras{grid-column:1/-1;border-top:2px dashed #d9cfb8;padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .pl-at-actions{display:flex;flex-direction:column;gap:8px;width:100%}.pl-at-actions button{font-size:1.1rem}
 @media (max-width:700px){.pl-at-boite{grid-template-columns:1fr}}
 .pl-case.pl-terr{box-shadow:inset 0 0 0 4px var(--terr);background:color-mix(in srgb,var(--terr) 26%,#fff) !important;transition:background .8s}
@@ -666,9 +667,9 @@
 .pl-scene-cadenas{position:absolute;left:50%;bottom:calc(20% + 110px);margin-left:-2rem;font-size:4rem}
 .pl-scene-etoile{position:absolute;top:-20%;left:50%;margin-left:-3rem;font-size:6rem;transition:top 2.2s cubic-bezier(.3,1.4,.6,1),transform 2.2s;transform:rotate(0)}
 .pl-scene-etoile.pl-pose{top:28%;transform:rotate(720deg)}
-.pl-scene-de{position:absolute;top:30%;left:50%;margin-left:-3.5rem;width:7rem;text-align:center;font-size:7rem;line-height:7rem}
-.pl-scene-de.pl-roule{animation:pl-scene-roule .5s linear infinite}
-.pl-scene-de.pl-chiffre{background:#fff;border:5px solid #333;border-radius:20px;font-weight:900;color:#222;font-size:5rem}
+.pl-scene-d6{position:absolute;top:30%;left:50%;margin-left:-3.5rem;width:7rem;text-align:center;font-size:7rem;line-height:7rem}
+.pl-scene-d6.pl-roule{animation:pl-scene-roule .5s linear infinite}
+.pl-scene-d6.pl-chiffre{background:#fff;border:5px solid #333;border-radius:20px;font-weight:900;color:#222;font-size:5rem}
 @keyframes pl-scene-roule{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-40px)}100%{transform:rotate(360deg) translateY(0)}}
 .pl-clan-grand{border:4px solid var(--pl-clan,#5b6873);border-radius:16px;padding:12px 16px;background:#fff;font-size:1.25rem}
 .pl-clan-grand h3{margin:0 0 8px;font-size:1.6rem}.pl-clan-grand ul{list-style:none;margin:0;padding:0}
@@ -689,6 +690,13 @@
 .pl-clan{border-color:#7b4fc4;background:#f7f2ff}
 .pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
 .pl-point h2{margin:0 0 12px}
+.pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
+.pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
+.pl-ecran-neuf{animation:pl-ecran .5s ease-out}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.pl-bandeau{position:fixed;left:0;right:0;bottom:0;z-index:2700;background:#1f2933ee;color:#fff;font-size:clamp(1.1rem,2.2vw,1.9rem);font-weight:700;padding:10px 24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-bandeau span{display:inline-block}.pl-tableau{padding-bottom:64px}.pl-bande-in{animation:pl-bande 1.2s ease-out}@keyframes pl-bande{from{opacity:0}to{opacity:1}}
+.pl-porte-cles{position:absolute;left:4px;right:4px;bottom:4px;background:#fffdf6e6;border-radius:8px;padding:2px 4px;font-size:.78em;text-align:center;z-index:2}
+.pl-porte-cles b{display:block;white-space:nowrap}.pl-pk-j{display:block;height:7px;background:#e6dccb;border-radius:4px;overflow:hidden}.pl-pk-j i{display:block;height:100%;background:#d9a400;transition:width .6s}
 .pl-point ol{margin:0;padding-left:1.4em}
 .pl-point li{margin:8px 0}
 .pl-point .pl-petit{font-size:.7em;color:#5b6873}
@@ -876,6 +884,16 @@
       if(maitre && e.terr[zi] !== undefined){ c.classList.add("pl-terr"); c.style.setProperty("--terr", maitre.coul || "#999"); if((i - 1) % zt === 0) c.append(drapeau(maitre, "pl-terr-dr")); }
       c.append(el("span", "pl-num", i === 0 ? "Départ" : i === total ? "🏁 " + i : porte ? (ouverte ? "🔓 " : "🔒 ") + i : String(i)));
       if(porte && !ouverte && i === fermee) c.append(el("span", "pl-cadenas", "🔒"));   // la porte fermée se voit : un gros cadenas
+      // Les clés sur la porte elle-même (Vincent, 15/12/2026 : « la classe a 107 clés, on comprend pas trop ») : combien il en manque.
+      const pg = e.manche && e.manche.passage && e.manche.passage.clans && e.manche.but === i ? e.manche.passage : null;
+      if(pg && !e.porteClan){   // au tableau : la porte de la manche, combien de clans l'ont passée (Vincent, 15/12/2026 : une manche = jusqu'à la porte)
+        const pk = el("div", "pl-porte-cles"), jb = el("i"); jb.style.width = Math.round(100 * pg.passes / Math.max(1, pg.total)) + "%";
+        pk.append(el("b", null, "🚪 " + pg.passes + " sur " + pg.total + " clans"), el("span", "pl-pk-j")); pk.lastChild.append(jb); c.append(pk);
+      } else if(porte && !ouverte && i === fermee && !e.porteClan && e.porte && e.porte.besoin && !(e.clan && (e.clan.clans || []).some(x => x.membres))){
+        const pk = el("div", "pl-porte-cles"), jb = el("i"); jb.style.width = Math.min(100, Math.round(100 * (Number(e.cles) || 0) / e.porte.besoin)) + "%";
+        pk.append(el("b", null, "🔑 " + Math.min(Number(e.cles) || 0, e.porte.besoin) + " sur " + e.porte.besoin), el("span", "pl-pk-j"));
+        pk.lastChild.append(jb); c.append(pk);
+      }
       const cachee = i > vu && !porte && i !== total;
       if(cachee){
         c.classList.add("pl-cachee"); if(cadeau(i, total)) c.classList.add("pl-cadeau-ferme");
@@ -916,7 +934,7 @@
       else c.append(el("p", null, "Ton clan t'attend à la case " + pc.c + " : chaque bonne réponse te rapproche !"));
       return c;
     }
-    if(!e.porte){ c.append(el("h3", null, "🔓 Toutes les portes sont ouvertes"), el("p", null, "La classe a " + e.cles + " clés. En route vers l'arrivée !")); return c; }
+    if(!e.porte){ c.append(el("h3", null, "🔓 Toutes les portes sont ouvertes"), el("p", null, "En route vers l'arrivée !")); return c; }
     const j = el("div", "pl-jauge"), b = el("span"); b.style.width = Math.min(100, Math.round(100 * e.cles / e.porte.besoin)) + "%"; j.append(b);
     c.append(el("h3", null, "🔒 Porte de la case " + e.porte.c), el("p", null, e.cles + " clés sur " + e.porte.besoin + ". Chaque bonne réponse de la classe donne une clé."), j);
     return c;
@@ -967,7 +985,8 @@
     const appel = o.appel || ((fn, ...a) => new Promise((oui, non) => google.script.run.withSuccessHandler(oui).withFailureHandler(non)[fn](...a)));
     const fond = el("div", "pl-fond"); fond.id = "sq-pl"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Le plateau de la classe");
     const tete = el("div", "pl-tete"), note = el("p", "pl-note", "Le plateau arrive…"), corps = el("div");
-    const btnAtelier = el("button", "pl-b pl-vide pl-btn-atelier", "🎨 Crée ton perso"); btnAtelier.type = "button"; btnAtelier.hidden = true;
+    const btnAtelier = el("button", "pl-b pl-vide pl-btn-atelier", "🎨 Mon personnage"); btnAtelier.type = "button"; btnAtelier.hidden = true;
+    let extrasPerso = [];
     btnAtelier.addEventListener("click", () => atelier());
     tete.append(el("h2", null, "🎲 Le plateau de la classe"), note, btnAtelier, boutonPleinEcran(document.documentElement));
     fond.append(tete, corps); document.body.append(fond);
@@ -1196,7 +1215,7 @@
       fond.querySelectorAll(".pl-atelier").forEach(x => x.remove());
       let v = (avOk(e.av) ? e.av : "1" + String(Math.floor(Math.random() * 10)) + "1" + "0" + "0" + String([0, 1, 2, 3, 4, 5, 8, 9][Math.floor(Math.random() * 8)]) + "00").split("").map(Number);
       const z = el("div", "pl-atelier"), b = el("div", "pl-at-boite"), vue = el("div", "pl-at-vue"), grand = el("div"), lignes = el("div", "pl-at-lignes");
-      z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Crée ton perso");
+      z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Mon personnage");
       const COUCHES = [["🙂", 0, "peau"], ["💇", 1], ["🎨", 2, "chev"], ["👀", 3], ["👄", 7], ["👕", 4], ["🖌️", 5, "haut"], ["🧢", 6]];
       const dessine = () => {
         grand.innerHTML = avatarSvg(v.join(""));
@@ -1222,8 +1241,10 @@
       emoji.addEventListener("click", () => garde(""));
       const ferme = el("button", "pl-b pl-vide", "✖ Fermer"); ferme.type = "button"; ferme.addEventListener("click", () => z.remove());
       const actions = el("div", "pl-at-actions"); actions.append(ok, hasard, emoji, ferme, msg);
-      vue.append(el("h3", null, "🎨 Crée ton perso"), grand, actions);
-      b.append(vue, lignes); z.append(b); fond.append(z); dessine();
+      vue.append(el("h3", null, "🎨 Mon personnage"), grand, actions);
+      const extras = el("div", "pl-at-extras"); extras.append(...extrasPerso);
+      if(!(e.acc || []).length) extras.append(el("p", "pl-petit", "🎒 Ton sac à dos est encore vide : ta 3e bonne réponse y met un premier accessoire."));
+      b.append(vue, lignes, extras); z.append(b); fond.append(z); dessine();
     }
     const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0]);
     let dcAvant, mAvant, skAvant, minuteurs = [];
@@ -1446,7 +1467,7 @@
       porteClanVu = pcl ? pcl.c : 0;
       annonceTerr(fond, e);
       // Le guide : son indice a aidé un camarade à trouver (une clé pour lui).
-      if(guidesVu !== null && (e.guides || 0) > guidesVu) annonce(fond, "🗝️ Ton indice a aidé ton clan : une clé de plus !", true);
+      if(guidesVu !== null && (e.guides || 0) > guidesVu) annonce(fond, "🗝️ Ton indice a aidé ton clan !", true);
       guidesVu = e.guides || 0;
       if(pcl && !pcl.enigme && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
         + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
@@ -1480,7 +1501,7 @@
       // Fin de manche ou de partie (Vincent, 15/12/2026 : « un mode fin de partie où ils peuvent profiter de leurs cadeaux,
       // les mini-jeux gagnés ») : la salle des mini-jeux, pour le plaisir, en attendant la suite.
       else if(e.manche && (e.manche.attente || e.reste === 0)) cote.append(arcade(fond, e.perso, e.reste === 0 ? "🎉 Tes défis sont finis ! Bravo " + e.perso : "⏸️ Ta manche est finie ! Bravo " + e.perso,
-        e.reste === 0 ? "Tu peux encore aider ton clan avec les défis bonus." : "La manche suivante arrive quand le professeur la lance. En attendant, tes défis bonus donnent des clés à la classe."));
+        e.reste === 0 ? "Tu peux encore aider ton clan avec les défis bonus." : "La manche suivante arrive quand le professeur la lance. En attendant, tes défis bonus donnent des points à ton clan."));
       if(e.jeu){
         const j = el("div", "pl-jeu"), go = el("button", null, "🕹️ Jouer !"); go.type = "button";
         go.addEventListener("click", () => {
@@ -1558,12 +1579,12 @@
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : r.etat && r.etat.case >= e.cases ? "✅ Bravo ! 🏰 Tu es arrivé : ta clé aide la classe et ton clan marque un point." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.guide ? " 💡 Merci à " + r.guide + " pour l'indice !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : r.etat && r.etat.case >= e.cases ? "✅ Bravo ! 🏰 Tu es arrivé : ton clan marque un point." : "✅ Bravo ! Tu es à la porte : trouvez l'énigme avec ton clan.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.guide ? " 💡 Merci à " + r.guide + " pour l'indice !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
         if(e.manche && e.manche.attente) cote.append(el("p", "pl-etat", "⏸️ Ta manche " + e.manche.n + " est finie ! Le point des clans arrive au tableau. En attendant, des défis bonus pour ton clan."));
-        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.case >= e.cases && !e.defi.bonus ? "  🏰 Pour ton clan · défi " + e.defi.k + " sur " + e.defi.total + " · une clé pour la classe et un point pour ton clan" : e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · une clé pour la classe et un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
+        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.case >= e.cases && !e.defi.bonus ? "  🏰 Pour ton clan · défi " + e.defi.k + " sur " + e.defi.total + " · un point pour ton clan" : e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
           ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
           el("p", "pl-q", e.defi.q), f);
         action = d;
@@ -1599,7 +1620,7 @@
         if(!pauseDe[cle]) pauseDe[cle] = Date.now() + 20000;
         const reste = () => Math.ceil((pauseDe[cle] - Date.now()) / 1000), attente = el("p", "pl-etat");
         const tic = () => { if(!go.isConnected) return; const n = reste();
-          if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : habille ton personnage (🎒 dans « Plus d'infos »), encourage ton clan, regarde le plateau."; setTimeout(tic, 1000); }
+          if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : habille ton personnage (🎨 en haut), encourage ton clan, regarde le plateau."; setTimeout(tic, 1000); }
           else { go.disabled = false; attente.remove(); } };
         action.append(attente, go); setTimeout(tic, 0);   // après la mise en page : la carte n'est pas encore dans la page, sinon le compte à rebours restait vide
       } else if(cle && cle !== rangee && !(e.dc && !e.dc.gagnants) && !(e.porteClan && e.porteClan.enigme && e.porteClan.arrive)){   // le défi de clan ou la porte-énigme d'abord : une chose à la fois
@@ -1611,6 +1632,7 @@
       }
       const enigmeLa = porte.classList.contains("pl-enigme");   // la porte-énigme : sous le plateau, près du chat du clan, jamais rangée
       if(!enigmeLa) plus.push(porte);
+      extrasPerso = [];   // « 🎨 Mon personnage » (Vincent, 15/12/2026 : « je ne vois plus mon sac à dos ») : sac, costumes, changer, au même endroit
       if((e.skins || []).length){   // la garde-robe : les costumes gagnés, gardés toute l'année
         const gr = el("div", "pl-sac"), porte_ = e.skin || "";
         gr.append(el("p", null, "🎨 Tes costumes : choisis celui que porte " + e.perso + "."));
@@ -1623,7 +1645,7 @@
             appel("plateauSkin", o.cours, x).then(r => { if(vivant()) montre(r); }, err => { if(vivant()) gr.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."))); }); });
           l.append(b);
         });
-        gr.append(l); plus.push(gr);
+        gr.append(l); extrasPerso.push(gr);
       }
       if((e.acc || []).length){   // le sac à dos : l'élève choisit ce que porte son personnage (Vincent, 15/12/2026)
         const sac = el("div", "pl-sac"), porte_ = e.porte_acc !== undefined ? e.porte_acc : e.acc[e.acc.length - 1];
@@ -1635,11 +1657,11 @@
             appel("plateauPorte", o.cours, x).then(r => { if(vivant()) montre(r); }, err => { if(vivant()) sac.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."))); }); });
           l.append(b);
         });
-        sac.append(l); plus.push(sac);
+        sac.append(l); extrasPerso.push(sac);
       }
       if(e.changer){   // changer de personnage (Vincent, 15/12/2026) : une fois par partie, parmi ceux qui sont libres
         const ch = el("button", "pl-b", "🔁 Changer de personnage (une fois par partie)"); ch.type = "button";
-        ch.addEventListener("click", () => choix(e, "", true)); plus.push(ch);
+        ch.addEventListener("click", () => { fond.querySelectorAll(".pl-atelier").forEach(x => x.remove()); choix(e, "", true); }); extrasPerso.push(ch);
       }
       const det = el("details", "pl-plus"); det.open = plusOuvert; det.addEventListener("toggle", () => { plusOuvert = det.open; });
       det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
@@ -1708,6 +1730,22 @@
   /* ===== Au tableau du professeur ===== */
   let ouvert = null;
   function ferme(){ if(!ouvert) return; clearInterval(ouvert.minuterie); clearInterval(ouvert.prolonge); ouvert.z.remove(); ouvert = null; }
+  /** Le bandeau du tableau : une ligne, une info à la fois, fondu toutes les 8 s ; une nouvelle réussite passe devant. */
+  function bandeau(etat, z, items, neuf){
+    let b = z.querySelector(".pl-bandeau");
+    if(!b){ b = el("div", "pl-bandeau"); b.setAttribute("aria-live", "polite"); b.append(el("span")); z.append(b); }
+    const t = b.firstChild;
+    etat.bande = items.length ? items : ["🎲 Le premier défi réussi s'affichera ici."];
+    b.dataset.tout = etat.bande.join(" | ");
+    const montre_ = (x) => { if(t.textContent === x) return; t.classList.remove("pl-bande-in"); void t.offsetWidth; t.textContent = x; t.classList.add("pl-bande-in"); };
+    if(neuf){ etat.bandeI = etat.bande.indexOf(neuf); montre_(neuf); etat.bandeT = Date.now(); }
+    else if(!t.textContent || etat.bande.indexOf(t.textContent) < 0){ etat.bandeI = 0; montre_(etat.bande[0]); etat.bandeT = Date.now(); }
+    if(!etat.bandeMin) etat.bandeMin = setInterval(() => {
+      if(!b.isConnected){ clearInterval(etat.bandeMin); return; }
+      if(Date.now() - (etat.bandeT || 0) < 7500 || etat.bande.length < 2) return;
+      etat.bandeI = ((etat.bandeI || 0) + 1) % etat.bande.length; etat.bandeT = Date.now(); montre_(etat.bande[etat.bandeI]);
+    }, 1000);
+  }
   function tableau(o){
     ferme(); style();
     const z = el("section", "pl-fond pl-tableau"); z.id = "pl-ensemble"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Le plateau de la classe");
@@ -1723,6 +1761,9 @@
       o.serveur("arreterPlateau", o.classes, true).then(() => o.serveur("plateauEnsemble", o.classes))   // true : repartir à zéro, pas la pause
         .then(() => { manche.disabled = false; annonce(z, "🔄 Nouvelle manche : de nouveaux défis pour tout le monde !"); lit(); }, e => { manche.disabled = false; o.erreur(e); });
     });
+    // « ⏭️ Finir la manche » (Vincent, 15/12/2026) : le temps manque, la porte s'ouvre pour tous et le bilan arrive.
+    const finM = b("⏭️ Finir la manche", true, () => { finM.disabled = true;
+      o.serveur("plateauFinManche", o.classes).then(() => { finM.disabled = false; lit(); }, err => { finM.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); });
     b("⏸️ Pause : arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
     b("Fermer (Esc) · le jeu continue", true, ferme);
     boutons.append(boutonPleinEcran(document.documentElement));
@@ -1745,7 +1786,8 @@
       else if(avant && vu > avant.vu && cadeau(vu, e.cases)) annonce(z, "🎁 Case cadeau découverte !", false, 0);
       const dejaVus = avant && filVu ? filVu : null; filVu = {};
       titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "") + " · " + MONDE.nom;
-      note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés" + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total + " (" + e.manche.finis + " l'ont finie)" : "");
+      note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui" + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total + " (" + e.manche.finis + " l'ont finie)" : "");
+      finM.hidden = !e.manche || !!e.manche.pause || !!e.attendGo || !!e.pasOuvert || !e.manche.suivante;
       // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
       if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true, 3);
@@ -1775,14 +1817,46 @@
           md.forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
           meds.append(el("h3", null, "🎖️ Les médailles des gestes"), ml);
         }
-        pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(meds ? [meds] : []), ...(belle ? [belle] : []), ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
+        /* Le bilan, tous ensemble (Vincent, 15/12/2026 : « en fin de manche, on fait un résumé tous ensemble ») : un écran à
+           la fois, le professeur passe au suivant d'un clic ; le dernier lance la manche suivante. */
+        const ecrans = [];
+        const e1 = el("div", "pl-ecran"); e1.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : [])); ecrans.push(e1);
+        // Au plus quatre écrans courts (Vincent, 15/12/2026 : « 3 ou 4 écrans maximum, on dit bravo machin ») : les bravos
+        // regroupent trois médailles des gestes et un ou deux champions de thème.
+        const champs = ((e.bilan && e.bilan.champions) || []).filter(c => !md.slice(0, 3).some(m => m.prenom === c.prenom)).slice(0, 2);
+        if(md.length || champs.length){
+          const e2 = el("div", "pl-ecran"), ml = el("div", "pl-gestes");
+          md.slice(0, 3).concat(champs.map(c => ({ i: "⭐", prenom: c.prenom, n: "champion·ne « " + c.genre + " » (" + c.n + " trouvé" + (c.n > 1 ? "s" : "") + ")" })))
+            .forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
+          e2.append(el("h2", null, "👏 Bravo !"), ml); ecrans.push(e2);
+        }
+        if(belle){ const e3 = el("div", "pl-ecran"); e3.append(belle); ecrans.push(e3); }
+        // Les rôles de la manche (Vincent, 15/12/2026 : « qui était sauveur, qui avait telle fonction ») : clan par clan.
+        if((e.equipes || []).some(l => (l || []).some(g => g.r))){
+          const e5 = el("div", "pl-ecran"), gl = el("div", "pl-roles-bilan");
+          (e.clan.clans || []).forEach((x, c) => { const l = (e.equipes || [])[c] || []; if(!x.membres || !l.length) return;
+            const bc = el("div", "pl-role-clan"); bc.style.setProperty("--pl-clan", x.coul || "#5b6873");
+            bc.append(el("b", null, x.i + " " + x.n), ...l.map(g => el("p", null, g.p + " " + (g.n || "") + (g.r ? " · " + g.r : "")))); gl.append(bc); });
+          e5.append(el("h2", null, "🧭 Les rôles de la manche"), gl); ecrans.push(e5);
+        }
+        const e4 = ecrans[ecrans.length - 1];   // la fin de la manche, sur le dernier écran
+        e4.append(...(e.tresor ? [el("p", null, "💎 " + e.tresor.prenom + " a trouvé le trésor caché.")] : []),
           ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
         // La manche suivante part sur le clic du professeur (Vincent, 15/12/2026 : « un peu moins dynamique »).
         if(e.manche.prof){
           const ms = el("button", "pl-b pl-go", "▶️ Manche " + (e.manche.n + 1) + " : lancer"); ms.type = "button";
           ms.addEventListener("click", () => { ms.disabled = true; o.serveur("plateauGo", o.classes, true).then(() => { annonce(z, "🚀 Manche " + (e.manche.n + 1) + " : c'est reparti !", true, 3); lit(); }, err => { ms.disabled = false; o.erreur(err); }); });
-          pt.append(el("p", "pl-petit", "Ceux qui ont fini jouent dans la salle des mini-jeux. Lance la manche suivante quand tu veux."), ms);
+          e4.append(el("p", "pl-petit", "Ceux qui ont fini jouent dans la salle des mini-jeux."), ms);
         }
+        if(!etat.bil || etat.bil.n !== e.manche.n) etat.bil = { n: e.manche.n, i: 0 };
+        const k = Math.min(etat.bil.i, ecrans.length - 1), nav_ = el("div", "pl-ecran-nav"), pts = el("span", "pl-ecran-pts", ecrans.map((_, x) => x === k ? "●" : "○").join(" "));
+        ecrans.forEach((x, n) => { x.hidden = n !== k; if(n === k && etat.bil.anime !== k) x.classList.add("pl-ecran-neuf"); pt.append(x); });
+        etat.bil.anime = k;
+        const va = (d) => { etat.bil.i = Math.max(0, Math.min(ecrans.length - 1, k + d)); dessine(e); };
+        if(k > 0){ const p_ = el("button", "pl-b pl-vide", "◀"); p_.type = "button"; p_.addEventListener("click", () => va(-1)); nav_.append(p_); }
+        nav_.append(pts);
+        if(k < ecrans.length - 1){ const s_ = el("button", "pl-b pl-go", "Suivant ▶"); s_.type = "button"; s_.addEventListener("click", () => va(1)); nav_.append(s_); }
+        pt.append(nav_);
         z.append(pt);
       }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
@@ -1793,8 +1867,8 @@
         ouvre.addEventListener("click", () => { ouvre.disabled = true; o.serveur("plateauOuvrir", o.classes).then(() => { pr.remove(); annonce(z, "📣 Le plateau s'ouvre sur les postes : choisissez votre personnage et votre clan !", true, 3); lit(); }, err => { ouvre.disabled = false; o.erreur(err); }); });
         const l = el("ul");
         ["🎲 Chacun joue sur son poste ; on se pose, on réfléchit ensemble.", "⚔️ D'abord, on rejoint un clan : on joue ensemble, on s'aide.",
-         "🎯 Bonne réponse = une clé pour la classe et un lancer de dé.", "🔐 Aux portes, une énigme : chacun du clan a un indice, on trouve ensemble.",
-         "🏆 À la fin de chaque manche : le podium des clans et les médailles des gestes."].forEach(t => l.append(el("li", null, t)));
+         "🎯 Bonne réponse = un lancer de dé pour avancer.", "🔐 Aux portes, une énigme : chacun du clan a un indice, on trouve ensemble.",
+         "🚪 Une manche = jusqu'à la porte : quand tous les clans sont passés, on fait le bilan ensemble."].forEach(t => l.append(el("li", null, t)));
         pr.append(el("h2", null, "🎲 Le plateau de la classe"), el("p", null, "Rien n'est encore ouvert sur les postes. Présente le jeu, puis ouvre-le."), l, ouvre);
         z.append(pr);
       } else if(!e.pasOuvert) z.querySelectorAll(".pl-presente").forEach(x => x.remove());
@@ -1857,29 +1931,17 @@
         cl.append(el("h3", null, "⚔️ Les clans" + (e.clan.reste > 0 ? " se forment : encore " + Math.ceil(e.clan.reste / 1000) + " s" : "")), scoresClans(e));
         cote.append(cl);
       } else if(e.clan && e.clan.reste > 0) cote.append(el("div", "pl-carte pl-clan", "⚔️ Chacun rejoint un clan sur son poste : encore " + Math.ceil(e.clan.reste / 1000) + " s."));
-      if((e.appris || []).length){   // la minute « ce que j'ai appris » : les trois dernières phrases, avec le prénom
-        const ap = el("div", "pl-carte pl-appris"), l = el("ul", "pl-fil");
-        e.appris.forEach(x => l.append(el("li", null, "📝 " + x.prenom + " : « " + x.texte + " »")));
-        ap.append(el("h3", null, "📝 Ce que nous avons appris"), l); cote.append(ap);
-      }
-      cote.append(cartePorte(e));
-      // Le trésor caché, puis la plus belle énigme et le bilan de la partie (Vincent, 14/12/2026).
-      if(e.tresor){
-        if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎", true, 3);
-        cote.append(el("div", "pl-carte pl-tresor", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : toute la classe reçoit 💎."));
-      } else if(e.bilan !== undefined) cote.append(el("div", "pl-carte pl-tresor", "💎 Un trésor est caché sur une case du plateau. Qui le trouvera ?"));
+      // Le bandeau (Vincent, 15/12/2026 : la colonne de droite, « on ne la verra jamais ») : une info à la fois, en bas de
+      // l'écran, qui change en fondu toutes les 8 s, sans clignoter ; la plus récente d'abord.
+      const infos = [];
+      if(e.tresor){ if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎", true, 3);
+        infos.push("💎 " + e.tresor.prenom + " a trouvé le trésor caché : toute la classe reçoit 💎"); }
+      else if(e.bilan !== undefined) infos.push("💎 Un trésor est caché sur une case du plateau. Qui le trouvera ?");
       vuTableau.tresor = !!e.tresor;
       const bi = e.bilan;
-      if(bi && bi.belle){
-        const be = el("div", "pl-carte pl-belle"), qui = bi.belle.prenoms.join(", ");
-        be.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bi.belle.q + " »"),
-          el("p", null, qui + (bi.belle.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bi.belle.justes + " sur " + bi.belle.essais + ")."));
-        cote.append(be);
-      }
-      if(bi && bi.essais) cote.append(el("div", "pl-carte", "📊 Aujourd'hui : " + bi.justes + " bonne" + (bi.justes > 1 ? "s" : "") + " réponse" + (bi.justes > 1 ? "s" : "") + " sur " + bi.essais + ", " + bi.ouvertes + " porte" + (bi.ouvertes > 1 ? "s" : "") + " ouverte" + (bi.ouvertes > 1 ? "s" : "") + "."));
-      const fil = el("ul", "pl-fil");
+      if(bi && bi.belle) infos.push("🏆 La plus belle énigme : « " + bi.belle.q + " » " + bi.belle.prenoms.join(", ") + (bi.belle.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bi.belle.justes + " sur " + bi.belle.essais + ").");
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
-      (e.fil || []).slice(0, 6).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
+      const filTxt = (e.fil || []).slice(0, 6).map(f => ({ t: "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""), neuf: !!(dejaVus && dejaVus[f.prenom] !== f.n) }));
       if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)){
         confettis(z, 18);
         // Les prénoms de ceux qui viennent de réussir, en grand (Vincent, 15/12/2026 : « X a réussi son énigme »).
@@ -1889,11 +1951,8 @@
       const nouveaux = (e.evts || []).filter(x => x.type === "jeuok" && x.t > (etat.jeuVu || 0));
       if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", false, 0);
       etat.jeuVu = Math.max(etat.jeuVu || 0, ...(e.evts || []).map(x => x.t || 0));
-      if((e.evts || []).length){
-        const sur = el("div", "pl-carte"), l = el("ul", "pl-fil");
-        e.evts.slice(0, 5).forEach(x => { const sp = SPECIALES[x.type]; if(sp) l.append(el("li", null, sp.i + " " + x.p + " " + sp.tous)); });
-        sur.append(el("h3", null, "Sur le plateau"), l); cote.append(sur);
-      }
+      (e.evts || []).slice(0, 3).forEach(x => { const sp = SPECIALES[x.type]; if(sp) infos.push(sp.i + " " + x.p + " " + sp.tous); });
+      (e.appris || []).slice(0, 2).forEach(x => infos.push("📝 " + x.prenom + " : « " + x.texte + " »"));
       // Qui est où (Vincent, 15/12/2026 : « je n'arrivais pas du tout à voir quel élève était sur quelle case ») : repliée par
       // défaut (on ne projette pas un classement), par ordre alphabétique, pas par case ; il l'ouvre quand il en a besoin.
       if((e.pions || []).some(p => p.n)){
@@ -1902,8 +1961,8 @@
         [...e.pions].filter(p => p.n).sort((a, b) => a.n.localeCompare(b.n, "fr")).forEach(p => l.append(el("li", p.h ? "pl-neuf" : null, p.p + " " + p.n + " · case " + p.c + (p.h ? " 🙋" : ""))));
         qui.append(el("summary", null, "🧭 Qui est où ? (" + e.pions.length + ")"), l); cote.append(qui);
       }
-      const c = el("div", "pl-carte"); c.append(el("h3", null, "Ils ont trouvé"), (e.fil || []).length ? fil : el("p", null, "Le premier défi réussi s'affichera ici."));
-      cote.append(c);
+      const neuf = filTxt.find(x => x.neuf);
+      bandeau(etat, z, filTxt.map(x => x.t).concat(infos), neuf ? neuf.t : "");
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
       corps.replaceChildren(grille, regles(etat));
     }
