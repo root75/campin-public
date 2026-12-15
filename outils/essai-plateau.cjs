@@ -196,6 +196,15 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Mini-jeu réussi/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
     assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
+    // La porte-énigme du clan (15/12/2026) : la porte dessinée avec son cadenas, le pion qui attend devant, mon indice ;
+    // le mot de passe ouvre la porte pour tout le clan.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&porte=1');
+    await essai.waitForSelector('#sq-pl .pl-gauche .pl-enigme .pl-en-porte');
+    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /🔐 Le mot de passe est un fruit\..*🧩 Je suis jaune\..*🧩🧩/s);
+    assert.equal(await essai.locator('#sq-pl .pl-case.pl-porte .pl-cadenas').count(), 1, 'la porte fermée a son cadenas');
+    assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi.pl-devant').count(), 1, 'mon pion attend devant la porte');
+    await essai.fill('#sq-pl .pl-enigme input', 'Banane'); await essai.locator('#sq-pl .pl-enigme button').click();
+    await essai.waitForFunction(() => !document.querySelector('#sq-pl .pl-enigme'));
     // Le mini-jeu réussi donne un costume : le personnage le porte, et la garde-robe le propose.
     await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-skin', { state: 'attached' });
     assert.ok(await essai.locator('#sq-pl .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
