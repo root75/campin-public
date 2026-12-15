@@ -155,8 +155,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
     // Un camarade (imaginaire) m'a écrit : le mot glisse en bas de l'écran, signé de son personnage.
-    await essai.waitForSelector('#sq-pl .pl-toast');
-    assert.match(await essai.locator('#sq-pl .pl-toast').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
+    await essai.waitForSelector('#sq-pl .pl-toast:not(.pl-bulle)');
+    assert.match(await essai.locator('#sq-pl .pl-toast:not(.pl-bulle)').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-speciale').count() >= 1, true, 'la fusée découverte se voit sur sa case');
     await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
     await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');
@@ -240,8 +240,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.equal(await essai.locator('#sq-pl .pl-defi').count(), 0, 'le clan et le drapeau d\'abord');
     assert.equal(await essai.locator('#sq-pl .pl-emblemes button').count(), 6);
     await essai.locator('#sq-pl .pl-emblemes button', { hasText: '🔥' }).click();
-    await essai.waitForSelector('#sq-pl .pl-defi');
-    assert.match(await essai.locator('#sq-pl .pl-clan').textContent(), /Ton vote est compté/);
+    // Une chose à la fois (passe simplicité) : le défi de clan en grand, le défi perso après ; le clan rangé dans « Plus d'infos ».
+    await essai.waitForSelector('#sq-pl .pl-dc.pl-action');
+    assert.equal(await essai.locator('#sq-pl .pl-defi').count(), 0, 'le défi de clan d\'abord');
+    assert.match(await essai.locator('#sq-pl .pl-ensuite').textContent(), /Ensuite, ton défi/);
+    assert.match(await essai.locator('#sq-pl .pl-plus .pl-clan').textContent(), /Ton vote est compté/);
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-fanion').textContent(), '🔥');
     assert.ok(await essai.locator('#sq-pl .pl-pion .pl-fanion').count() >= 10, 'un drapeau sur chaque pion');
     assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Défi de clan.*gardiens/s);
@@ -250,6 +253,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
     await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 15000 });
     assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Ton clan avance d'une case/);
+    await essai.waitForSelector('#sq-pl .pl-defi.pl-action');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
