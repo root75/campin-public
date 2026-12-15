@@ -175,7 +175,8 @@ button.qz-tuile{cursor:pointer}button.qz-tuile:active{transform:translateY(2px)}
       if(e.phase === "question"){
         // Le temps est fini, ou tout le monde a répondu : on montre la réponse, une seule fois.
         const fin = e.debut + e.q.duree * 1000, reste = Math.max(0, Math.ceil((fin - (Date.now() + decalage)) / 1000));
-        if((reste <= 0 || (e.joueurs && e.repondu >= e.joueurs)) && !etat.envoi){ pilote("resultat"); }
+        // 4 s de plus pour les postes qui ont reçu la question en retard : leur temps part de là (serveur, 15/12/2026).
+        if((Date.now() + decalage > fin + 4000 || (e.joueurs && e.repondu >= e.joueurs)) && !etat.envoi){ pilote("resultat"); }
         if(change) corps.replaceChildren(...question(e, null));
         const ch = corps.querySelector(".qz-chrono"), rep = corps.querySelector(".qz-repondu");
         if(ch) ch.textContent = reste; if(rep) rep.textContent = e.repondu + " / " + e.joueurs + " ont répondu";
