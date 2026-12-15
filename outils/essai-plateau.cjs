@@ -196,6 +196,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Mini-jeu réussi/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), new RegExp('case ' + (caseAvant + 1) + ' '));
     assert.equal(await essai.locator('#sq-pl .pl-jeu').count(), 0, 'un seul essai');
+    // Le mini-jeu réussi donne un costume : le personnage le porte, et la garde-robe le propose.
+    await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-skin', { state: 'attached' });
+    assert.ok(await essai.locator('#sq-pl .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=course');
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
     await essai.waitForSelector('.pl-mini canvas');

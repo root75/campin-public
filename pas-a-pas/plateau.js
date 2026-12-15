@@ -85,6 +85,9 @@
      clan. Le serveur décide de tout (clan du jour, placement automatique après une minute, gagnants) ; ici, le dessin. */
   const nomClan = (e, c) => { const x = ((e.clan || {}).clans || [])[c]; return x ? x.i + " " + x.n : ""; };
   const gagnantsDc = (e, dc) => (dc.gagnants || []).map(c => nomClan(e, c)).filter(String);
+  /* Les costumes du personnage : des couleurs et des effets dessinés par nous, autour de l'émoji. */
+  const SKINS = { or: { n: "Doré" }, feu: { n: "Flammes" }, glace: { n: "Glace" }, arc: { n: "Arc-en-ciel" }, nuit: { n: "Nuit étoilée" },
+    foret: { n: "Forêt" }, pixel: { n: "Pixel" }, neon: { n: "Néon" }, lave: { n: "Lave" }, bulle: { n: "Bulle" } };
   /** Le drapeau d'un clan : sa couleur et son emblème (voté par ses membres). */
   function drapeau(x, cls){ const d = el("span", "pl-drapeau" + (cls ? " " + cls : ""), x && x.d || "🚩"); if(x && x.coul) d.style.background = x.coul; d.title = x ? "Clan " + x.n : ""; return d; }
   function scoresClans(e){
@@ -648,11 +651,24 @@
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
+.pl-skin{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:.12em;line-height:1}
+.pl-skin-or{background:radial-gradient(circle,#fff6c2,#f2c230);box-shadow:0 0 8px 2px #f2c230}
+.pl-skin-feu{background:radial-gradient(circle,#ffe08a,#ff7a1a 60%,#d62a0a);box-shadow:0 -4px 10px 2px #ff7a1a;animation:pl-sk-feu 1s ease-in-out infinite alternate}
+.pl-skin-glace{background:radial-gradient(circle,#ffffff,#bfe9ff 55%,#6cc6f0);box-shadow:0 0 8px 2px #9edcff}
+.pl-skin-arc{background:conic-gradient(#ff5a5a,#ffb84d,#ffe94d,#6ee06e,#4db8ff,#9a6bff,#ff5a5a);animation:pl-sk-tour 4s linear infinite}
+.pl-skin-nuit{background:radial-gradient(circle at 30% 30%,#fff 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 1px,transparent 2px),#1f2a5a;box-shadow:0 0 8px 2px #5b6fd6}
+.pl-skin-foret{background:radial-gradient(circle,#d8f5c0,#5bb04a 70%);box-shadow:0 0 0 3px #2f7a2a}
+.pl-skin-pixel{border-radius:4px;background:repeating-conic-gradient(#7ad35b 0 25%,#5aa83c 0 50%) 0 0/8px 8px;box-shadow:0 0 0 3px #3b2a1a}
+.pl-skin-neon{background:#111;box-shadow:0 0 6px 2px #23f0ff,0 0 12px 4px #ff2ee6;animation:pl-sk-neon 1.4s ease-in-out infinite alternate}
+.pl-skin-lave{background:radial-gradient(circle,#ffcf4d,#e0401a 60%,#3a1a10);box-shadow:0 0 10px 3px #e0401a}
+.pl-skin-bulle{background:radial-gradient(circle at 35% 30%,#fff,#cdeeff 45%,#9ad3f5 80%);box-shadow:inset 0 0 6px #fff,0 0 6px 1px #9ad3f5;animation:pl-sk-bulle 2s ease-in-out infinite}
+@keyframes pl-sk-feu{to{box-shadow:0 -6px 14px 4px #ffb21a}}@keyframes pl-sk-tour{to{filter:hue-rotate(360deg)}}
+@keyframes pl-sk-neon{to{box-shadow:0 0 10px 4px #23f0ff,0 0 18px 6px #ff2ee6}}@keyframes pl-sk-bulle{50%{transform:translateY(-3px)}}
 .pl-cg-obj{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff8e1;border:2px solid #e3a922;display:flex;flex-direction:column;gap:4px}
 .pl-cg-barre{height:12px;border-radius:6px;background:#eee;overflow:hidden}.pl-cg-barre i{display:block;height:100%;background:linear-gradient(90deg,#f6c445,#e38b22);transition:width .6s}
 .pl-gestes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
 .pl-geste{display:flex;flex-direction:column;align-items:center;min-width:120px;max-width:170px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid #e3a922;box-shadow:0 2px 0 #c98f10;animation:pl-geste .6s ease-out both}
-.pl-geste b{font-size:2.2rem;line-height:1}.pl-geste strong{font-size:1.15rem;margin-top:4px}.pl-geste span{font-size:.85rem;text-align:center;color:#555}
+.pl-geste b{font-size:2.8rem;line-height:1}.pl-geste strong{font-size:1.5rem;margin-top:4px}.pl-geste span{font-size:1rem;text-align:center;color:#555}
 @keyframes pl-geste{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
 .pl-pion sup{font-size:.55em;margin-left:-.35em}
 .pl-pion.pl-arrive{animation:pl-bond .8s ease-out}
@@ -723,6 +739,7 @@
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
     const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // le prénom au survol seulement (title), sur les postes et au tableau (Vincent, 15/12/2026)
     const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
+    const skinDe = {}; (e.pions || []).forEach(p => { if(p.s && SKINS[p.s]) skinDe[p.p] = p.s; });
     const aideDe = {}; (e.pions || []).forEach(p => { if(p.h) aideDe[p.p] = 1; });   // « 🙋 Aide-moi ! » envoyé il y a moins de 2 min
     const clanDe = {}; (e.pions || []).forEach(p => { const x = e.clan && p.k >= 0 && (e.clan.clans || [])[p.k]; if(x) clanDe[p.p] = x; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
@@ -754,6 +771,7 @@
         pion.dataset.p = p; if(nomDe[p] && !m) pion.title = p + " " + nomDe[p];
         if(ins) pion.append(el("sup", null, ins));
         if(aideDe[p]) pion.append(el("span", "pl-aide-moi", "🙋"));
+        if(skinDe[p]) pion.classList.add("pl-skin", "pl-skin-" + skinDe[p]);   // son costume (Vincent, 15/12/2026 : « faire des skins »)
         if(accDe[p]) pion.append(el("span", "pl-acc", accDe[p]));   // le dernier accessoire gagné (Vincent, 14/12/2026)
         if(clanDe[p]) pion.append(drapeau(clanDe[p], "pl-fanion"));   // le drapeau de son clan (Vincent, 15/12/2026)
         c.append(pion);
@@ -966,7 +984,7 @@
       return c;
     }
     const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0]);
-    let dcAvant, mAvant, minuteurs = [];
+    let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
         const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
@@ -1069,6 +1087,10 @@
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
       if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "🚀 Manche " + e.manche.n + " : c'est reparti !", true); }
       mAvant = mSig;
+      // Un costume neuf (gagné par un mini-jeu, un défi de clan ou l'arrivée) : on le dit en grand.
+      const skN = (e.skins || []).length;
+      if(skAvant !== undefined && skN > skAvant){ const s = SKINS[e.skins[skN - 1]]; annonce(fond, "🎨 Nouveau costume : " + (s ? s.n : "surprise") + " ! Ton personnage le porte déjà.", true); }
+      skAvant = skN;
       /* Passe « simplicité » (Vincent, 15/12/2026 : « pas compliqué, surprenant, que tout le monde puisse participer ») :
          une seule chose à faire à la fois, en grand (le clan, puis le défi de clan, puis le mini-jeu, puis le défi) ;
          le reste (scores des clans, porte, carte du jour, boîte à idées) se range dans « Plus d'infos », fermé. */
@@ -1284,6 +1306,20 @@
         action.prepend(voir);
       }
       plus.push(porte);
+      if((e.skins || []).length){   // la garde-robe : les costumes gagnés, gardés toute l'année
+        const gr = el("div", "pl-sac"), porte_ = e.skin || "";
+        gr.append(el("p", null, "🎨 Tes costumes : choisis celui que porte " + e.perso + "."));
+        const l = el("div", "pl-role-choix");
+        [...new Set(e.skins)].concat(["-"]).forEach(x => {
+          const b = el("button", x === porte_ || (x === "-" && !porte_) ? "pl-choisi" : null); b.type = "button";
+          if(x === "-") b.textContent = "Sans costume";
+          else { const ap = el("span", "pl-pion pl-skin pl-skin-" + x, e.perso); b.append(ap, el("small", null, " " + (SKINS[x] ? SKINS[x].n : x))); }
+          b.addEventListener("click", () => { l.querySelectorAll("button").forEach(y => { y.disabled = true; });
+            appel("plateauSkin", o.cours, x).then(r => { if(vivant()) montre(r); }, err => { if(vivant()) gr.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."))); }); });
+          l.append(b);
+        });
+        gr.append(l); plus.push(gr);
+      }
       if((e.acc || []).length){   // le sac à dos : l'élève choisit ce que porte son personnage (Vincent, 15/12/2026)
         const sac = el("div", "pl-sac"), porte_ = e.porte_acc !== undefined ? e.porte_acc : e.acc[e.acc.length - 1];
         sac.append(el("p", null, "🎒 Ton sac à dos : choisis ce que porte " + e.perso + "."));
