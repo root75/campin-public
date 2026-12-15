@@ -32,8 +32,9 @@
     ["Mots", "Remets les lettres en ordre pour trouver une boisson : I L A T", ["lait"]],
     ["Énigme", "J'ai un écran, un clavier et une souris. Qui suis-je ?", ["ordinateur", "un ordinateur", "pc", "un pc"]]
   ];
-  // « Combien tu mises ? », comme Code.gs : à partir du 6e défi de l'essai, la mise se choisit avant la question.
-  const MISE_DES = 6, MISES = {
+  // « Combien tu mises ? », comme Code.gs : dès le premier défi de l'essai, la mise se choisit avant la question.
+  const MISE_DES = /[?&]mise6/.test(location.search) ? 6 : 1,   // dès le 1er défi (Vincent, 15/12/2026) ; l'essai automatique garde 6
+    MISES = {
     2: [["Maths", "Résous : x + 4 = 10. Combien vaut x ?", ["6", "six"]], ["Géo", "Quelle est la capitale de l'Espagne ?", ["madrid"]], ["Histoire", "Comment appelait-on les rois de l'Égypte antique ?", ["pharaon", "pharaons"]]],
     3: [["Maths", "Combien de degrés vaut la somme des angles d'un triangle ?", ["180"]], ["Géo", "Quelle est la capitale du Canada ?", ["ottawa"]], ["Français", "Conjugue « faire » au présent : vous …", ["faites", "vousfaites"]]] };
   // Accessoires et trésor, comme Code.gs : la 3e et la 6e bonne réponse, une case secrète (ici la 16).
@@ -66,7 +67,9 @@
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
       reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(),
       clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
-        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P) };
+        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
+      // L'aide privée, en essai : quelques secondes après « Demander à mon clan », un camarade t'envoie un indice, pour toi seul.
+      aides: S.q && Date.now() - S.q > 4000 ? [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "Pense à ce qu'on utilise pour se coiffer 😉", m: S.merci ? 1 : 0 }] : undefined };
   }
   // « &porte=1 » : la porte-énigme du clan (comme Code.gs) ; « &secours=1 » : avec la première lettre.
   function porteEnigme(P){
@@ -165,7 +168,7 @@
     plateauChatLire: () => ({ messages: (S.chat || [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "On s'aide ! Demandez si vous bloquez 🙂" }]) }),
     plateauChatEcrire: (c, id, texte, q) => { S.chat = S.chat || [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "On s'aide ! Demandez si vous bloquez 🙂" }];
       const x = q ? "❓ Aidez-moi : « la question de mon défi »" + (texte ? " " + texte : "") : String(texte || "").slice(0, 200);
-      S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
+      if(q) S.q = Date.now(); S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
     plateauAideVoir: (c, id, p) => { const a = S.autres.find(x => x.p === p) || {}; return { p, prenom: a.prenom || "", aide: p === S.autres[1].p ? 1 : 0, genre: "Énigme", q: "Qu'est-ce qui a des dents mais ne mord jamais ?" }; },
     plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
     plateauFinManche: () => { S.finM = 1; ecris(S); return {}; },
@@ -186,7 +189,8 @@
     plateauEmbleme: (c, id, k) => { if(S.clan < 0) throw new Error("Rejoins d'abord un clan."); if(Date.now() - S.debut >= clanMs()) throw new Error("Le vote est fini : le drapeau est choisi."); S.ve = k; ecris(S); return etat(); },
     plateauDefiClan: (c, id, n, rep) => { if(S.dc && !S.dc.g && n === S.dc.n && Date.now() < S.dc.fin){ if(S.dc.rep) throw new Error("La réponse du clan est déjà partie."); S.dc.rep = String(rep); S.dc.ok = DC[2].map(norm).includes(norm(rep)); ecris(S); } return etat(); },
     plateauAvatar: (c, v) => { v = String(v || ""); if(v && !/^\d{8}$/.test(v)) throw new Error("Personnage inconnu."); S.av = v; ecris(S); return etat(); },
-    plateauAideIndice: () => ({ ok: true }),
+    plateauAideIndice: (c, id, p, t) => ({ ok: true, prive: t !== undefined }),
+    plateauAideMerci: () => { S.merci = 1; ecris(S); return { ok: true }; },
     plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const ok = norm(v) === "banane"; if(ok){ S.enOk = true; conquiert(S.clan); } ecris(S); return { ok, porte: 10, etat: etat() }; },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
