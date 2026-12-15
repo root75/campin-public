@@ -538,6 +538,18 @@
 .pl-plateau[data-monde="3"]::before{background-image:radial-gradient(circle,#fff 0 1.2px,transparent 2px),radial-gradient(circle,#ffe9a8 0 1.6px,transparent 2.4px);background-size:90px 90px,130px 130px;background-position:10px 10px,60px 70px}
 .pl-plateau[data-monde="4"]{background:linear-gradient(180deg,#c9f0c0,#86cf7a 55%,#4f9e48)}
 @media (prefers-reduced-motion:reduce){.pl-plateau[data-monde]::before{animation:none}}
+.pl-plateau.pl-sinueux{row-gap:28px;column-gap:10px;padding:16px 22px}
+.pl-plateau.pl-sinueux.pl-long{row-gap:22px;column-gap:8px}
+.pl-sinueux > .pl-case{width:80%;justify-self:center;translate:0 calc(var(--ond,0) * 1px);border-radius:24px;box-shadow:0 4px 0 #0000001f,0 6px 14px #00000014}
+.pl-sinueux > .pl-case.pl-porte{border-radius:48% 48% 12px 12px / 34% 34% 12px 12px;border-width:4px}
+.pl-sinueux > .pl-case.pl-depart,.pl-sinueux > .pl-case.pl-arrivee{border-radius:50%/42%;border-width:4px}
+.pl-sinueux > .pl-case.pl-arrivee::after{content:"🏰";position:absolute;right:-8px;top:-26px;font-size:2.6em;filter:drop-shadow(0 3px 3px #0004);pointer-events:none}
+.pl-route,.pl-route-deco{position:absolute !important;left:0;top:0;z-index:0 !important;pointer-events:none;overflow:visible}
+.pl-route-deco{width:100%;height:100%}
+.pl-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pl-route-bord{stroke:#7a5a2e88;stroke-width:30}.pl-route-sol{stroke:#f6e7c4;stroke-width:22}.pl-route-pas{stroke:#a0783f;stroke-width:4;stroke-dasharray:3 13}
+.pl-sinueux > .pl-case.pl-cachee{opacity:1 !important}
+.pl-route-deco span{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1.4rem,3vw,2.6rem);opacity:.8;filter:drop-shadow(0 3px 2px #0003);animation:pl-flotte 4s ease-in-out infinite}
 .pl-plateau.pl-long{grid-template-columns:repeat(${COLONNES_LONG},minmax(0,1fr));gap:4px}
 .pl-plateau.pl-long .pl-case{min-height:clamp(2.9rem,6vw,4.8rem)}
 .pl-case{position:relative;min-height:clamp(3.6rem,8.5vw,6.4rem);border:2px solid #cfc6ad;border-radius:12px;background:#fff;padding:14px 3px 3px;display:flex;flex-wrap:wrap;gap:0 1px;align-content:center;justify-content:center;line-height:1.05}
@@ -552,6 +564,8 @@
 .pl-at-lignes{display:grid;gap:8px}.pl-at-ligne{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl-at-ligne > b{width:2em;font-size:1.5rem;text-align:center}
 .pl-at-ligne button{border:3px solid transparent;border-radius:12px;background:#fff;padding:2px;cursor:pointer;line-height:0}.pl-at-ligne button .pl-av{width:44px;height:44px}
 .pl-at-ligne button.pl-pris{border-color:#7b4fc4;background:#efe7ff}.pl-at-pastille{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #0002}
+.pl-choix-clan button.pl-complet{opacity:.55;filter:grayscale(.8);cursor:not-allowed}
+.pl-at-boite{position:relative}.pl-at-x{position:absolute;top:8px;right:10px;width:44px;height:44px;border-radius:50%;border:3px solid #7b4fc4;background:#fff;font-size:1.3rem;cursor:pointer;z-index:2}.pl-at-x:hover{background:#efe7ff}
 .pl-at-extras{grid-column:1/-1;border-top:2px dashed #d9cfb8;padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .pl-at-actions{display:flex;flex-direction:column;gap:8px;width:100%}.pl-at-actions button{font-size:1.1rem}
 @media (max-width:700px){.pl-at-boite{grid-template-columns:1fr}}
@@ -668,9 +682,9 @@
 .pl-scene-etoile{position:absolute;top:-20%;left:50%;margin-left:-3rem;font-size:6rem;transition:top 2.2s cubic-bezier(.3,1.4,.6,1),transform 2.2s;transform:rotate(0)}
 .pl-scene-etoile.pl-pose{top:28%;transform:rotate(720deg)}
 .pl-scene-d6{position:absolute;top:30%;left:50%;margin-left:-3.5rem;width:7rem;text-align:center;font-size:7rem;line-height:7rem}
-.pl-scene-d6.pl-roule{animation:pl-scene-roule .5s linear infinite}
+.pl-scene-d6.pl-roule{animation:pl-scene-roule .9s ease-in-out infinite}
 .pl-scene-d6.pl-chiffre{background:#fff;border:5px solid #333;border-radius:20px;font-weight:900;color:#222;font-size:5rem}
-@keyframes pl-scene-roule{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-40px)}100%{transform:rotate(360deg) translateY(0)}}
+@keyframes pl-scene-roule{0%{transform:perspective(500px) translateY(0) rotateX(0) rotateZ(0)}25%{transform:perspective(500px) translateY(-70px) rotateX(120deg) rotateZ(25deg)}50%{transform:perspective(500px) translateY(0) rotateX(220deg) rotateZ(-15deg) scale(1.05,.92)}75%{transform:perspective(500px) translateY(-35px) rotateX(300deg) rotateZ(10deg)}100%{transform:perspective(500px) translateY(0) rotateX(360deg) rotateZ(0)}}
 .pl-clan-grand{border:4px solid var(--pl-clan,#5b6873);border-radius:16px;padding:12px 16px;background:#fff;font-size:1.25rem}
 .pl-clan-grand h3{margin:0 0 8px;font-size:1.6rem}.pl-clan-grand ul{list-style:none;margin:0;padding:0}
 .pl-clan-grand li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0;border-bottom:1px dashed #ddd}
@@ -692,7 +706,7 @@
 .pl-point h2{margin:0 0 12px}
 .pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
 .pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
-.pl-ecran-neuf{animation:pl-ecran .5s ease-out}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 .pl-bandeau{position:fixed;left:0;right:0;bottom:0;z-index:2700;background:#1f2933ee;color:#fff;font-size:clamp(1.1rem,2.2vw,1.9rem);font-weight:700;padding:10px 24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-bandeau span{display:inline-block}.pl-tableau{padding-bottom:64px}.pl-bande-in{animation:pl-bande 1.2s ease-out}@keyframes pl-bande{from{opacity:0}to{opacity:1}}
 .pl-porte-cles{position:absolute;left:4px;right:4px;bottom:4px;background:#fffdf6e6;border-radius:8px;padding:2px 4px;font-size:.78em;text-align:center;z-index:2}
@@ -879,6 +893,7 @@
       const c = el("div", "pl-case" + (i === 0 ? " pl-depart" : "") + (i === total ? " pl-arrivee" : "") +
         (porte ? " pl-porte" + (ouverte ? " pl-ouverte" : "") : "") + (fermee && i > fermee ? " pl-apres" : ""));
       c.style.gridRow = String(rang + 1); c.style.gridColumn = String(col + 1);
+      c.style.setProperty("--ond", String(Math.round(Math.sin(col * 0.85 + rang * 1.7) * 9)));   // le chemin ondule (Vincent, 15/12/2026 : « pas tout carré »)
       // La conquête du territoire : la case prend la couleur du clan qui tient sa zone ; son drapeau sur la première case.
       const zt = Number(e.zone) || 5, zi = Math.floor((i - 1) / zt), maitre = i > 0 && i < total && e.terr && e.clan ? (e.clan.clans || [])[Number(e.terr[zi])] : null;
       if(maitre && e.terr[zi] !== undefined){ c.classList.add("pl-terr"); c.style.setProperty("--terr", maitre.coul || "#999"); if((i - 1) % zt === 0) c.append(drapeau(maitre, "pl-terr-dr")); }
@@ -919,7 +934,41 @@
       });
       z.append(c);
     }
+    z.classList.add("pl-sinueux"); chemin(z, total);
     return z;
+  }
+  /* Le chemin sinueux (Vincent, 15/12/2026 : « le plateau un peu plus joli, pas tout carré ») : une route en pointillés relie
+     les cases dans l'ordre, en courbes, et de grands éléments du décor du monde se posent entre les boucles. Dessiné une fois
+     la mise en page faite, redessiné si la taille change ; rien de tout ça ne change le jeu. */
+  function chemin(z, total){
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), deco = el("div", "pl-route-deco");
+    svg.setAttribute("class", "pl-route"); svg.setAttribute("aria-hidden", "true"); deco.setAttribute("aria-hidden", "true");
+    z.prepend(svg, deco);
+    const trace = () => {
+      if(!z.isConnected) return;
+      const cases = [...z.querySelectorAll(":scope > .pl-case")]; if(cases.length < 2) return;
+      const W = z.clientWidth, H = z.clientHeight; svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+      const pts = cases.map(c => [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2 + (Number(c.style.getPropertyValue("--ond")) || 0)]);
+      // Catmull-Rom en courbes de Bézier : la route passe par le centre de chaque case, sans angle.
+      let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+      for(let i = 0; i < pts.length - 1; i++){
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const tourne = Math.abs(p2[1] - p1[1]) > 20, k = tourne ? 0.6 : 1 / 6;
+        let c1 = [p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k], c2 = [p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k];
+        if(tourne){ const cote = p1[0] > W / 2 ? 1 : -1, sort = Math.min(70, W * 0.06); c1 = [p1[0] + cote * sort, p1[1] + 10]; c2 = [p2[0] + cote * sort, p2[1] - 10]; }   // le virage sort du bord, en boucle
+        d += " C" + c1.map(x => x.toFixed(1)).join(" ") + " " + c2.map(x => x.toFixed(1)).join(" ") + " " + p2.map(x => x.toFixed(1)).join(" ");
+      }
+      svg.innerHTML = '<path d="' + d + '" class="pl-route-bord"/><path d="' + d + '" class="pl-route-sol"/><path d="' + d + '" class="pl-route-pas"/>';
+      // Le décor entre les boucles : dans l'espace entre deux rangées, de grands éléments du monde de la semaine.
+      const rangs = [...new Set(cases.map(c => c.offsetTop))].sort((a, b) => a - b), h = cases[0].offsetHeight, items = [];
+      for(let r = 0; r < rangs.length - 1; r++){
+        const y = (rangs[r] + h + rangs[r + 1]) / 2;
+        [0.18, 0.5, 0.82].forEach((fx, k) => items.push([W * fx + ((r * 37 + k * 53) % 40) - 20, y, DECOR[(r * 3 + k) % DECOR.length]]));
+      }
+      deco.replaceChildren(...items.map(([x, y, t], n) => { const s_ = el("span", null, t); s_.style.left = x + "px"; s_.style.top = y + "px"; s_.style.animationDelay = (n * 0.4) + "s"; return s_; }));
+    };
+    requestAnimationFrame(() => requestAnimationFrame(trace));
+    if(typeof ResizeObserver === "function"){ const ro = new ResizeObserver(() => { if(!z.isConnected) return ro.disconnect(); trace(); }); ro.observe(z); }
   }
   /** La carte de la porte : combien de clés la classe a, combien il en faut. */
   /* La porte du clan (Vincent, 15/12/2026) : une énigme à indices partagés (carteEnigme) ; sans énigme, ce qui manque. Ceux qui
@@ -986,7 +1035,7 @@
     const fond = el("div", "pl-fond"); fond.id = "sq-pl"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Le plateau de la classe");
     const tete = el("div", "pl-tete"), note = el("p", "pl-note", "Le plateau arrive…"), corps = el("div");
     const btnAtelier = el("button", "pl-b pl-vide pl-btn-atelier", "🎨 Mon personnage"); btnAtelier.type = "button"; btnAtelier.hidden = true;
-    let extrasPerso = [];
+    let extrasPerso = [], clanErreur = "";
     btnAtelier.addEventListener("click", () => atelier());
     tete.append(el("h2", null, "🎲 Le plateau de la classe"), note, btnAtelier, boutonPleinEcran(document.documentElement));
     fond.append(tete, corps); document.body.append(fond);
@@ -1058,17 +1107,21 @@
     /* Mon clan : le choisir pendant la première minute, puis les scores des clans. */
     function carteClan(e){
       if(!e.clan) return null;
+      if(!e.clan.choisir) clanErreur = "";
       const c = el("div", "pl-carte pl-clan");
       if(e.clan.choisir){
         const r = el("div", "pl-choix-clan"), s = Math.ceil((e.clan.reste || 0) / 1000);
         c.append(el("h3", null, "⚔️ Rejoins un clan !"), el("p", null, "Tu as " + s + " s pour choisir. Ensuite, le jeu place ceux qui n'ont pas de clan."));
+        if(clanErreur && !/is not a function/.test(clanErreur)) c.append(el("p", "pl-erreur", "🔒 " + clanErreur));   // reste affiché jusqu'au choix d'un autre clan
         e.clan.clans.forEach((x, k) => {
-          const b = el("button", null, x.i + " " + x.n); b.type = "button"; b.append(el("small", null, " (" + x.membres + ")"));
-          b.disabled = x.membres >= e.clan.max; if(b.disabled) b.title = "Ce clan est complet";
+          // Un clan complet se voit avant le clic (Vincent, 15/12/2026 : le message « complet » ne restait qu'une demi-seconde).
+          const plein = x.membres >= e.clan.max, b = el("button", plein ? "pl-complet" : null, x.i + " " + x.n); b.type = "button";
+          b.append(el("small", null, " " + x.membres + "/" + e.clan.max + (plein ? " · 🔒 complet" : "")));
+          b.disabled = plein; if(plein) b.title = "Ce clan est complet";
           b.addEventListener("click", () => {
             r.querySelectorAll("button").forEach(y => { y.disabled = true; });
             appel("plateauClan", o.cours, e.id, k).then(x2 => { if(vivant()) montre(x2); },
-              err => { if(!vivant()) return; c.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Les clans ne répondent pas : recharge la page (F5)."))); appel("plateauMoi", o.cours).then(x2 => { if(vivant()) montre(x2); }, () => {}); });
+              err => { if(!vivant()) return; clanErreur = String(err && err.message || err).replace(/^Error:\s*/, ""); c.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Les clans ne répondent pas : recharge la page (F5)."))); appel("plateauMoi", o.cours).then(x2 => { if(vivant()) montre(x2); }, () => {}); });
           });
           r.append(b);
         });
@@ -1231,7 +1284,7 @@
           return l;
         }));
       };
-      const hasard = el("button", "pl-b pl-vide", "🎲 Au hasard"), ok = el("button", "pl-b", "✅ C'est moi !"), emoji = el("button", "pl-b pl-vide", "↩️ Mon émoji " + e.perso), msg = el("p", "pl-petit");
+      const hasard = el("button", "pl-b pl-vide", "🎲 Au hasard"), ok = el("button", "pl-b", "💾 Enregistrer : c'est moi !"), emoji = el("button", "pl-b pl-vide", "↩️ Mon émoji " + e.perso), msg = el("p", "pl-petit");
       [hasard, ok, emoji].forEach(x => { x.type = "button"; });
       hasard.addEventListener("click", () => { v = AV.n.map(n => Math.floor(Math.random() * n)); dessine(); });
       const garde = val => { ok.disabled = emoji.disabled = true;
@@ -1239,12 +1292,14 @@
           err => { ok.disabled = emoji.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."); }); };
       ok.addEventListener("click", () => garde(v.join("")));
       emoji.addEventListener("click", () => garde(""));
-      const ferme = el("button", "pl-b pl-vide", "✖ Fermer"); ferme.type = "button"; ferme.addEventListener("click", () => z.remove());
-      const actions = el("div", "pl-at-actions"); actions.append(ok, hasard, emoji, ferme, msg);
+      // ✖ en haut à droite, comme les autres fenêtres (Vincent, 15/12/2026 : « j'ai dû chercher après »).
+      const ferme = el("button", "pl-at-x", "✖"); ferme.type = "button"; ferme.title = "Fermer sans enregistrer"; ferme.setAttribute("aria-label", "Fermer"); ferme.addEventListener("click", () => z.remove());
+      const actions = el("div", "pl-at-actions"); actions.append(ok, hasard, emoji, msg);
       vue.append(el("h3", null, "🎨 Mon personnage"), grand, actions);
       const extras = el("div", "pl-at-extras"); extras.append(...extrasPerso);
       if(!(e.acc || []).length) extras.append(el("p", "pl-petit", "🎒 Ton sac à dos est encore vide : ta 3e bonne réponse y met un premier accessoire."));
-      b.append(vue, lignes, extras); z.append(b); fond.append(z); dessine();
+      b.append(ferme, vue, lignes, extras);
+      z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); z.remove(); } }); z.append(b); fond.append(z); dessine();
     }
     const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0]);
     let dcAvant, mAvant, skAvant, minuteurs = [];
@@ -1368,7 +1423,8 @@
         // Après l'entrée en grand, le défi se pose à la place du plateau : le bloc du clan et son chat restent visibles
         // juste en dessous, pour réfléchir ensemble (Vincent, 15/12/2026).
         const poser = () => { if(!z.isConnected) return; z.classList.add("pl-dc-dans"); z.style.zIndex = ""; placeDc(); };
-        if(b.querySelector(".pl-dc-entree")) setTimeout(poser, 2600); else poser();
+        // Vincent (15/12 soir) : le défi reste au milieu de l'écran, sans se déplacer ensuite.
+        void poser;
         if(dc.gagnants) setTimeout(() => { z.remove(); placeDc(); }, 7000);
       } catch(x){ try { console.error("plateau dcGrand", x); } catch(_){} }
     }
@@ -1640,7 +1696,8 @@
         [...new Set(e.skins)].concat(["-"]).forEach(x => {
           const b = el("button", x === porte_ || (x === "-" && !porte_) ? "pl-choisi" : null); b.type = "button";
           if(x === "-") b.textContent = "Sans costume";
-          else { const ap = el("span", "pl-pion pl-skin pl-skin-" + x, e.perso); b.append(ap, el("small", null, " " + (SKINS[x] ? SKINS[x].n : x))); }
+          else { const ap = el("span", "pl-pion pl-skin pl-skin-" + x, e.perso); if(avOk(e.av)){ ap.textContent = ""; ap.insertAdjacentHTML("afterbegin", avatarSvg(e.av)); }   // le perso dessiné, pas l'émoji
+            b.append(ap, el("small", null, " " + (SKINS[x] ? SKINS[x].n : x))); }
           b.addEventListener("click", () => { l.querySelectorAll("button").forEach(y => { y.disabled = true; });
             appel("plateauSkin", o.cours, x).then(r => { if(vivant()) montre(r); }, err => { if(vivant()) gr.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."))); }); });
           l.append(b);
@@ -1850,6 +1907,8 @@
         }
         if(!etat.bil || etat.bil.n !== e.manche.n) etat.bil = { n: e.manche.n, i: 0 };
         const k = Math.min(etat.bil.i, ecrans.length - 1), nav_ = el("div", "pl-ecran-nav"), pts = el("span", "pl-ecran-pts", ecrans.map((_, x) => x === k ? "●" : "○").join(" "));
+        // L'animation d'entrée se joue une seule fois : au redessin suivant, plus rien ne bouge (Vincent, 15/12/2026).
+        if(etat.bil.anime === k) pt.classList.add("pl-deja");
         ecrans.forEach((x, n) => { x.hidden = n !== k; if(n === k && etat.bil.anime !== k) x.classList.add("pl-ecran-neuf"); pt.append(x); });
         etat.bil.anime = k;
         const va = (d) => { etat.bil.i = Math.max(0, Math.min(ecrans.length - 1, k + d)); dessine(e); };
@@ -1951,7 +2010,7 @@
       const nouveaux = (e.evts || []).filter(x => x.type === "jeuok" && x.t > (etat.jeuVu || 0));
       if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", false, 0);
       etat.jeuVu = Math.max(etat.jeuVu || 0, ...(e.evts || []).map(x => x.t || 0));
-      (e.evts || []).slice(0, 3).forEach(x => { const sp = SPECIALES[x.type]; if(sp) infos.push(sp.i + " " + x.p + " " + sp.tous); });
+      (e.evts || []).slice(0, 3).forEach(x => { const sp = SPECIALES[x.type]; if(sp) infos.push(sp.i + " " + x.p + " " + (x.n ? x.n + " " : "") + sp.tous); });
       (e.appris || []).slice(0, 2).forEach(x => infos.push("📝 " + x.prenom + " : « " + x.texte + " »"));
       // Qui est où (Vincent, 15/12/2026 : « je n'arrivais pas du tout à voir quel élève était sur quelle case ») : repliée par
       // défaut (on ne projette pas un classement), par ordre alphabétique, pas par case ; il l'ouvre quand il en a besoin.

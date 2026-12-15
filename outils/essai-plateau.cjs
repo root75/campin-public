@@ -227,7 +227,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-btn-atelier').click();   // « 🎨 Mon personnage » : l'apparence, le sac, les costumes
     await essai.waitForSelector('.pl-atelier .pl-at-extras');
     assert.ok(await essai.locator('.pl-atelier .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
-    await essai.locator('.pl-atelier .pl-b', { hasText: 'Fermer' }).click();
+    await essai.locator('.pl-atelier .pl-at-x').click();
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&jeu=course');
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
     await essai.waitForSelector('.pl-mini canvas');
