@@ -93,7 +93,7 @@ function affiche(d){
    rouverte retombait sur le portail, sans rien rouvrir.
    Une seule exception : l'élève qui a cliqué « Mon portail » dans son cours a choisi de venir ici. Il y reste, pour ce
    cours et pour la journée dans cet onglet, avec son cours en grand, en premier (« Continuer mon cours ▸ »). */
-const GUET_SEANCE = 30000, GUET_SEANCE_MAX = 60 * 60000;
+const GUET_SEANCE = 15000, GUET_SEANCE_MAX = 60 * 60000;
 const heureDeClasse = t => { const d = new Date(t), h = d.getHours() + d.getMinutes() / 60; return d.getDay() >= 1 && d.getDay() <= 5 && h >= 7.5 && h < 17.5; };
 const appelServeur = fn => new Promise((ok, ko) => {
   const pont = google.script.run.withSuccessHandler(ok).withFailureHandler(ko);
@@ -169,6 +169,8 @@ function guetteSeance(d){
     }).catch(() => {}).finally(() => { enCours = false; });
   };
   minuterie = setInterval(regarde, GUET_SEANCE);
+  // L'élève revient sur l'onglet du portail : on regarde tout de suite, sans attendre le tour suivant (15/12/2026).
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) regarde(); });
 }
 /* La fiche remplace la page sans document.open : le pont Google garde ses écouteurs (même geste que « Mes cours »). */
 async function ouvreFiche(html){
@@ -813,11 +815,13 @@ function pointsPortail(l){
   pointsVus = String(l.id);
   const lit = (fn, ...a) => new Promise((ok, ko) => { const pont = google.script.run.withSuccessHandler(ok).withFailureHandler(ko); if(typeof pont[fn] === "function") pont[fn](...a); else ko(new Error(fn)); });
   lit("mesCours").then(r => { const c = r && Array.isArray(r.cours) && r.cours[0]; if(!c || !c.cle) throw new Error("aucun cours"); return lit("moment", c.cle); })
-    .then(m => montrePoints(m && m.resultats), () => { pointsVus = ""; });   // raté : le prochain tour réessaie
+    .then(m => montrePoints(m && m.resultats, String(l.id)), () => { pointsVus = ""; });   // raté : le prochain tour réessaie
 }
-function montrePoints(r){
+/* « J'ai noté ✓ » vaut pour CE clic du professeur (l'id du signal) : un nouveau « 🧮 Noter les points » remontre les
+   points à tout le monde (Vincent, 15/12/2026 : « si l'élève clique sur noté il ne peut pas revoir les points »). */
+function montrePoints(r, signal){
   if(!r || !r.id || !Array.isArray(r.lignes) || !r.lignes.length || document.getElementById("pt-resultats")) return;
-  try { if(localStorage.getItem("campin-resultats:" + r.id) === "1") return; } catch(e) {}
+  try { if(localStorage.getItem("campin-resultats:" + r.id) === String(signal)) return; } catch(e) {}
   if(!document.getElementById("style-pt-points")){ const st = document.createElement("style"); st.id = "style-pt-points"; st.textContent = STYLE_POINTS; document.head.append(st); }
   const el = (b, c, t) => { const e = document.createElement(b); if(c) e.className = c; if(t !== undefined) e.textContent = t; return e; };
   const fond = el("div"); fond.id = "pt-resultats"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Mes résultats");
@@ -835,11 +839,11 @@ function montrePoints(r){
   const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
   compte();
   const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
-  ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
+  ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, String(signal)); } catch(e) {} clearInterval(minuterie); fond.remove(); });
   const page = (r.lignes.find(x => x.page) || {}).page;
   boite.append(el("h2", null, "🧮 Mes résultats"), t,
     el("p", "pt-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
-      : r.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)) ? "Recopie-le dans ton journal de classe."
+          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos).
       : "Recopie-le dans ton journal de classe, à la page « Communication(s) ». Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
   fond.append(boite); document.body.append(fond);
 }

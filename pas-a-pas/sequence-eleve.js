@@ -380,10 +380,13 @@
     let resultatsAffiches = "";
     const COULEURS_RESULTAT = { bleu:"#1f5fa8", vert:"#2e9e5b", jaune:"#e3a922", orange:"#d9691e" };
     const ATTENTE_RESULTATS = 20;
-    function mesResultats(r){
-      if(!r || !r.id || !Array.isArray(r.lignes) || !r.lignes.length || resultatsAffiches === r.id) return;
-      try { if(localStorage.getItem("campin-resultats:" + r.id) === "1") return; } catch(e) {}
-      resultatsAffiches = r.id;
+    // « J'ai noté ✓ » vaut pour CE clic du professeur (signal) : un nouveau « 🧮 Noter les points » remontre les points
+    // (Vincent, 15/12/2026 : « si l'élève clique sur noté il ne peut pas revoir les points »).
+    function mesResultats(r, signal){
+      const vu = r && r.id ? r.id + "|" + signal : "";
+      if(!r || !r.id || !Array.isArray(r.lignes) || !r.lignes.length || resultatsAffiches === vu) return;
+      try { if(localStorage.getItem("campin-resultats:" + r.id) === String(signal)) return; } catch(e) {}
+      resultatsAffiches = vu;
       const ancien = document.getElementById("sq-resultats"); if(ancien) ancien.remove();
       const fond = el("div"); fond.id = "sq-resultats"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Mes résultats");
       const boite = el("div", "sq-r"), t = el("table"), tete = el("tr"), th = el("th", "sq-r-titre", "Mes points"); th.colSpan = 3;
@@ -403,11 +406,10 @@
       const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
       compte();
       const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
-      ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
+      ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, String(signal)); } catch(e) {} clearInterval(minuterie); fond.remove(); });
       boite.append(el("h2", null, "🧮 Mes résultats"), t,
         el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
-          // 1re et 2e : la page « Communication(s) » (Vincent, 15/12/2026). Le journal des 3e est différent : consigne neutre.
-          : r.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)) ? "Recopie-le dans ton journal de classe."
+          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos).
           : "Recopie-le dans ton journal de classe, à la page « Communication(s) ». Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
       fond.append(boite); document.body.append(fond);
     }
@@ -549,9 +551,9 @@
     let retourPoints = "";
     function points(l, r){
       if(!signalPoints(l) || !r || !r.id) return;
-      let note = false; try { note = localStorage.getItem("campin-resultats:" + r.id) === "1"; } catch(e) {}
+      let note = false; try { note = localStorage.getItem("campin-resultats:" + r.id) === String(l.id); } catch(e) {}
       if(document.hidden && !note && retourPoints !== String(l.id)){ retourPoints = String(l.id); extension("revenir"); }
-      mesResultats(r);
+      mesResultats(r, String(l.id));
     }
     function recoit(m){
       cadenas(m && m.cad);

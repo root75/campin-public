@@ -24,7 +24,8 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { consol
     const out = { appels, texte: z ? z.innerText : '', balises: z ? z.querySelectorAll('td b').length : -1, bouton: z ? z.querySelector('button').disabled : null };
     z.querySelector('button').disabled = false; z.querySelector('button').click();
     out.range = localStorage.getItem('campin-resultats:r9'); out.parti = !document.getElementById('pt-resultats');
-    f.montrePoints({ id: 'r9', lignes: [{}] }); out.revient = !!document.getElementById('pt-resultats');
+    f.montrePoints({ id: 'r9', lignes: [{}] }, '4'); out.revient = !!document.getElementById('pt-resultats');
+    f.montrePoints({ id: 'r9', lignes: [{}] }, '5'); out.nouveauClic = !!document.getElementById('pt-resultats');
     return out;
   }, bloc).catch(e => ({ erreur: String(e) }));
   await b.close();
@@ -32,6 +33,6 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { consol
   assert.deepEqual(r.appels, [['mesCours'], ['moment', 'messagerie']], 'une seule lecture par signal');
   assert.ok(/Mes résultats/.test(r.texte) && /Vert/.test(r.texte) && /\(14\/20\)/.test(r.texte) && /Bilan <b>x<\/b>/.test(r.texte) && /Communication\(s\)/.test(r.texte), r.texte);
   assert.equal(r.balises, 1, 'le texte de la feuille reste du texte');
-  assert.equal(r.bouton, true); assert.equal(r.range, '1'); assert.equal(r.parti, true); assert.equal(r.revient, false);
+  assert.equal(r.bouton, true); assert.equal(r.range, '4'); assert.equal(r.parti, true); assert.equal(r.revient, false); assert.equal(r.nouveauClic, true, 'un nouveau clic du professeur remontre les points');
   console.log('points-portail : ok');
 })().catch(e => { console.error(e); process.exit(1); });
