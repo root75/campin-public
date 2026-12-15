@@ -54,7 +54,12 @@ assert.match(verdict(imp, 'fiable', '', 'Ana').texte, /vrai compte/, 'le piège 
 
 // Les blocs.
 const [B1, B2] = BLOCS;
-assert.ok(/data-rappel="corrNom"/.test(B1.avant) && /data-carte/.test(B1.avant), 'le camarade tiré et la carte secrète');
+// Une seule vue par bloc (Vincent, 15/12/2026) : le camarade tiré sous le geste « À », la carte sous le geste du texte.
+assert.deepEqual(B1.ensembles, [[1,2,3,4,5,6]]); assert.deepEqual(B2.ensembles, [[1,2,3,4]]);
+const gA = B1.gestes.find(g => g.sous && /<b>À<\/b>/.test(g.geste)), gT = B1.gestes.find(g => g.sous && /corps/.test(g.geste));
+assert.ok(gA && /data-rappel="corrNom"/.test(gA.sous), 'le camarade tiré, sous le geste « À »');
+assert.ok(gT && /data-carte/.test(gT.sous), 'la carte secrète, sous le geste du texte');
+assert.ok(/grille <b>⋮⋮⋮<\/b>, en haut à droite/.test(texte(B1.gestes[0])), 'Outlook par la grille en haut à droite');
 assert.ok(/api\.serveur\('correspondant', COURS\)/.test(fiche) && /api\.serveur\('expediteur', COURS\)/.test(fiche), 'tirage et expéditeur viennent du serveur');
 assert.ok(B1.gestes.some(g => /camarade tiré au sort/.test(texte(g)) && /<b>À<\/b>/.test(texte(g))), 'le camarade en À, depuis son compte');
 assert.ok(B1.gestes.some(g => g.attention && /Ne montre ta carte à personne/.test(g.attention)));
@@ -66,7 +71,7 @@ for (const B of BLOCS) {
   assert.ok(B.coince.length >= 2 && B.q && B.q.serveur, B.titre + ' : « Ça coince ? » et une preuve corrigée par le serveur');
   B.coince.forEach(x => assert.ok(typeof x !== 'string' || !/</.test(x), 'du gras dans « Ça coince ? » passe par {html}'));
   B.ensembles.flat().forEach(k => assert.ok(k >= 1 && k <= B.gestes.length));
-  B.ensembles.forEach(v => assert.ok(B.gestes[v[0] - 1].but, B.titre + ' : chaque vue a son but en titre'));
+  if (B.ensembles.length > 1) B.ensembles.forEach(v => assert.ok(B.gestes[v[0] - 1].but, B.titre + ' : chaque vue a son but en titre'));   // une seule vue : le titre du bloc suffit (MOTEUR.md)
 }
 
 // Fin.
