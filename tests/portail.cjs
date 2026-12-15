@@ -322,14 +322,14 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
   const d = { email:'eleve@example.test', prenom:'Camille', classe:'1B', prof:false, mesCours:'https://x/exec', cours:[] };
   const tic = () => new Promise(r => setImmediate(r));
   // Ni chat ni séance : rien n'est chargé ; seule la guette de la séance (30 s, l'heure qui suit) est programmée.
-  let q = lance(d); assert.deepEqual(q.ctx.guets.map(g => g.ms), [30000]);
+  let q = lance(d); assert.deepEqual(q.ctx.guets.map(g => g.ms), [15000]);
   assert.ok(!q.ajoutes.some(s => /chat\.js/.test(s.src || '')));
   // Séance en cours, chat fermé : une question par minute, et le script du chat n'est pas chargé.
   q = lance({ ...d, seance:{ titre:'Messagerie 01', url:'https://x' } }); await tic(); await tic();
   assert.deepEqual(q.ctx.guets.map(g => g.ms), [60000]); assert.ok(!q.ajoutes.some(s => /chat\.js/.test(s.src || '')));
   // Chat ouvert : le script est chargé depuis le site, et le bouton « 💬 Chat » est posé (pas de fil dans la page).
   q = lance({ ...d, chat:true });
-  assert.deepEqual(q.ctx.guets.map(g => g.ms), [60000, 30000], 'une question par minute pour le chat, la guette de la séance à côté');
+  assert.deepEqual(q.ctx.guets.map(g => g.ms), [60000, 15000], 'une question par minute pour le chat, la guette de la séance à côté');
   const s = q.ajoutes.find(x => /^https:\/\/root75\.github\.io\/campin-public\/chat\/chat\.js/.test(x.src || '')); assert.ok(s, 'chat.js chargé à la demande');
   let bulle = null; q.ctx.CampinChat = { monte(){ throw Error('le fil ne se monte plus dans la page'); },
     bulle: o => (bulle = { o, vus:[], signale(n){ this.vus.push(n); }, retire(){ this.retiree = true; } }) };
@@ -425,7 +425,7 @@ console.log('portail : page publique, élève reconnu, hors école, redirection 
     q.ctx.google.script.run.rejoindreSeance = function(){ demandes++; this.f(fiche); };
     const RealDate = Date;
     const horloge = t => { q.ctx.Date = class extends RealDate { constructor(...a){ super(...(a.length ? a : [t])); } static now(){ return t; } }; };
-    const guette = q.ctx.guets[0]; assert.equal(guette.ms, 30000);
+    const guette = q.ctx.guets[0]; assert.equal(guette.ms, 15000);
     // Le dimanche (hors journée de classe) : aucune question.
     let lues = 0; q.ctx.google.script.run.mesCours = function(){ lues++; this.f(rep); };
     horloge(new RealDate(2026, 10, 29, 10, 0).getTime()); guette.f(); await tic(); assert.equal(lues, 0, 'hors journée de classe : rien');

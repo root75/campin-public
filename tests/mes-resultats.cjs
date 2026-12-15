@@ -12,7 +12,7 @@ assert.ok(s.indexOf('mesResultats(m && m.resultats)') < 0 && s.indexOf('m.journa
   const essai = (cache, note) => {
     const vus = [], ext = [];
     const pts = new Function('document', 'localStorage', 'extension', 'mesResultats', bloc + '\nreturn { points, signalPoints };')(
-      { hidden: cache }, { getItem: () => (note ? '1' : null) }, a => ext.push(a), r => vus.push(r.id));
+      { hidden: cache }, { getItem: () => (note ? '5' : null) }, a => ext.push(a), r => vus.push(r.id));
     return { pts, vus, ext };
   };
   const L = { id: 5, url: 'https://louviaux.com/campin-public/points/', jusqua: Date.now() + 60000 }, R = { id: 'r1', lignes: [{}] };
@@ -25,6 +25,7 @@ assert.ok(s.indexOf('mesResultats(m && m.resultats)') < 0 && s.indexOf('m.journa
   e = essai(true, false); e.pts.points(L, R); e.pts.points(L, R);
   assert.deepEqual(e.ext, ['revenir'], 'onglet caché : une demande de retour par signal');
   e = essai(true, true); e.pts.points(L, R); assert.deepEqual(e.ext, [], 'déjà noté : pas de retour');
+  e = essai(true, true); e.pts.points(Object.assign({}, L, { id: 6 }), R); assert.deepEqual([e.vus, e.ext], [['r1'], ['revenir']], 'noté au clic précédent, nouveau clic du professeur : les points reviennent');
 }
 assert.ok(s.indexOf('lien(m && signalPoints(m.lien) ? null : m && m.lien);') > 0, 'le signal ne s’affiche pas comme un lien à ouvrir');
 assert.ok(!/innerHTML|insertAdjacentHTML/.test(f), 'aucun texte lu comme du HTML');
