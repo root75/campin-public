@@ -392,6 +392,11 @@ const Rituel = (() => {
       + ".rituel-plein h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3.4rem);margin:0;text-align:center}"
       + ".rituel-plein .rituel-corps{flex:1 0 auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px}"
       + ".rituel-plein iframe{flex:1;width:100%;min-height:60vh;border:0;border-radius:10px;background:#fff}"
+      + ".rituel-plein .rituel-points-modele{margin:6px auto;border-collapse:collapse;background:#fff;color:#1b2733;font-size:clamp(1.1rem,2.4vw,1.8rem);max-width:min(96vw,1300px)}"
+      + ".rituel-plein .rituel-points-modele th{background:#d9d9d9;border:2px solid #333;padding:.35em .7em;font-weight:700}"
+      + ".rituel-plein .rituel-points-modele td{border:2px solid #333;padding:.5em .8em;text-align:center;color:#1a3fa0;font-weight:700}"
+      + ".rituel-plein .rituel-points-modele td.rituel-points-prof{color:#5b6873;font-weight:400;font-style:italic;font-size:.75em}"
+      + ".rituel-plein .rituel-points-modele .rituel-points-cote{display:inline-block;margin-top:.2em}"
       + ".rituel-plein .rituel-points-quoi{margin:0;text-align:center;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:700;line-height:1.3}"
       + ".rituel-plein .rituel-pied{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 0 4px}"
       + ".rituel-plein .btn{font-size:1.1rem;padding:8px 18px}"
@@ -559,6 +564,17 @@ const Rituel = (() => {
      derniers points, à recopier. Au tableau : la consigne seule, aucune cote, aucun nom. Séance ou non : il suffit que
      la classe soit choisie. Démo : la consigne seule, rien ne part. */
   const POINTS_URL = "https://louviaux.com/campin-public/points/";
+  /* Le modèle à projeter (Vincent, 15/12/2026, photo de son JDC rempli) : la ligne de la page « Communication(s) » telle
+     que l'élève doit l'écrire. Date du jour ; Motif : « INFO : » + le titre de l'évaluation, sa cote en dessous ; le
+     professeur écrit son nom et paraphe ; la signature du responsable reste vide. Aucune cote réelle au tableau. */
+  function modelePoints(){
+    const t = txt("table", "rituel-points-modele"), h = txt("tr"), l = txt("tr");
+    ["Date", "Motif", "Nom et paraphe", "Signature du responsable de l’élève"].forEach(x => h.append(txt("th", null, x)));
+    const motif = txt("td"); motif.append(txt("b", null, "INFO : "), document.createTextNode("le titre de l’évaluation"), txt("br"), txt("span", "rituel-points-cote", "ta cote"));
+    l.append(txt("td", "rituel-points-main", (d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())), motif,
+      txt("td", "rituel-points-prof", "M. Louviaux écrit son nom et paraphe"), txt("td", "rituel-points-prof", "à faire signer à la maison"));
+    t.append(h, l); return t;
+  }
   function ouvrePoints(){
     style(); fermePoints();
     const cls = classes(), dit = typeof erreur === "function" ? erreur : console.error;
@@ -578,7 +594,7 @@ const Rituel = (() => {
     corps.append(txt("h2", null, "🧮 On note ses points"),
       txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) »" + pageCom + ". Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
         : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),
-      txt("p", "rituel-astuce", communication ? "Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + " (le jour où tu reçois tes points). Motif : le cours, l’évaluation, ton résultat. Le professeur paraphe." : "Le professeur paraphe."),
+      modelePoints(),
       txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
     const f = txt("button", "btn vide", "Fermer"); f.type = "button"; f.title = "Revenir à ce qu’on projetait"; f.addEventListener("click", fermePoints); pied.append(f);
     z.append(corps, pied);
