@@ -305,6 +305,12 @@
 .pl-piece.pl-eclat{background:#ffe9a8;transform:scale(1.2)}
 .pl-idee{margin-top:10px;text-align:right}
 .pl-clan{border-color:#7b4fc4;background:#f7f2ff}
+.pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
+.pl-point h2{margin:0 0 12px}
+.pl-point ol{margin:0;padding-left:1.4em}
+.pl-point li{margin:8px 0}
+.pl-point .pl-petit{font-size:.7em;color:#5b6873}
+.pl-drapeau.pl-grand{font-size:1.3em}
 .pl-drapeau{display:inline-block;min-width:1.6em;text-align:center;border-radius:4px 10px 10px 4px;padding:1px 4px;color:#fff;background:#5b6873;font-size:.95em;line-height:1.3}
 .pl-pion{position:relative}
 .pl-pion .pl-fanion{position:absolute;left:-6px;bottom:-4px;font-size:.45em;min-width:0;padding:0 2px;border-radius:2px 6px 6px 2px;box-shadow:0 0 0 1px #fff}
@@ -557,8 +563,8 @@
       c.append(el("p", null, "⏱ " + s + " s · un seul essai, tu peux continuer tes défis à côté."), f);
       return c;
     }
-    const signature = e => JSON.stringify([e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0]);
-    let dcAvant, minuteurs = [];
+    const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0]);
+    let dcAvant, mAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
         const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
@@ -603,6 +609,10 @@
         else annonce(fond, "⚔️ Défi de clan ! Réponds pour ton clan", true);
       }
       dcAvant = dcSig;
+      // Les manches : le point des clans au tableau, puis la manche suivante pour tous.
+      const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
+      if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "🚀 Manche " + e.manche.n + " : c'est reparti !", true); }
+      mAvant = mSig;
       const cartesClan = [carteClan(e), carteDc(e)].filter(Boolean); cote.append(...cartesClan);
       if(retour) cote.append(el("p", "pl-retour " + (retour.juste ? "pl-ok" : "pl-non"), retour.texte));
       if(retour && retour.effet) cote.append(el("p", "pl-etat pl-effet", retour.effet));
@@ -690,19 +700,20 @@
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (e.defi.bonus ? "✅ Bravo ! Une clé pour la classe et un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : "✅ Bravo ! Tu attends à la porte, et ta clé aide la classe à l'ouvrir.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
-        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, "  Défi " + e.defi.k + " sur " + e.defi.total + " · un seul essai"),
+        if(e.manche && e.manche.attente) cote.append(el("p", "pl-etat", "⏸️ Ta manche " + e.manche.n + " est finie ! Le point des clans arrive au tableau. En attendant, des défis bonus pour ton clan."));
+        d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · une clé pour la classe et un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
           ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
           el("p", "pl-q", e.defi.q), f);
         cote.append(d);
         setTimeout(() => champ.focus(), 0);
       } else {
-        const fin = el("div", "pl-carte"), b = el("button", "pl-b", "Reprendre mon travail"); b.type = "button";
-        b.addEventListener("click", () => { fond.hidden = true; });
-        fin.append(el("h3", null, "Tes défis du jour sont joués"), el("p", null, "Regarde le plateau de la classe au tableau. La suite à la prochaine partie !"), b);
+        // Fini, il reste dans le jeu (Vincent, 15/12/2026 : « on est encore en mode jeu ») : pas de bouton pour en sortir.
+        const fin = el("div", "pl-carte");
+        fin.append(el("h3", null, "🎉 Tous tes défis sont joués !"), el("p", null, "Reste avec la classe : clique sur le personnage d'un camarade pour lui envoyer un encouragement, et regarde le plateau au tableau."));
         cote.append(fin);
       }
       const porte = cartePorte(e), dessin = plateau(e, e.perso, avant);
@@ -782,7 +793,21 @@
       else if(avant && vu > avant.vu && CADEAUX[vu]) annonce(z, "🎁 Case cadeau découverte !");
       const dejaVus = avant && filVu ? filVu : null; filVu = {};
       titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "") + " · " + MONDE.nom;
-      note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés";
+      note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui · " + e.cles + " clés" + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total + " (" + e.manche.finis + " l'ont finie)" : "");
+      // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
+      const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
+      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true);
+      etat.mSig = mSig;
+      const vieux = z.querySelector(".pl-point"); if(vieux) vieux.remove();
+      if(e.manche && e.manche.pause && e.clan){
+        const pt = el("div", "pl-point"), l = el("ol");
+        (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires) - (a.bonnes + 3 * a.victoires))
+          .forEach(x => { const li = el("li"); li.append(drapeau(x, "pl-grand"), el("b", null, " " + x.i + " " + x.n), el("span", null, " · " + x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
+        const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
+        pt.append(el("h2", null, "📣 Le point des clans · fin de la manche " + e.manche.n), l, ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
+          el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s."));
+        z.append(pt);
+      }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       if(e.carte === "tire") cote.append(el("div", "pl-carte", e.tire ? "🎲 Tiré au sort : " + e.tire + ". Sa bonne réponse compte double !" : "🎲 Un élève va être tiré au sort…"));
       else if(e.carte === "voisin") cote.append(el("div", "pl-carte", "🤝 Case entraide : on peut demander à son voisin. Il explique, il ne touche ni la souris ni le clavier."));
@@ -819,7 +844,12 @@
       const fil = el("ul", "pl-fil");
       (e.fil || []).forEach(f => { filVu[f.prenom] = f.n; });
       (e.fil || []).slice(0, 12).forEach(f => fil.append(el("li", dejaVus && dejaVus[f.prenom] !== f.n ? "pl-neuf" : null, "✅ " + f.prenom + " a trouvé" + (f.n > 1 ? " " + f.n + " défis" : ""))));
-      if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)) confettis(z, 18);
+      if(dejaVus && (e.fil || []).some(f => dejaVus[f.prenom] !== f.n)){
+        confettis(z, 18);
+        // Les prénoms de ceux qui viennent de réussir, en grand (Vincent, 15/12/2026 : « X a réussi son énigme »).
+        const neufs = (e.fil || []).filter(f => dejaVus[f.prenom] !== f.n).map(f => f.prenom).slice(0, 3);
+        if(neufs.length && !(e.manche && e.manche.pause)) annonce(z, "🎉 " + neufs.join(", ") + (neufs.length > 1 ? " ont réussi leur énigme !" : " a réussi son énigme !"));
+      }
       const nouveaux = (e.evts || []).filter(x => x.type === "jeuok" && x.t > (etat.jeuVu || 0));
       if(etat.jeuVu !== undefined && nouveaux.length) annonce(z, "🏆 " + nouveaux[0].p + " a réussi son mini-jeu !", true);
       etat.jeuVu = Math.max(etat.jeuVu || 0, ...(e.evts || []).map(x => x.t || 0));
