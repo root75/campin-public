@@ -402,3 +402,6 @@
 ||hackthebox.com^$important
 ||hackthebox.eu^$important
 ||htb.systems^$important
+! 2026-12-15 — jeux joués sur les labos ce matin (demande de Vincent) : course en navigateur, packs Minecraft
+||librecorsa.org^$important
+||pvprp.com^$important
