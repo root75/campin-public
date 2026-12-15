@@ -60,9 +60,11 @@
      clan. Le serveur décide de tout (clan du jour, placement automatique après une minute, gagnants) ; ici, le dessin. */
   const nomClan = (e, c) => { const x = ((e.clan || {}).clans || [])[c]; return x ? x.i + " " + x.n : ""; };
   const gagnantsDc = (e, dc) => (dc.gagnants || []).map(c => nomClan(e, c)).filter(String);
+  /** Le drapeau d'un clan : sa couleur et son emblème (voté par ses membres). */
+  function drapeau(x, cls){ const d = el("span", "pl-drapeau" + (cls ? " " + cls : ""), x && x.d || "🚩"); if(x && x.coul) d.style.background = x.coul; d.title = x ? "Clan " + x.n : ""; return d; }
   function scoresClans(e){
     const l = el("ul", "pl-clans");
-    (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); li.append(el("b", null, x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
+    (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
     return l;
   }
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -303,6 +305,13 @@
 .pl-piece.pl-eclat{background:#ffe9a8;transform:scale(1.2)}
 .pl-idee{margin-top:10px;text-align:right}
 .pl-clan{border-color:#7b4fc4;background:#f7f2ff}
+.pl-drapeau{display:inline-block;min-width:1.6em;text-align:center;border-radius:4px 10px 10px 4px;padding:1px 4px;color:#fff;background:#5b6873;font-size:.95em;line-height:1.3}
+.pl-pion{position:relative}
+.pl-pion .pl-fanion{position:absolute;left:-6px;bottom:-4px;font-size:.45em;min-width:0;padding:0 2px;border-radius:2px 6px 6px 2px;box-shadow:0 0 0 1px #fff}
+.pl-emblemes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pl-emblemes button{font-size:1.5rem;padding:6px 10px;border-radius:10px;border:3px solid #d9cdf2;background:#fff;cursor:pointer}
+.pl-emblemes button.pl-choisi{border-color:#7b4fc4;background:#efe7ff}
+.pl-emblemes small{display:block;font-size:.75rem}
 .pl-clans{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:6px}
 .pl-clans li{border:2px solid #d9cdf2;border-radius:10px;padding:6px 8px;background:#fff}
 .pl-clans li.pl-mien{border-color:#7b4fc4;box-shadow:0 0 0 2px #7b4fc433}
@@ -376,6 +385,7 @@
     (e.pions || []).forEach(p => (parCase[p.c] || (parCase[p.c] = [])).push(p.p));
     const nomDe = {}; (e.pions || []).forEach(p => { if(p.n) nomDe[p.p] = p.n; });   // les prénoms : sur les postes seulement, jamais au tableau
     const accDe = {}; (e.pions || []).forEach(p => { if(p.a) accDe[p.p] = p.a; });
+    const clanDe = {}; (e.pions || []).forEach(p => { const x = e.clan && p.k >= 0 && (e.clan.clans || [])[p.k]; if(x) clanDe[p.p] = x; });
     // Découvert : jusqu'à la case du personnage le plus avancé de la classe. « avant » : ce qui l'était au dessin
     // précédent, pour animer les cases qui viennent d'apparaître et le pion qui vient d'arriver.
     const vu = (e.pions || []).reduce((m, p) => Math.max(m, p.c), 0), vuAvant = avant ? avant.vu : vu;
@@ -405,6 +415,7 @@
         pion.dataset.p = p; if(nomDe[p] && !m) pion.title = p + " " + nomDe[p];
         if(ins) pion.append(el("sup", null, ins));
         if(accDe[p]) pion.append(el("span", "pl-acc", accDe[p]));   // le dernier accessoire gagné (Vincent, 14/12/2026)
+        if(clanDe[p]) pion.append(drapeau(clanDe[p], "pl-fanion"));   // le drapeau de son clan (Vincent, 15/12/2026)
         c.append(pion);
       });
       z.append(c);
@@ -495,7 +506,27 @@
         c.append(r);
         return c;
       }
-      c.append(el("h3", null, e.clan.mien >= 0 ? "⚔️ Ton clan : " + nomClan(e, e.clan.mien) : "⚔️ Les clans"), scoresClans(e));
+      const mon = e.clan.clans[e.clan.mien];
+      c.append(el("h3", null, e.clan.mien >= 0 ? "⚔️ Ton clan : " + nomClan(e, e.clan.mien) + " " : "⚔️ Les clans"));
+      if(mon) c.querySelector("h3").append(drapeau(mon));
+      if(e.clan.vote && mon){
+        // Le drapeau : chacun vote l'emblème de son clan pendant les deux minutes ; il peut changer d'avis tant qu'elles durent.
+        const r = el("div", "pl-emblemes"), s = Math.ceil((e.clan.reste || 0) / 1000);
+        c.append(el("p", null, e.clan.monVote >= 0 ? "🚩 Ton vote est compté. Mettez-vous d'accord : le plus voté devient votre drapeau (encore " + s + " s)."
+          : "🚩 Vote pour l'emblème du drapeau de ton clan (encore " + s + " s) :"));
+        (e.clan.emblemes || []).forEach((x, k) => {
+          const b = el("button", k === e.clan.monVote ? "pl-choisi" : null, x); b.type = "button"; b.setAttribute("aria-label", "Emblème " + x);
+          b.append(el("small", null, (mon.votes || [])[k] ? String(mon.votes[k]) : " "));
+          b.addEventListener("click", () => {
+            r.querySelectorAll("button").forEach(y => { y.disabled = true; });
+            appel("plateauEmbleme", o.cours, e.id, k).then(x2 => { if(vivant()) montre(x2); },
+              err => { if(!vivant()) return; c.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); appel("plateauMoi", o.cours).then(x2 => { if(vivant()) montre(x2); }, () => {}); });
+          });
+          r.append(b);
+        });
+        c.append(r);
+      }
+      c.append(scoresClans(e));
       return c;
     }
     /* Le défi de clan : la même question pour toute la classe ; un essai ; le résultat à la fin du chrono. */
@@ -526,7 +557,7 @@
       c.append(el("p", null, "⏱ " + s + " s · un seul essai, tu peux continuer tes défis à côté."), f);
       return c;
     }
-    const signature = e => JSON.stringify([e.clan ? [e.clan.mien, !!e.clan.choisir] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0]);
+    const signature = e => JSON.stringify([e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0]);
     let dcAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
@@ -563,7 +594,7 @@
       // Les clans et le défi de clan : en tête, ils durent une minute ou deux. Le poste se relit à la fin de leur chrono.
       minuteurs.forEach(clearTimeout); minuteurs = [];
       const relisTout = () => { if(vivant()) appel("plateauMoi", o.cours).then(x => { if(vivant()) montre(x); }, () => {}); };
-      if(e.clan && e.clan.choisir) minuteurs.push(setTimeout(relisTout, (e.clan.reste || 0) + 1500));
+      if(e.clan && (e.clan.choisir || e.clan.vote)) minuteurs.push(setTimeout(relisTout, (e.clan.reste || 0) + 1500));
       if(e.dc && !e.dc.gagnants) minuteurs.push(setTimeout(relisTout, (e.dc.reste || 0) + 2500));
       const dcSig = e.dc ? e.dc.n + (e.dc.gagnants ? "g" : "") : "";
       if(dcAvant !== undefined && dcSig !== dcAvant && e.dc){
@@ -611,7 +642,11 @@
         j.append(el("p", null, (e.jeu.c ? "🕹️ Mini-jeu de la case " + e.jeu.c : "🎁 Mini-jeu surprise") + " : " + nomJeu + ". Réussi, tu avances d'une case !"), go);
         cote.append(j);
       }
-      if(e.defi && e.defi.choisir){
+      // Le clan d'abord (Vincent, 15/12/2026 : « on commence par ça ») : ses défis arrivent quand il a rejoint son clan et
+      // voté pour le drapeau (ou quand les deux minutes sont passées). Il n'attend personne.
+      const clanDabord = e.clan && (e.clan.choisir || (e.clan.vote && e.clan.monVote < 0));
+      if(clanDabord && e.defi) cote.append(el("p", "pl-etat", "⚔️ D'abord ton clan et votre drapeau, ensuite tes défis !"));
+      else if(e.defi && e.defi.choisir){
         const d = el("div", "pl-defi"), rangee = el("div", "pl-mises");
         d.style.setProperty("--pl-genre", COULEURS[e.defi.genre] || "#5b6873");
         (e.defi.mises || []).forEach((m, i) => {
