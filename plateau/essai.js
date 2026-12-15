@@ -62,9 +62,11 @@
     const P = portes();
     return { id: "essai-" + S.partie, perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
-      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
-      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
+      speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
+      pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
+      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(),
+      clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
+        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
@@ -78,7 +80,7 @@
     const ouvert = Date.now() - S.debut < clanMs();
     return { mien: S.clan, vote: ouvert && S.clan >= 0, monVote: S.ve === undefined ? -1 : S.ve, emblemes: EMBLEMES, choisir: !!S.perso && S.clan < 0, reste: Math.max(0, clanMs() - (Date.now() - S.debut)), max: 4,
       clans: CLANS.map((x, c) => ({ i: x[0], n: x[1], coul: x[2], d: c === S.clan && S.ve >= 0 ? EMBLEMES[S.ve] : EMBLEMES[[1, 0, 3, 4][c]],
-        votes: EMBLEMES.map((_, k) => c === S.clan && k === S.ve ? 1 : 0), membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0 })) };
+        votes: EMBLEMES.map((_, k) => c === S.clan && k === S.ve ? 1 : 0), membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0, objectifs: c === 1 ? 1 : 0 })) };
   }
   function dcVu(moi){
     if(!S.dc) return null;
@@ -135,16 +137,20 @@
       return { id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
-        pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
+        pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
         tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") ? 1 : 2, total: 2, finis: 8, pause: vue.has("pause") ? 15000 : 0 }, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
-          belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 } },
+          belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 },
+          medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
+    plateauSkin: (c, sk) => { S.sw = sk; ecris(S); return etat(); },
     plateauJeu: (c, id, res) => {
       if(!S.jeu) return { deja: true, etat: etat() };
       const avant = place(S.bonnes, portes(), S.x), g = S.jeu.t === "grille", attendu = g ? GRILLE.map(m => m[1]) : [];
       const ok = g ? attendu.every((m, i) => norm((res || [])[i]) === m) : !!(res && res.ok);
-      S.jeu = null; if(ok){ S.x += 1; S.evts.unshift({ p: S.perso, type: "jeuok", t: Date.now() }); } ecris(S);
+      S.jeu = null; if(ok){ S.x += 1; S.evts.unshift({ p: S.perso, type: "jeuok", t: Date.now() });
+        const libres = ["or", "feu", "glace", "arc", "nuit", "foret", "pixel", "neon", "lave", "bulle"].filter(k => !(S.skins || []).includes(k));
+        if(libres.length){ S.skins = (S.skins || []).concat([libres[0]]); S.sw = ""; } } ecris(S);
       const e = etat(); return { ok, attendu, avance: e.case - avant, etat: e };
     },
     plateauSuggestion: (c, id, t) => { t = String(t || "").trim(); if(t.length < 5) throw new Error("Écris ton idée en quelques mots."); if(S.idee) throw new Error("Tu as déjà envoyé ton idée pour cette partie. Merci !"); S.idee = t; ecris(S); return { ok: true }; },
