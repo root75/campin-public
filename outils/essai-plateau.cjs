@@ -68,12 +68,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.equal((await poste.evaluate(() => window.appels)).length, 1);
     await poste.fill('#sq-pl .pl-defi input', 'Feu'); await poste.keyboard.press('Enter');
     // Le dé roule d'abord (suspense), puis tombe sur le vrai nombre de cases donné par le serveur.
-    await poste.waitForSelector('#sq-pl .pl-des .pl-de');
-    await poste.waitForFunction(() => /Tu avances de 1 case !/.test((document.querySelector('#sq-pl .pl-des') || {}).textContent || ''));
-    assert.equal(await poste.locator('#sq-pl .pl-des .pl-pip').count(), 1, 'le dé posé montre un point');
+    await poste.waitForSelector('.pl-des .pl-de');
+    await poste.waitForFunction(() => /Tu avances de 1 case !/.test((document.querySelector('.pl-des') || {}).textContent || ''));
+    assert.equal(await poste.locator('.pl-des .pl-pip').count(), 1, 'le dé posé montre un point');
     if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - le de.png') });
     await poste.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
-    assert.equal(await poste.locator('#sq-pl .pl-des').count(), 0, 'le dé s\'efface tout seul');
+    assert.equal(await poste.locator('.pl-des').count(), 0, 'le dé s\'efface tout seul');
     assert.match(await poste.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /avances de 1 case/);
     assert.equal(await poste.locator('.pl-confettis').count(), 1, 'une bonne réponse : des confettis');
     assert.equal(await poste.locator('#sq-pl .pl-pion.pl-moi.pl-arrive').count(), 1, 'le pion saute sur sa nouvelle case');
@@ -226,7 +226,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-idee .pl-b').click();
     await essai.waitForFunction(() => /Merci pour ton idée/.test((document.querySelector('#sq-pl .pl-idee') || {}).textContent || ''));
     // Les clans (Vincent, 15/12/2026) : on rejoint un clan ; un clan complet refuse. Puis le défi de clan : une réponse, le résultat au bout du chrono.
-    await essai.addInitScript(() => { window.PL_DC_MS = 5000; window.PL_CLAN_MS = 120000; });
+    await essai.addInitScript(() => { window.PL_DC_MS = 25000; window.PL_CLAN_MS = 120000; });
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=eleve&dc=1');
     await essai.waitForSelector('#sq-pl .pl-choix-clan button');
     assert.equal(await essai.locator('#sq-pl .pl-choix-clan button').count(), 4);
@@ -241,18 +241,18 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.equal(await essai.locator('#sq-pl .pl-emblemes button').count(), 6);
     await essai.locator('#sq-pl .pl-emblemes button', { hasText: '🔥' }).click();
     // Une chose à la fois (passe simplicité) : le défi de clan en grand, le défi perso après ; le clan rangé dans « Plus d'infos ».
-    await essai.waitForSelector('#sq-pl .pl-dc.pl-action');
-    assert.equal(await essai.locator('#sq-pl .pl-defi').count(), 0, 'le défi de clan d\'abord');
-    assert.match(await essai.locator('#sq-pl .pl-ensuite').textContent(), /Ensuite, ton défi/);
+    // Le défi de clan, un vrai moment (15/12/2026) : en grand, par-dessus tout le plateau.
+    await essai.waitForSelector('#sq-pl .pl-dc-grand .pl-dc');
+    assert.match(await essai.locator('#sq-pl .pl-dc-grand').textContent(), /DÉFI DE CLAN/);
     assert.match(await essai.locator('#sq-pl .pl-plus .pl-clan').textContent(), /Ton vote est compté/);
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-fanion').textContent(), '🔥');
     assert.ok(await essai.locator('#sq-pl .pl-pion .pl-fanion').count() >= 10, 'un drapeau sur chaque pion');
-    assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Défi de clan.*gardiens/s);
-    await essai.fill('#sq-pl .pl-dc input', 'Le secret'); await essai.keyboard.press('Enter');
-    await essai.waitForFunction(() => /Ta réponse est partie/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''));
+    assert.match(await essai.locator('#sq-pl .pl-dc-grand .pl-dc').textContent(), /Défi de clan.*gardiens/s);
+    await essai.fill('#sq-pl .pl-dc-grand .pl-dc input', 'Le secret'); await essai.keyboard.press('Enter');
+    await essai.waitForFunction(() => /Ta réponse est partie/.test((document.querySelector('#sq-pl .pl-dc-grand .pl-dc') || {}).textContent || ''));
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
-    await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 15000 });
-    assert.match(await essai.locator('#sq-pl .pl-dc').textContent(), /Ton clan avance d'une case/);
+    await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 40000 });
+    await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc')].some(x => /Ton clan avance d'une case/.test(x.textContent)));
     await essai.waitForSelector('#sq-pl .pl-defi.pl-action');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
@@ -262,7 +262,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Le point des clans au tableau, en grand, pendant la pause entre deux manches.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pause=1');
     await essai.waitForSelector('.pl-point');
-    assert.match(await essai.locator('.pl-point').textContent(), /Le point des clans · fin de la manche 1.*Soleil/s);
+    assert.match(await essai.locator('.pl-point').textContent(), /Le podium des clans · fin de la manche 1.*Soleil/s);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - point des clans.png') });
     // Au tableau de l'essai : le paysage est découvert jusqu'au plus avancé, le reste est caché.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
