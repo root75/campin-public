@@ -285,11 +285,11 @@
   // Les mini-jeux gagnés, retenus sur le poste ; à l'arrivée, on peut les rejouer sans rien gagner ni perdre.
   const NOMS_JEUX = { course: "🏃 La course", paires: "🃏 Les paires", trois: "💎 Les trois pareils" };
   function gagne(t){ try { const g = JSON.parse(localStorage.getItem("pl-gagnes") || "[]"); if(NOMS_JEUX[t] && !g.includes(t)){ g.push(t); localStorage.setItem("pl-gagnes", JSON.stringify(g)); } } catch(x){} }
-  function arcade(fond, perso){
+  function arcade(fond, perso, titre, texte){
     let g = []; try { g = JSON.parse(localStorage.getItem("pl-gagnes") || "[]").filter(t => NOMS_JEUX[t]); } catch(x){}
     if(!g.length) g = Object.keys(NOMS_JEUX);
     const c = el("div", "pl-carte pl-arcade");
-    c.append(el("h3", null, "🏰 Arrivé ! Bravo " + perso), el("p", null, "Tes défis comptent maintenant pour ton clan : chaque bonne réponse donne une clé à la classe et un point à ton clan."),
+    c.append(el("h3", null, titre || "🏰 Arrivé ! Bravo " + perso), el("p", null, texte || "Tes défis comptent maintenant pour ton clan : chaque bonne réponse donne une clé à la classe et un point à ton clan."),
       el("p", null, "🕹️ La salle des mini-jeux est ouverte : rejoue tes mini-jeux, pour le plaisir."));
     const l = el("div", "pl-arcade-l");
     g.forEach(t => { const b = el("button", "pl-b", NOMS_JEUX[t]); b.type = "button";
@@ -1056,6 +1056,10 @@
       // L'arrivée (Vincent, 15/12/2026 : « je suis arrivé au bout et je peux toujours continuer à jouer », « il faut qu'ils
       // aient des récompenses ») : ses défis comptent pour son clan, et la salle des mini-jeux s'ouvre, pour le plaisir.
       if(e.case >= e.cases) cote.append(arcade(fond, e.perso));
+      // Fin de manche ou de partie (Vincent, 15/12/2026 : « un mode fin de partie où ils peuvent profiter de leurs cadeaux,
+      // les mini-jeux gagnés ») : la salle des mini-jeux, pour le plaisir, en attendant la suite.
+      else if(e.manche && (e.manche.attente || e.reste === 0)) cote.append(arcade(fond, e.perso, e.reste === 0 ? "🎉 Tes défis sont finis ! Bravo " + e.perso : "⏸️ Ta manche est finie ! Bravo " + e.perso,
+        e.reste === 0 ? "Tu peux encore aider ton clan avec les défis bonus." : "La manche suivante arrive quand le professeur la lance. En attendant, tes défis bonus donnent des clés à la classe."));
       if(e.jeu){
         const j = el("div", "pl-jeu"), go = el("button", null, "🕹️ Jouer !"); go.type = "button";
         go.addEventListener("click", () => {
@@ -1289,7 +1293,13 @@
           .forEach(x => { const li = el("li"); li.append(drapeau(x, "pl-grand"), el("b", null, " " + x.i + " " + x.n), el("span", null, " · " + x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
         const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
         pt.append(el("h2", null, "📣 Le point des clans · fin de la manche " + e.manche.n), l, ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
-          el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s."));
+          ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
+        // La manche suivante part sur le clic du professeur (Vincent, 15/12/2026 : « un peu moins dynamique »).
+        if(e.manche.prof){
+          const ms = el("button", "pl-b pl-go", "▶️ Manche " + (e.manche.n + 1) + " : lancer"); ms.type = "button";
+          ms.addEventListener("click", () => { ms.disabled = true; o.serveur("plateauGo", o.classes, true).then(() => { annonce(z, "🚀 Manche " + (e.manche.n + 1) + " : c'est reparti !", true, 3); lit(); }, err => { ms.disabled = false; o.erreur(err); }); });
+          pt.append(el("p", "pl-petit", "Ceux qui ont fini jouent dans la salle des mini-jeux. Lance la manche suivante quand tu veux."), ms);
+        }
         z.append(pt);
       }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
