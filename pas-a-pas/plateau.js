@@ -468,6 +468,7 @@
 .pl-voir{float:right;margin:0 0 6px 8px;padding:4px 10px;border-radius:8px;border:2px solid #cfc6ad;background:#fff;font-size:.95rem;cursor:pointer}
 .pl-role{margin:0;padding:6px 10px;border-radius:10px;background:#eef6ff;border:2px solid #1f8fc4;font-weight:700}
 .pl-role p{margin:0}
+.pl-podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:10px 0}.pl-marche{flex:1;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;animation:pl-glisse .8s ease-out}.pl-marche b{font-size:1.3rem}.pl-gens{margin:0;font-size:.95rem}.pl-medaille{font-size:2.6rem}.pl-socle{width:100%;border-radius:10px 10px 0 0;background:var(--pl-clan);color:#fff;font-weight:900;font-size:2rem;display:grid;place-items:center}.pl-rang1 .pl-socle{height:120px}.pl-rang2 .pl-socle{height:80px}.pl-rang3 .pl-socle{height:55px}
 .pl-role-grand .pl-mini-boite{font-size:1.25rem;text-align:center;animation:pl-glisse .6s ease-out}.pl-role-grand h2{font-size:2rem;margin:.2em 0}.pl-role-grand .pl-role-choix{justify-content:center}.pl-role-grand .pl-role-choix button{font-size:1.3rem;padding:10px 16px}
 .pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
 .pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
@@ -1303,11 +1304,22 @@
       etat.mSig = mSig;
       const vieux = z.querySelector(".pl-point"); if(vieux) vieux.remove();
       if(e.manche && e.manche.pause && e.clan){
-        const pt = el("div", "pl-point"), l = el("ol");
-        (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires) - (a.bonnes + 3 * a.victoires))
-          .forEach(x => { const li = el("li"); li.append(drapeau(x, "pl-grand"), el("b", null, " " + x.i + " " + x.n), el("span", null, " · " + x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : ""))); l.append(li); });
+        // Le podium des clans (Vincent, 15/12/2026 : « un podium de fin quand même », à chaque fin de manche) : les trois
+        // premiers clans montent, avec leurs membres ; les autres sont cités sans rang (jamais « le dernier »).
+        const pt = el("div", "pl-point"), l = el("div", "pl-podium");
+        const tries = (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires) - (a.bonnes + 3 * a.victoires));
+        const marche = (x, rang) => { const m = el("div", "pl-marche pl-rang" + rang); m.style.setProperty("--pl-clan", x.coul || "#5b6873");
+          const gens = ((e.equipes || [])[x.c] || []).map(g => g.p + " " + (g.n || "")).join(" · ");
+          m.append(el("div", "pl-medaille", ["🥇", "🥈", "🥉"][rang - 1]), drapeau(x, "pl-grand"), el("b", null, x.i + " " + x.n), el("span", null, x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : "")),
+            el("p", "pl-gens", gens), el("div", "pl-socle", String(rang))); return m; };
+        [1, 0, 2].forEach(i => { if(tries[i]) l.append(marche(tries[i], i + 1)); });
+        const autres = tries.slice(3).sort((a, b) => a.n < b.n ? -1 : 1);
         const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
-        pt.append(el("h2", null, "📣 Le point des clans · fin de la manche " + e.manche.n), l, ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
+        // On prend le temps de lire la plus belle énigme ensemble (Vincent, 15/12/2026), l'écran reste jusqu'au clic du professeur.
+        const bb = e.bilan && e.bilan.belle, belle = bb ? el("div", "pl-carte pl-belle") : null;
+        if(bb) belle.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bb.q + " »"),
+          el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
+        pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(belle ? [belle] : []), ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
           ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
         // La manche suivante part sur le clic du professeur (Vincent, 15/12/2026 : « un peu moins dynamique »).
         if(e.manche.prof){
