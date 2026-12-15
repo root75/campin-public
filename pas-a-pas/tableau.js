@@ -1372,7 +1372,10 @@ async function lanceJeu(j, classes, b, avant){
     // Un jeu qui est une page (« lien » dans jeux.json) : « Ouvrir un lien » sur chaque classe, rien d'autre. La page se
     // charge seulement sur les postes, au lancement ; le tableau n'en porte que le nom.
     if(j.type === "lien"){
-      await Promise.all(cl.map(c=>serveurCl("ouvrirLien", c, j.lien)));
+      // Une page de ce site porte la clé du jour (jeux/garde.js) : sans elle, la page reste fermée (Vincent, 15/12/2026).
+      const adresse = j.lien.indexOf(SITE_JEUX) === 0 ? j.lien + (j.lien.includes("?") ? "&" : "?") + "cle=" + cleJeuxJour() : j.lien;
+      await Promise.all(cl.map(c=>serveurCl("ouvrirLien", c, adresse)));
+      if(j.lien.indexOf(SITE_JEUX) === 0) cadenasJeu(cl, cours);
       if(b) b.textContent = "✓ " + j.icone + " " + j.titre + " ouvert sur les postes (" + cl.join(", ") + ")";
       fermeJeux(); return;
     }
@@ -1395,14 +1398,32 @@ async function lanceJeu(j, classes, b, avant){
     } else if(j.type === "quiz"){
       // Le quiz de la classe (Vincent, 14/12/2026) : quiz.js n'est chargé qu'ici, au premier lancement.
       await chargeQuiz();
+      // Le même quiz déjà en cours (fenêtre réduite pour revoir le tableau) : on y revient, sans remettre les points à zéro.
+      if(Quiz.reprend && Quiz.reprend(j.quiz)){ fermeJeux(); return; }
       if(!SUIVI) await Quiz.charge();
       const parties = await serveurCl("quizEnsemble", cl, j.quiz), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
       Quiz.tableau({ classes: servies, quiz: j.quiz, titre: j.titre, serveur: serveurCl, erreur });
     } else throw new Error("« " + j.titre + " » n'est pas encore construit.");
+    cadenasJeu(cl, cours);
     fermeJeux();
   }catch(e){ erreur(e); }
   finally{ if(b) b.disabled = false; }
+}
+/* Le cadenas d'office pendant un jeu (Vincent, 15/12/2026 : « on va mettre d'office le cadenas dès qu'on est en mode
+   jeu, c'est collectif, on est ensemble ») : les postes de la classe restent sur la fiche (ou la page du jeu, sur ce
+   site), comme avec 🔒 Cadenas du bandeau, jusqu'à la sonnerie. Un site extérieur (OpenGuessr) n'en a pas : il serait bloqué. */
+function cadenasJeu(cl, cours){
+  if(!cours) return;
+  Promise.all(cl.map(c=>serveurCl("cadenasSonnerie", c, cours).catch(e=>/cadenasSonnerie/.test(String(e && e.message || e)) ? serveurCl("modeCours", c, cours, 50) : Promise.reject(e))))
+    .then(r=>{ if(typeof dessineClasses === "function" && r.length) dessineClasses(r[r.length - 1]); }, erreur);
+}
+/* La clé du jour des pages de jeu, calculée comme jeux/garde.js (cleJour) : une page lancée hier ne s'ouvre plus. */
+function cleJeuxJour(){
+  let j; try { j = new Intl.DateTimeFormat("fr-CA", { timeZone:"Europe/Brussels" }).format(new Date()); } catch(e){ j = new Date().toISOString().slice(0, 10); }
+  const s = "campin-jeux|" + j; let h = 2166136261;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(36);
 }
 let quizOutil = null;
 function chargeQuiz(){
@@ -1874,12 +1895,13 @@ const DEMO_CL = {
       const q = this.quizQ(); ["Léa","Noah","Sami","Inès","Tom","Lina","Adam","Yasmine"].forEach((p, k)=>{ if((k + z.n) % 3) z.scores[p] = (z.scores[p] || 0) + 600 + (k * 37) % 400; }); q.fait = true; }
     return this.quizClasse(cl); },
   quizQ(){ const z = this.qz, x = z.qs[z.n - 1]; if(!x) return null;
-    return z.cache && z.cache.n === z.n ? z.cache.q : (z.cache = { n:z.n, q:{ t:x.t, q:x.q, img:x.img || "", choix:x.t === "vf" ? ["Vrai","Faux"] : x.c.slice().reverse(), bonne:x.t === "vf" ? ["Vrai","Faux"].indexOf(x.c[0]) : x.c.length - 1, duree:{ vf:12, img:15 }[x.t] || 20 } }).q; },
+    return z.cache && z.cache.n === z.n ? z.cache.q : (z.cache = { n:z.n, q:{ t:x.t, q:x.q, img:x.img || "", choix:x.t === "vf" ? ["Vrai","Faux"] : x.c.slice().reverse(), bonne:x.t === "vf" ? ["Vrai","Faux"].indexOf(x.c[0]) : x.c.length - 1, x:x.x || "", duree:{ vf:12, img:15 }[x.t] || 20 } }).q; },
   quizClasse(){ const z = this.qz; if(!z) return { ferme:true };
-    const r = { titre:z.titre, n:z.n, total:z.qs.length, phase:z.phase, maintenant:Date.now(), debut:z.debut, joueurs:12, repondu:0 };
-    if(z.n){ r.q = this.quizQ(); r.repondu = z.phase === "question" ? Math.min(11, Math.floor((Date.now() - z.debut) / 1500)) : 11;
+    const r = { titre:z.titre, n:z.n, total:z.qs.length, phase:z.phase, maintenant:Date.now(), debut:z.debut, joueurs:12, repondu:0, lecture:5000,
+      classement: z.phase === "fin" || (z.phase === "resultat" && (z.n % 3 === 0 || z.n >= z.qs.length)) };
+    if(z.n){ r.q = this.quizQ(); r.repondu = z.phase === "question" ? Math.max(0, Math.min(11, Math.floor((Date.now() - z.debut - 5000) / 1500))) : 11;
       if(z.phase !== "question"){ r.compte = r.q.choix.map((c, i)=>i === r.q.bonne ? 7 : i === 0 ? 3 : 1).slice(0, r.q.choix.length); r.justes = ["Inès","Noah","Léa"]; } }
-    r.podium = Object.entries(z.scores).sort((a, b)=>b[1] - a[1]).slice(0, 5).map(([prenom, s])=>({ prenom, s }));
+    r.podium = !r.classement ? [] : Object.entries(z.scores).sort((a, b)=>b[1] - a[1]).slice(0, 5).map(([prenom, s])=>({ prenom, s }));
     return r; },
   plateauClasse(c){ const p = this.pl[c]; if(!p) return { ferme:true };
     const n = Math.floor((Date.now() - p.debut) / 6000), persos = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋"];
