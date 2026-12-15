@@ -271,6 +271,7 @@
 .pl-action.pl-focus{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(42rem,92vw);max-height:88vh;overflow:auto;z-index:1100;font-size:1.35rem;box-shadow:0 0 0 100vmax #1f2a3388,0 12px 40px #0006}
 .pl-action.pl-focus .pl-q{font-size:1.8rem}
 .pl-voir{float:right;margin:0 0 6px 8px;padding:4px 10px;border-radius:8px;border:2px solid #cfc6ad;background:#fff;font-size:.95rem;cursor:pointer}
+.pl-role{margin:0;padding:6px 10px;border-radius:10px;background:#eef6ff;border:2px solid #1f8fc4;font-weight:700}
 .pl-plus{border-top:1px dashed #cfc6ad;padding-top:8px}
 .pl-plus>summary{cursor:pointer;font-weight:700;color:#5b6873}
 .pl-plus[open]{display:grid;gap:10px}
@@ -648,6 +649,7 @@
       let action = clanAction ? cClan : (e.dc && !e.dc.gagnants && !e.dc.repondu) ? cDc : null;
       if(cClan && cClan !== action) plus.push(cClan);
       if(cDc && cDc !== action) cote.append(cDc);
+      if(e.role) cote.append(el("p", "pl-role", e.role.i + " Ton rôle cette manche : " + e.role.n + ". " + e.role.m));   // une ligne, qui tourne à chaque manche
       const pcl = e.porteClan;
       if(pcl && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
         + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
