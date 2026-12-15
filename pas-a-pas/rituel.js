@@ -568,7 +568,8 @@ const Rituel = (() => {
     const etat = txt("p", "rituel-astuce", demo() ? "Aperçu : rien ne part aux postes." : "Envoi aux postes…");
     // 1re et 2e : la page « Communication(s) » du JDC (Vincent, 15/12/2026, photos : Date / Motif / Nom et paraphe /
     // Signature du responsable). Le JDC des 3e est différent : consigne neutre tant que sa page n'est pas connue.
-    const communication = cls.length > 0 && cls.every(c => /^[12]/.test(c));
+    // 15/12/2026, 9 h 07 (photos du JDC des 3e) : la même page « Communication(s) » existe aussi chez les 3e.
+    const communication = true;
     corps.append(txt("h2", null, "🧮 On note ses points"),
       txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) ». Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
         : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),

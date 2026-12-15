@@ -406,8 +406,7 @@
       ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, "1"); } catch(e) {} clearInterval(minuterie); fond.remove(); });
       boite.append(el("h2", null, "🧮 Mes résultats"), t,
         el("p", "sq-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
-          // 1re et 2e : la page « Communication(s) » (Vincent, 15/12/2026). Le journal des 3e est différent : consigne neutre.
-          : r.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)) ? "Recopie-le dans ton journal de classe."
+          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos).
           : "Recopie-le dans ton journal de classe, à la page « Communication(s) ». Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
       fond.append(boite); document.body.append(fond);
     }

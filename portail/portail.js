@@ -839,7 +839,7 @@ function montrePoints(r){
   const page = (r.lignes.find(x => x.page) || {}).page;
   boite.append(el("h2", null, "🧮 Mes résultats"), t,
     el("p", "pt-r-note", page ? "Recopie-le dans ton journal de classe, page " + page + "."
-      : r.lignes.some(x => /^(Log\. & Prog\.|Info & Labo)$/.test(x.cours)) ? "Recopie-le dans ton journal de classe."
+          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos).
       : "Recopie-le dans ton journal de classe, à la page « Communication(s) ». Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
   fond.append(boite); document.body.append(fond);
 }
