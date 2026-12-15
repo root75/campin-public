@@ -152,6 +152,17 @@
       } catch(_){ termine(); }
     });
   }
+  /* La carte du résultat (Vincent, 15/12/2026 : « j'avais pas vu le raté ; d'abord une petite carte, 1 ou 2 secondes, puis
+     seulement la question ») : en grand, au centre, avec la bonne réponse. Elle attend son tour, comme le dé. */
+  function carteResultat(dans, titre, detail, ok){
+    const t0 = Date.now();
+    return new Promise(pret => { const attends = () => (annonceEnCours && Date.now() - t0 < 3000) ? setTimeout(attends, 200) : pret(); attends(); }).then(() => new Promise(fin => {
+      desEnCours = true;
+      const z = el("div", "pl-resultat " + (ok ? "pl-ok" : "pl-non")); z.setAttribute("role", "status");
+      z.append(el("p", "pl-resultat-titre", titre), ...(detail ? [el("p", "pl-resultat-detail", detail)] : [])); (dans || document.body).append(z);
+      setTimeout(() => { z.classList.add("pl-part"); setTimeout(() => { z.remove(); desEnCours = false; fin(); }, 300); }, 2300);
+    }));
+  }
   function lanceDe(dans, des, avance, double, bonus, titre, plus2){
     // Le dé attend la fin de l'annonce en cours (3 s au plus), puis les annonces attendent le dé.
     const t0 = Date.now();
@@ -494,6 +505,16 @@
 .pl-voyage-heros.pl-voyage-pose{animation:pl-voyage-pose .35s ease-out}
 @keyframes pl-voyage-pose{0%{transform:translateX(-50%) scale(1.3)}100%{transform:translateX(-50%) scale(1)}}
 @keyframes pl-saut{0%{transform:translateX(-50%) translateY(0) scale(1,1)}12%{transform:translateX(-50%) translateY(0) scale(1.12,.86)}50%{transform:translateX(-50%) translateY(-90px) rotate(-10deg) scale(.95,1.08)}88%{transform:translateX(-50%) translateY(0) scale(1.1,.9)}100%{transform:translateX(-50%) translateY(0) scale(1,1)}}
+.pl-resultat{pointer-events:none;position:fixed;left:50%;top:42%;z-index:2950;transform:translate(-50%,-50%);min-width:min(520px,86vw);padding:24px 34px;border-radius:22px;text-align:center;background:#fff;border:6px solid #a33a1f;box-shadow:0 16px 50px #0006;animation:pl-resultat-in .45s cubic-bezier(.3,1.6,.5,1)}
+.pl-resultat.pl-ok{border-color:#2e7d3a}
+.pl-resultat.pl-non{animation:pl-resultat-in .45s cubic-bezier(.3,1.6,.5,1),pl-secoue .5s .45s}
+.pl-resultat.pl-part{opacity:0;transition:opacity .3s}
+.pl-resultat-titre{margin:0;font-weight:900;font-size:clamp(2rem,5vw,3.4rem)}
+.pl-resultat.pl-non .pl-resultat-titre{color:#a33a1f}
+.pl-resultat-detail{margin:10px 0 0;font-weight:800;font-size:clamp(1.3rem,3vw,2rem);color:#1f2a33}
+@keyframes pl-resultat-in{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes pl-secoue{20%,60%{transform:translate(calc(-50% - 10px),-50%)}40%,80%{transform:translate(calc(-50% + 10px),-50%)}}
+.pl-bande{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;border-radius:12px;border:3px solid var(--pl-clan,#5b6873);background:#fff;font-weight:800}
 .pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
@@ -802,6 +823,16 @@
         action = ap;
       }
       if(cDc && cDc !== action) cote.append(cDc);
+      if(e.clan && e.clan.mien >= 0 && !e.clan.choisir){   // la bande du clan, toujours visible (Vincent, 15/12/2026 : « voir ce qui se passe dans le clan »)
+        try {
+          const mon = e.clan.clans[e.clan.mien], b = el("div", "pl-bande"); b.style.setProperty("--pl-clan", mon.coul || "#5b6873");
+          b.append(drapeau(mon), el("span", null, mon.i + " " + mon.n + " · ✅ " + (mon.bonnes || 0) + (mon.victoires ? " · 🏅 " + mon.victoires : "")));
+          if(e.porteClan) b.append(el("span", null, "🚪 " + e.porteClan.la + " sur " + e.porteClan.total + " à la porte " + e.porteClan.c));
+          const aide = (e.pions || []).filter(p => p.h && p.k === e.clan.mien && p.p !== e.perso).map(p => p.p + (p.n ? " " + p.n : ""));
+          if(aide.length) b.append(el("span", null, "🙋 " + aide.join(", ") + " demande de l'aide"));
+          cote.append(b);
+        } catch(_){}
+      }
       if(e.role) cote.append(carteRole(e));   // une ligne, qui tourne à chaque manche ; protecteur et capitaine agissent d'un clic
       if(e.protege) cote.append(el("p", "pl-etat", "🛡️ Un camarade te protège : si tu rates ta prochaine réponse, tu auras un second essai."));
       if(e.coupPouce) cote.append(el("p", "pl-etat", "💪 Coup de pouce reçu : ta prochaine bonne réponse te fait avancer d'une case de plus."));
@@ -896,7 +927,7 @@
             const double = r.juste && (e.double || e.etoile);
             (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && r.etat.porte && r.etat.case >= r.etat.porte.c ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2)
                 .then(() => r.avance > 0 && r.etat ? voyage(fond, e.perso, r.etat.case - r.avance, r.etat.case, e.cases) : null)
-              : r.juste ? Promise.resolve(annonce(fond, r.presque ? "✅ Presque ! On écrit : " + r.presque : "✅ Bravo !", true)) : Promise.resolve()).then(() => {
+              : r.juste ? Promise.resolve(annonce(fond, r.presque ? "✅ Presque ! On écrit : " + r.presque : "✅ Bravo !", true)) : carteResultat(fond, "❌ Raté !", r.attendu ? "La bonne réponse : " + r.attendu : "", false)).then(() => {
               if(!vivant()) return;
               if(r.tresor) annonce(fond, "💎 Tu as trouvé le trésor caché ! Toute la classe reçoit 💎");
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
