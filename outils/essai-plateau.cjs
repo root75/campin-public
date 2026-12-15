@@ -254,6 +254,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 40000 });
     await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc')].some(x => /Ton clan avance d'une case/.test(x.textContent)));
     await essai.waitForSelector('#sq-pl .pl-defi.pl-action');
+    // L'objectif commun du clan, sous le plateau : que tout le clan finisse la manche.
+    await essai.waitForSelector('#sq-pl .pl-cg-obj');
+    assert.match(await essai.locator('#sq-pl .pl-cg-obj').textContent(), /Objectif du clan.*sur 3/s);
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);

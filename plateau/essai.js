@@ -64,7 +64,9 @@
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "" })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
+      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(),
+      clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
+        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
@@ -78,7 +80,7 @@
     const ouvert = Date.now() - S.debut < clanMs();
     return { mien: S.clan, vote: ouvert && S.clan >= 0, monVote: S.ve === undefined ? -1 : S.ve, emblemes: EMBLEMES, choisir: !!S.perso && S.clan < 0, reste: Math.max(0, clanMs() - (Date.now() - S.debut)), max: 4,
       clans: CLANS.map((x, c) => ({ i: x[0], n: x[1], coul: x[2], d: c === S.clan && S.ve >= 0 ? EMBLEMES[S.ve] : EMBLEMES[[1, 0, 3, 4][c]],
-        votes: EMBLEMES.map((_, k) => c === S.clan && k === S.ve ? 1 : 0), membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0 })) };
+        votes: EMBLEMES.map((_, k) => c === S.clan && k === S.ve ? 1 : 0), membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0, objectifs: c === 1 ? 1 : 0 })) };
   }
   function dcVu(moi){
     if(!S.dc) return null;

@@ -90,7 +90,7 @@
   function scoresClans(e){
     const l = el("ul", "pl-clans");
     (e.clan.clans || []).forEach((x, c) => { const li = el("li", c === e.clan.mien ? "pl-mien" : null); const pc = (e.portesClans || {})[c];   // au tableau : combien du clan sont à la porte, jamais qui
-      li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (pc ? " · 🚪 " + pc.la + " sur " + pc.total + " à la porte " + pc.c : ""))); l.append(li); });
+      li.append(drapeau(x), el("b", null, " " + x.i + " " + x.n), el("span", null, " " + x.membres + " 👤 · " + x.bonnes + " ✅" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (x.objectifs ? " · " + x.objectifs + " 🎯" : "") + (pc ? " · 🚪 " + pc.la + " sur " + pc.total + " à la porte " + pc.c : ""))); l.append(li); });
     return l;
   }
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -648,10 +648,12 @@
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
-.pl-medailles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
-.pl-medaille{display:flex;flex-direction:column;align-items:center;min-width:120px;max-width:170px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid #e3a922;box-shadow:0 2px 0 #c98f10;animation:pl-medaille .6s ease-out both}
-.pl-medaille b{font-size:2.2rem;line-height:1}.pl-medaille strong{font-size:1.15rem;margin-top:4px}.pl-medaille span{font-size:.85rem;text-align:center;color:#555}
-@keyframes pl-medaille{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.pl-cg-obj{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff8e1;border:2px solid #e3a922;display:flex;flex-direction:column;gap:4px}
+.pl-cg-barre{height:12px;border-radius:6px;background:#eee;overflow:hidden}.pl-cg-barre i{display:block;height:100%;background:linear-gradient(90deg,#f6c445,#e38b22);transition:width .6s}
+.pl-gestes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.pl-geste{display:flex;flex-direction:column;align-items:center;min-width:120px;max-width:170px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid #e3a922;box-shadow:0 2px 0 #c98f10;animation:pl-geste .6s ease-out both}
+.pl-geste b{font-size:2.2rem;line-height:1}.pl-geste strong{font-size:1.15rem;margin-top:4px}.pl-geste span{font-size:.85rem;text-align:center;color:#555}
+@keyframes pl-geste{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
 .pl-pion sup{font-size:.55em;margin-left:-.35em}
 .pl-pion.pl-arrive{animation:pl-bond .8s ease-out}
 @keyframes pl-bond{0%{transform:translateY(-26px) scale(1.5)}60%{transform:translateY(3px) scale(.95)}100%{transform:none}}
@@ -805,6 +807,12 @@
       l.append(li); });
     const attendus = membres.filter(m => m.fait < ce.total && !m.moi);
     const aide = el("div", "pl-cg-aide");
+    // L'objectif commun (Vincent, 15/12/2026 : « clan en vrai groupe, objectif commun ») : que tout le clan finisse la manche.
+    const finis = membres.filter(m => m.fait >= ce.total).length, obj = el("div", "pl-cg-obj");
+    const barre = el("div", "pl-cg-barre"), plein = el("i"); plein.style.width = Math.round(100 * finis / Math.max(1, membres.length)) + "%"; barre.append(plein);
+    obj.append(el("b", null, "🎯 Objectif du clan : que tout le monde finisse la manche (" + finis + " sur " + membres.length + ")"), barre,
+      el("span", "pl-petit", finis >= membres.length ? "Objectif atteint ! Il compte au podium comme un défi de clan gagné." : "Réussi, il compte au podium comme un défi de clan gagné : aide d'abord ceux qui n'ont pas fini."));
+    c.append(obj);
     aide.append(el("p", null, attendus.length ? "⏳ On attend : " + attendus.map(m => m.p + " " + (m.n || "")).join(", ") + "." : "🎉 Tout ton clan a fini la manche !"),
       el("p", null, "⭐ Pour aider : réponds aux défis bonus, chaque bonne réponse donne une clé à la classe et un point à ton clan."),
       ...(attendus.length ? [el("p", null, "💬 Envoie-leur un petit mot (« 💪 Courage ! ») : « Plus d'infos » ▸ petits mots.")] : []));
@@ -1384,10 +1392,10 @@
         // Le podium des clans (Vincent, 15/12/2026 : « un podium de fin quand même », à chaque fin de manche) : les trois
         // premiers clans montent, avec leurs membres ; les autres sont cités sans rang (jamais « le dernier »).
         const pt = el("div", "pl-point"), l = el("div", "pl-podium");
-        const tries = (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires) - (a.bonnes + 3 * a.victoires));
+        const tries = (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires + 3 * (b.objectifs || 0)) - (a.bonnes + 3 * a.victoires + 3 * (a.objectifs || 0)));
         const marche = (x, rang) => { const m = el("div", "pl-marche pl-rang" + rang); m.style.setProperty("--pl-clan", x.coul || "#5b6873");
           const gens = ((e.equipes || [])[x.c] || []).map(g => g.p + " " + (g.n || "")).join(" · ");
-          m.append(el("div", "pl-medaille", ["🥇", "🥈", "🥉"][rang - 1]), drapeau(x, "pl-grand"), el("b", null, x.i + " " + x.n), el("span", null, x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : "")),
+          m.append(el("div", "pl-medaille", ["🥇", "🥈", "🥉"][rang - 1]), drapeau(x, "pl-grand"), el("b", null, x.i + " " + x.n), el("span", null, x.bonnes + " bonnes réponses" + (x.victoires ? " · " + x.victoires + " 🏅" : "") + (x.objectifs ? " · " + x.objectifs + " 🎯" : "")),
             el("p", "pl-gens", gens), el("div", "pl-socle", String(rang))); return m; };
         [1, 0, 2].forEach(i => { if(tries[i]) l.append(marche(tries[i], i + 1)); });
         const autres = tries.slice(3).sort((a, b) => a.n < b.n ? -1 : 1);
@@ -1399,8 +1407,8 @@
         // Les médailles des gestes (Vincent, 15/12/2026 : « valoriser chacun dans son geste ») : des élèves qui changent à chaque manche.
         const md = (e.bilan && e.bilan.medailles) || [], meds = md.length ? el("div", "pl-carte pl-belle") : null;
         if(meds){
-          const ml = el("div", "pl-medailles");
-          md.forEach((m, i) => { const c = el("div", "pl-medaille"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
+          const ml = el("div", "pl-gestes");
+          md.forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
           meds.append(el("h3", null, "🎖️ Les médailles des gestes"), ml);
         }
         pt.append(el("h2", null, "🏆 Le podium des clans · fin de la manche " + e.manche.n), l, ...(meds ? [meds] : []), ...(belle ? [belle] : []), ...(autres.length ? [el("p", "pl-petit", "Et aussi, en pleine course : " + autres.map(x => x.i + " " + x.n).join(", "))] : []), ...(noms ? [el("p", null, "👏 Ils ont trouvé : " + noms)] : []),
