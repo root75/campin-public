@@ -361,7 +361,7 @@
   "ecransSurPostes": true,
   "preparation": [
    "Le message « Ta fiche à compléter » (fiche jointe) est arrivé chez chaque élève : sinon, l’envoyer avant le cours (voir plus bas).",
-   "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
+   "Les lignes d’« Aujourd’hui » donnent des durées, jamais une heure d’horloge : rien à réécrire avant le cours.",
    "Passer au moment suivant ouvre le bloc suivant sur les postes. Attendre que « Où est la classe » montre presque tout le monde sur le bloc en cours.",
    "Un élève déjà plus loin garde ses blocs : il aide son voisin de table, il explique, il ne touche pas la souris.",
    "Règle et vote déjà faits par la classe ? Dans le panneau du conducteur, clic sur « Blocs 1 à 3 » : on y va directement."
@@ -779,7 +779,7 @@
   "ecransSurPostes": true,
   "preparation": [
    "Tableau professeur → Cours : Messagerie 03 — Clic ou piège ?. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
-   "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
+   "Les lignes d’« Aujourd’hui » donnent des durées, jamais une heure d’horloge : rien à réécrire avant le cours.",
    "Pour chaque manche : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui justifie son choix, puis Montrer la bonne réponse.",
    "Le message en copie cachée : chacun écrit au camarade tiré au sort par le site et à son voisin de table. C’est le voisin qui vérifie : personne ne se déplace.",
    "Un poste bloqué n’arrête pas la classe : l’élève suit au tableau et répond à voix haute s’il est tiré."
@@ -1080,7 +1080,7 @@
   "ecransSurPostes": true,
   "preparation": [
    "Tableau professeur → Cours : Messagerie 03 — L’imposteur. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
-   "Réécrire les heures d’« Aujourd’hui » avant chaque cours.",
+   "Les lignes d’« Aujourd’hui » donnent des durées, jamais une heure d’horloge : rien à réécrire avant le cours.",
    "Un élève par poste et par compte : personne n’écrit depuis le compte d’un autre.",
    "Ne passer au moment « Fiable ou piège ? » que quand tout le monde a envoyé : bouton Tableau ▸ « Où est la classe ».",
    "Un élève seul sans message (dernier arrivé) : lui en envoyer un depuis le compte professeur, honnête ou piégé, et le laisser juger à voix haute."
@@ -1967,7 +1967,7 @@
    "Avant le premier bloc : ouvrir labo-08/squelette-niveau.sb3 dans TurboWarp sur un poste élève et jouer le niveau exemple jusqu’au « Gagné ! ».",
    "Vérifier sur un poste élève les chemins à l’écran : Sheets (Redimensionner, Mise en forme conditionnelle, Affichage ▸ Afficher ▸ Quadrillage), Paint (Rogner, Redimensionner ▸ Pixels), TurboWarp (Fichier ▸ Importer depuis votre ordinateur, Enregistrer sous..., Importer un arrière-plan).",
    "Le tournoi : après la remise du premier devoir, lancer le script de redistribution (fiche prof) ; publier dans Classroom le lien du dossier « Labo 08 — Niveaux », en lecture.",
-   "Réécrire les lignes d’« Aujourd’hui » avant chaque cours : les heures sont celles du jour.",
+   "Les lignes d’« Aujourd’hui » donnent des durées, jamais une heure d’horloge : rien à réécrire avant le cours.",
    "Projection : uniquement Lancer la séquence. Ne jamais projeter le Journal ni un avis d’élève nominatif."
   ],
   "moments": [
