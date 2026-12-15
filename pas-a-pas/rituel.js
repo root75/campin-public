@@ -567,10 +567,10 @@ const Rituel = (() => {
   /* Le modèle à projeter (Vincent, 15/12/2026, photo de son JDC rempli) : la ligne de la page « Communication(s) » telle
      que l'élève doit l'écrire. Date du jour ; Motif : « INFO : » + le titre de l'évaluation, sa cote en dessous ; le
      professeur écrit son nom et paraphe ; la signature du responsable reste vide. Aucune cote réelle au tableau. */
-  function modelePoints(){
+  function modelePoints(cours){
     const t = txt("table", "rituel-points-modele"), h = txt("tr"), l = txt("tr");
     ["Date", "Motif", "Nom et paraphe", "Signature du responsable de l’élève"].forEach(x => h.append(txt("th", null, x)));
-    const motif = txt("td"); motif.append(txt("b", null, "INFO : "), document.createTextNode("le titre de l’évaluation"), txt("br"), txt("span", "rituel-points-cote", "ta cote"));
+    const motif = txt("td"); motif.append(txt("b", null, (cours || "INFO") + " : "), document.createTextNode("le titre de l’évaluation"), txt("br"), txt("span", "rituel-points-cote", "ta cote"));
     l.append(txt("td", "rituel-points-main", (d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())), motif,
       txt("td", "rituel-points-prof", "M. Louviaux écrit son nom et paraphe"), txt("td", "rituel-points-prof", "à faire signer à la maison"));
     t.append(h, l); return t;
@@ -594,7 +594,8 @@ const Rituel = (() => {
     corps.append(txt("h2", null, "🧮 On note ses points"),
       txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) »" + pageCom + ". Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
         : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),
-      modelePoints(),
+      // Le nom du cours comme l'élève l'écrit (Vincent, 15/12/2026) : « NUMÉRIQUE » en 1re (Form. Num.), « INFO » sinon.
+      modelePoints(cls.length && cls.every(c => /^1/.test(c)) ? "NUMÉRIQUE" : "INFO"),
       txt("p", "rituel-astuce", "Quand c’est noté : « J’ai noté ✓ ». Rien à l’écran ? Tu n’as pas de nouveaux points."), etat);
     const f = txt("button", "btn vide", "Fermer"); f.type = "button"; f.title = "Revenir à ce qu’on projetait"; f.addEventListener("click", fermePoints); pied.append(f);
     z.append(corps, pied);
