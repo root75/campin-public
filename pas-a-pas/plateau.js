@@ -142,7 +142,8 @@
       let fini = false; const termine = () => { if(fini) return; fini = true; try { z.remove(); } catch(_){} fin(); };
       let z = null;
       try {
-        de = Math.max(0, Number(de) || 0); a = Number(a) || 0; const n = Math.min(8, a - de);
+        de = Math.max(0, Number(de) || 0); a = Number(a) || 0; const n = Math.min(40, a - de);   // toutes les cases du trajet (Vincent, 15/12/2026 : « on ne voit que les premières cases »)
+        const tic = n > 6 ? Math.max(300, Math.round(4300 / n)) : 720;
         if(!dans || calme() || n <= 0) return fin();
         z = el("div", "pl-voyage"); z.setAttribute("aria-hidden", "true"); z.dataset.monde = String(MONDES.indexOf(MONDE));
         const piste = el("div", "pl-voyage-piste");
@@ -156,6 +157,7 @@
         for(let i = 0; i < 14; i++) loin.append(el("span", null, decor((de + i * 3) % (total || 30), total) || "🌲"));
         scene.append(piste); z.append(loin, titre, scene, ombre, heros); dans.append(z);
         const pas = () => piste.firstChild ? piste.firstChild.getBoundingClientRect().width + 14 : 160;
+        piste.style.transitionDuration = loin.style.transitionDuration = Math.round(tic * .92) + "ms";
         let k = 0; piste.style.transform = "translateX(" + (-pas() * 1) + "px)";
         requestAnimationFrame(() => z.classList.add("pl-voyage-ouvert"));
         const saute = () => {
@@ -165,10 +167,10 @@
           piste.style.transform = "translateX(" + (-pas() * (1 + k)) + "px)"; titre.textContent = "Case " + (de + k);
           loin.style.transform = "translateX(" + (-28 * k) + "px)";   // le lointain défile plus lentement : la profondeur
           ombre.classList.remove("pl-voyage-saut-ombre"); void ombre.offsetWidth; ombre.classList.add("pl-voyage-saut-ombre");
-          setTimeout(saute, 720);
+          setTimeout(saute, tic);
         };
         setTimeout(saute, 700);
-        setTimeout(termine, 9000);   // le minuteur maximum
+        setTimeout(termine, 3500 + n * tic);   // le minuteur maximum
       } catch(_){ termine(); }
     });
   }
@@ -968,6 +970,7 @@
       note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  🎒 Ton sac : " + (e.acc || []).length + " accessoire" + ((e.acc || []).length > 1 ? "s" : "") : "") + "  Monde de la semaine : " + MONDE.nom;
       if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
+      let clanBas = null;
       dernier = e; recus(e); cote.append(zoneMots);
       // Les clans et le défi de clan : en tête, ils durent une minute ou deux. Le poste se relit à la fin de leur chrono.
       minuteurs.forEach(clearTimeout); minuteurs = [];
@@ -1007,10 +1010,7 @@
       if(cDc && cDc !== action) cote.append(cDc);
       if(e.clanEtat && e.clanEtat.membres && e.clan && e.clan.mien >= 0 && !e.clan.choisir){
         try {
-          const grand = clanVu || (e.manche && e.manche.attente);
-          const t = el("button", "pl-b pl-vide pl-cg-bouton", grand ? "👥 Replier mon clan" : "👥 Mon clan en grand"); t.type = "button";
-          t.addEventListener("click", () => { clanVu = !grand; relu = 0; relire(); });
-          cote.append(t); if(grand) cote.append(clanGrand(e));
+          clanBas = clanGrand(e);   // en grand, sous le plateau (Vincent, 15/12/2026 : « voir le clan en grand en bas du plateau »)
         } catch(_){}
       }
       if(e.clan && e.clan.mien >= 0 && !e.clan.choisir){   // la bande du clan, toujours visible (Vincent, 15/12/2026 : « voir ce qui se passe dans le clan »)
@@ -1201,7 +1201,7 @@
       cote.append(det); if(e.idees) cote.append(boiteIdees(e));
       // Les règles sous le plateau, en pleine largeur (Vincent, 15/12/2026 : « il y a déjà beaucoup à droite »).
       grille.append(dessin, cote);
-      corps.replaceChildren(grille, regles(reglesEtat));
+      corps.replaceChildren(grille, ...(clanBas ? [clanBas] : []), regles(reglesEtat));
       vivantes = { e, porte, dessin };
     }
     /* Le plateau vit pendant que l'élève réfléchit (Vincent, 13/12/2026 : « que tout soit dynamique ») : toutes les
