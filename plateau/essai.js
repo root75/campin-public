@@ -45,7 +45,7 @@
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch(e){ return null; } };
   const ecris = s => { try { localStorage.setItem(CLE, JSON.stringify(s)); } catch(e){} };
   const neuf = () => ({ perso: "", bonnes: 0, x: 0, pr: 0, dbl: 0, v: [], n: 0, g: 0, partie: 0, tour: 0, evts: [],
-    autres: PRENOMS.map((prenom, k) => ({ prenom, p: PERSOS[k + 1], b: [8, 7, 6, 7, 5, 6, 8, 4, 7, 9, 6][k], g: 0 })) });
+    autres: PRENOMS.map((prenom, k) => ({ prenom, p: PERSOS[k + 1], b: [5, 4, 3, 4, 2, 3, 5, 2, 4, 5, 3][k], g: 0 })) });
   const vue = new URLSearchParams(location.search);
   if(vue.has("zero")){ try { localStorage.removeItem(CLE); } catch(e){} history.replaceState(null, "", location.pathname); }
   let S = lis() || neuf();
