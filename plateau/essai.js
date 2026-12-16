@@ -84,7 +84,7 @@
   // Les rôles, comme Code.gs (PL_ROLES) : un par manche, qui tourne ; les camarades du clan sont les deux premiers imaginaires.
   const ROLES = [["prot", "🛡️", "Protecteur", "Choisis un camarade de ton clan : sa prochaine réponse ratée lui donne un second essai. Une fois par manche."],
     ["ecl", "🔍", "Éclaireur", "Quand ton clan est devant la porte, dévoile d'un clic l'indice d'un camarade qui n'est pas encore arrivé. Une fois par manche."],
-    ["enc", "💪", "Encourageur", "Ton petit mot à un camarade de ton clan lui donne un coup de pouce : +1 case à sa prochaine bonne réponse. Clique sur son personnage."],
+    ["enc", "💪", "Encourageur", "Ton petit mot à un camarade de ton clan lui donne un coup de pouce : +1 case à sa prochaine bonne réponse. Bouton « 💪 Encourager » à côté de son nom, dans la liste de ton clan."],
     ["cap", "🧭", "Capitaine", "Choisis le sujet du prochain défi de clan."]];
   function roleVu(){
     if(!S.perso || S.clan < 0 || vue.has("mise6")) return null;   // les essais automatiques n'ont pas la carte du rôle
