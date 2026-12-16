@@ -1,6 +1,24 @@
 {
- "maj": "2026-12-15",
+ "maj": "2026-12-16",
  "actus": [
+  {
+   "titre": "Tuto brico dans une classe partenaire: on a fabriqué une tête de lutin! (vidéo)",
+   "lien": "https://www.lejde.be/belgique/2026/12/16/tuto-brico-dans-une-classe-partenaire-on-a-fabrique-une-tete-de-lutin-video-48022/",
+   "source": "Le JDE",
+   "date": "2026-12-16"
+  },
+  {
+   "titre": "Comment ton corps réagit face au froid? (vidéo)",
+   "lien": "https://www.lejde.be/science/2026/12/16/comment-ton-corps-reagit-face-au-froid-video-48087/",
+   "source": "Le JDE",
+   "date": "2026-12-16"
+  },
+  {
+   "titre": "Recette : Les brownies de Noël de Valériane et Leo",
+   "lien": "https://www.lejde.be/uncategorized/2026/12/16/recette-les-brownies-de-noel-de-valeriane-et-leo-48102/",
+   "source": "Le JDE",
+   "date": "2026-12-16"
+  },
   {
    "titre": "Le gouvernement belge est tombé",
    "lien": "https://www.lejde.be/belgique/2026/12/14/le-gouvernement-belge-est-tombe-48144/",
@@ -38,28 +56,10 @@
    "date": "2026-12-09"
   },
   {
-   "titre": "Yaël Nazé, spécialiste des étoiles, a répondu aux questions d’une classe de l’école Les Érables, à Liège (vidéo)",
-   "lien": "https://www.lejde.be/science/2026/12/09/yael-naze-specialiste-des-etoiles-a-repondu-aux-questions-dune-classe-de-lecole-les-erables-a-liege-video-47904/",
-   "source": "Le JDE",
-   "date": "2026-12-09"
-  },
-  {
-   "titre": "Qu’est-ce qui influence les prix des carburants? (vidéo)",
-   "lien": "https://www.lejde.be/monde/2026/12/08/quest-ce-qui-influence-les-prix-des-carburants-video-48009/",
-   "source": "Le JDE",
-   "date": "2026-12-08"
-  },
-  {
    "titre": "Prochaine mission spatiale, objectif Lune, Mars : Thomas Pesquet répond à des questions d'enfants",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/prochaine-mission-spatiale-objectif-lune-mars-thomas-pesquet-repond-a-des-questions-d-enfants_8272826.html",
    "source": "franceinfo junior",
    "date": "2026-12-06"
-  },
-  {
-   "titre": "Le feu a ravagé l’hôtel de ville de Namur",
-   "lien": "https://www.lejde.be/belgique/2026/12/02/le-feu-a-ravage-lhotel-de-ville-de-namur-47940/",
-   "source": "Le JDE",
-   "date": "2026-12-02"
   },
   {
    "titre": "Que va étudier la mission BepiColombo autour de la planète Mercure ?",
