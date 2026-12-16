@@ -200,12 +200,13 @@
     cv.addEventListener('mouseleave', () => { survol = null; rendu(); });
     return { maj(x) { if (x && !occupe) { ile = x; rendu(); } }, ed };
   }
-  /* Les îles des clans au tableau (plateau.js, bilan) : iles = [{ cl, g, n }], clans = [{ i, n, coul }]. Sans noms. */
-  function vignettes(iles, clans) {
+  /* Les îles des clans au tableau (plateau.js, bilan) : iles = [{ cl, g, n }], clans = [{ i, n, coul }]. Sans noms.
+     tous : toutes les îles du bilan, pour donner à chacune la même hauteur de ciel. */
+  function vignettes(iles, clans, tous) {
     style();
     const l = document.createElement('div'); l.className = 'il-vigs';
     // La même hauteur de ciel pour toutes les îles : celle de la plus haute construction, plus un étage.
-    let hm = 1; (iles || []).forEach(x => ileDe(x.cl, x.g).forEach(c => c.forEach(p => { hm = Math.max(hm, p.length); })));
+    let hm = 1; (tous || iles || []).forEach(x => ileDe(x.cl, x.g).forEach(c => c.forEach(p => { hm = Math.max(hm, p.length); })));
     const haut = Math.min(HMAX, Math.max(3, hm + 1));
     (iles || []).forEach(x => { const c = (clans || [])[x.cl] || CLANS[x.cl] && { i: CLANS[x.cl][0], n: CLANS[x.cl][1], coul: CLANS[x.cl][2] } || {};
       const f = document.createElement('figure'); f.className = 'il-vig'; f.style.borderColor = c.coul || '#5b6873';
