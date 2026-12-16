@@ -227,7 +227,20 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-btn-atelier').click();   // « 🎨 Mon personnage » : l'apparence, le sac, les costumes
     await essai.waitForSelector('.pl-atelier .pl-at-extras');
     assert.ok(await essai.locator('.pl-atelier .pl-sac').filter({ hasText: 'Tes costumes' }).count() >= 1, 'la garde-robe');
-    await essai.locator('.pl-atelier .pl-at-x').click();
+    // L'éditeur de pixels : on part de son personnage, on peint, on remplit, on change de costume, on enregistre.
+    await essai.locator('.pl-atelier .pl-px-ouvre').click();
+    await essai.waitForSelector('.pl-px-grille');
+    assert.equal(await essai.locator('.pl-px-grille > div').count(), 256, '16 × 16 pixels');
+    assert.ok(await essai.evaluate(() => [...document.querySelectorAll('.pl-px-grille > div')].filter(c => c.style.background).length > 60), 'on part de son personnage');
+    await essai.locator('.pl-px-pal button').nth(17).click();
+    for (const i of [0, 1, 2, 16, 32]) await essai.locator('.pl-px-grille > div').nth(i).click();
+    await essai.locator('.pl-px-outils button', { hasText: 'Remplir' }).click(); await essai.locator('.pl-px-pal button').nth(20).click();
+    await essai.locator('.pl-px-outils button', { hasText: 'Remplir' }).click(); await essai.locator('.pl-px-grille > div').nth(255).click();
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - editeur de pixels.png') });
+    await essai.locator('.pl-px-cost button').nth(1).click(); await essai.locator('.pl-px-cost button').nth(0).click();
+    await essai.locator('.pl-px-ed .pl-b', { hasText: 'Enregistrer' }).click();
+    await essai.waitForFunction(() => !document.querySelector('.pl-px-ed'));
+    assert.match(await essai.evaluate(() => JSON.stringify(localStorage)), /px:/, 'le dessin est gardé');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&jeu=course');
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });   // le bouton palpite : jamais « stable »
     await essai.waitForSelector('.pl-mini canvas');
