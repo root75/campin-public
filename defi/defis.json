@@ -1,5 +1,5 @@
 {
-  "note": "Le défi du jour du portail (portail/portail.js). Défis écrits pour le site : aucun énoncé beOI ni Castor recopié. Un défi change chaque jour d'école (lundi-vendredi), dans l'ordre de la liste, puis la liste recommence. Ajouter un défi = un objet en fin de liste. type : « nombre », « mot » (comparé sans majuscules, accents ni espaces) ou « choix » (reponse = le texte exact d'un des choix). « beoi » : les tâches du lab beOI vers lesquelles pointe « Pour aller plus loin », une par jour, à tour de rôle ; liens seulement. Liste relevée sur lab.be-oi.be (Épreuve logique) le 25/11/2026.",
+  "note": "L'énigme du jour du portail (ancien « défi du jour ») (portail/portail.js). Défis écrits pour le site : aucun énoncé beOI ni Castor recopié. Un défi change chaque jour d'école (lundi-vendredi), dans l'ordre de la liste, puis la liste recommence. Ajouter un défi = un objet en fin de liste. type : « nombre », « mot » (comparé sans majuscules, accents ni espaces) ou « choix » (reponse = le texte exact d'un des choix). « beoi » : les tâches du lab beOI vers lesquelles pointe « Pour aller plus loin », une par jour, à tour de rôle ; liens seulement. Liste relevée sur lab.be-oi.be (Épreuve logique) le 25/11/2026. Depuis le 16/12/2026, une devinette sur deux (id « dev-… », écrites pour le site ; « accepte » : autres réponses justes ; un article en tête est ignoré).",
   "beoi": [
     {
       "titre": "Construction d'Aqueducs",
@@ -237,6 +237,19 @@
       "explication": "3 − 1 + 3 − 1 + 3 = 7. Il s'arrête sur la case 7."
     },
     {
+      "id": "dev-clavier",
+      "titre": "Devinette : les touches",
+      "enonce": [
+        "J'ai des touches, mais je n'ouvre aucune porte.",
+        "On me tape dessus toute la journée, et je ne me plains jamais.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "clavier",
+      "indice": "Regarde devant toi, sur la table.",
+      "explication": "Le clavier a des touches (keys en anglais : les clés !)."
+    },
+    {
       "id": "repete",
       "titre": "Répète 5 fois",
       "enonce": [
@@ -248,6 +261,18 @@
       "reponse": "10",
       "indice": "Un tour de la boucle fait gagner combien de cases ?",
       "explication": "Un tour fait gagner 3 − 1 = 2 cases. 5 tours : 5 × 2 = 10."
+    },
+    {
+      "id": "dev-timbre",
+      "titre": "Devinette : le voyageur immobile",
+      "enonce": [
+        "Je fais le tour du monde sans jamais quitter mon coin.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "timbre",
+      "indice": "Pense à une lettre qu'on envoie par la poste.",
+      "explication": "Le timbre voyage collé dans le coin de l'enveloppe."
     },
     {
       "id": "pile",
@@ -270,6 +295,19 @@
       "explication": "On retire C : il reste A, B. On pose D et E : A, B, D, E. On retire E puis D : il reste A, B. B est en haut."
     },
     {
+      "id": "dev-moutons",
+      "titre": "Devinette : les moutons",
+      "enonce": [
+        "Un fermier a 17 moutons.",
+        "Tous sauf 9 s'enfuient.",
+        "Combien lui en reste-t-il ?"
+      ],
+      "type": "nombre",
+      "reponse": "9",
+      "indice": "Relis « tous sauf 9 ».",
+      "explication": "« Tous sauf 9 » : 9 moutons ne sont pas partis."
+    },
+    {
       "id": "file",
       "titre": "La file du self",
       "enonce": [
@@ -290,6 +328,22 @@
       "explication": "On sert Ana et Ben : Chloé, Dan, Éva. Fred arrive derrière. On sert Chloé : Dan est le premier."
     },
     {
+      "id": "dev-serviette",
+      "titre": "Devinette : plus je sèche…",
+      "enonce": [
+        "Plus je sèche, plus je suis mouillée.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "serviette",
+      "accepte": [
+        "essuie",
+        "essuie-main"
+      ],
+      "indice": "On s'en sert en sortant de la douche.",
+      "explication": "La serviette te sèche… et c'est elle qui devient mouillée."
+    },
+    {
       "id": "cesar",
       "titre": "Le message codé",
       "enonce": [
@@ -303,6 +357,17 @@
       "explication": "D → C, I → H, B → A, U → T : CHAT."
     },
     {
+      "id": "dev-mois",
+      "titre": "Devinette : les mois",
+      "enonce": [
+        "Combien de mois de l'année ont 28 jours ?"
+      ],
+      "type": "nombre",
+      "reponse": "12",
+      "indice": "Février n'est pas le seul…",
+      "explication": "Tous les mois ont au moins 28 jours : les 12."
+    },
+    {
       "id": "poids",
       "titre": "Les poids",
       "enonce": [
@@ -314,6 +379,18 @@
       "reponse": "3",
       "indice": "Commence par le plus gros poids qui ne dépasse pas 13.",
       "explication": "8 + 4 + 1 = 13 : trois poids. C'est comme ça qu'un ordinateur écrit 13 en binaire : 1101."
+    },
+    {
+      "id": "dev-trou",
+      "titre": "Devinette : plus on m'enlève…",
+      "enonce": [
+        "Plus on m'enlève quelque chose, plus je deviens grand.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "trou",
+      "indice": "Pense à une pelle dans le sable.",
+      "explication": "Plus on enlève de terre, plus le trou grandit."
     },
     {
       "id": "rang",
@@ -337,6 +414,21 @@
       "explication": "Zoé est 4e. Lina et Tom se suivent et Lina n'est pas 1re : Lina 2e, Tom 3e. Max est premier."
     },
     {
+      "id": "dev-souris",
+      "titre": "Devinette : la souris",
+      "enonce": [
+        "J'ai une souris, mais aucun chat ne me fait peur.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "ordinateur",
+      "accepte": [
+        "pc"
+      ],
+      "indice": "Tu en as un devant toi.",
+      "explication": "L'ordinateur a une souris… qui n'a rien à craindre des chats."
+    },
+    {
       "id": "cadenas",
       "titre": "Le cadenas",
       "enonce": [
@@ -349,6 +441,22 @@
       "reponse": "123",
       "indice": "Cherche trois chiffres différents, sans 0, qui font 6 ensemble.",
       "explication": "Le seul trio possible est 1, 2, 3 (1 + 2 + 3 = 6). Le code est 123."
+    },
+    {
+      "id": "dev-n",
+      "titre": "Devinette : la nuit, le matin",
+      "enonce": [
+        "Je commence la nuit et je termine le matin.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "n",
+      "accepte": [
+        "lettre n",
+        "la lettre n"
+      ],
+      "indice": "Regarde les lettres des mots « nuit » et « matin ».",
+      "explication": "La lettre N : première lettre de « nuit », dernière de « matin »."
     },
     {
       "id": "chemin",
@@ -364,6 +472,19 @@
       "explication": "A → C → B → D : 2 + 1 + 3 = 6 minutes. A → B → D fait 7, A → C → D fait 8."
     },
     {
+      "id": "dev-filles",
+      "titre": "Devinette : les trois filles",
+      "enonce": [
+        "Le père de Léa a trois filles.",
+        "La première s'appelle Lulu, la deuxième Lala.",
+        "Comment s'appelle la troisième ?"
+      ],
+      "type": "mot",
+      "reponse": "Léa",
+      "indice": "Relis la première ligne.",
+      "explication": "Le père de Léa… a donc Léa pour fille !"
+    },
+    {
       "id": "echanges",
       "titre": "Ranger en échangeant",
       "enonce": [
@@ -377,6 +498,21 @@
       "explication": "3 1 2 → 1 3 2 → 1 2 3 : deux coups."
     },
     {
+      "id": "dev-peigne",
+      "titre": "Devinette : les dents",
+      "enonce": [
+        "J'ai des dents, mais je ne mords jamais.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "peigne",
+      "accepte": [
+        "brosse"
+      ],
+      "indice": "On s'en sert le matin devant le miroir.",
+      "explication": "Le peigne a des dents pour démêler les cheveux."
+    },
+    {
       "id": "pixels",
       "titre": "La ligne de pixels",
       "enonce": [
@@ -388,6 +524,18 @@
       "reponse": "6",
       "indice": "N veut dire noir. Additionne seulement les nombres devant un N.",
       "explication": "1 + 2 + 3 = 6 pixels noirs. Cette façon d'abréger sert à compresser les images."
+    },
+    {
+      "id": "dev-brique",
+      "titre": "Devinette : la brique",
+      "enonce": [
+        "Une brique pèse 1 kg plus une demi-brique.",
+        "Combien de kilos pèse la brique ?"
+      ],
+      "type": "nombre",
+      "reponse": "2",
+      "indice": "Si la demi-brique pèse 1 kg, la brique entière pèse…",
+      "explication": "La demi-brique vaut le 1 kg qui reste : la brique pèse 2 kg."
     },
     {
       "id": "si-sinon",
@@ -404,6 +552,22 @@
       "explication": "5 → 6 → 3 → 4. x vaut 4."
     },
     {
+      "id": "dev-carte",
+      "titre": "Devinette : sans eau",
+      "enonce": [
+        "J'ai des villes sans maisons, des forêts sans arbres et des rivières sans eau.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "carte",
+      "accepte": [
+        "plan",
+        "carte geographique"
+      ],
+      "indice": "On la regarde pour trouver son chemin.",
+      "explication": "Sur une carte, tout est dessiné."
+    },
+    {
       "id": "billes",
       "titre": "La bille trop lourde",
       "enonce": [
@@ -415,6 +579,21 @@
       "reponse": "2",
       "indice": "Fais trois groupes de trois.",
       "explication": "Pesée 1 : trois billes contre trois. Tu sais dans quel groupe de trois est la lourde. Pesée 2 : une contre une, dans ce groupe. Deux pesées suffisent."
+    },
+    {
+      "id": "dev-escalier",
+      "titre": "Devinette : monter et descendre",
+      "enonce": [
+        "Je monte et je descends, mais je ne bouge jamais.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "escalier",
+      "accepte": [
+        "escaliers"
+      ],
+      "indice": "Tu l'as pris ce matin pour arriver en classe.",
+      "explication": "On monte et descend l'escalier ; lui reste en place."
     },
     {
       "id": "motif",
@@ -434,6 +613,18 @@
       "explication": "La 18e position est un ■ (18 = 6 × 3). La 19e est un ▲, la 20e un ●."
     },
     {
+      "id": "dev-eponge",
+      "titre": "Devinette : pleine de trous",
+      "enonce": [
+        "Je suis pleine de trous, et pourtant je garde l'eau.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "éponge",
+      "indice": "On s'en sert pour la vaisselle.",
+      "explication": "L'éponge garde l'eau dans ses trous."
+    },
+    {
       "id": "tournoi",
       "titre": "Le tournoi",
       "enonce": [
@@ -444,6 +635,22 @@
       "reponse": "15",
       "indice": "Chaque match élimine exactement un joueur. Combien faut-il en éliminer ?",
       "explication": "Il faut éliminer 15 joueurs, et chaque match en élimine un : 15 matchs."
+    },
+    {
+      "id": "dev-avenir",
+      "titre": "Devinette : toujours devant",
+      "enonce": [
+        "Je suis toujours devant toi, mais tu ne peux jamais me voir.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "avenir",
+      "accepte": [
+        "futur",
+        "demain"
+      ],
+      "indice": "Pense au temps.",
+      "explication": "L'avenir est devant nous, personne ne le voit."
     },
     {
       "id": "variables",
@@ -457,6 +664,21 @@
       "reponse": "7",
       "indice": "Note a et b après chaque ligne.",
       "explication": "a = 10 ; puis b = 10 − 7 = 3 ; puis a = 10 − 3 = 7. Les deux valeurs ont été échangées !"
+    },
+    {
+      "id": "dev-prenom",
+      "titre": "Devinette : à toi",
+      "enonce": [
+        "Je suis à toi, mais les autres m'utilisent bien plus que toi.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "prénom",
+      "accepte": [
+        "nom"
+      ],
+      "indice": "Les autres le disent pour t'appeler.",
+      "explication": "Ton prénom : ce sont les autres qui le disent le plus."
     },
     {
       "id": "menteurs",
@@ -479,6 +701,18 @@
       "explication": "Si Chloé disait vrai, Alice mentirait, donc Bob dirait vrai : impossible. Chloé ment, donc Bob dit vrai, donc Alice ment."
     },
     {
+      "id": "dev-promesse",
+      "titre": "Devinette : sans la toucher",
+      "enonce": [
+        "On peut me faire, me tenir ou me rompre, sans jamais me toucher.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "promesse",
+      "indice": "« Je te le jure… »",
+      "explication": "Une promesse se fait, se tient ou se rompt."
+    },
+    {
       "id": "grille",
       "titre": "Le robot sur la grille",
       "enonce": [
@@ -490,6 +724,18 @@
       "reponse": "d2",
       "indice": "↑ change le numéro de ligne, → change la lettre de colonne.",
       "explication": "↑ ↑ : A3. → → → : D3. ↓ : D2."
+    },
+    {
+      "id": "dev-silence",
+      "titre": "Devinette : le fragile",
+      "enonce": [
+        "Je suis si fragile que si tu dis mon nom, je disparais.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "silence",
+      "indice": "Chut…",
+      "explication": "Dire « silence » rompt le silence !"
     },
     {
       "id": "chemins",
