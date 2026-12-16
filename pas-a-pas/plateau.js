@@ -114,19 +114,21 @@
       '<path d="M11 55 H53 M10 60 H54" stroke="#fff" stroke-width="2.4" opacity=".75"/>',
       '<path d="M32 47 V64" stroke="#0006" stroke-width="1.6"/><path d="M9 64 Q9 46 22 46 L22 64 Z M55 64 Q55 46 42 46 L42 64 Z" fill="#0002"/>'][ha];
     // la tête
-    s += '<circle cx="18.5" cy="29" r="3" fill="' + P + '"/><circle cx="45.5" cy="29" r="3" fill="' + P + '"/><circle cx="32" cy="28" r="14" fill="' + P + '"/>';
-    s += '<circle cx="24" cy="32" r="2.2" fill="#ff6b81" opacity=".3"/><circle cx="40" cy="32" r="2.2" fill="#ff6b81" opacity=".3"/>';
-    // les yeux
+    s += '<circle cx="18.5" cy="29" r="3" fill="' + P + '"/><circle cx="45.5" cy="29" r="3" fill="' + P + '"/><circle cx="32" cy="28" r="14" fill="' + P + '" stroke="#0000001a" stroke-width="1"/>';
+    s += '<ellipse cx="23.5" cy="32.5" rx="3" ry="2" fill="#ff6b81" opacity=".45"/><ellipse cx="40.5" cy="32.5" rx="3" ry="2" fill="#ff6b81" opacity=".45"/>';   // des joues roses (Vincent, 16/12/2026 : « plus sympathique »)
+    // les yeux (dans un groupe : ils clignent de temps en temps)
+    s += '<g class="pl-yeux">';
     const arc = x => '<path d="M' + (x - 2.6) + ' 28 Q' + x + ' 25.4 ' + (x + 2.6) + ' 28" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
-    const pt = x => '<circle cx="' + x + '" cy="27.5" r="1.8" fill="#222"/>';
-    s += [pt(26.5) + pt(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="3" fill="#fff" stroke="#0002"/><circle cx="' + (x + .5) + '" cy="28" r="1.5" fill="#222"/>').join(""),
-      arc(26.5) + arc(37.5), pt(26.5) + arc(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="2.3" fill="#222"/><circle cx="' + (x + .8) + '" cy="26.7" r=".8" fill="#fff"/>').join("")][ye];
+    const pt = x => '<ellipse cx="' + x + '" cy="27.5" rx="2.2" ry="2.7" fill="#222"/><circle cx="' + (x + .8) + '" cy="26.4" r=".9" fill="#fff"/><circle cx="' + (x - .6) + '" cy="28.6" r=".4" fill="#fff"/>';
+    s += [pt(26.5) + pt(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="3.2" fill="#fff" stroke="#0002"/><circle cx="' + (x + .4) + '" cy="28" r="2" fill="#222"/><circle cx="' + (x + 1.1) + '" cy="27.1" r=".7" fill="#fff"/>').join(""),
+      arc(26.5) + arc(37.5), pt(26.5) + arc(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="2.7" fill="#222"/><circle cx="' + (x + .9) + '" cy="26.5" r="1" fill="#fff"/><circle cx="' + (x - .7) + '" cy="28.7" r=".45" fill="#fff"/>').join("")][ye];
+    s += '</g>';
     // la bouche
-    s += ['<path d="M27.5 34 Q32 37.5 36.5 34" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    s += ['<path d="M27 33.6 Q32 38.6 37 33.6" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
       '<path d="M26.5 33.2 Q32 40.5 37.5 33.2 Z" fill="#7a2e2e"/><path d="M28 33.6 H36 L35.4 34.8 H28.6 Z" fill="#fff"/>',
-      '<circle cx="32" cy="35" r="1.8" fill="#7a2e2e"/>',
+      '<path d="M28 33.8 Q32 38.6 36 33.8 Q32 35.6 28 33.8 Z" fill="#7a2e2e"/>',
       '<path d="M27.5 34 Q32 37.5 36.5 34" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M30.5 35.6 Q32 39.5 33.5 35.6 Z" fill="#ff6b81"/>',
-      '<path d="M28.5 35 H35.5" stroke="#7a2e2e" stroke-width="1.6" stroke-linecap="round"/>'][bo];
+      '<path d="M28.5 34.6 Q32 36.6 35.5 34.6" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>'][bo];
     // les cheveux devant
     s += f(["", '<path d="M18 26 Q18 13 32 13 Q46 13 46 26 Q40 19 32 19 Q24 19 18 26 Z"/>', '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
       '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
@@ -717,6 +719,16 @@
 .pl-drapeau.pl-grand{font-size:1.3em}
 .pl-drapeau{display:inline-block;min-width:1.6em;text-align:center;border-radius:4px 10px 10px 4px;padding:1px 4px;color:#fff;background:#5b6873;font-size:.95em;line-height:1.3}
 .pl-pion{position:relative}
+/* Des personnages vivants (Vincent, 16/12/2026 : « plus drôle, les animaux plus vivants ») : ils se dandinent doucement,
+   chacun à son rythme, sautent au survol, et les personnages dessinés clignent des yeux. */
+.pl-case .pl-pion,.pl-cg-clic .pl-perso{display:inline-block;transform-origin:50% 90%;animation:pl-vie 2.8s ease-in-out infinite}
+.pl-case .pl-pion:nth-child(3n+1){animation-duration:2.4s;animation-delay:-.7s}.pl-case .pl-pion:nth-child(3n+2){animation-duration:3.1s;animation-delay:-1.6s}
+.pl-case .pl-pion:hover{animation:pl-hop .5s ease-out}
+@keyframes pl-vie{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2px) rotate(5deg)}}
+@keyframes pl-hop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(1.15,.9)}70%{transform:translateY(0) scale(.95,1.08)}100%{transform:none}}
+.pl-yeux{transform-box:fill-box;transform-origin:center;animation:pl-cligne 4.5s infinite}
+@keyframes pl-cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.pl-case .pl-pion,.pl-yeux,.pl-cg-clic .pl-perso{animation:none}}
 .pl-pion .pl-fanion{position:absolute;left:-6px;bottom:-4px;font-size:.45em;min-width:0;padding:0 2px;border-radius:2px 6px 6px 2px;box-shadow:0 0 0 1px #fff}
 .pl-emblemes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .pl-emblemes button{font-size:1.5rem;padding:6px 10px;border-radius:10px;border:3px solid #d9cdf2;background:#fff;cursor:pointer}
