@@ -273,6 +273,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-jeu button').click({ force: true });
     await essai.waitForSelector('.pl-trois .pl-piece');
     assert.equal(await essai.locator('.pl-trois .pl-piece').count(), 36);
+    // Premier clic : ses voisines brillent, les autres sont grisées (Vincent, 16/12/2026 : « ils comprenaient pas »).
+    await essai.locator('.pl-trois .pl-piece').nth(7).click();
+    assert.equal(await essai.locator('.pl-trois .pl-voisine').count(), 4, 'quatre voisines');
+    assert.equal(await essai.locator('.pl-trois .pl-loin').count(), 31);
+    await essai.locator('.pl-trois .pl-piece').nth(7).click();
+    assert.equal(await essai.locator('.pl-trois .pl-voisine').count(), 0, 'second clic sur la même : annulé');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - les trois pareils.png') });
     // La boîte à idées : l'enveloppe, une idée, merci ; une seule par partie.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve');
@@ -286,12 +292,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&dc=1');
     await essai.waitForSelector('#sq-pl .pl-choix-clan button');
     assert.equal(await essai.locator('#sq-pl .pl-choix-clan button').count(), 4);
-    assert.match(await essai.locator('#sq-pl .pl-clan').textContent(), /Rejoins un clan.*s pour choisir/s);
+    assert.match(await essai.locator('#sq-pl .pl-clan').textContent(), /Rejoins un clan.*⏱ [0-9]+ s/s);
     await essai.locator('#sq-pl .pl-choix-clan button', { hasText: 'Soleil' }).click();
     await essai.waitForFunction(() => /complet/.test((document.querySelector('#sq-pl') || {}).textContent || ''));
     await essai.waitForSelector('#sq-pl .pl-choix-clan button:not(:disabled)');
     await essai.locator('#sq-pl .pl-choix-clan button', { hasText: 'Lune' }).click();
-    await essai.waitForFunction(() => /Ton clan : 🌙 Lune/.test((document.querySelector('#sq-pl .pl-clan') || {}).textContent || ''));
+    await essai.waitForFunction(() => /Vote pour le drapeau de ton clan.*🌙 Lune/s.test((document.querySelector('#sq-pl .pl-clan-grand .pl-clan') || {}).textContent || ''));
     // Le clan d'abord : pas de défi avant le vote du drapeau ; on vote, le drapeau est sur son pion, les défis arrivent.
     assert.equal(await essai.locator('#sq-pl .pl-defi').count(), 0, 'le clan et le drapeau d\'abord');
     assert.equal(await essai.locator('#sq-pl .pl-emblemes button').count(), 6);
@@ -300,6 +306,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Le défi de clan, un vrai moment (15/12/2026) : en grand, par-dessus tout le plateau.
     await essai.waitForSelector('#sq-pl .pl-dc-grand .pl-dc');
     assert.match(await essai.locator('#sq-pl .pl-dc-grand').textContent(), /DÉFI DE CLAN/);
+    assert.equal(await essai.locator('#sq-pl .pl-bloc-clan .pl-clan').count(), 0, 'la carte du clan est repliée');
+    await essai.locator('#sq-pl .pl-bande-plus').dispatchEvent('click');
+    await essai.waitForSelector('#sq-pl .pl-bloc-clan .pl-clan');
     assert.match(await essai.locator('#sq-pl .pl-bloc-clan .pl-clan').textContent(), /Ton vote est compté/);
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-fanion').textContent(), '🔥');
     assert.ok(await essai.locator('#sq-pl .pl-pion .pl-fanion').count() >= 10, 'un drapeau sur chaque pion');
@@ -311,7 +320,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#sq-pl .pl-dc-grand .pl-dc-prop', { hasText: 'La clé' }).locator('.pl-dc-pouce').click();
     await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc-grand .pl-dc-prop.pl-vote')].some(x => /La clé/.test(x.textContent) && /👍 2/.test(x.textContent)));
     await essai.locator('#sq-pl .pl-dc-grand .pl-dc-prop', { hasText: 'Le secret' }).locator('.pl-dc-choisir').click();
-    await essai.waitForFunction(() => /📨 « Le secret »/.test((document.querySelector('#sq-pl .pl-dc-grand .pl-dc') || {}).textContent || ''));
+    // Réponse partie : la carte se referme, un bandeau compte jusqu'au résultat (Vincent, 16/12/2026 : « 2 minutes où il se passe rien »).
+    await essai.waitForFunction(() => /Réponse du clan envoyée « Le secret »/.test((document.querySelector('#sq-pl .pl-dc-bandeau') || {}).textContent || ''));
+    assert.equal(await essai.locator('#sq-pl .pl-dc-grand').count(), 0);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
     await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 40000 });
     await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc')].some(x => /Ton clan avance d'une case/.test(x.textContent)));
