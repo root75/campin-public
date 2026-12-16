@@ -319,6 +319,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForFunction(() => /seulement/.test((document.querySelector('.pl-aide-boite .pl-petit') || {}).textContent || ''));
     assert.equal(await essai.evaluate(() => [...document.querySelectorAll('.pl-chat-m')].some(x => /trousse/.test(x.textContent))), false, 'pas dans le chat du clan');
     // Se ferme de partout (16/12/2026, 1C : « on ne sait pas fermer le message ») : Échap, grand bouton, clic à côté.
+    // Envoyé : la bulle se ferme toute seule (16/12/2026).
+    await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'), null, { timeout: 5000 });
+    await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });
+    await essai.waitForSelector('.pl-aide-boite');
     await essai.keyboard.press('Escape');
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
     await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });
@@ -370,6 +374,15 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#pl-ensemble .pl-b', { hasText: 'Finir la manche' }).click();
     await essai.waitForSelector('.pl-point .pl-ecran:not([hidden])');
     assert.ok(await essai.locator('.pl-point .pl-ecran').count() <= 4, 'au plus quatre écrans');
+    // La plus belle énigme en deux temps (16/12/2026) : la question seule, puis la réponse et le héros au clic du prof.
+    for (let n = 0; n < 4 && !(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').count()); n++) await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).click();
+    assert.match(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').textContent(), /C'était quoi \? 1 sur 9/);
+    assert.ok(!/le soleil|Maya/.test(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').textContent()), 'ni réponse ni prénom avant le clic');
+    await essai.locator('.pl-belle-rv').click();
+    await essai.waitForSelector('.pl-point .pl-belle-ouverte');
+    assert.match(await essai.locator('.pl-point .pl-belle-ouverte').textContent(), /💡 le soleil.*🦖.*Maya/s);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - belle enigme.png') });
+    await essai.locator('.pl-point .pl-b', { hasText: '◀' }).first().click();
     // Le point des clans se ferme sans arrêter la partie (16/12/2026, 1C) : ✖, puis « Revoir », puis Échap ; « Terminer » au dernier écran.
     await essai.locator('.pl-point .pl-point-x').click();
     await essai.waitForSelector('.pl-point-revoir'); assert.equal(await essai.locator('.pl-point').count(), 0);

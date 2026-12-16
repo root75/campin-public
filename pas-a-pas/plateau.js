@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=clan-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=belle-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -936,6 +936,12 @@
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
+.pl-belle-grand{font-size:1.6em;line-height:1.3}.pl-belle-qui{font-weight:700;color:#7a5a00}
+.pl-belle-rep{font-size:1.8em;font-weight:800;color:#1f6f3a;margin:.4em 0;animation:pl-rep-in .7s ease-out both}
+.pl-heros{display:flex;flex-wrap:wrap;gap:1em;justify-content:center;margin-top:.6em}
+.pl-heros-1{display:flex;flex-direction:column;align-items:center;gap:.2em;animation:pl-rep-in .8s ease-out both}
+.pl-heros-av{font-size:3.2em;line-height:1}.pl-heros-av .pl-av{width:1.3em;height:1.3em}.pl-heros-1 strong{font-size:1.3em}
+@keyframes pl-rep-in{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}
 .pl-skin{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:.12em;line-height:1}
 .pl-skin-or{background:radial-gradient(circle,#fff6c2,#f2c230);box-shadow:0 0 8px 2px #f2c230}
 .pl-skin-feu{background:radial-gradient(circle,#ffe08a,#ff7a1a 60%,#d62a0a);box-shadow:0 -4px 10px 2px #ff7a1a;animation:pl-sk-feu 1s ease-in-out infinite alternate}
@@ -1570,6 +1576,7 @@
             appel("plateauAideIndice", o.cours, e.id, m.p, v).then(r => {
               ok.disabled = false; if(r && r.ferme){ msg.textContent = "La partie est finie."; return; }
               t.value = ""; aideDonnee = Date.now(); msg.textContent = "✅ Envoyé à " + (m.n || "ton camarade") + " seulement : il est le seul à le lire. Il répond lui-même, avec son essai.";
+              setTimeout(() => { if(b.isConnected) fin(); }, 1600);   // envoyé : la bulle se ferme seule (Vincent, 16/12/2026)
             }, err => { ok.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error: /, ""); }); });
           f.append(t, ok); parts.push(f, msg);
         }
@@ -1577,7 +1584,7 @@
           const mots = el("div", "pl-aide-mots");
           e.mots.forEach((x, k) => { const bt = el("button", null, x); bt.type = "button";
             bt.addEventListener("click", () => { mots.querySelectorAll("button").forEach(y => { y.disabled = true; });
-              appel("plateauMot", o.cours, e.id, m.p, k).then(rr => { mots.replaceChildren(el("p", null, "💌 Envoyé !" + (rr && rr.coupPouce ? " 💪 Coup de pouce : +1 case à sa prochaine bonne réponse." : ""))); },
+              appel("plateauMot", o.cours, e.id, m.p, k).then(rr => { mots.replaceChildren(el("p", null, "💌 Envoyé !" + (rr && rr.coupPouce ? " 💪 Coup de pouce : +1 case à sa prochaine bonne réponse." : ""))); setTimeout(() => { if(b.isConnected) fin(); }, 1600); },
                 err => { mots.replaceChildren(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, ""))); }); });
             mots.append(bt); });
           parts.push(el("p", "pl-petit", "Ou un petit mot :"), mots);
@@ -1714,7 +1721,7 @@
         const bv = e.manche && e.manche.pause && e.bilanVu, vieuxB = fond.querySelector(".pl-point-poste");
         if(!bv){ if(vieuxB) vieuxB.remove(); }
         else {
-          const ecr = bilanEcrans(bv), k = Math.max(0, Math.min(ecr.length - 1, Number(bv.ecran) || 0)), cleB = e.id + ":" + e.manche.n + ":" + k;
+          const ecr = bilanEcrans(bv), k = Math.max(0, Math.min(ecr.length - 1, Number(bv.ecran) || 0)), cleB = e.id + ":" + e.manche.n + ":" + k + (bv.bilan && bv.bilan.belle && bv.bilan.belle.r ? ":r" : "");
           if(!vieuxB || vieuxB.dataset.k !== cleB){
             if(vieuxB) vieuxB.remove();
             const pb = el("div", "pl-point pl-point-poste"); pb.dataset.k = cleB;
@@ -2100,7 +2107,7 @@
   /** Le bandeau du tableau : une ligne, une info à la fois, fondu toutes les 8 s ; une nouvelle réussite passe devant. */
   /* Les écrans du bilan de manche, au tableau et sur les postes (Vincent, 15/12/2026 : « que ça apparaisse aussi sur les
      écrans des élèves ») : le podium, les bravos, la belle énigme, les rôles. */
-  function bilanEcrans(e){
+  function bilanEcrans(e, prof){
         const l = el("div", "pl-podium");
         const tries = (e.clan.clans || []).map((x, c) => Object.assign({ c }, x)).filter(x => x.membres).sort((a, b) => (b.bonnes + 3 * b.victoires + 3 * (b.objectifs || 0)) - (a.bonnes + 3 * a.victoires + 3 * (a.objectifs || 0)));
         const marche = (x, rang) => { const m = el("div", "pl-marche pl-rang" + rang); m.style.setProperty("--pl-clan", x.coul || "#5b6873");
@@ -2116,9 +2123,28 @@
         const autres = tries.slice(3).sort((a, b) => a.n < b.n ? -1 : 1);
         const noms = (e.fil || []).slice(0, 8).map(f => f.prenom).join(", ");
         // On prend le temps de lire la plus belle énigme ensemble (Vincent, 15/12/2026), l'écran reste jusqu'au clic du professeur.
+        /* En deux temps (Vincent, 16/12/2026 : « on demande c'était quoi, et il est fier de montrer devant tout le monde qu'il
+           a trouvé le défi ») : d'abord la question seule, en grand ; au clic du professeur (« 💡 Révéler »), la réponse et
+           les héros avec leur personnage. Sur les postes, la réponse n'arrive qu'une fois révélée. */
         const bb = e.bilan && e.bilan.belle, belle = bb ? el("div", "pl-carte pl-belle") : null;
-        if(bb) belle.append(el("h3", null, "🏆 La plus belle énigme"), el("p", "pl-q", "« " + bb.q + " »"),
-          el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
+        if(bb){
+          const neuf_ = bb.persos !== undefined || bb.cache;   // un serveur d'avant le 16/12 : l'ancien écran
+          const montre = neuf_ && bb.r && (!prof || prof.revele);
+          belle.append(el("h3", null, "🏆 La plus belle énigme" + (bb.genre ? " · " + bb.genre : "")), el("p", "pl-q" + (montre ? "" : " pl-belle-grand"), "« " + bb.q + " »"));
+          if(!neuf_) belle.append(el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
+          else if(!montre){
+            belle.append(el("p", "pl-belle-qui", "🤔 C'était quoi ? " + bb.justes + " sur " + bb.essais + " l'ont trouvée."));
+            if(prof && bb.r){ const rv = el("button", "pl-b pl-go pl-belle-rv", "💡 Révéler la réponse"); rv.type = "button"; rv.addEventListener("click", prof.reveler); belle.append(rv); }
+          } else {
+            const avDe = {}; (e.pions || []).forEach(p => { if(avOk(p.v)) avDe[p.p] = p.v; });
+            const heros = el("div", "pl-heros");
+            bb.prenoms.forEach((n, i) => { const h = el("div", "pl-heros-1"), pp = (bb.persos || [])[i] || "";
+              const pe = el("span", "pl-heros-av", pp); if(avDe[pp]){ pe.textContent = ""; pe.insertAdjacentHTML("afterbegin", avatarSvg(avDe[pp])); }
+              h.style.animationDelay = (0.4 + 0.3 * i) + "s"; h.append(pe, el("strong", null, n)); heros.append(h); });
+            belle.classList.add("pl-belle-ouverte");
+            belle.append(el("p", "pl-belle-rep", "💡 " + bb.r), el("p", "pl-belle-qui", (bb.prenoms.length > 1 ? "Ils l'ont trouvée" : "Trouvée") + " · bravo !"), heros);
+          }
+        }
         // Les médailles des gestes (Vincent, 15/12/2026 : « valoriser chacun dans son geste ») : des élèves qui changent à chaque manche.
         const md = (e.bilan && e.bilan.medailles) || [], meds = md.length ? el("div", "pl-carte pl-belle") : null;
         if(meds){
@@ -2231,7 +2257,9 @@
       if(e.manche && e.manche.pause && e.clan){
         // Le podium des clans (Vincent, 15/12/2026 : « un podium de fin quand même », à chaque fin de manche) : les trois
         // premiers clans montent, avec leurs membres ; les autres sont cités sans rang (jamais « le dernier »).
-        const pt = el("div", "pl-point"), ecrans = bilanEcrans(e);
+        if(!etat.bil || etat.bil.n !== e.manche.n) etat.bil = { n: e.manche.n, i: 0 };
+        const pt = el("div", "pl-point"), ecrans = bilanEcrans(e, { revele: etat.bil.rv === true, reveler: () => {
+          etat.bil.rv = true; etat.bil.anime = -1; dessine(e); try { o.serveur("plateauBilanEcran", o.classes, etat.bil.i, true).catch(() => {}); } catch(_){} } });
         const e4 = ecrans[ecrans.length - 1];   // la fin de la manche, sur le dernier écran
         e4.append(...(e.tresor ? [el("p", null, "💎 " + e.tresor.prenom + " a trouvé le trésor caché.")] : []),
           ...(e.manche.prof ? [] : [el("p", "pl-petit", "La manche " + (e.manche.n + 1) + " commence dans " + Math.ceil(e.manche.pause / 1000) + " s.")]));
@@ -2247,7 +2275,7 @@
         if(etat.bil.anime === k) pt.classList.add("pl-deja");
         ecrans.forEach((x, n) => { x.hidden = n !== k; if(n === k && etat.bil.anime !== k) x.classList.add("pl-ecran-neuf"); pt.append(x); });
         etat.bil.anime = k;
-        const va = (d) => { etat.bil.i = Math.max(0, Math.min(ecrans.length - 1, k + d)); dessine(e); try { o.serveur("plateauBilanEcran", o.classes, etat.bil.i).catch(() => {}); } catch(_){} };   // les postes suivent
+        const va = (d) => { etat.bil.i = Math.max(0, Math.min(ecrans.length - 1, k + d)); dessine(e); try { o.serveur("plateauBilanEcran", o.classes, etat.bil.i, etat.bil.rv === true).catch(() => {}); } catch(_){} };   // les postes suivent
         if(k > 0){ const p_ = el("button", "pl-b pl-vide", "◀"); p_.type = "button"; p_.addEventListener("click", () => va(-1)); nav_.append(p_); }
         nav_.append(pts);
         if(k < ecrans.length - 1){ const s_ = el("button", "pl-b pl-go", "Suivant ▶"); s_.type = "button"; s_.addEventListener("click", () => va(1)); nav_.append(s_); }
