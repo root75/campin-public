@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=aide-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=clans-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -54,9 +54,10 @@
   function regles(etat){
     const d = el("details", "pl-carte pl-regles"); d.open = !!(etat && etat.regles); d.addEventListener("toggle", () => { if(etat) etat.regles = d.open; });
     const l = el("ul");
-    ["🎯 Réponds à un défi : bonne réponse = un lancer de dé pour avancer. Choisis ta mise : plus c'est corsé, plus tu avances.",
+    ["🤫 Ton clan se parle dans le chat, pas à voix haute.",
+     "🎯 Réponds à un défi : bonne réponse = un lancer de dé pour avancer. Choisis ta mise : plus c'est corsé, plus tu avances.",
      "🌄 Les petits dessins des cases : le paysage du monde de la semaine. Ils ne changent rien au jeu ; ❔ = case pas encore découverte.",
-     "🚪 Une manche = jusqu'à la porte suivante. À la porte, une énigme 🔐 : chacun du clan a un indice 🧩, partagez-les dans le chat. Quand tous les clans sont passés, bilan tous ensemble.",
+     "🚪 Une manche = jusqu'à la porte suivante. À la porte, une énigme 🔐 : chacun du clan a un indice 🧩, la carte de la porte les rassemble. Quand tous les clans sont passés, bilan tous ensemble.",
      "🎁 Cadeau : un fait étonnant à ouvrir. 🏰 Arrivée : le bout du plateau.",
      "🚀 Fusée +2 · 🕳️ Trou −2 · 🎲 Dé de la chance +1 à +3 · ✨ Étoile : prochaine bonne réponse double · ⛓️ Prison : la prochaine bonne réponse libère.",
      "🕹️ Mini-jeu : réussi, une case de plus. ⚔️ Défi de clan : la même question pour tous ; le clan qui répond le mieux avance.",
@@ -836,6 +837,13 @@
 .pl-piece.pl-eclat{background:#ffe9a8;transform:scale(1.2)}
 .pl-idee{margin-top:10px;text-align:right}
 .pl-clan{border-color:#7b4fc4;background:#f7f2ff}
+.pl-chut{font-weight:800;color:#5b3fa0;margin:4px 0}
+.pl-cf-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:12px 0}
+.pl-cf-col{border:5px solid var(--pl-clan);border-radius:18px;padding:10px;min-height:140px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.pl-cf-col h3{margin:0 0 4px;font-size:1.2em;color:var(--pl-clan)}.pl-cf-sur,.pl-cf-choix .pl-cf-col{background:#fff6d6;cursor:pointer}
+.pl-cf-eleve{display:flex;align-items:center;gap:6px;border:2px solid #ddd;border-radius:12px;background:#fafafa;padding:4px 8px;font-size:.9em;cursor:grab;text-align:left}
+.pl-cf-eleve .pl-perso{font-size:1.5em}.pl-cf-eleve .pl-av{width:1.5em;height:1.5em}.pl-cf-sel{border-color:#e0a800;background:#fff3b0;box-shadow:0 0 0 3px #ffe58a}
+.pl-cf-sans{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
 .pl-point h2{margin:0 0 12px}
 .pl-ile-btn{margin-left:auto}.pl-ile-podium{display:block;width:min(11rem,100%);margin:0 auto}.pl-ile-podium .il-vig{border:0;padding:0;background:none}.pl-ile-podium .il-vig figcaption{display:none}.pl-ile-plein{background:#fff3c4;border-color:#e8b400;animation:pl-ile-pouls 1.6s ease-in-out infinite}@keyframes pl-ile-pouls{50%{transform:scale(1.06)}}
@@ -1277,7 +1285,8 @@
       const c = el("div", "pl-carte pl-clan");
       if(e.clan.choisir){
         const r = el("div", "pl-choix-clan"), s = Math.ceil((e.clan.reste || 0) / 1000);
-        c.append(el("h3", null, "⚔️ Rejoins un clan !"), el("p", null, "Tu as " + s + " s pour choisir. Ensuite, le jeu place ceux qui n'ont pas de clan."));
+        c.append(el("h3", null, "⚔️ Rejoins un clan !"), el("p", null, e.clan.prof ? "Les clans se forment au tableau. Le professeur peut te changer de clan, puis il lance la partie." : "Tu as " + s + " s pour choisir. Ensuite, le jeu place ceux qui n'ont pas de clan."),
+          el("p", "pl-chut", "🤫 Ton clan se parle dans le chat, pas à voix haute."));
         if(clanErreur && !/is not a function/.test(clanErreur)) c.append(el("p", "pl-erreur", "🔒 " + clanErreur));   // reste affiché jusqu'au choix d'un autre clan
         e.clan.clans.forEach((x, k) => {
           // Un clan complet se voit avant le clic (Vincent, 15/12/2026 : le message « complet » ne restait qu'une demi-seconde).
@@ -1300,8 +1309,9 @@
       if(e.clan.vote && mon){
         // Le drapeau : chacun vote l'emblème de son clan pendant les deux minutes ; il peut changer d'avis tant qu'elles durent.
         const r = el("div", "pl-emblemes"), s = Math.ceil((e.clan.reste || 0) / 1000);
-        c.append(el("p", null, e.clan.monVote >= 0 ? "🚩 Ton vote est compté. Mettez-vous d'accord : le plus voté devient votre drapeau (encore " + s + " s)."
-          : "🚩 Vote pour l'emblème du drapeau de ton clan (encore " + s + " s) :"));
+        const encore = e.clan.prof ? "" : " (encore " + s + " s)";
+        c.append(el("p", null, e.clan.monVote >= 0 ? "🚩 Ton vote est compté. Mettez-vous d'accord dans le chat : le plus voté devient votre drapeau" + encore + "."
+          : "🚩 Vote pour l'emblème du drapeau de ton clan" + encore + " :"), el("p", "pl-chut", "🤫 Ton clan se parle dans le chat, pas à voix haute."));
         (e.clan.emblemes || []).forEach((x, k) => {
           const b = el("button", k === e.clan.monVote ? "pl-choisi" : null, x); b.type = "button"; b.setAttribute("aria-label", "Emblème " + x);
           b.append(el("small", null, (mon.votes || [])[k] ? String(mon.votes[k]) : " "));
@@ -2223,6 +2233,36 @@
         }
         return ecrans;
   }
+  /* Les clans en grand, au tableau (Vincent, 16/12/2026 : « les clans se forment au tableau avec les prénoms, on voit les
+     4 groupes », « je puisse déplacer moi-même un membre d'un groupe à l'autre ») : glisser un prénom sur un autre clan,
+     ou cliquer le prénom puis le clan. */
+  function panneauClans(e, o, etat, lancer){
+    const z = el("div", "pl-point pl-clans-forme"), cols = el("div", "pl-cf-cols"), clans = (e.clan && e.clan.clans) || [];
+    const deplace = (p, k) => { etat.selP = ""; o.serveur("plateauClanDeplacer", o.classes, p, k).then(() => { if(etat.lit) etat.lit(); }, err => o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err)); };
+    const puce = (m, k) => { const c = el("button", "pl-cf-eleve" + (etat.selP === m.p ? " pl-cf-sel" : "")); c.type = "button"; c.draggable = true;
+      c.append(persoDe(m.p, m.v), el("span", null, " " + (m.n || ""))); c.title = "Glisse-le vers un autre clan, ou clique puis clique le clan";
+      c.addEventListener("dragstart", ev => { ev.dataTransfer.setData("text/plain", m.p); });
+      c.addEventListener("click", ev => { ev.stopPropagation(); etat.selP = etat.selP === m.p ? "" : m.p; z.querySelectorAll(".pl-cf-eleve").forEach(x => x.classList.remove("pl-cf-sel")); if(etat.selP) c.classList.add("pl-cf-sel"); z.classList.toggle("pl-cf-choix", !!etat.selP); });
+      return c; };
+    clans.forEach((x, k) => {
+      const col = el("div", "pl-cf-col"); col.style.setProperty("--pl-clan", x.coul || "#5b6873");
+      const l = (e.equipes || [])[k] || [];
+      col.append(el("h3", null, (x.i || "") + " " + (x.n || "Clan " + (k + 1)) + " · " + l.length), ...l.map(m => puce(m, k)));
+      col.addEventListener("dragover", ev => { ev.preventDefault(); col.classList.add("pl-cf-sur"); });
+      col.addEventListener("dragleave", () => col.classList.remove("pl-cf-sur"));
+      col.addEventListener("drop", ev => { ev.preventDefault(); col.classList.remove("pl-cf-sur"); const p = ev.dataTransfer.getData("text/plain"); if(p && !l.some(m => m.p === p)) deplace(p, k); });
+      col.addEventListener("click", () => { if(etat.selP && !l.some(m => m.p === etat.selP)) deplace(etat.selP, k); });
+      cols.append(col);
+    });
+    z.append(el("h2", null, lancer ? "⚔️ On crée les clans ensemble" : "✏️ Modifier les clans"),
+      el("p", "pl-petit", "Glisse un prénom vers un autre clan (ou clique le prénom, puis le clan). 🤫 Ton clan se parle dans le chat, pas à voix haute."), cols);
+    if((e.sansClan || []).length){ const sc = el("div", "pl-cf-sans"); sc.append(el("b", null, "⏳ Pas encore de clan : "), ...e.sansClan.map(m => puce(m, -1))); z.append(sc); }
+    const bas = el("div", "pl-ecran-nav");
+    if(lancer){ const go = el("button", "pl-b pl-go", "▶️ Les clans sont prêts : lancer la partie"); go.type = "button"; go.addEventListener("click", () => { go.disabled = true; lancer(); }); bas.append(go); }
+    else { const ok = el("button", "pl-b pl-go", "✔ C'est bon"); ok.type = "button"; ok.addEventListener("click", () => { etat.modClans = false; etat.selP = ""; z.remove(); }); bas.append(ok); }
+    z.append(bas);
+    return z;
+  }
   function bandeau(etat, z, items, neuf){
     let b = z.querySelector(".pl-bandeau");
     if(!b){ b = el("div", "pl-bandeau"); b.setAttribute("aria-live", "polite"); b.append(el("span")); z.append(b); }
@@ -2341,6 +2381,8 @@
           const fin_ = el("button", "pl-b pl-vide pl-terminer", "⏹ Terminer la partie"); fin_.type = "button"; fin_.title = "Arrêter le plateau sur les postes (les personnages et leurs cases sont gardés)";
           fin_.addEventListener("click", () => { fin_.disabled = true; o.serveur("arreterPlateau", o.classes).then(ferme, err => { fin_.disabled = false; o.erreur(err); }); });
           nav_.append(fin_);
+          if(e.sansClan !== undefined){ const mc_ = el("button", "pl-b pl-vide pl-mod-clans", "✏️ Modifier les clans"); mc_.type = "button";
+            mc_.addEventListener("click", () => { etat.modClans = true; etat.bilFerme = e.manche.n; dessine(e); }); nav_.append(mc_); }
         }
         const x_ = el("button", "pl-point-x", "✖"); x_.type = "button"; x_.title = "Fermer (Échap) · la partie continue";
         x_.addEventListener("click", () => { etat.bilFerme = e.manche.n; dessine(e); z.focus({ preventScroll: true }); });
@@ -2358,7 +2400,8 @@
         const pr = el("div", "pl-point pl-presente"), ouvre = el("button", "pl-b pl-go", "📣 Ouvrir sur les postes"); ouvre.type = "button";
         ouvre.addEventListener("click", () => { ouvre.disabled = true; o.serveur("plateauOuvrir", o.classes).then(() => { pr.remove(); annonce(z, "📣 Le plateau s'ouvre sur les postes : choisissez votre personnage et votre clan !", true, 3); lit(); }, err => { ouvre.disabled = false; o.erreur(err); }); });
         const l = el("ul");
-        ["🎲 Chacun joue sur son poste ; on se pose, on réfléchit ensemble.", "⚔️ D'abord, on rejoint un clan : on joue ensemble, on s'aide.",
+        ["🎲 Chacun joue sur son poste ; on se pose, on réfléchit ensemble.", "⚔️ D'abord, on crée les clans ensemble, au tableau : on joue ensemble, on s'aide.",
+         "🤫 Ton clan se parle dans le chat, pas à voix haute.",
          "🎯 Bonne réponse = un lancer de dé pour avancer.", "🔐 Aux portes, une énigme : chacun du clan a un indice, on trouve ensemble.",
          "🚪 Une manche = jusqu'à la porte : quand tous les clans sont passés, on fait le bilan ensemble."].forEach(t => l.append(el("li", null, t)));
         pr.append(el("h2", null, "🎲 Le plateau de la classe"), el("p", null, "Rien n'est encore ouvert sur les postes. Présente le jeu, puis ouvre-le."), l, ouvre);
@@ -2368,6 +2411,13 @@
         const go = el("button", "pl-b pl-go", "▶️ C'est parti ! Lancer les défis"); go.type = "button";
         go.addEventListener("click", () => { go.disabled = true; o.serveur("plateauGo", o.classes).then(() => { annonce(z, "▶️ C'est parti ! Les défis arrivent sur les postes."); lit(); }, err => { go.disabled = false; o.erreur(err); }); });
         const cg = el("div", "pl-carte pl-attente-go"); cg.append(el("h3", null, "⚔️ Les clans se forment"), el("p", null, "Quand tout le monde a son clan, lance les défis."), go); cote.append(cg);
+      }
+      // On crée les clans ensemble (Vincent, 16/12/2026) : en grand, avec les prénoms ; le professeur déplace, puis lance.
+      z.querySelectorAll(".pl-clans-forme").forEach(x => x.remove());
+      etat.lit = lit;
+      if(e.equipes && e.sansClan !== undefined){
+        if(e.attendGo && !e.pasOuvert) z.append(panneauClans(e, o, etat, () => o.serveur("plateauGo", o.classes).then(() => { annonce(z, "▶️ C'est parti ! Les défis arrivent sur les postes."); lit(); }, o.erreur)));
+        else if(etat.modClans) z.append(panneauClans(e, o, etat, null));
       }
       // Le défi de clan, lancé par le professeur (Vincent, 15/12/2026 : « un minuteur : dans 5 min le défi de clan »).
       if(!e.attendGo){
