@@ -214,7 +214,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // le mot de passe ouvre la porte pour tout le clan.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&porte=1');
     await essai.waitForSelector('#sq-pl .pl-gauche .pl-enigme .pl-en-porte');
-    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /🔐 Le mot de passe est un fruit\..*🧩 Je suis jaune\..*🧩🧩/s);
+    await essai.waitForSelector('#sq-pl .pl-cote .pl-en-va');   // le raccourci vers l'énigme, en haut à droite
+    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /La porte de ton clan.*🔐 Le mot de passe est un fruit\..*🧩 Je suis jaune\..*ton indice.*🧩 Je suis courbé\..*gagné par/s);
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-porte .pl-cadenas').count(), 1, 'la porte fermée a son cadenas');
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi.pl-devant').count(), 1, 'mon pion attend devant la porte');
     await essai.fill('#sq-pl .pl-enigme input', 'Banane'); await essai.locator('#sq-pl .pl-enigme button').click();
@@ -324,6 +325,14 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForSelector('.pl-aide-boite');
     await essai.locator('.pl-aide-boite .pl-aide-fin').click();
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
+    // « Demander à mon clan », puis le même bouton mène au chat (16/12/2026, 1C) : le champ du chat prend la main.
+    if (await essai.locator('#sq-pl .pl-demande').count()) {
+      await essai.evaluate(() => document.querySelector('#sq-pl .pl-demande').click());
+      await essai.waitForFunction(() => /Voir le chat/.test((document.querySelector('#sq-pl .pl-demande') || {}).textContent || ''), null, { timeout: 8000 });
+      await essai.evaluate(() => document.querySelector('#sq-pl .pl-demande').click());
+      await essai.waitForFunction(() => document.activeElement && document.activeElement.closest && !!document.activeElement.closest('.pl-chat'), null, { timeout: 5000 });
+      console.log('  demander puis voir le chat : OK');
+    } else console.log('  (pas de bouton « Demander à mon clan » à cette étape)');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
@@ -361,6 +370,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('#pl-ensemble .pl-b', { hasText: 'Finir la manche' }).click();
     await essai.waitForSelector('.pl-point .pl-ecran:not([hidden])');
     assert.ok(await essai.locator('.pl-point .pl-ecran').count() <= 4, 'au plus quatre écrans');
+    // Le point des clans se ferme sans arrêter la partie (16/12/2026, 1C) : ✖, puis « Revoir », puis Échap ; « Terminer » au dernier écran.
+    await essai.locator('.pl-point .pl-point-x').click();
+    await essai.waitForSelector('.pl-point-revoir'); assert.equal(await essai.locator('.pl-point').count(), 0);
+    await essai.locator('.pl-point-revoir').click(); await essai.waitForSelector('.pl-point');
+    while (await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).count()) await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).click();
+    await essai.waitForSelector('.pl-point .pl-terminer');
     assert.deepEqual(erreursEssai, []);
     console.log('essai-plateau : OK');
   } finally { await nav.close(); }

@@ -87,7 +87,7 @@
     if(!vue.has("porte") || S.enOk || S.clan < 0) return null;
     return { c: 10, la: 2, total: 4, arrive: place(S.bonnes, P, S.x) >= 10, reste: 300000,
       manquent: [{ p: S.autres[1].p, n: S.autres[1].prenom, c: 6 }, { p: S.autres[5].p, n: S.autres[5].prenom, c: 8 }],
-      enigme: { q: "Le mot de passe est un fruit.", mes: ["Je suis jaune."], n: 3, attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") ? "B · 6 lettres" : undefined } };
+      enigme: { q: "Le mot de passe est un fruit.", mes: ["Je suis jaune."], n: 3, autres: [{ p: S.autres[0].p, n: S.autres[0].prenom, t: ["Je suis courbé."] }], attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") ? "B · 6 lettres" : undefined } };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
