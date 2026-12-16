@@ -73,7 +73,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Le dé roule d'abord (suspense), puis tombe sur le vrai nombre de cases donné par le serveur.
     await poste.waitForSelector('.pl-des .pl-de');
     await poste.waitForFunction(() => /Tu avances de 1 case !/.test((document.querySelector('.pl-des') || {}).textContent || ''));
-    assert.equal(await poste.locator('.pl-des .pl-pip').count(), 1, 'le dé posé montre un point');
+    assert.equal(await poste.locator('.pl-des .pl-de-chiffre').first().textContent(), '1', 'le dé posé montre 1');
     if (captures) await poste.screenshot({ path: path.join(captures, 'Plateau - poste - le de.png') });
     await poste.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     assert.equal(await poste.locator('.pl-des').count(), 0, 'le dé s\'efface tout seul');
