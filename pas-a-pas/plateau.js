@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=ile-podium-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=editeur-ile-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -105,10 +105,33 @@
     haut: ["#e74c3c", "#3b82f6", "#22a35a", "#f5b400", "#8e44ad", "#ff7a1a", "#1f2a33", "#eeeeee", "#14b8a6", "#ec4899"],
     n: [6, 10, 10, 5, 5, 10, 8, 5]   // le nombre de choix de chaque couche
   };
-  const avOk = v => /^\d{8}$/.test(String(v || "")) && String(v).split("").every((c, i) => Number(c) < AV.n[i]);
+  /* Le personnage dessiné pixel par pixel (Vincent, 16/12/2026 : « reprendre un peu l'éditeur de Scratch, ils dessinent leur
+     personnage, ils mettent des costumes ») : 256 pixels, une palette de 32 couleurs, gardés en « px: » + des paires
+     (couleur, nombre de pixels à la suite), pour que le serveur ne garde qu'une courte chaîne par élève. */
+  const PXPAL = [...AV.peau, ...AV.chev, ...AV.haut, "#ffffff", "#231a2b", "#8a2f3a", "#ff8a9a", "#f5c518", "#7a5230"];
+  const PXC = "0123456789abcdefghijklmnopqrstuv";
+  function pxIdx(v){   // 256 indices de couleur (-1 : vide), ou null
+    const m = /^px:((?:[0-9a-v.][1-9a-z])+)$/.exec(String(v || "")); if(!m || m[1].length > 600) return null;
+    const a = [];
+    for(let i = 0; i < m[1].length; i += 2){ const c = m[1][i], n = parseInt(m[1][i + 1], 36), k = c === "." ? -1 : PXC.indexOf(c); for(let j = 0; j < n; j++) a.push(k); }
+    return a.length === 256 ? a : null;
+  }
+  function pxCode(a){
+    let s = "px:", i = 0;
+    while(i < 256){ const k = a[i]; let n = 1; while(i + n < 256 && a[i + n] === k && n < 35) n++; s += (k < 0 ? "." : PXC[k]) + n.toString(36); i += n; }
+    return s;
+  }
+  function pxGrille(v){ const a = pxIdx(v); return Array.from({ length: 16 }, (_, y) => a.slice(y * 16, y * 16 + 16).map(k => k < 0 ? null : PXPAL[k])); }
+  function pxProche(hex){
+    const n = parseInt(String(hex).slice(1, 7), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    let best = 0, d = 1e9;
+    PXPAL.forEach((c, i) => { const m = parseInt(c.slice(1), 16), e = (r - (m >> 16)) ** 2 + (g - ((m >> 8) & 255)) ** 2 + (b - (m & 255)) ** 2; if(e < d){ d = e; best = i; } });
+    return best;
+  }
+  const avOk = v => (/^\d{8}$/.test(String(v || "")) && String(v).split("").every((c, i) => Number(c) < AV.n[i])) || !!pxIdx(v);
 // Le personnage en pixel art (Vincent, 16/12/2026 : « en mode pixel art, comme ça ils voient aussi les pixels »).
   // Une grille de 16 × 16, les mêmes huit choix que le dessin : peau, coiffure, couleur des cheveux, yeux, haut, couleur du haut, accessoire, bouche.
-    function pixelSvg(v, grille){
+    function pixelGrille(v){
     const d = String(v).split("").map(Number), [pe, co, cc, ye, ha, hc, ac, bo] = d;
     const P = AV.peau[pe], C = AV.chev[cc], H = AV.haut[hc];
     const g = Array.from({ length: 16 }, () => Array(16).fill(null));
@@ -167,6 +190,10 @@
     if(ac === 5){ ligne(2, [5, 6, 7, 8, 9, 10], "#333333"); ligne(3, [4, 11], "#333333"); rect(2, 6, 3, 9, "#333333"); rect(12, 6, 13, 9, "#333333"); }
     if(ac === 6){ rect(10, 1, 13, 3, "#ec4899"); px(11, 2, "#be185d"); px(12, 2, "#be185d"); }
     if(ac === 7){ rect(5, 1, 10, 2, "#f5c518"); ligne(0, [5, 7, 8, 10], "#f5c518"); px(7, 1, "#e0344a"); px(8, 1, "#3b82f6"); }
+    return g;
+  }
+  function pixelSvg(v, grille){
+    const g = pxIdx(v) ? pxGrille(v) : pixelGrille(v);
     // le contour sombre, pixel par pixel, comme dans les jeux en blocs
     let s = '<svg class="pl-av pl-av-px" viewBox="-1 -1 18 18" shape-rendering="crispEdges" aria-hidden="true">';
     const plein = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 16 && g[y][x];
@@ -638,6 +665,16 @@
 .pl-case.pl-porte{border-color:#8a5a2b;border-width:3px;background:#f3e3cf}
 .pl-pastilles{letter-spacing:1px;font-size:.85em}
 .pl-av{width:1.5em;height:1.5em;vertical-align:middle;display:inline-block}.pl-pion.pl-a-av{line-height:1}.pl-perso{display:inline-block;line-height:1}
+.pl-at-boite.pl-px-ed{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:18px;align-items:start;max-width:980px}
+.pl-px-grille{display:grid;grid-template-columns:repeat(16,1fr);width:min(62vh,440px);aspect-ratio:1;background:repeating-conic-gradient(#e9e9ee 0 25%,#fff 0 50%) 0 0/12.5% 12.5%;border:3px solid #2a2230;border-radius:6px;touch-action:none;user-select:none;cursor:crosshair}
+.pl-px-grille div{box-shadow:inset 0 0 0 .5px #0000001f}
+.pl-px-d{display:flex;flex-direction:column;gap:8px}.pl-px-explique{margin:0 44px 0 0;background:#eef6ff;border-radius:10px;padding:8px 10px}
+.pl-px-outils{display:flex;flex-wrap:wrap;gap:6px}.pl-px-outils .pl-pris{background:#ffe58a;border-color:#b8860b}
+.pl-px-pal{display:grid;grid-template-columns:repeat(8,30px);gap:5px}.pl-px-pal button{width:30px;height:30px;border:2px solid #fff;border-radius:7px;box-shadow:0 0 0 1px #0004;cursor:pointer;padding:0}.pl-px-pal .pl-pris{box-shadow:0 0 0 3px #2a2230;transform:scale(1.12)}
+.pl-px-cost{display:flex;gap:8px}.pl-px-cost button{width:64px;height:64px;padding:3px;border:2px solid #ccc;border-radius:10px;background:#fff;font-size:1.4rem;cursor:pointer}.pl-px-cost .pl-pris{border-color:#7b4fc4;box-shadow:0 0 0 2px #7b4fc4}.pl-px-cost svg,.pl-px-vue svg{width:100%;height:100%}
+.pl-px-vue{width:96px;height:96px;align-self:center}
+@media (max-width:760px){.pl-at-boite.pl-px-ed{grid-template-columns:1fr}.pl-px-grille{width:min(88vw,440px)}}
+.pl-px-reset{position:fixed;z-index:3200;box-shadow:0 6px 20px #0005}
 .pl-atelier{position:fixed;inset:0;z-index:3100;background:#1f2a33cc;display:flex;align-items:center;justify-content:center;padding:10px}
 .pl-at-boite{background:#fffdf7;border:5px solid #7b4fc4;border-radius:20px;padding:14px 18px;width:min(980px,98vw);max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:16px}
 .pl-at-vue{display:flex;flex-direction:column;align-items:center;gap:10px}.pl-at-vue .pl-av{width:200px;height:200px;background:radial-gradient(#fff,#efe7ff);border-radius:50%;border:4px solid #7b4fc4}
@@ -1355,9 +1392,67 @@
     const portePoste = e => e.porteClan && e.porteClan.enigme ? carteEnigme(e) : cartePorte(e);
     /* L'atelier « Crée ton perso » : l'aperçu en grand, une ligne par couche, chaque choix montré en petit sur son propre
        perso. « C'est moi ! » l'enregistre pour toute l'année ; « Mon émoji » revient à l'émoji. */
+    function editeurPixels(e, depart){
+      fond.querySelectorAll(".pl-atelier").forEach(x => x.remove());
+      const versIdx = v => { if(pxIdx(v)) return pxIdx(v); if(!avOk(v)) return Array(256).fill(-1); const g = pixelGrille(v), a = []; g.forEach(l => l.forEach(c => a.push(c ? pxProche(c) : -1))); return a; };
+      // Ses costumes (trois au plus) : celui qu'il porte, puis les autres.
+      const cost = (e.avc || []).filter(avOk).slice(0, 3); if(e.av && avOk(e.av) && !cost.includes(e.av)) cost.unshift(e.av);
+      if(!cost.length) cost.push(depart); while(cost.length > 3) cost.pop();
+      let ci = Math.max(0, cost.indexOf(e.av)), px = versIdx(cost[ci] === e.av && depart && !pxIdx(e.av) ? depart : cost[ci]), outil = "p", coul = 27, hist = [], appui = false;
+      const z = el("div", "pl-atelier"), b = el("div", "pl-at-boite pl-px-ed"); z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Dessiner mon personnage");
+      const grille = el("div", "pl-px-grille"), cellules = [], costs = el("div", "pl-px-cost"), msg = el("p", "pl-petit");
+      const peint = () => { cellules.forEach((c, i) => { c.style.background = px[i] < 0 ? "" : PXPAL[px[i]]; }); apercu_(); };
+      const apercu_ = () => { const bt = costs.children[ci]; if(bt) bt.innerHTML = pixelSvg(pxCode(px)); };   // le costume en cours, en petit, se met à jour
+      const remplit = i => { const k = px[i], f = coul; if(k === f) return; const pile = [i]; while(pile.length){ const j = pile.pop(); if(px[j] !== k) continue; px[j] = f; const x = j % 16, y = Math.floor(j / 16);
+        if(x > 0) pile.push(j - 1); if(x < 15) pile.push(j + 1); if(y > 0) pile.push(j - 16); if(y < 15) pile.push(j + 16); } };
+      const agit_ = i => {
+        if(outil === "i"){ if(px[i] >= 0){ coul = px[i]; outil = "p"; outils_(); palette_(); } return; }
+        if(outil === "s"){ remplit(i); peint(); return; }
+        px[i] = outil === "g" ? -1 : coul; cellules[i].style.background = px[i] < 0 ? "" : PXPAL[px[i]];
+      };
+      for(let i = 0; i < 256; i++){ const c = el("div"); c.dataset.i = String(i); cellules.push(c); grille.append(c); }
+      grille.addEventListener("pointerdown", ev => { const c = ev.target.closest("[data-i]"); if(!c) return; ev.preventDefault(); hist.push(px.slice()); if(hist.length > 40) hist.shift(); appui = true; agit_(Number(c.dataset.i)); });
+      grille.addEventListener("pointermove", ev => { if(!appui || outil === "s" || outil === "i") return; const c = document.elementFromPoint(ev.clientX, ev.clientY); if(c && c.parentNode === grille) agit_(Number(c.dataset.i)); });
+      const lache = () => { if(appui){ appui = false; apercu_(); } };
+      window.addEventListener("pointerup", lache); grille.addEventListener("pointerleave", () => {});
+      const OUTILS = [["p", "✏️ Pinceau"], ["g", "🧽 Gomme"], ["s", "🪣 Remplir"], ["i", "💧 Pipette"]];
+      const barre = el("div", "pl-px-outils"), pal = el("div", "pl-px-pal");
+      const outils_ = () => barre.querySelectorAll("[data-o]").forEach(x => x.classList.toggle("pl-pris", x.dataset.o === outil));
+      OUTILS.forEach(([k, t]) => { const bt = el("button", "pl-b pl-vide", t); bt.type = "button"; bt.dataset.o = k; bt.addEventListener("click", () => { outil = k; outils_(); }); barre.append(bt); });
+      const annule = el("button", "pl-b pl-vide", "↩️ Annuler"), vide = el("button", "pl-b pl-vide", "🗑️ Tout effacer");
+      [annule, vide].forEach(x => { x.type = "button"; barre.append(x); });
+      annule.addEventListener("click", () => { if(hist.length){ px = hist.pop(); peint(); } });
+      vide.addEventListener("click", () => { hist.push(px.slice()); px = Array(256).fill(-1); peint(); });
+      const palette_ = () => pal.querySelectorAll("button").forEach((x, i) => x.classList.toggle("pl-pris", i === coul));
+      PXPAL.forEach((c, i) => { const bt = el("button"); bt.type = "button"; bt.style.background = c; bt.title = "Couleur " + (i + 1); bt.addEventListener("click", () => { coul = i; if(outil === "g" || outil === "i") outil = "p"; outils_(); palette_(); }); pal.append(bt); });
+      // Les costumes : trois cases, on passe de l'un à l'autre ; chacun garde son dessin.
+      const costumes_ = () => { costs.replaceChildren(...[0, 1, 2].map(k => { const bt = el("button", k === ci ? "pl-pris" : null); bt.type = "button"; bt.title = "Costume " + (k + 1);
+        const v = k === ci ? pxCode(px) : cost[k]; if(v && avOk(v)) bt.innerHTML = pixelSvg(v); else bt.textContent = "➕";
+        bt.addEventListener("click", () => { cost[ci] = pxCode(px); ci = k; px = versIdx(cost[k] || pxCode(px)); hist = []; peint(); costumes_(); }); return bt; })); };
+      const garde = el("button", "pl-b", "💾 Enregistrer : c'est moi !"), retour = el("button", "pl-b pl-vide", "🧩 Revenir aux choix tout faits"), ferme = el("button", "pl-at-x", "✖");
+      [garde, retour, ferme].forEach(x => { x.type = "button"; }); ferme.title = "Fermer sans enregistrer"; ferme.setAttribute("aria-label", "Fermer");
+      const quitte = () => { window.removeEventListener("pointerup", lache); z.remove(); };
+      ferme.addEventListener("click", quitte);
+      retour.addEventListener("click", () => { quitte(); atelierChoix(e); });
+      garde.addEventListener("click", () => {
+        if(px.filter(k => k >= 0).length < 12){ msg.textContent = "Dessine d'abord ton personnage (au moins quelques pixels)."; return; }
+        cost[ci] = pxCode(px); const liste = cost.filter(x => x && avOk(x)).slice(0, 3); garde.disabled = true;
+        appel("plateauAvatar", o.cours, cost[ci], liste).then(r => { quitte(); if(vivant()) montre(r); confettis(fond, 30); },
+          err => { garde.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*(is not a function|Personnage inconnu).*/, "Pas encore possible : le professeur doit d'abord mettre le jeu à jour."); });
+      });
+      const gauche = el("div", "pl-px-g"), droite = el("div", "pl-px-d");
+      gauche.append(el("h3", null, "✏️ Mon personnage, pixel par pixel"), grille);
+      droite.append(el("p", "pl-px-explique", "Une image, ce sont de petits carrés de couleur : les pixels. Ton personnage en a 16 × 16 = 256."),
+        el("b", null, "Les outils"), barre, el("b", null, "Les couleurs"), pal, el("b", null, "Mes costumes"), costs, garde, retour, msg);
+      b.append(ferme, gauche, droite);
+      z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); quitte(); } if((ev.ctrlKey || ev.metaKey) && ev.key === "z"){ ev.preventDefault(); annule.click(); } });
+      z.append(b); fond.append(z); peint(); outils_(); palette_(); costumes_(); z.focus();
+    }
+    function atelierChoix(){ atelier(true); }
     function atelier(){
       const e = dernier; if(!e || !e.perso) return;
       fond.querySelectorAll(".pl-atelier").forEach(x => x.remove());
+      if(pxIdx(e.av) && !arguments[0]){ editeurPixels(e, e.av); return; }   // déjà dessiné pixel par pixel : on reprend son dessin
       let v = (avOk(e.av) ? e.av : "1" + String(Math.floor(Math.random() * 10)) + "1" + "0" + "0" + String([0, 1, 2, 3, 4, 5, 8, 9][Math.floor(Math.random() * 8)]) + "00").split("").map(Number);
       const z = el("div", "pl-atelier"), b = el("div", "pl-at-boite"), vue = el("div", "pl-at-vue"), grand = el("div"), lignes = el("div", "pl-at-lignes");
       z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Mon personnage");
@@ -1386,7 +1481,10 @@
       emoji.addEventListener("click", () => garde(""));
       // ✖ en haut à droite, comme les autres fenêtres (Vincent, 15/12/2026 : « j'ai dû chercher après »).
       const ferme = el("button", "pl-at-x", "✖"); ferme.type = "button"; ferme.title = "Fermer sans enregistrer"; ferme.setAttribute("aria-label", "Fermer"); ferme.addEventListener("click", () => z.remove());
-      const actions = el("div", "pl-at-actions"); actions.append(ok, hasard, emoji, msg);
+      // L'éditeur de pixels (Vincent, 16/12/2026 : dans l'esprit de l'éditeur de costumes que les élèves connaissent, à notre façon).
+      const pinceau = el("button", "pl-b pl-px-ouvre", "✏️ Dessiner pixel par pixel"); pinceau.type = "button";
+      pinceau.addEventListener("click", () => { z.remove(); editeurPixels(e, v.join("")); });
+      const actions = el("div", "pl-at-actions"); actions.append(pinceau, ok, hasard, emoji, msg);
       vue.append(el("h3", null, "🎨 Mon personnage"), grand, actions);
       const extras = el("div", "pl-at-extras"); extras.append(...extrasPerso);
       if(!(e.acc || []).length) extras.append(el("p", "pl-petit", "🎒 Ton sac à dos est encore vide : ta 3e bonne réponse y met un premier accessoire."));
@@ -1997,6 +2095,15 @@
   function tableau(o){
     ferme(); style();
     const z = el("section", "pl-fond pl-tableau"); z.id = "pl-ensemble"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Le plateau de la classe");
+    // Un dessin déplacé ? Un clic sur le pion dessiné, au tableau, propose de remettre le personnage par défaut (Vincent, 16/12/2026).
+    z.addEventListener("click", ev => {
+      z.querySelectorAll(".pl-px-reset").forEach(x => x.remove());
+      const pi = ev.target.closest(".pl-plateau .pl-pion.pl-a-av"); if(!pi || !pi.dataset.p) return;
+      const bt = el("button", "pl-b pl-px-reset", "🧽 Remettre le personnage par défaut" + (pi.title ? " de " + pi.title : "")); bt.type = "button";
+      bt.style.left = Math.min(ev.clientX, innerWidth - 360) + "px"; bt.style.top = (ev.clientY + 12) + "px";
+      bt.addEventListener("click", e2 => { e2.stopPropagation(); bt.disabled = true; o.serveur("plateauPersoDefaut", o.classes, pi.dataset.p).then(() => { bt.remove(); lit(); }, err => { bt.remove(); o.erreur(err); }); });
+      z.append(bt);
+    });
     const tete = el("div", "pl-tete"), titre = el("h2", null, "🎲 Le plateau de la classe · " + MONDE.nom), note = el("p", "pl-note", "Le plateau arrive…");
     const boutons = el("div", "pl-boutons"), corps = el("div");
     const etat = ouvert = { z, classe: o.classes[0], minuterie: 0 };
