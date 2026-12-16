@@ -317,7 +317,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // L'indice est privé : il ne passe pas par le chat du clan (Vincent, 15/12/2026).
     await essai.waitForFunction(() => /seulement/.test((document.querySelector('.pl-aide-boite .pl-petit') || {}).textContent || ''));
     assert.equal(await essai.evaluate(() => [...document.querySelectorAll('.pl-chat-m')].some(x => /trousse/.test(x.textContent))), false, 'pas dans le chat du clan');
-    await essai.locator('.pl-aide-x').click();
+    // Se ferme de partout (16/12/2026, 1C : « on ne sait pas fermer le message ») : Échap, grand bouton, clic à côté.
+    await essai.keyboard.press('Escape');
+    await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
+    await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });
+    await essai.waitForSelector('.pl-aide-boite');
+    await essai.locator('.pl-aide-boite .pl-aide-fin').click();
+    await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
