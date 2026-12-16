@@ -148,12 +148,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.match(await essai.locator('#sq-pl .pl-cadeau .pl-fait').textContent(), /pieuvre/);
     // Un petit mot à un camarade : un clic sur son personnage, un mot tout fait ; pas de champ de texte libre.
     await essai.locator('#sq-pl .pl-pion:not(.pl-moi)').first().click({ force: true });
-    await essai.waitForSelector('#sq-pl .pl-mots button');
-    assert.match(await essai.locator('#sq-pl .pl-mots p').first().textContent(), /Envoyer un mot à \S+ [A-ZÉ][a-zé]+ :/);
-    assert.equal(await essai.locator('#sq-pl .pl-mots button').count(), 6);
-    assert.equal(await essai.locator('#sq-pl .pl-mots input, #sq-pl .pl-mots textarea').count(), 0);
-    await essai.locator('#sq-pl .pl-mots button').nth(1).click();
-    await essai.waitForFunction(() => /Envoyé à/.test((document.querySelector('#sq-pl .pl-mots') || {}).textContent || ''));
+    await essai.waitForSelector('.pl-mots-bulle button:not(.pl-mots-x)');
+    assert.match(await essai.locator('.pl-mots-bulle .pl-mots-nom').textContent(), /^\S+ [A-ZÉ][a-zé]+$/, 'son prénom en grand (Vincent, 16/12)');
+    assert.equal(await essai.locator('.pl-mots-bulle button:not(.pl-mots-x)').count(), 6);
+    assert.equal(await essai.locator('.pl-mots-bulle input, .pl-mots-bulle textarea').count(), 0);
+    await essai.locator('.pl-mots-bulle button:not(.pl-mots-x)').nth(1).click();
+    await essai.waitForFunction(() => /Envoyé à/.test((document.querySelector('.pl-mots-bulle') || {}).textContent || ''));
+    await essai.waitForSelector('.pl-mots-bulle', { state: 'detached' });
     // La suite de la partie : la fusée de la case 4 (deux cases de plus), puis le trou de la case 7 (deux en arrière).
     await pret(essai); await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-effet');
@@ -385,8 +386,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     assert.ok(await essai.locator('.pl-point .pl-ecran').count() <= 4, 'au plus quatre écrans');
     // La plus belle énigme en deux temps (16/12/2026) : la question seule, puis la réponse et le héros au clic du prof.
     for (let n = 0; n < 4 && !(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').count()); n++) await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).click();
-    assert.match(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').textContent(), /C'était quoi \? 1 sur 9/);
-    assert.ok(!/le soleil|Maya/.test(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').textContent()), 'ni réponse ni prénom avant le clic');
+    assert.match(await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').textContent(), /C'était quoi \? Trouvée par /);
+    { const t = await essai.locator('.pl-point .pl-ecran:not([hidden]) .pl-belle').textContent();
+      assert.ok(!/le soleil/.test(t), 'pas la réponse avant le clic'); assert.match(t, /Maya/, 'le prénom du héros dès la question (Vincent, 16/12) : on lui demande'); }
     await essai.locator('.pl-belle-rv').click();
     await essai.waitForSelector('.pl-point .pl-belle-ouverte');
     assert.match(await essai.locator('.pl-point .pl-belle-ouverte').textContent(), /💡 le soleil.*🦖.*Maya/s);
