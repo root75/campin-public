@@ -210,6 +210,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('.pl-atelier .pl-at-actions button', { hasText: "C'est moi" }).click();
     await essai.waitForSelector('#sq-pl .pl-pion.pl-moi.pl-a-av svg.pl-av', { state: 'attached' });
     assert.equal(await essai.locator('.pl-atelier').count(), 0);
+    // La pause d'aide (16/12/2026) : pas de défi ; « Aider » les camarades du clan d'abord, puis l'île et le personnage.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&aide=1');
+    await essai.waitForSelector('#sq-pl .pl-pause-aide');
+    assert.match(await essai.locator('#sq-pl .pl-pause-aide').textContent(), /Pause d'aide · encore 3 min.*Aider .*Mon personnage/s);
+    assert.equal(await essai.locator('#sq-pl .pl-defi.pl-action').count(), 0, 'pas de défi pendant la pause d\'aide');
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - pause d aide.png') });
+    await essai.evaluate(() => Object.keys(localStorage).forEach(k => { try { const v = JSON.parse(localStorage.getItem(k)); if (v && 'pa' in v) { v.pa = 0; localStorage.setItem(k, JSON.stringify(v)); } } catch (_) {} }));   // la pause finie pour la suite
     // La porte-énigme du clan (15/12/2026) : la porte dessinée avec son cadenas, le pion qui attend devant, mon indice ;
     // le mot de passe ouvre la porte pour tout le clan.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&porte=1');
