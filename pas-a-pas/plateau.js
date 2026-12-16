@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=leger-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=clan-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -446,14 +446,14 @@
       setTimeout(() => { z.classList.add("pl-part"); setTimeout(() => { z.remove(); desEnCours = false; fin(); }, 300); }, 2300);
     }));
   }
-  function lanceDe(dans, des, avance, double, bonus, titre, plus2){
+  function lanceDe(dans, des, avance, double, bonus, titre, plus2, vent){
     // Le dé attend la fin de l'annonce en cours (3 s au plus), puis les annonces attendent le dé.
     const t0 = Date.now();
     return new Promise(pret => { const attends = () => (annonceEnCours && Date.now() - t0 < 3000) ? setTimeout(attends, 200) : pret(); attends(); })
-      .then(() => { desEnCours = true; return lanceDe_(dans, des, avance, double, bonus, titre, plus2); })
+      .then(() => { desEnCours = true; return lanceDe_(dans, des, avance, double, bonus, titre, plus2, vent); })
       .finally(() => { desEnCours = false; });
   }
-  function lanceDe_(dans, des, avance, double, bonus, titre, plus2){
+  function lanceDe_(dans, des, avance, double, bonus, titre, plus2, vent){
     return new Promise(fin => {
       des = (des || []).filter(n => n >= 1 && n <= 6).slice(0, 2);
       if(!dans || !des.length) return fin();
@@ -466,8 +466,9 @@
         if(tour < tours){ faces.forEach((de, i) => { face(de, 1 + Math.floor(Math.random() * 6)); de.style.transform = "rotate(" + ((tour + i) % 2 ? -14 : 14) + "deg)"; }); tour++; return setTimeout(roule, 60 + tour * tour * 2); }
         faces.forEach((de, i) => { face(de, des[i]); de.style.transform = "none"; de.classList.add("pl-de-pose"); });
         // Le message dit le vrai nombre de cases : les dés, plus le bonus de la mise ; la porte fermée, si elle l'arrête.
-        const cases = n => n + " case" + (n > 1 ? "s" : ""), b = Math.max(0, bonus || 0), p2 = Math.max(0, plus2 || 0), voulu = total + b + p2;
-        const detail = [b ? b + " de ta mise" : "", p2 ? p2 + " de la réponse double" : ""].filter(Boolean).join(" + ");
+        const cases = n => n + " case" + (n > 1 ? "s" : ""), b = Math.max(0, bonus || 0), p2 = Math.max(0, plus2 || 0), vt = Math.max(0, vent || 0), voulu = total + b + p2 + vt;
+        // Le vent dans le dos (16/12/2026) : dit à lui seul, jamais « tu es dernier ».
+        const detail = [b ? b + " de ta mise" : "", p2 ? p2 + " de la réponse double" : "", vt ? "🌬️ " + vt + " de vent dans le dos" : ""].filter(Boolean).join(" + ");
         mot.textContent = (pareil ? "Double ! " : "") + (des.length === 2 ? des.join(" + ") + " = " + total + ". " : "")
           + (avance >= voulu ? "Tu avances de " + cases(voulu) + (detail ? " (" + total + " + " + detail + ")" : "") + " !"
             : avance > 0 ? "Tu avances de " + cases(avance) + " : la porte t'arrête. Aide ton clan à trouver l'énigme !"
@@ -873,6 +874,8 @@
 .pl-choix-clan button:disabled{opacity:.45;cursor:default}
 .pl-dc{border:3px solid #c9661a;border-radius:14px;padding:10px 12px;background:#fff7ec}
 .pl-dc h3{margin:0 0 4px}
+.pl-besoin{margin:8px 0;padding:10px 12px;border-radius:14px;background:#eef6ff;border:3px solid #1f8fc4;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pl-besoin p{margin:0;width:100%;font-weight:800;font-size:1.1rem}.pl-besoin-b{display:inline-flex;align-items:center;gap:6px}.pl-besoin-b .pl-perso svg{width:28px;height:28px}
+.pl-attente-aide{margin:6px 0;padding:8px 12px;border-radius:12px;background:#fff6d6;border:2px dashed #e0a800;font-weight:700}
 .pl-chat-vu{animation:pl-chat-vu 1.2s ease-out 2}@keyframes pl-chat-vu{0%{box-shadow:0 0 0 0 #2e7d3acc}100%{box-shadow:0 0 0 14px #2e7d3a00}}
 .pl-chat{border:3px solid #2e7d3a;border-radius:14px;padding:8px 10px;background:#f2fbf0}.pl-chat h3{margin:0 0 4px}.pl-chat-l{max-height:220px;overflow:auto;display:grid;gap:4px;margin-bottom:6px}.pl-chat-m{background:#fff;border-radius:10px;padding:4px 8px}.pl-chat-m.pl-moi{background:#dff3dc}.pl-chat-f{display:flex;gap:6px}.pl-chat-f input{flex:1;font:inherit;padding:6px}.pl-demande{margin-left:6px}
 .pl-dc-barres{display:grid;gap:8px;margin:10px 0}.pl-dc-barre{background:#eee3d0;border-radius:10px;overflow:hidden;position:relative;height:42px}.pl-dc-barre span{position:absolute;left:10px;top:8px;font-weight:800;z-index:1}.pl-dc-plein{height:100%;transition:width 1.6s ease-out;opacity:.75}
@@ -929,7 +932,7 @@
 .pl-regles{margin-top:12px}.pl-regles ul{columns:2 320px;column-gap:28px}.pl-regles li{break-inside:avoid}
 .pl-regles summary{cursor:pointer;font-weight:800}
 .pl-regles ul{margin:6px 0 0;padding-left:1.1em}.pl-regles li{margin:4px 0}
-.pl-pret{font-size:1.25rem;padding:12px 20px;margin-top:8px;animation:pl-pulse 1.4s ease-in-out infinite}
+.pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
 .pl-belle .pl-q{font-style:italic;margin:.3em 0}
@@ -1216,7 +1219,7 @@
     chatT.type = "text"; chatT.maxLength = 200; chatT.autocomplete = "off"; chatT.placeholder = "Écris à ton clan…"; chatT.setAttribute("aria-label", "Message à ton clan"); chatB.type = "submit";
     chatF.append(chatT, chatB); chatZ.append(el("h3", null, "💬 Le chat de mon clan"), chatL, chatF, chatM);
     let chatDernier = 0, chatTimer = 0, chatPartie = "";
-    let demandeFaite = "";
+    let aideDonnee = 0, demandeFaite = "", demandeT = 0, demandeAides = 0; const DEMANDE_MAX = 60000;
     const chatAjoute = l => { (l || []).forEach(m => { if(m.i <= chatDernier) return; chatDernier = m.i;
       const li = el("div", "pl-chat-m" + (m.moi ? " pl-moi" : "")); li.append(el("b", null, m.p + " " + (m.n || "") + " : "), el("span", null, m.x)); chatL.append(li); });
       while(chatL.children.length > 30) chatL.firstChild.remove(); chatL.scrollTop = chatL.scrollHeight; };
@@ -1523,7 +1526,7 @@
       z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); z.remove(); } }); z.append(b); fond.append(z); dessine();
     }
     const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0,
-      !!e.attendGo, !!e.defi]);   // « C'est parti ! » (16/12/2026, 1C : des postes restaient sur « Les clans sont prêts ») : le premier défi redessine tout
+      !!e.attendGo, !!e.defi, (e.aides || []).length]);   // une aide reçue redessine (elle débloque la question mise de côté)   // « C'est parti ! » (16/12/2026, 1C : des postes restaient sur « Les clans sont prêts ») : le premier défi redessine tout
     let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
@@ -1566,7 +1569,7 @@
             // L'indice ne va qu'au camarade (Vincent, 15/12/2026), jamais dans le chat du clan.
             appel("plateauAideIndice", o.cours, e.id, m.p, v).then(r => {
               ok.disabled = false; if(r && r.ferme){ msg.textContent = "La partie est finie."; return; }
-              t.value = ""; msg.textContent = "✅ Envoyé à " + (m.n || "ton camarade") + " seulement : il est le seul à le lire. Il répond lui-même, avec son essai.";
+              t.value = ""; aideDonnee = Date.now(); msg.textContent = "✅ Envoyé à " + (m.n || "ton camarade") + " seulement : il est le seul à le lire. Il répond lui-même, avec son essai.";
             }, err => { ok.disabled = false; msg.textContent = String(err && err.message || err).replace(/^Error: /, ""); }); });
           f.append(t, ok); parts.push(f, msg);
         }
@@ -1883,11 +1886,22 @@
           // Après l'envoi, le bouton mène au chat (Vincent, 16/12/2026, en 1C : « regarde le chat » → un bouton vers le chat).
           // La demande est retenue pour ce défi : un redessin du plateau ne remet pas le bouton à zéro.
           const cleDm = (e.id || "") + ":" + e.defi.k, voir = () => { dm.textContent = "💬 Envoyé ! Voir le chat de mon clan"; };
+          // La question mise de côté (Vincent, 16/12/2026, en 1D : « ils font une erreur, l'aide arrive après ») : après la
+          // demande, la réponse attend l'aide du clan (une aide reçue la débloque), une minute au plus.
+          const attente = el("p", "pl-attente-aide");
+          const bloque = () => {
+            const reste = DEMANDE_MAX - (Date.now() - demandeT), aidee = (e.aides || []).length > demandeAides;
+            if(demandeFaite !== cleDm || reste <= 0 || aidee){ champ.disabled = ok.disabled = false; attente.remove(); return; }
+            champ.disabled = ok.disabled = true; attente.textContent = "⏳ Question mise de côté : ton clan t'aide. Tu pourras répondre dès qu'une aide arrive (au plus " + Math.ceil(reste / 1000) + " s).";
+            if(!attente.isConnected) f.before(attente);
+            setTimeout(() => { if(champ.isConnected) bloque(); }, 1000);
+          };
           if(demandeFaite === cleDm) voir();
           dm.addEventListener("click", () => {
             if(demandeFaite === cleDm){ voirChat(); return; }
-            dm.disabled = true; chatSuit(e); chatEcris("", true).then(ok_ => { dm.disabled = false; if(ok_){ demandeFaite = cleDm; fond.querySelectorAll(".pl-demande").forEach(x => { x.textContent = "💬 Envoyé ! Voir le chat de mon clan"; }); } }); });
+            dm.disabled = true; chatSuit(e); chatEcris("", true).then(ok_ => { dm.disabled = false; if(ok_){ demandeFaite = cleDm; demandeT = Date.now(); demandeAides = (e.aides || []).length; fond.querySelectorAll(".pl-demande").forEach(x => { x.textContent = "💬 Envoyé ! Voir le chat de mon clan"; }); bloque(); } }); });
           f.append(dm);
+          setTimeout(bloque, 0);
         }
         f.addEventListener("submit", ev => {
           ev.preventDefault();
@@ -1900,7 +1914,7 @@
             if(r.encore){ saisie = { k: 0, v: "" }; return montre(r.etat, { juste: false, texte: "🛡️ Raté… mais un camarade te protège : second essai !" }); }
             const sp = r.effet && SPECIALES[r.effet.type], effet = sp ? sp.moi(r.effet.n) : "";
             const double = r.juste && (e.double || e.etoile);
-            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && (r.etat.case >= e.cases || r.etat.porte && r.etat.case >= r.etat.porte.c) ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2)
+            (r.juste && (r.des || r.avance > 0) ? lanceDe(fond, r.des || [r.avance], r.etat && (r.etat.case >= e.cases || r.etat.porte && r.etat.case >= r.etat.porte.c) ? r.avance : 99, double, r.bonus, r.presque ? "✅ Presque ! On écrit : " + r.presque : "", r.plus2, r.vent)
                 .then(() => { const sc = r.effet && (r.effet.type === "fusee" ? Number(r.effet.n) || 2 : r.effet.type === "de" ? Number(r.effet.n) || 1 : r.effet.type === "trou" ? -(Number(r.effet.n) || 2) : 0) || 0, avantSc = r.etat ? r.etat.case - sc : 0;
                   return (r.etat && avantSc > r.etat.case - r.avance ? voyage(fond, e.perso, r.etat.case - r.avance, avantSc, e.cases) : Promise.resolve())
                     .then(() => r.effet && r.etat && SCENES.includes(r.effet.type) ? scene(fond, r.effet.type, e.perso, Math.abs(sc), r.etat.case) : null); })
@@ -1953,13 +1967,23 @@
         cache.forEach(x => { x.hidden = true; x.style.display = "none"; });   // display : le CSS des formulaires et des étiquettes passait outre « hidden »
         const go = el("button", "pl-b pl-pret", "🎯 Je suis prêt pour le défi suivant !"); go.type = "button";
         go.addEventListener("click", () => { pret = cle; montre(e); });
-        // 20 s pour souffler (Vincent : « quelque chose de collectif qui avance doucement »).
-        if(!pauseDe[cle]) pauseDe[cle] = Date.now() + 20000;
+        // 30 s pour souffler (Vincent : « quelque chose de collectif qui avance doucement » ; 16/12/2026 : « une par minute,
+        // c'est trop rapide, il faut vraiment qu'ils aillent aider les autres », « le clan doit donner les réponses à Aaron »).
+        // Un camarade du clan qui demande de l'aide ou qui est loin derrière : 60 s, ou tout de suite après l'avoir aidé.
+        const besoin = ((e.clanEtat && e.clanEtat.membres) || []).filter(m => !m.moi && (m.h || (Number(e.case) || 0) - (Number(m.c) || 0) >= 10));
+        if(!pauseDe[cle]) pauseDe[cle] = Date.now() + (besoin.length ? 60000 : 30000);
+        if(aideDonnee > (pauseDe[cle] - 60000)) pauseDe[cle] = Math.min(pauseDe[cle], Date.now());   // il vient d'aider : c'est débloqué
         const reste = () => Math.ceil((pauseDe[cle] - Date.now()) / 1000), attente = el("p", "pl-etat");
-        const tic = () => { if(!go.isConnected) return; const n = reste();
-          if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : habille ton personnage (🎨 en haut), encourage ton clan, regarde le plateau."; setTimeout(tic, 1000); }
-          else { go.disabled = false; attente.remove(); } };
-        action.append(attente, go); setTimeout(tic, 0);   // après la mise en page : la carte n'est pas encore dans la page, sinon le compte à rebours restait vide
+        const aideZ = el("div", "pl-besoin");
+        if(besoin.length){
+          aideZ.append(el("p", null, "🤝 Ton clan a besoin de toi ! Aide un camarade, et ton défi suivant se débloque tout de suite :"));
+          besoin.slice(0, 3).forEach(m => { const b = el("button", "pl-b pl-besoin-b"); b.type = "button"; b.append(persoDe(m.p, m.v), document.createTextNode(" Aider " + (m.n || m.p) + (m.h ? " 🙋" : "")));
+            b.addEventListener("click", () => aider(m)); aideZ.append(b); });
+        }
+        const tic = () => { if(!go.isConnected) return; if(aideDonnee > (pauseDe[cle] - 60000) && pauseDe[cle] > Date.now()) pauseDe[cle] = Date.now(); const n = reste();
+          if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : aide ton clan, encourage-le, habille ton personnage (🎨 en haut)."; setTimeout(tic, 1000); }
+          else { go.disabled = false; attente.remove(); aideZ.remove(); } };
+        action.append(aideZ, attente, go); setTimeout(tic, 0);   // après la mise en page : la carte n'est pas encore dans la page, sinon le compte à rebours restait vide
       } else if(cle && cle !== rangee && !(e.dc && !e.dc.gagnants) && !(e.porteClan && e.porteClan.enigme && e.porteClan.arrive)){   // le défi de clan ou la porte-énigme d'abord : une chose à la fois
         action.classList.add("pl-focus");
         const voir = el("span", "pl-voir", "👀 Voir le plateau"); voir.setAttribute("role", "button"); voir.tabIndex = 0;   // pas un <button> : les boutons de la carte restent les réponses
@@ -2005,7 +2029,8 @@
       det.append(el("summary", null, "➕ Plus d'infos : " + (e.clan && e.clan.mien >= 0 ? "mon clan, " : "") + "la porte, la carte du jour"), ...plus);
       cote.append(det); if(e.idees) cote.append(boiteIdees(e));
       // Les règles sous le plateau, en pleine largeur (Vincent, 15/12/2026 : « il y a déjà beaucoup à droite »).
-      const gauche = el("div", "pl-gauche"); gauche.append(dessin); if(enigmeLa) gauche.append(porte);
+      // Le clan d'abord, le plateau en dessous (Vincent, 16/12/2026 : « mettre le plateau en dessous pour favoriser d'abord l'équipe »).
+      const gauche = el("div", "pl-gauche"); if(enigmeLa) gauche.append(porte);
       if(enigmeLa){ const va = el("button", "pl-b pl-en-va", "🔐 L'énigme de la porte ↓"); va.type = "button";
         va.addEventListener("click", () => { porte.scrollIntoView({ behavior: "smooth", block: "center" }); const t = porte.querySelector("input"); if(t) setTimeout(() => t.focus({ preventScroll: true }), 400); });
         cote.prepend(va); }
@@ -2018,6 +2043,7 @@
         bloc.append(g, d); gauche.append(bloc);
       } else if(clanBas) gauche.append(clanBas);
       if(chat && !blocClan) cote.append(chatZ);
+      gauche.append(dessin);
       grille.append(gauche, cote);
       // Le défi de clan posé dans le plateau survit au redessin (sa saisie et ses propositions restent).
       const dcPose = corps.querySelector(".pl-dc-grand"); if(dcPose) fond.append(dcPose);
