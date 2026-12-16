@@ -48,11 +48,33 @@ const CITATIONS = [
   ["Nous ne voyons pas très loin devant nous, mais nous voyons qu'il y a beaucoup à faire.", "Alan Turing", "1950"],
   ["Il est plus facile de demander pardon que d'obtenir la permission.", "Grace Hopper", "1986"],
   ["La machine analytique peut faire tout ce que nous savons lui ordonner de faire.", "Ada Lovelace", "1843"],
-  // Ajoutées le 07/12/2026. Une phrase sans source sûre le dit : « souvent attribué à …, sans preuve ».
-  ["Le succès, c'est d'aller d'échec en échec sans perdre son enthousiasme.", "Souvent attribué à Winston Churchill", "sans preuve"],
+  // Ajoutées le 07/12/2026.
   ["Déjà essayé. Déjà échoué. Peu importe. Essaie encore. Échoue encore. Échoue mieux.", "Samuel Beckett", "Cap au pire, 1983"],
   ["Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles.", "Sénèque", "Lettres à Lucilius"],
-  ["Cela semble toujours impossible, jusqu'à ce qu'on le fasse.", "Souvent attribué à Nelson Mandela", "sans preuve"]
+  // Ajoutées le 16/12/2026 (Vincent : « au tableau + liste vérifiée ») : relues sur Wikiquote (fr ou en, traduites ici),
+  // les fables de La Fontaine sur Wikisource. Les deux « souvent attribué à …, sans preuve » sont retirées : plus aucune
+  // phrase sans auteur prouvé.
+  ["Rien ne sert de courir ; il faut partir à point.", "Jean de La Fontaine", "Le Lièvre et la Tortue"],
+  ["On a souvent besoin d'un plus petit que soi.", "Jean de La Fontaine", "Le Lion et le Rat"],
+  ["Ce que l'on conçoit bien s'énonce clairement, et les mots pour le dire arrivent aisément.", "Nicolas Boileau", "L'Art poétique, 1674"],
+  ["À vaincre sans péril, on triomphe sans gloire.", "Pierre Corneille", "Le Cid, 1637"],
+  ["Aux âmes bien nées, la valeur n'attend point le nombre des années.", "Pierre Corneille", "Le Cid, 1637"],
+  ["L'homme n'est qu'un roseau, le plus faible de la nature ; mais c'est un roseau pensant.", "Blaise Pascal", "Pensées"],
+  ["Qui craint de souffrir souffre déjà de ce qu'il craint.", "Montaigne", "Essais"],
+  ["Il faut manger pour vivre et non pas vivre pour manger.", "Molière", "L'Avare, 1668"],
+  ["Étudier sans réfléchir est vain, mais réfléchir sans apprendre est dangereux.", "Confucius", "Entretiens"],
+  ["L'honnête homme est lent à la parole et prompt à l'action.", "Confucius", "Entretiens"],
+  ["Penser par soi-même.", "Emmanuel Kant", "Critique de la faculté de juger, 1790"],
+  ["La vraie générosité envers l'avenir consiste à tout donner au présent.", "Albert Camus", "L'Homme révolté, 1951"],
+  ["Mal nommer un objet, c'est ajouter au malheur de ce monde.", "Albert Camus", "1944"],
+  ["L'expérience, c'est le nom que chacun donne à ses erreurs.", "Oscar Wilde", "L'Éventail de Lady Windermere, 1892"],
+  ["La vie, c'est comme une bicyclette : pour garder l'équilibre, il faut avancer.", "Albert Einstein", "lettre à son fils, 1930"],
+  ["Nous devons tous apprendre à vivre ensemble comme des frères, sinon nous périrons ensemble comme des idiots.", "Martin Luther King", "1965"],
+  ["L'éducation est l'arme la plus puissante qu'on puisse utiliser pour changer le monde.", "Nelson Mandela", "2003"],
+  ["La meilleure façon de prédire l'avenir, c'est de l'inventer.", "Alan Kay", "1971"],
+  ["La simplicité est la condition de la fiabilité.", "Edsger Dijkstra", "1975"],
+  ["Parler ne coûte rien. Montre-moi le code.", "Linus Torvalds", "2000"],
+  ["C'est pour tout le monde.", "Tim Berners-Lee, inventeur du Web", "2012"]
 ];
 
 // [mois (1-12), jour, année, ce qui s'est passé] : relus sur Wikipédia le 06/12/2026.
