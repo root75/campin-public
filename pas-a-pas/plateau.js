@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=clans-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=grand-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -640,6 +640,8 @@
 .pl-aide-mots{display:flex;flex-wrap:wrap;gap:6px}.pl-aide-mots button{font-size:1rem;padding:6px 10px}
 .pl-dc-grand.pl-dc-dans{position:relative;inset:auto;background:none;padding:0;display:block}
 .pl-gauche-dc > :not(.pl-dc-grand):not(.pl-bloc-clan):not(.pl-clan-grand){display:none}
+.pl-plateau.pl-large{margin-top:18px}
+.pl-dc-actif > .pl-plateau.pl-large{display:none}
 .pl-gauche{display:flex;flex-direction:column;gap:16px;min-width:0}
 .pl-bloc-clan{display:grid;grid-template-columns:minmax(0,3fr) minmax(15rem,2fr);gap:14px;align-items:start}
 .pl-bloc-d{display:flex;flex-direction:column;gap:12px}.pl-bloc-d .pl-chat-l{max-height:320px}
@@ -1674,7 +1676,7 @@
       const g = corps.querySelector(".pl-gauche"), z = fond.querySelector(".pl-dc-grand.pl-dc-dans");
       if(!g) return;
       if(z && z.parentNode !== g) g.prepend(z);
-      g.classList.toggle("pl-gauche-dc", !!z);
+      g.classList.toggle("pl-gauche-dc", !!z); corps.classList.toggle("pl-dc-actif", !!z);
     }
     function dcGrand(e){
       try {
@@ -2107,11 +2109,12 @@
         bloc.append(g, d); gauche.append(bloc);
       } else if(clanBas) gauche.append(clanBas);
       if(chat && !blocClan) cote.append(chatZ);
-      gauche.append(dessin);
+      // Le grand plateau sur toute la largeur, sous le clan (Vincent, 16/12/2026 : « les élèves aiment bien un grand tableau de jeu »).
+      dessin.classList.add("pl-large");
       grille.append(gauche, cote);
       // Le défi de clan posé dans le plateau survit au redessin (sa saisie et ses propositions restent).
       const dcPose = corps.querySelector(".pl-dc-grand"); if(dcPose) fond.append(dcPose);
-      corps.replaceChildren(grille, regles(reglesEtat));
+      corps.replaceChildren(grille, dessin, regles(reglesEtat));
       placeDc();
       vivantes = { e, porte, dessin };
     }
