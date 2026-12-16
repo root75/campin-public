@@ -131,7 +131,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const erreursEssai = []; essai.on('pageerror', e => erreursEssai.push(String(e)));
     await sert(essai, '');
     await essai.addInitScript(() => { try { localStorage.setItem('plateau-essai-prof', '1'); } catch (e) {} });   // la page d'essai est réservée au poste du professeur
-    await essai.addInitScript(() => { window.PL_DES = Array(60).fill(1); window.PL_CLAN_MS = 1; });   // le clan placé tout de suite : les défis d'abord, les clans plus bas   // des dés à 1 : les cases attendues restent sûres
+    await essai.addInitScript(() => { window.PL_DES = [1, 1, 1, 5, 4, ...Array(54).fill(1)]; window.PL_CLAN_MS = 1; });   // le clan placé tout de suite : les défis d'abord, les clans plus bas   // des dés à 1 : les cases attendues restent sûres
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve');
     await essai.locator('#sq-pl .pl-persos button:not(:disabled)').first().click();
     for (const r of ['soleil', '50', '21']) {
@@ -140,7 +140,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
       await essai.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     }
     await essai.waitForSelector('#sq-pl .pl-cadeau button');
-    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 3 sur 30/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 3 sur 60/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /🎒 Ton sac : 1 accessoire/, 'un accessoire à la 3e bonne réponse');
     assert.ok(await essai.locator('#sq-pl .pl-pion.pl-moi .pl-acc').count() === 1, 'il se voit sur le personnage');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case cadeau.png') });
@@ -155,11 +155,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('.pl-mots-bulle button:not(.pl-mots-x)').nth(1).click();
     await essai.waitForFunction(() => /Envoyé à/.test((document.querySelector('.pl-mots-bulle') || {}).textContent || ''));
     await essai.waitForSelector('.pl-mots-bulle', { state: 'detached' });
-    // La suite de la partie : la fusée de la case 4 (deux cases de plus), puis le trou de la case 7 (deux en arrière).
+    // La suite de la partie : la fusée de la case 8 (deux cases de plus), puis le trou de la case 14 (deux en arrière).
     await pret(essai); await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-effet');
     assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
-    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 6 sur 30/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 10 sur 60/);
     // Un camarade (imaginaire) m'a écrit : le mot glisse en bas de l'écran, signé de son personnage.
     await essai.waitForSelector('#sq-pl .pl-toast:not(.pl-bulle)');
     assert.match(await essai.locator('#sq-pl .pl-toast:not(.pl-bulle)').first().textContent(), /^💌 \S+ [A-ZÉ][a-zé]+ t'envoie : /, 'le personnage et le prénom');
@@ -167,7 +167,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await pret(essai); await essai.waitForSelector('#sq-pl .pl-defi input:not(:disabled)');
     await pret(essai); await essai.fill('#sq-pl .pl-defi input', 'pomme'); await essai.keyboard.press('Enter');
     await essai.waitForFunction(() => /trou/.test((document.querySelector('#sq-pl .pl-effet') || {}).textContent || ''));
-    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 5 sur 30/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 12 sur 60/);
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - case speciale.png') });
     // « Combien tu mises ? » : le genre d'abord, trois mises, la question seulement après ; 🔥 = le dé + 2 cases.
     await pret(essai); await essai.waitForSelector('#sq-pl .pl-mises button');
@@ -181,7 +181,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await pret(essai); await essai.fill('#sq-pl .pl-defi input', /angles/.test(q6) ? '180' : /Canada/.test(q6) ? 'Ottawa' : 'faites'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-retour.pl-ok:not(.pl-dans)');
     assert.match(await essai.locator('#sq-pl .pl-retour.pl-ok:not(.pl-dans)').textContent(), /Ta mise 🔥 Corsé rapporte \+2/);
-    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 8 sur 30/);
+    assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 15 sur 60/);
     // Le prénom d'un camarade au survol de son personnage (sur le poste seulement).
     assert.match(await essai.locator('#sq-pl .pl-pion:not(.pl-moi)').first().getAttribute('title'), /^\S+ [A-ZÉ][a-zé]+$/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /Monde de la semaine : /);
@@ -224,7 +224,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForSelector('#sq-pl .pl-gauche .pl-enigme .pl-en-porte');
     await essai.waitForSelector('#sq-pl .pl-cote .pl-en-va');   // le raccourci vers l'énigme, en haut à droite
     // Une seule carte, tout le clan (16/12/2026) : mon indice, celui du camarade arrivé, et « pas encore là » pour qui manque.
-    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /La porte du clan.*🔐 Le mot de passe est un fruit\..*Toi : « Je suis jaune\. ».*« Je suis courbé\. ».*pas encore là \(case 6\/10\)/s);
+    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /La porte du clan.*🔐 Le mot de passe est un fruit\..*Toi : « Je suis jaune\. ».*« Je suis courbé\. ».*pas encore là \(case 6\/20\)/s);
     assert.ok(!/en commun/.test(await essai.locator('#sq-pl .pl-enigme').textContent()), 'plus de « mettre en commun »');
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-porte .pl-cadenas').count(), 1, 'la porte fermée a son cadenas');
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi.pl-devant').count(), 1, 'mon pion attend devant la porte');

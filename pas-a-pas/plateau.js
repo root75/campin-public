@@ -39,6 +39,29 @@
     return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
   // La semaine 51 (celle des fêtes) tombe sur le grand Nord.
   const MONDE = MONDES[semaine(new Date()) % MONDES.length], DECOR = MONDE.d.split(" ");
+  // Une étape de l'expédition par manche, partagée par les postes et le tableau.
+  const CHAPITRES = [
+    { nom: "La crique aux lanternes", icone: "🏝️", ciel: "#87dddf", sol: "#f6d797", decor: "🌴 ⛵ 🐚", but: "Rassemblez vos indices pour ouvrir la première porte.", suite: "Derrière les arbres, quelque chose brille…", surprise: "Des lucioles éclairent le chemin de votre clan." },
+    { nom: "La forêt des lucioles", icone: "🌳", ciel: "#182e56", sol: "#447b65", decor: "🌲 🍄 ✨", but: "Éclairez la seconde porte en partageant vos indices.", suite: "Au-dessus des nuages, un refuge vous attend…", surprise: "Votre clan a trouvé le passage vers les étoiles !" },
+    { nom: "Le refuge des étoiles", icone: "🌌", ciel: "#30234f", sol: "#8275aa", decor: "🌙 🪐 ⭐", but: "Avancez ensemble et bâtissez votre île avec les blocs gagnés.", suite: "Votre île garde la trace de cette aventure.", surprise: "Bravo à tous les explorateurs du clan !" }
+  ];
+  function chapitre(e, bilan){
+    const n = Math.max(1, Math.min(3, Number(e.manche && e.manche.n) || 1)), c = CHAPITRES[n - 1];
+    const carte = el("section", "pl-expedition" + (bilan ? " pl-expedition-bilan" : ""));
+    carte.style.setProperty("--exp-ciel", c.ciel); carte.style.setProperty("--exp-sol", c.sol);
+    carte.setAttribute("aria-label", "L’aventure de la manche " + n);
+    const paysage = el("div", "pl-exp-paysage"); paysage.setAttribute("aria-hidden", "true");
+    c.decor.split(" ").forEach((x, i) => { const d = el("span", "pl-exp-objet", x); d.style.setProperty("--exp-i", i); paysage.append(d); });
+    if(n > 1) for(let i = 0; i < 7; i++) { const l = el("i", "pl-exp-lueur"); l.style.setProperty("--exp-i", i); paysage.append(l); }
+    const texte = el("div", "pl-exp-texte");
+    texte.append(el("small", null, "L’expédition · " + n + " / 3"), el("h3", null, c.icone + " " + c.nom), el("p", null, c.but));
+    const route = el("div", "pl-exp-route");
+    CHAPITRES.forEach((x, i) => { const b = el("span", i < n ? "pl-exp-ouvert" : "pl-exp-secret", i < n ? x.icone : "🔒"); b.title = i < n ? x.nom : "À découvrir"; route.append(b); });
+    texte.append(route, el("p", "pl-exp-suite", (bilan ? "✨ " + c.surprise + " " : "") + c.suite));
+    if(n < 3){ const secret = el("details", "pl-exp-indice"), som = el("summary", null, "👀 Un aperçu de la suite");
+      secret.append(som, el("p", null, n === 1 ? "✨ Trois petites lumières dansent entre les feuilles…" : "⭐ Une constellation dessine le toit d’un refuge…")); texte.append(secret); }
+    carte.append(paysage, texte); return carte;
+  }
   // Les cases cadeau : une surprise à ouvrir quand on y arrive. Des faits étonnants, rien à savoir ni à retenir.
   const CADEAUX = {
     3: "Une pieuvre a trois cœurs et le sang bleu.",
@@ -354,6 +377,10 @@
         const heros = el("div", "pl-voyage-heros", perso || "🙂"), ombre = el("div", "pl-voyage-ombre"), titre = el("p", "pl-voyage-titre", "Case " + de);
         const scene = el("div", "pl-voyage-scene"), loin = el("div", "pl-voyage-loin");
         for(let i = 0; i < 14; i++) loin.append(el("span", null, decor((de + i * 3) % (total || 30), total) || "🌲"));
+        // Les empreintes montrent le chemin parcouru pendant le saut.
+        const chemin = el("div", "pl-trajet");
+        for(let i = 0; i < n; i++) chemin.append(el("span"));
+        z.append(chemin);
         scene.append(piste); z.append(loin, titre, scene, ombre, heros); hote(dans).append(z);
         // La largeur à plat d'une case (offsetWidth) : la perspective grossit getBoundingClientRect (×3,5 mesuré), la piste
         // filait alors trop loin et le personnage sautait dans le vide (Vincent, 15/12/2026).
@@ -363,7 +390,14 @@
         requestAnimationFrame(() => z.classList.add("pl-voyage-ouvert"));
         const saute = () => {
           if(fini) return;
-          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose"); return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 450); }, 1100); }
+          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose");
+            piste.children[n + 1].classList.add("pl-atterri");
+            for(let i = 0; i < 8; i++){
+              const etoile = el("span", "pl-etincelle", "✦");
+              etoile.style.setProperty("--angle", (i * 45) + "deg");
+              z.append(etoile);
+            } return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 450); }, 1100); }
+          chemin.children[k].classList.add("pl-parcouru");
           k++; heros.classList.remove("pl-voyage-saut"); void heros.offsetWidth; heros.classList.add("pl-voyage-saut");
           piste.style.transform = "translateX(" + (-pas() * (1 + k)) + "px)"; titre.textContent = "Case " + (de + k);
           loin.style.transform = "translateX(" + (-28 * k) + "px)";   // le lointain défile plus lentement : la profondeur
@@ -1107,6 +1141,26 @@
 .pl-voyage-ombre.pl-voyage-saut-ombre{animation:pl-ombre .66s ease-out}
 @keyframes pl-ombre{45%{transform:scale(.55);opacity:.5}}
 .pl-voyage-case{flex:none;width:146px;height:150px;border-radius:16px;background:linear-gradient(#fff,#ece6d6);border:3px solid #cfc6ad;box-shadow:0 10px 0 #b9b09a;position:relative;display:grid;place-items:center}
+  .pl-expedition{display:flex;gap:18px;border:2px solid #d8cfae;border-radius:20px;overflow:hidden;background:#fffcf3;color:#25344a;margin:12px 0;box-shadow:0 6px 20px #24355312;text-align:left}
+.pl-exp-paysage{position:relative;min-width:170px;width:24%;min-height:180px;background:linear-gradient(var(--exp-ciel) 0 68%,var(--exp-sol) 68%);overflow:hidden;isolation:isolate}
+.pl-exp-paysage:after{content:"";position:absolute;inset:auto -12% -50% -12%;height:80%;background:#fff3;border-radius:50%;transform:rotate(-12deg)}
+.pl-exp-objet{position:absolute;font-size:clamp(34px,4vw,60px);left:calc(7% + var(--exp-i)*27%);bottom:calc(12% + var(--exp-i)*7%);filter:drop-shadow(0 5px 3px #162b4933);z-index:1}
+.pl-exp-lueur{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff1a0;box-shadow:0 0 12px 4px #ffe79380;left:calc(10% + var(--exp-i)*12%);top:calc(12% + var(--exp-i)*7%)}
+.pl-exp-texte{padding:16px 16px 16px 0;flex:1}.pl-exp-texte h3{margin:4px 0;font-size:1.35rem}.pl-exp-texte p{margin:6px 0;line-height:1.4}.pl-exp-texte small{font-weight:700;color:#5f6575}.pl-exp-route{display:flex;gap:10px;margin:10px 0}.pl-exp-route span{border-radius:50%;padding:6px 10px;border:2px solid #dfd6bc;background:#eee8dd}.pl-exp-route .pl-exp-ouvert{background:#ffed9c;border-color:#bf913d}.pl-exp-secret{opacity:.55}.pl-exp-suite{font-style:italic}.pl-exp-indice summary{cursor:pointer;font-weight:700;font-size:.95rem}.pl-exp-indice p{font-size:.95rem}.pl-expedition-bilan{max-width:750px;margin:14px auto}
+@media (prefers-reduced-motion:no-preference){.pl-exp-objet{animation:pl-exp-flotte 6s ease-in-out infinite alternate;animation-delay:calc(var(--exp-i)*-.9s)}.pl-exp-lueur{animation:pl-exp-brille 4s ease-in-out infinite alternate;animation-delay:calc(var(--exp-i)*-.7s)}@keyframes pl-exp-flotte{to{transform:translateY(-5px) rotate(3deg)}}@keyframes pl-exp-brille{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:translateY(-8px)}}}
+@media(max-width:600px){.pl-expedition{gap:10px}.pl-exp-paysage{min-width:90px;min-height:210px}.pl-exp-texte h3{font-size:1.1rem}.pl-exp-texte{padding:12px 10px 12px 0}.pl-exp-objet{font-size:34px}.pl-exp-route{gap:5px}}
+.pl-trajet{position:absolute;display:flex;bottom:10px;left:15%;width:70%;gap:5px;justify-content:center;z-index:5}
+.pl-trajet span{height:7px;flex:1;max-width:36px;border-radius:8px;background:#24355355;border:1px solid white}
+.pl-trajet .pl-parcouru{background:#ffcf42;box-shadow:0 0 8px #fff5ac}
+.pl-voyage-case.pl-atterri{background:linear-gradient(#fffde1,#ffd96b);border-color:#fff;box-shadow:0 10px 0 #b77624,0 0 28px #ffda59}
+.pl-etincelle{position:absolute;top:50%;left:50%;color:#ffdc47;font-size:30px;text-shadow:0 2px 3px #88450a;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ .pl-etincelle{animation:pl-rayon .72s ease-out both}
+ @keyframes pl-rayon{0%{transform:rotate(var(--angle)) translateY(-36px) scale(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-126px) scale(1.2)}}
+ .pl-des .pl-de-chiffre{position:relative;background:linear-gradient(145deg,#fffef1,#ffdc70);color:#32234f;border-radius:24%;box-shadow:inset 0 -7px #dd9725,0 10px 24px #25153966}
+ .pl-des .pl-de-chiffre::after{content:"";position:absolute;inset:0;border:4px solid #fff4ac;border-radius:inherit;animation:pl-onde .58s ease-out both}
+ @keyframes pl-onde{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.55)}}
+}
 .pl-voyage-case.pl-vide{visibility:hidden}
 .pl-voyage-num{position:absolute;top:6px;left:10px;font-weight:800;color:#5b6873}
 .pl-voyage-decor{font-size:3.2rem;opacity:.85}
@@ -1936,7 +1990,7 @@
       dcAvant = dcSig;
       // Les manches : le point des clans au tableau, puis la manche suivante pour tous.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
-      if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "🚀 Manche " + e.manche.n + " : c'est reparti !", true); }
+      if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "✨ " + CHAPITRES[Math.max(0, Math.min(2, e.manche.n - 1))].nom, true); }
       // Le bilan aussi sur les postes, au même écran que le tableau (Vincent, 15/12/2026) ; il ne rebouge pas au redessin.
       try {
         const bv = e.manche && e.manche.pause && e.bilanVu, vieuxB = fond.querySelector(".pl-point-poste");
@@ -2315,7 +2369,7 @@
       grille.append(gauche, cote);
       // Le défi de clan posé dans le plateau survit au redessin (sa saisie et ses propositions restent).
       const dcPose = corps.querySelector(".pl-dc-grand"); if(dcPose) fond.append(dcPose);
-      corps.replaceChildren(grille, dessin, regles(reglesEtat));
+      corps.replaceChildren(chapitre(e), grille, dessin, regles(reglesEtat));
       placeDc();
       vivantes = { e, porte, dessin };
     }
@@ -2441,6 +2495,7 @@
             bc.append(el("b", null, x.i + " " + x.n), ...l.map(g => el("p", null, g.p + " " + (g.n || "") + (g.r ? " · " + g.r : "")))); gl.append(bc); });
           e5.append(el("h2", null, "🧭 Les rôles de la manche"), gl); ecrans.push(e5);
         }
+        if(ecrans.length) ecrans[0].append(chapitre(e, true));
         return ecrans;
   }
   /* Les clans en grand, au tableau (Vincent, 16/12/2026 : « les clans se forment au tableau avec les prénoms, on voit les
@@ -2569,7 +2624,7 @@
       if(e.pauseAide > 0) note.textContent = "🤝 Pause d'aide : pas de défi, chacun aide son clan · " + note.textContent;
       // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
-      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true, 3);
+      if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "✨ " + CHAPITRES[Math.max(0, Math.min(2, e.manche.n - 1))].nom, true, 3);
       etat.mSig = mSig;
       const vieux = z.querySelector(".pl-point:not(.pl-presente)"); if(vieux) vieux.remove();
       try { annonceTerr(z, e); } catch(_){}
@@ -2735,7 +2790,7 @@
       const neuf = filTxt.find(x => x.neuf);
       bandeau(etat, z, filTxt.map(x => x.t).concat(infos), neuf ? neuf.t : "");
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
-      corps.replaceChildren(grille, regles(etat));
+      corps.replaceChildren(chapitre(e), grille, regles(etat));
     }
     // Rien n'a bougé depuis la dernière lecture : pas de redessin (16/12/2026, 1E : tableau jugé lourd par Chrome). L'heure
     // compte à la minute près, pour que les temps affichés avancent quand même.
@@ -2751,3 +2806,4 @@
 
   window.Plateau = { eleve, tableau, ferme, relire, plateau, CADEAUX, DECOR, SPECIALES, MONDE, MONDES, semaine, miniJeu, voyage };
 })();
+
