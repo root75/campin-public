@@ -590,7 +590,11 @@ const Rituel = (() => {
     // en 3e, relevées sur ses photos pour la période qui finit le 18/12/2026 ; après, la page change : plus de numéro
     // tant qu'elle n'est pas relevée. Classes de JDC différents ensemble : pas de numéro.
     const niv = cls.map(c => /^3/.test(c) ? "3" : /^[12]/.test(c) ? "12" : ""), unSeul = niv.length > 0 && niv.every(n => n && n === niv[0]);
-    const pageCom = unSeul && Date.now() < Date.UTC(2026, 11, 19) ? (niv[0] === "3" ? ", p. 54-55" : ", p. 57") : "";
+    // 16/12/2026, photos du JDC 1re-2e : la p. 61 (jeudi 14 et vendredi 15/01) dit « Communication(s) : voir pages 62 et
+    // 63 », et la p. 63 est la page « Communication(s) » : p. 63 pour les semaines du 04/01 et du 11/01/2027.
+    const t0 = Date.now();
+    const pageCom = !unSeul ? "" : t0 < Date.UTC(2026, 11, 19) ? (niv[0] === "3" ? ", p. 54-55" : ", p. 57")
+      : niv[0] === "12" && t0 >= Date.UTC(2027, 0, 3) && t0 < Date.UTC(2027, 0, 16) ? ", p. 63" : "";
     corps.append(txt("h2", null, "🧮 On note ses points"),
       txt("p", "rituel-points-quoi", communication ? "Sors ton journal de classe, à la page « Communication(s) »" + pageCom + ". Tes points sont sur ton écran : recopie-les, une ligne par évaluation."
         : "Sors ton journal de classe. Tes points sont sur ton écran : recopie-les."),
