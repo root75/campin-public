@@ -87,7 +87,10 @@
     if(!vue.has("porte") || S.enOk || S.clan < 0) return null;
     return { c: 10, la: 2, total: 4, arrive: place(S.bonnes, P, S.x) >= 10, reste: 300000,
       manquent: [{ p: S.autres[1].p, n: S.autres[1].prenom, c: 6 }, { p: S.autres[5].p, n: S.autres[5].prenom, c: 8 }],
-      enigme: { q: "Le mot de passe est un fruit.", mes: ["Je suis jaune."], n: 3, autres: [{ p: S.autres[0].p, n: S.autres[0].prenom, t: ["Je suis courbé."] }], attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") ? "B · 6 lettres" : undefined } };
+      enigme: { q: "Le mot de passe est un fruit.", mes: ["Je suis jaune."], n: 3, autres: [{ p: S.autres[0].p, n: S.autres[0].prenom, t: ["Je suis courbé."] }],
+        montre: S.enMo ? 1 : 0, membres: [{ p: S.perso || "🦊", v: S.av || "", n: "", moi: 1, la: place(S.bonnes, P, S.x) >= 10 ? 1 : 0, c: place(S.bonnes, P, S.x), t: ["Je suis jaune."], vu: place(S.bonnes, P, S.x) >= 10 || S.enMo ? 1 : 0 },
+          { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, la: 1, c: 10, t: ["Je suis courbé."], vu: 1 },
+          { p: S.autres[1].p, n: S.autres[1].prenom, moi: 0, la: 0, c: 6, t: [], vu: 0 }], attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") ? "B · 6 lettres" : undefined } };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
@@ -214,6 +217,7 @@
     plateauAvatar: (c, v, liste) => { v = String(v || ""); const ok = x => /^\d{8}$/.test(x) || /^px:(?:[0-9a-v.][1-9a-z])+$/.test(x); if(v && !ok(v)) throw new Error("Personnage inconnu."); S.av = v; if(Array.isArray(liste)) S.avc = liste.map(String).filter(ok).slice(0, 3); ecris(S); return etat(); },
     plateauAideIndice: (c, id, p, t) => ({ ok: true, prive: t !== undefined }),
     plateauAideMerci: () => { S.merci = 1; ecris(S); return { ok: true }; },
+    plateauEnigmeMontrer: () => { S.enMo = 1; ecris(S); return { ok: true, etat: etat() }; },
     plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const ok = norm(v) === "banane"; if(ok){ S.enOk = true; conquiert(S.clan); } ecris(S); return { ok, porte: 10, etat: etat() }; },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },

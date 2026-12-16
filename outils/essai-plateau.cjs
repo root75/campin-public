@@ -215,10 +215,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&porte=1');
     await essai.waitForSelector('#sq-pl .pl-gauche .pl-enigme .pl-en-porte');
     await essai.waitForSelector('#sq-pl .pl-cote .pl-en-va');   // le raccourci vers l'énigme, en haut à droite
-    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /La porte de ton clan.*🔐 Le mot de passe est un fruit\..*🧩 Je suis jaune\..*ton indice.*🧩 Je suis courbé\..*gagné par/s);
+    // Une seule carte, tout le clan (16/12/2026) : mon indice, celui du camarade arrivé, et « pas encore là » pour qui manque.
+    assert.match(await essai.locator('#sq-pl .pl-enigme').textContent(), /La porte du clan.*🔐 Le mot de passe est un fruit\..*Toi : « Je suis jaune\. ».*« Je suis courbé\. ».*pas encore là \(case 6\/10\)/s);
+    assert.ok(!/en commun/.test(await essai.locator('#sq-pl .pl-enigme').textContent()), 'plus de « mettre en commun »');
     assert.equal(await essai.locator('#sq-pl .pl-case.pl-porte .pl-cadenas').count(), 1, 'la porte fermée a son cadenas');
     assert.equal(await essai.locator('#sq-pl .pl-pion.pl-moi.pl-devant').count(), 1, 'mon pion attend devant la porte');
-    await essai.fill('#sq-pl .pl-enigme input', 'Banane'); await essai.locator('#sq-pl .pl-enigme button').click();
+    await essai.fill('#sq-pl .pl-enigme input', 'Banane'); await essai.locator('#sq-pl .pl-enigme form button').click();
     await essai.waitForFunction(() => !document.querySelector('#sq-pl .pl-enigme'));
     // La conquête : la porte ouverte colore une zone de plus aux couleurs du clan (deux zones au départ dans l'essai).
     await essai.waitForFunction(() => document.querySelectorAll('#sq-pl .pl-plateau .pl-case.pl-terr').length >= 15);
