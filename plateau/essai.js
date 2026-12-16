@@ -59,6 +59,17 @@
   const defi1 = k => DEFIS[((Math.max(1, S.partie) - 1) * DEFIS_PARTIE + k - 1) % DEFIS.length];
   const mise = k => k >= MISE_DES && S.mk === k ? S.m : 0;
   const defi = (k, m) => m > 1 ? MISES[m][k % MISES[m].length] : defi1(k);
+  // L'île du clan, comme Code.gs (plIleVu_, plateauIle) : 3 blocs par bonne réponse (3 offerts pour l'essai), une île par
+  // clan ; les autres clans ont déjà quelques blocs, pour voir le bilan.
+  function ileG(cl){
+    S.iles = S.iles || {};
+    if(!S.iles[cl]){ const g = Array(100).fill("");
+      if(cl !== S.clan) [[44, "bAAbAA"], [45, "pAApAApAA"], [54, "hAA"], [55, "bAAfAA"], [35, "sAA"]].slice(0, 2 + cl).forEach(([i, t]) => { g[i] = t; });
+      S.iles[cl] = g; }
+    return S.iles[cl];
+  }
+  const ilePoses = g => g.reduce((n, c) => n + Math.floor(c.length / 3), 0);
+  const ileVue = () => S.clan >= 0 ? { cl: S.clan, g: ileG(S.clan), n: ilePoses(ileG(S.clan)), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3 } : undefined;
   function etat(){
     const P = portes();
     return { id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
@@ -69,7 +80,7 @@
       clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
         { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
       // L'aide privée, en essai : quelques secondes après « Demander à mon clan », un camarade t'envoie un indice, pour toi seul.
-      aides: S.q && Date.now() - S.q > 4000 ? [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "Pense à ce qu'on utilise pour se coiffer 😉", m: S.merci ? 1 : 0 }] : undefined };
+      ile: ileVue(), aides: S.q && Date.now() - S.q > 4000 ? [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "Pense à ce qu'on utilise pour se coiffer 😉", m: S.merci ? 1 : 0 }] : undefined };
   }
   // « &porte=1 » : la porte-énigme du clan (comme Code.gs) ; « &secours=1 » : avec la première lettre.
   function porteEnigme(P){
@@ -128,6 +139,7 @@
       // Le dé, comme Code.gs : 1 à 6, deux dés quand la réponse compte double (window.PL_DES fixe les dés pour les essais).
       const lance = () => Array.isArray(window.PL_DES) && window.PL_DES.length ? window.PL_DES.shift() : 1 + Math.floor(Math.random() * 6);
       if(juste){
+        S.ib = (S.ib === undefined ? 3 : S.ib) + 3;
         const gain = 1 + (S.dbl ? 1 : 0); S.bonnes += gain; S.dbl = 0; S.g++;
         if(S.pr){ S.pr = 0; S.x -= gain; effet = { type: "libre" }; }
         else {
@@ -151,10 +163,21 @@
       // Un camarade imaginaire t'envoie un mot de temps en temps.
       if(S.n % 2 === 0){ S.recus = (S.recus || []).concat([{ de: S.autres[S.n % S.autres.length].p, prenom: S.autres[S.n % S.autres.length].prenom, k: S.n % MOTS.length, t: Date.now() }]).slice(-5); }
       camarades(); ecris(S);
-      const e = etat(); return { juste, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, bonus, mise: m, effet, acc, tresor, etat: e };
+      const e = etat(); return { juste, blocs: juste ? 3 : 0, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, bonus, mise: m, effet, acc, tresor, etat: e };
+    },
+    plateauIle: (c, id, x, y, l) => {
+      const I = window.Iles, g = ileG(S.clan), i = x * 10 + y, col = g[i], ib = S.ib === undefined ? 3 : S.ib;
+      let pourquoi = "";
+      if(l === "-"){ if(col.length >= 3 && col.slice(-2) === "mo"){ g[i] = col.slice(0, -3); S.ib = ib + 1; } else pourquoi = "pas-a-toi"; }
+      else if(!ib) pourquoi = "vide";
+      else if(!I.ileNeuve(S.clan + 3)[x][y].length) pourquoi = "eau";
+      else if(col.length / 3 + 1 >= I.HMAX) pourquoi = "haut";
+      else if(!I.posables(ilePoses(g)).some(b => b.l === l)) pourquoi = "cache";
+      else { g[i] = col + l + "mo"; S.ib = ib - 1; }
+      ecris(S); return { ok: !pourquoi, pourquoi, ile: ileVue() };
     },
     plateauClasse: () => { const P = portes();
-      return { id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
+      return { iles: [0, 1, 2, 3].map(cl => ({ cl, g: ileG(cl), n: ilePoses(ileG(cl)) })), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
