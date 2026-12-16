@@ -27,8 +27,9 @@ assert.equal(vus.size, 2); assert.ok(!vus.has('citation'), 'la citation a sa pla
 const { phraseDu } = ctx.CoinEssai;
 assert.equal(phraseDu(d(12, 8, 8)).texte, phraseDu(d(12, 8, 17)).texte);
 assert.notEqual(phraseDu(d(12, 8)).texte, phraseDu(d(12, 9)).texte);
-for (const [c, qui, ou] of CITATIONS) if (/attribué/i.test(qui)) assert.equal(ou, 'sans preuve', c);
-assert.ok(CITATIONS.some(c => /d'échec en échec/.test(c[0])));
+// Depuis le 16/12/2026 : chaque phrase a un auteur prouvé, plus de « souvent attribué à …, sans preuve ».
+for (const [c, qui, ou] of CITATIONS) { assert.doesNotMatch(qui, /attribué/i, c); assert.notEqual(ou, 'sans preuve', c); assert.ok(qui.trim(), c); }
+assert.ok(CITATIONS.length >= 40, 'au moins 40 phrases : une revient toutes les huit semaines');
 // Les données : pas de doublon, des dates possibles, touches en anglais, pas de photo ni de smartphone.
 assert.equal(new Set(SAVAIS).size, SAVAIS.length); assert.equal(new Set(CITATIONS.map(c => c[0])).size, CITATIONS.length);
 for (const [m, j, an] of JOURS) { const t = new Date(an, m - 1, j); assert.equal(t.getDate(), j, `${j}/${m}/${an}`); }
