@@ -106,7 +106,78 @@
     n: [6, 10, 10, 5, 5, 10, 8, 5]   // le nombre de choix de chaque couche
   };
   const avOk = v => /^\d{8}$/.test(String(v || "")) && String(v).split("").every((c, i) => Number(c) < AV.n[i]);
-  function avatarSvg(v){
+// Le personnage en pixel art (Vincent, 16/12/2026 : « en mode pixel art, comme ça ils voient aussi les pixels »).
+  // Une grille de 16 × 16, les mêmes huit choix que le dessin : peau, coiffure, couleur des cheveux, yeux, haut, couleur du haut, accessoire, bouche.
+    function pixelSvg(v, grille){
+    const d = String(v).split("").map(Number), [pe, co, cc, ye, ha, hc, ac, bo] = d;
+    const P = AV.peau[pe], C = AV.chev[cc], H = AV.haut[hc];
+    const g = Array.from({ length: 16 }, () => Array(16).fill(null));
+    const px = (x, y, c) => { if(x >= 0 && x < 16 && y >= 0 && y < 16) g[y][x] = c; };
+    const rect = (x0, y0, x1, y1, c) => { for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++) px(x, y, c); };
+    const ligne = (y, xs, c) => xs.forEach(x => px(x, y, c));
+    const fonce = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = c => Math.max(0, Math.round(c * k)); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(x => x.toString(16).padStart(2, "0")).join(""); };
+    const Cs = fonce(C, .75), Hs = fonce(H, .8), Ps = fonce(P, .88);
+    // les cheveux derrière (longs, tresses…)
+    if(co === 3){ rect(3, 4, 4, 13, C); rect(11, 4, 12, 13, C); }
+    if(co === 2){ rect(3, 4, 3, 10, C); rect(12, 4, 12, 10, C); }
+    if(co === 5){ rect(12, 5, 13, 11, C); px(13, 12, C); }
+    if(co === 7){ rect(1, 7, 2, 9, C); rect(13, 7, 14, 9, C); }
+    if(co === 4){ rect(2, 2, 13, 9, C); }
+    // le haut
+    rect(3, 13, 12, 15, H); rect(2, 14, 13, 15, H); ligne(13, [3, 12], Hs);
+    if(ha === 1){ ligne(13, [6, 9], "#ffffff"); rect(6, 14, 6, 15, "#ffffff"); rect(9, 14, 9, 15, "#ffffff"); }
+    if(ha === 2){ ligne(13, [6, 9], "#ffffff"); ligne(14, [7, 8], "#ffffff"); px(7, 15, "#ffffff"); }
+    if(ha === 3){ ligne(14, [2,3,4,5,6,7,8,9,10,11,12,13], "#ffffffaa"); }
+    if(ha === 4){ rect(7, 13, 8, 15, Hs); }
+    // le cou et la tête
+    rect(7, 12, 8, 12, Ps);
+    rect(5, 3, 10, 3, P); rect(4, 4, 11, 10, P); rect(5, 11, 10, 11, P); ligne(11, [5, 10], Ps);
+    px(3, 7, P); px(12, 7, P); px(3, 8, Ps); px(12, 8, Ps);
+    // les joues
+    px(5, 9, "#ff8a9a"); px(10, 9, "#ff8a9a");
+    // les yeux
+    const k = "#231a2b";
+    if(ye === 0){ rect(5, 6, 6, 7, k); rect(9, 6, 10, 7, k); px(5, 6, "#ffffff"); px(9, 6, "#ffffff"); }
+    if(ye === 1){ rect(5, 6, 6, 7, "#ffffff"); rect(9, 6, 10, 7, "#ffffff"); px(6, 7, k); px(10, 7, k); px(6, 6, "#3b82f6"); px(10, 6, "#3b82f6"); }
+    if(ye === 2){ px(5, 7, k); px(6, 6, k); px(7, 7, k); px(8, 7, k); px(9, 6, k); px(10, 7, k); px(7, 7, P); px(8, 7, P); px(4, 7, null); px(4, 7, P); }
+    if(ye === 3){ rect(5, 6, 6, 7, k); px(5, 6, "#ffffff"); ligne(7, [9, 10], k); }
+    if(ye === 4){ rect(5, 5, 6, 7, k); rect(9, 5, 10, 7, k); px(5, 5, "#ffffff"); px(9, 5, "#ffffff"); }
+    // la bouche
+    const m = "#8a2f3a";
+    if(bo === 0){ px(6, 9, m); ligne(10, [7, 8], m); px(9, 9, m); }
+    if(bo === 1){ rect(6, 9, 9, 9, m); ligne(10, [7, 8], m); ligne(9, [7, 8], "#ffffff"); }
+    if(bo === 2){ rect(7, 9, 8, 10, m); }
+    if(bo === 3){ px(6, 9, m); ligne(10, [7, 8], m); px(9, 9, m); px(8, 11, "#ff6b81"); }
+    if(bo === 4){ ligne(10, [6, 7, 8, 9], m); }
+    // les cheveux devant
+    const frange = () => { rect(4, 2, 11, 3, C); px(4, 4, C); px(11, 4, C); ligne(2, [4, 11], Cs); };
+    if(co === 1){ rect(5, 2, 10, 3, C); px(4, 3, C); px(11, 3, C); }
+    if(co === 2 || co === 3 || co === 8){ frange(); px(5, 4, C); px(10, 4, C); }
+    if(co === 4){ rect(3, 1, 12, 3, C); ligne(4, [3, 4, 11, 12], C); ligne(1, [3, 12], null); }
+    if(co === 5){ frange(); rect(12, 3, 12, 5, C); }
+    if(co === 6){ frange(); ligne(1, [5, 7, 9, 11], C); ligne(0, [5, 9], C); }
+    if(co === 7){ frange(); }
+    if(co === 8){ rect(6, 0, 9, 1, C); }
+    if(co === 9){ frange(); ligne(4, [6, 9], C); }
+    // l'accessoire
+    if(ac === 1){ const l = pe >= 3 ? "#f5d76e" : "#3a2f45"; /* lunettes légères : le haut des verres et le pont */ ligne(5, [4, 5, 6, 7, 8, 9, 10, 11], l); px(4, 6, l); px(11, 6, l); px(4, 7, l); px(11, 7, l); px(7, 6, l); px(8, 6, l); ligne(8, [5, 6, 9, 10], l); }
+    if(ac === 2){ rect(4, 6, 7, 7, "#111111"); rect(8, 6, 11, 7, "#111111"); px(5, 6, "#555555"); px(9, 6, "#555555"); }
+    if(ac === 3){ rect(4, 1, 11, 3, "#d33a2c"); rect(9, 3, 14, 3, "#a22018"); px(7, 1, "#ffffff"); }
+    if(ac === 4){ rect(4, 0, 11, 3, "#3b82f6"); rect(3, 3, 12, 3, "#ffffff"); px(7, 0, "#ffffff"); px(8, 0, "#ffffff"); }
+    if(ac === 5){ ligne(2, [5, 6, 7, 8, 9, 10], "#333333"); ligne(3, [4, 11], "#333333"); rect(2, 6, 3, 9, "#333333"); rect(12, 6, 13, 9, "#333333"); }
+    if(ac === 6){ rect(10, 1, 13, 3, "#ec4899"); px(11, 2, "#be185d"); px(12, 2, "#be185d"); }
+    if(ac === 7){ rect(5, 1, 10, 2, "#f5c518"); ligne(0, [5, 7, 8, 10], "#f5c518"); px(7, 1, "#e0344a"); px(8, 1, "#3b82f6"); }
+    // le contour sombre, pixel par pixel, comme dans les jeux en blocs
+    let s = '<svg class="pl-av pl-av-px" viewBox="-1 -1 18 18" shape-rendering="crispEdges" aria-hidden="true">';
+    const plein = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 16 && g[y][x];
+    for(let y = -1; y <= 16; y++) for(let x = -1; x <= 16; x++)
+      if(!plein(x, y) && (plein(x - 1, y) || plein(x + 1, y) || plein(x, y - 1) || plein(x, y + 1)) && y < 16) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#2a2230"/>';
+    for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++) if(g[y][x]) s += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + g[y][x] + '"/>';
+    if(grille){ for(let i = 0; i <= 16; i++) s += '<path d="M' + i + ' 0 V16 M0 ' + i + ' H16" stroke="#ffffff88" stroke-width=".06"/>'; }
+    return s + "</svg>";
+  }
+  function avatarSvg(v){ return pixelSvg(v); }   // le pixel art d'abord (Vincent, 16/12/2026)
+  function avatarSvgLisse(v){
     const d = String(v).split("").map(Number), [pe, co, cc, ye, ha, hc, ac, bo] = d;
     const P = AV.peau[pe], C = AV.chev[cc], H = AV.haut[hc], f = (x, c) => x.replace(/<(path|circle|ellipse|rect|polygon)(?![^>]*fill=)/g, "<$1 fill=\"" + c + "\"");
     let s = '<svg class="pl-av" viewBox="0 0 64 64" aria-hidden="true">';
@@ -121,19 +192,21 @@
       '<path d="M11 55 H53 M10 60 H54" stroke="#fff" stroke-width="2.4" opacity=".75"/>',
       '<path d="M32 47 V64" stroke="#0006" stroke-width="1.6"/><path d="M9 64 Q9 46 22 46 L22 64 Z M55 64 Q55 46 42 46 L42 64 Z" fill="#0002"/>'][ha];
     // la tête
-    s += '<circle cx="18.5" cy="29" r="3" fill="' + P + '"/><circle cx="45.5" cy="29" r="3" fill="' + P + '"/><circle cx="32" cy="28" r="14" fill="' + P + '"/>';
-    s += '<circle cx="24" cy="32" r="2.2" fill="#ff6b81" opacity=".3"/><circle cx="40" cy="32" r="2.2" fill="#ff6b81" opacity=".3"/>';
-    // les yeux
+    s += '<circle cx="18.5" cy="29" r="3" fill="' + P + '"/><circle cx="45.5" cy="29" r="3" fill="' + P + '"/><circle cx="32" cy="28" r="14" fill="' + P + '" stroke="#0000001a" stroke-width="1"/>';
+    s += '<ellipse cx="23.5" cy="32.5" rx="3" ry="2" fill="#ff6b81" opacity=".45"/><ellipse cx="40.5" cy="32.5" rx="3" ry="2" fill="#ff6b81" opacity=".45"/>';   // des joues roses (Vincent, 16/12/2026 : « plus sympathique »)
+    // les yeux (dans un groupe : ils clignent de temps en temps)
+    s += '<g class="pl-yeux">';
     const arc = x => '<path d="M' + (x - 2.6) + ' 28 Q' + x + ' 25.4 ' + (x + 2.6) + ' 28" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
-    const pt = x => '<circle cx="' + x + '" cy="27.5" r="1.8" fill="#222"/>';
-    s += [pt(26.5) + pt(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="3" fill="#fff" stroke="#0002"/><circle cx="' + (x + .5) + '" cy="28" r="1.5" fill="#222"/>').join(""),
-      arc(26.5) + arc(37.5), pt(26.5) + arc(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="2.3" fill="#222"/><circle cx="' + (x + .8) + '" cy="26.7" r=".8" fill="#fff"/>').join("")][ye];
+    const pt = x => '<ellipse cx="' + x + '" cy="27.5" rx="2.2" ry="2.7" fill="#222"/><circle cx="' + (x + .8) + '" cy="26.4" r=".9" fill="#fff"/><circle cx="' + (x - .6) + '" cy="28.6" r=".4" fill="#fff"/>';
+    s += [pt(26.5) + pt(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="3.2" fill="#fff" stroke="#0002"/><circle cx="' + (x + .4) + '" cy="28" r="2" fill="#222"/><circle cx="' + (x + 1.1) + '" cy="27.1" r=".7" fill="#fff"/>').join(""),
+      arc(26.5) + arc(37.5), pt(26.5) + arc(37.5), [26.5, 37.5].map(x => '<circle cx="' + x + '" cy="27.5" r="2.7" fill="#222"/><circle cx="' + (x + .9) + '" cy="26.5" r="1" fill="#fff"/><circle cx="' + (x - .7) + '" cy="28.7" r=".45" fill="#fff"/>').join("")][ye];
+    s += '</g>';
     // la bouche
-    s += ['<path d="M27.5 34 Q32 37.5 36.5 34" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    s += ['<path d="M27 33.6 Q32 38.6 37 33.6" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
       '<path d="M26.5 33.2 Q32 40.5 37.5 33.2 Z" fill="#7a2e2e"/><path d="M28 33.6 H36 L35.4 34.8 H28.6 Z" fill="#fff"/>',
-      '<circle cx="32" cy="35" r="1.8" fill="#7a2e2e"/>',
+      '<path d="M28 33.8 Q32 38.6 36 33.8 Q32 35.6 28 33.8 Z" fill="#7a2e2e"/>',
       '<path d="M27.5 34 Q32 37.5 36.5 34" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M30.5 35.6 Q32 39.5 33.5 35.6 Z" fill="#ff6b81"/>',
-      '<path d="M28.5 35 H35.5" stroke="#7a2e2e" stroke-width="1.6" stroke-linecap="round"/>'][bo];
+      '<path d="M28.5 34.6 Q32 36.6 35.5 34.6" stroke="#7a2e2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>'][bo];
     // les cheveux devant
     s += f(["", '<path d="M18 26 Q18 13 32 13 Q46 13 46 26 Q40 19 32 19 Q24 19 18 26 Z"/>', '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
       '<path d="M17 28 Q16 12 32 12 Q48 12 47 28 Q44 18 32 18 Q22 18 17 28 Z"/>',
@@ -726,6 +799,16 @@
 .pl-drapeau.pl-grand{font-size:1.3em}
 .pl-drapeau{display:inline-block;min-width:1.6em;text-align:center;border-radius:4px 10px 10px 4px;padding:1px 4px;color:#fff;background:#5b6873;font-size:.95em;line-height:1.3}
 .pl-pion{position:relative}
+/* Des personnages vivants (Vincent, 16/12/2026 : « plus drôle, les animaux plus vivants ») : ils se dandinent doucement,
+   chacun à son rythme, sautent au survol, et les personnages dessinés clignent des yeux. */
+.pl-case .pl-pion,.pl-cg-clic .pl-perso{display:inline-block;transform-origin:50% 90%;animation:pl-vie 2.8s ease-in-out infinite}
+.pl-case .pl-pion:nth-child(3n+1){animation-duration:2.4s;animation-delay:-.7s}.pl-case .pl-pion:nth-child(3n+2){animation-duration:3.1s;animation-delay:-1.6s}
+.pl-case .pl-pion:hover{animation:pl-hop .5s ease-out}
+@keyframes pl-vie{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2px) rotate(5deg)}}
+@keyframes pl-hop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(1.15,.9)}70%{transform:translateY(0) scale(.95,1.08)}100%{transform:none}}
+.pl-yeux{transform-box:fill-box;transform-origin:center;animation:pl-cligne 4.5s infinite}
+@keyframes pl-cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.pl-case .pl-pion,.pl-yeux,.pl-cg-clic .pl-perso{animation:none}}
 .pl-pion .pl-fanion{position:absolute;left:-6px;bottom:-4px;font-size:.45em;min-width:0;padding:0 2px;border-radius:2px 6px 6px 2px;box-shadow:0 0 0 1px #fff}
 .pl-emblemes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .pl-emblemes button{font-size:1.5rem;padding:6px 10px;border-radius:10px;border:3px solid #d9cdf2;background:#fff;cursor:pointer}
