@@ -1392,7 +1392,30 @@
     fond.append(tete, corps); document.body.append(fond);
     const p = partie = { id: pl.id, fond };
     const vivant = () => partie === p;
-    const panne = e => { if(vivant()) corps.replaceChildren(el("p", "pl-erreur", String(e && e.message || e).replace(/^Error:\s*/, "") || "Le plateau ne répond pas : recharge la page (F5).")); };
+    const envoiEnCours = () => fond.querySelector('.pl-defi form[aria-busy="true"]');
+    // Une coupure peut survenir après l'enregistrement. Relire le pion sans rejouer l'action.
+    const panne = e => {
+      if(!vivant()) return;
+      vivantes = null;
+      minuteurs.forEach(clearTimeout);
+      btnAtelier.hidden = true;
+      const message = el("p", "pl-erreur", String(e && e.message || e || "").replace(/^Error:\s*/, "") || "Le plateau ne répond pas.");
+      message.setAttribute("role", "alert");
+      const reprendre = el("button", "pl-b pl-reprendre", "Reprendre la partie");
+      reprendre.type = "button";
+      reprendre.addEventListener("click", () => {
+        if(reprendre.disabled) return;
+        reprendre.disabled = true;
+        reprendre.textContent = "Vérification en cours…";
+        appel("plateauMoi", o.cours).then(r => {
+          if(!vivant() || !reprendre.isConnected) return;
+          if(!r) return panne();
+          montre(r.id && r.id !== p.id ? { ferme: true } : r);
+        }, err => { if(reprendre.isConnected) panne(err); });
+      });
+      corps.replaceChildren(message, reprendre);
+      reprendre.focus();
+    };
 
     function choix(e, message, changer){
       note.textContent = changer ? "Choisis ton nouveau personnage. Une seule fois par partie !" : "Choisis ton personnage. Tu le gardes toute l'année.";
@@ -1974,7 +1997,12 @@
       dernier = e; recus(e); cote.append(zoneMots); btnAtelier.hidden = false;
       // Les clans et le défi de clan : en tête, ils durent une minute ou deux. Le poste se relit à la fin de leur chrono.
       minuteurs.forEach(clearTimeout); minuteurs = [];
-      const relisTout = () => { if(vivant()) appel("plateauMoi", o.cours).then(x => { if(vivant()) montre(x); }, () => {}); };
+      const relisTout = () => {
+        if(!vivant() || envoiEnCours()) return;
+        appel("plateauMoi", o.cours).then(x => {
+          if(vivant() && grille.isConnected && !envoiEnCours()) montre(x);
+        }, () => {});
+      };
       if(e.clan && (e.clan.choisir || e.clan.vote)) minuteurs.push(setTimeout(relisTout, (e.clan.reste || 0) + 1500));
       if(e.dc && !e.dc.gagnants) minuteurs.push(setTimeout(relisTout, (e.dc.reste || 0) + 2500));
       if(e.dcPrevu) minuteurs.push(setTimeout(relisTout, (e.dcPrevu.reste || 0) + 1500));
@@ -2179,6 +2207,7 @@
           // demande, la réponse attend l'aide du clan (une aide reçue la débloque), une minute au plus.
           const attente = el("p", "pl-attente-aide");
           const bloque = () => {
+            if(f.hasAttribute("aria-busy")) return;
             const reste = DEMANDE_MAX - (Date.now() - demandeT), aidee = (e.aides || []).length > demandeAides;
             if(demandeFaite !== cleDm || reste <= 0 || aidee){ champ.disabled = ok.disabled = false; attente.remove(); return; }
             champ.disabled = ok.disabled = true; attente.textContent = "⏳ Question mise de côté : ton clan t'aide. Tu pourras répondre dès qu'une aide arrive (au plus " + Math.ceil(reste / 1000) + " s).";
@@ -2196,6 +2225,7 @@
           ev.preventDefault();
           const v = champ.value.trim(); if(!v || ok.disabled) return;
           ok.disabled = champ.disabled = true;
+          f.setAttribute("aria-busy", "true");
           appel("plateauReponse", o.cours, e.id, e.defi.k, v).then(r => {
             if(!vivant()) return;
             if(!r || r.ferme) return montre(r);
@@ -2379,14 +2409,15 @@
     let vivantes = null;
     const relisPlateau = () => {
       if(!vivant()){ clearInterval(relecture); if(relireEleve === relisPlateau) relireEleve = null; return; }
-      if(!vivantes || fond.hidden || document.hidden) return;
+      if(!vivantes || fond.hidden || document.hidden || envoiEnCours()) return;
       const v = vivantes;
       appel("plateauMoi", o.cours).then(e => {
-        if(!vivant() || vivantes !== v) return;
+        if(!vivant() || vivantes !== v || envoiEnCours()) return;
         if(!e || e.ferme) return montre(e);
+        if(e.id && e.id !== p.id) return montre({ ferme: true });
         if(signature(e) !== signature(v.e)) return montre(e);   // un clan, un défi de clan qui commence ou finit : tout se redessine (la saisie est gardée)
         if(e.dc && fond.querySelector(".pl-dc-grand")) dcGrand(e);   // les propositions et les 👍 du clan
-        if(e.case !== v.e.case || e.perso !== v.e.perso || (e.defi ? e.defi.k : 0) !== (v.e.defi ? v.e.defi.k : 0)) return;   // mon état a bougé ailleurs : le prochain dessin complet s'en charge
+        if(e.case !== v.e.case || e.perso !== v.e.perso || (e.defi ? e.defi.k : 0) !== (v.e.defi ? v.e.defi.k : 0)) return montre(e);
         dernier = e; recus(e);
         const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
         vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
