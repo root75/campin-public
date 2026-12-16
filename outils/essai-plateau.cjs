@@ -31,6 +31,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
       // Un petit serveur : mêmes réponses que Code.gs (plEtat_), deux défis, la réponse attendue est « feu » puis « 32 ».
       window.appels = []; window.pl = { id: 'p1' };
       const S = { perso: '', bonnes: 0, n: 0 }, autres = [{ p: '🐼', c: 4 }, { p: '🦉', c: 10 }, { p: '🐙', c: 2 }];
+      window.autrePoste = () => { S.n++; };
       const defis = [{ genre: 'Énigme', q: 'Je grandis quand on me nourrit. Qui suis-je ?', r: 'feu' }, { genre: 'Suite', q: 'Quel nombre vient ensuite ? 2, 4, 8, 16, …', r: '32' }];
       const etat = () => ({ id: 'p1', perso: S.perso, persos: ['🦊', '🐼', '🦉', '🐙', '🦖'], pris: autres.map(x => x.p), cases: 30, portes: [10, 20], case: S.bonnes,
         bonnes: S.bonnes, cles: 16 + S.bonnes, porte: { c: 10, besoin: 28 }, carte: 'voisin', double: false,
@@ -41,8 +42,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
         plateauPerso: (c, p) => { window.appels.push(['perso', p]); S.perso = p; return etat(); },
         plateauReponse: (c, id, k, rep) => { window.appels.push(['reponse', id, k, rep]); const d = defis[S.n], juste = rep.toLowerCase() === d.r; S.n++; if (juste) S.bonnes++;
           return { juste, attendu: juste ? '' : d.r, avance: juste ? 1 : 0, etat: etat() }; } };
-      const run = () => { let ok = () => {}; const p = new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? f => { ok = f; return p; }
-        : k === 'withFailureHandler' ? () => p : (...a) => setTimeout(() => ok(reponses[k] ? reponses[k](...a) : null), 0) }); return p; };
+      const run = () => { let ok = () => {}, non = () => {}; const p = new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? f => { ok = f; return p; }
+        : k === 'withFailureHandler' ? f => { non = f; return p; } : (...a) => setTimeout(() => {
+          if (window.coupure === k) return non(new Error('Hors connexion'));
+          const r = reponses[k] ? reponses[k](...a) : null;
+          if (window.coupure === 'après' && k === 'plateauReponse') return non(new Error('Retour perdu'));
+          ok(r);
+        }, 0) }); return p; };
       window.google = { script: { get run(){ return run(); } } };
       window.PAS_A_PAS = { cours: 'rat-de-ville-6', envoie: () => {} };
     });
@@ -93,6 +99,39 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await poste.evaluate(() => { window.pl = null; });
     await poste.waitForSelector('#sq-pl', { state: 'detached', timeout: 15000 });
     assert.deepEqual(erreurs, []);
+
+    // Coupure avant l'enregistrement, puis perte du retour après l'enregistrement.
+    await poste.reload();
+    await poste.locator('#sq-pl .pl-persos button', { hasText: '🦊' }).click();
+    const champ = poste.locator('#sq-pl .pl-defi input'), reprendre = poste.locator('#sq-pl .pl-reprendre');
+    await champ.fill('Feu');
+    await poste.evaluate(() => { window.coupure = 'plateauReponse'; });
+    await champ.press('Enter');
+    await poste.waitForSelector('#sq-pl .pl-erreur');
+    assert.equal(await reprendre.count(), 1, 'on peut reprendre sans recharger la fiche');
+    await poste.evaluate(() => { window.coupure = 'plateauMoi'; });
+    await reprendre.click();
+    await poste.waitForSelector('#sq-pl .pl-reprendre:enabled');
+    await poste.evaluate(() => { window.coupure = 'après'; });
+    await reprendre.click();
+    assert.equal(await champ.inputValue(), 'Feu', 'le même défi conserve le brouillon');
+    await champ.press('Enter');
+    await reprendre.click();
+    await poste.waitForSelector('#sq-pl .pl-genre');
+    assert.match(await poste.locator('#sq-pl .pl-genre').textContent(), /Suite/);
+    await pret(poste);
+    assert.equal(await champ.inputValue(), '', 'le défi suivant est vierge');
+    assert.deepEqual(await poste.evaluate(() => window.appels), [['perso', '🦊'], ['reponse', 'p1', 1, 'Feu']]);
+    assert.deepEqual(erreurs, []);
+    // Même case, mais défi déjà joué ailleurs. Le poste doit rattraper le serveur.
+    await poste.reload();
+    await poste.locator('#sq-pl .pl-persos button', { hasText: '🦊' }).click();
+    await champ.fill('brouillon');
+    await poste.evaluate(() => { window.autrePoste(); window.Plateau.relire(); });
+    await poste.locator('#sq-pl .pl-genre', { hasText: 'Suite' }).waitFor({ timeout: 5000 });
+    assert.equal(await champ.inputValue(), '');
+    assert.deepEqual(erreurs, []);
+    await poste.close();
 
     /* ----- Le tableau ----- */
     const tableau = await nav.newPage({ viewport: { width: 1600, height: 900 } });
