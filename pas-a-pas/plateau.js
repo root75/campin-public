@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=porte-bilan-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=leger-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -192,16 +192,27 @@
     if(ac === 7){ rect(5, 1, 10, 2, "#f5c518"); ligne(0, [5, 7, 8, 10], "#f5c518"); px(7, 1, "#e0344a"); px(8, 1, "#3b82f6"); }
     return g;
   }
+  /* Un chemin par couleur, les pixels voisins d'une ligne réunis (16/12/2026, 1E : Chrome trouvait le tableau lourd —
+     ~260 rectangles par personnage, une cinquantaine de personnages redessinés toutes les 6 s). Mis en mémoire par code. */
+  const PX_MEMO = new Map();
   function pixelSvg(v, grille){
+    const cle = String(v) + (grille ? "|g" : "");
+    if(PX_MEMO.has(cle)) return PX_MEMO.get(cle);
     const g = pxIdx(v) ? pxGrille(v) : pixelGrille(v);
-    // le contour sombre, pixel par pixel, comme dans les jeux en blocs
-    let s = '<svg class="pl-av pl-av-px" viewBox="-1 -1 18 18" shape-rendering="crispEdges" aria-hidden="true">';
     const plein = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 16 && g[y][x];
-    for(let y = -1; y <= 16; y++) for(let x = -1; x <= 16; x++)
-      if(!plein(x, y) && (plein(x - 1, y) || plein(x + 1, y) || plein(x, y - 1) || plein(x, y + 1)) && y < 16) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#2a2230"/>';
-    for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++) if(g[y][x]) s += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + g[y][x] + '"/>';
+    const chemins = {}, ajoute = (c, x, y, n) => { chemins[c] = (chemins[c] || "") + "M" + x + " " + y + "h" + n + "v1h-" + n + "z"; };
+    // le contour sombre, pixel par pixel, comme dans les jeux en blocs
+    for(let y = -1; y < 16; y++){ let d = null; for(let x = -1; x <= 17; x++){
+      const bord = x <= 16 && !plein(x, y) && (plein(x - 1, y) || plein(x + 1, y) || plein(x, y - 1) || plein(x, y + 1));
+      if(bord && d === null) d = x; if(!bord && d !== null){ ajoute("#2a2230", d, y, x - d); d = null; } } }
+    for(let y = 0; y < 16; y++){ let d = 0; for(let x = 1; x <= 16; x++){
+      if(x === 16 || g[y][x] !== g[y][d]){ if(g[y][d]) ajoute(g[y][d], d, y, x - d); d = x; } } }
+    let s = '<svg class="pl-av pl-av-px" viewBox="-1 -1 18 18" shape-rendering="crispEdges" aria-hidden="true">';
+    Object.keys(chemins).forEach(c => { s += '<path d="' + chemins[c] + '" fill="' + c + '"/>'; });
     if(grille){ for(let i = 0; i <= 16; i++) s += '<path d="M' + i + ' 0 V16 M0 ' + i + ' H16" stroke="#ffffff88" stroke-width=".06"/>'; }
-    return s + "</svg>";
+    s += "</svg>";
+    if(PX_MEMO.size > 400) PX_MEMO.clear();
+    PX_MEMO.set(cle, s); return s;
   }
   function avatarSvg(v){ return pixelSvg(v); }   // le pixel art d'abord (Vincent, 16/12/2026)
   function avatarSvgLisse(v){
@@ -370,6 +381,8 @@
         if(!dans || calme() || !SCENES.includes(type)) return fin();
         desEnCours = true;
         z = el("div", "pl-scene pl-scene-" + type); z.setAttribute("role", "status");
+        // Un clic la ferme (16/12/2026, 1E : une scène restait sur la moitié de l'écran, par-dessus la question).
+        z.title = "Clique pour continuer"; z.addEventListener("click", termine);
         const titre = el("p", "pl-scene-titre", type === "fusee" ? "🚀 Une fusée !" : "😮 Attention…"), heros = el("div", "pl-scene-heros", perso || "🙂");
         if(type === "fusee"){
           const fusee = el("div", "pl-scene-fusee"), flamme = el("div", "pl-scene-flamme", "🔥"), fumee = el("div", "pl-scene-fumee", "☁️☁️☁️");
@@ -762,7 +775,7 @@
 .pl-lettres input:disabled{background:#efe7ff;color:#1f2a33}
 .pl-mini .pl-b{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:0;background:#7b4fc4;color:#fff;cursor:pointer;margin-top:8px}
 .pl-paires{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:28rem}
-.pl-scene{pointer-events:none;position:fixed;inset:0;z-index:2960;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#0d1b4a,#3a5aa8 60%,#9cc4ff);opacity:0;transition:opacity .4s}
+.pl-scene{pointer-events:auto;cursor:pointer;position:fixed;inset:0;width:100vw;height:100vh;z-index:2960;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#0d1b4a,#3a5aa8 60%,#9cc4ff);opacity:0;transition:opacity .4s}
 .pl-scene.pl-scene-trou{background:linear-gradient(#bfe3ff,#e8f6ff 60%,#c9e7b0)}
 .pl-scene.pl-scene-ouverte{opacity:1}
 .pl-scene-titre{position:absolute;top:8%;font-size:2.4rem;font-weight:800;color:#fff;text-shadow:0 3px 8px #0008;margin:0}
@@ -2340,7 +2353,11 @@
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
       corps.replaceChildren(grille, regles(etat));
     }
-    function lit(){ o.serveur("plateauClasse", etat.classe).then(dessine, e => { if(ouvert === etat) note.textContent = "Lecture impossible, nouvel essai dans 6 s."; }); }
+    // Rien n'a bougé depuis la dernière lecture : pas de redessin (16/12/2026, 1E : tableau jugé lourd par Chrome). L'heure
+    // compte à la minute près, pour que les temps affichés avancent quand même.
+    function lit(){ o.serveur("plateauClasse", etat.classe).then(e => { let sig = null;
+      try { sig = JSON.stringify(Object.assign({}, e, { maintenant: Math.floor((Number(e && e.maintenant) || 0) / 60000) })) + "|" + etat.classe; } catch(_){}
+      if(sig && sig === etat.dernierSig && z.querySelector(".pl-plateau")) return; etat.dernierSig = sig; dessine(e); }, e => { if(ouvert === etat) note.textContent = "Lecture impossible, nouvel essai dans 6 s."; }); }
     lit(); etat.minuterie = setInterval(lit, LECTURE);
     /* Tant que le plateau est ouvert au tableau, la partie reste ouverte sur les postes : le serveur la ferme d'elle-même
        après quinze minutes, le tableau la prolonge toutes les dix (même partie, mêmes défis). */
