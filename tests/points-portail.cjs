@@ -31,8 +31,8 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { consol
   await b.close();
   assert.ok(!r.erreur, r.erreur);
   assert.deepEqual(r.appels, [['mesCours'], ['moment', 'messagerie']], 'une seule lecture par signal');
-  assert.ok(/Mes résultats/.test(r.texte) && /Vert/.test(r.texte) && /\(14\/20\)/.test(r.texte) && /Bilan <b>x<\/b>/.test(r.texte) && /Communication\(s\) », p\. 57\. Date/.test(r.texte), r.texte);
-  assert.equal(r.balises, 1, 'le texte de la feuille reste du texte');
+  assert.ok(/Mes résultats/.test(r.texte) && /Vert/.test(r.texte) && /\(14\/20\)/.test(r.texte) && /Bilan <b>x<\/b>/.test(r.texte) && /Communication\(s\) », p\. 57, comme au tableau/.test(r.texte) && /NUMÉRIQUE : Bilan <b>x<\/b>/.test(r.texte) && /Nom et paraphe/i.test(r.texte), r.texte);
+  assert.equal(r.balises, 2, 'le texte de la feuille reste du texte (deux libellés en gras, les nôtres)');
   assert.equal(r.bouton, true); assert.equal(r.range, '4'); assert.equal(r.parti, true); assert.equal(r.revient, false); assert.equal(r.nouveauClic, true, 'un nouveau clic du professeur remontre les points');
   console.log('points-portail : ok');
 })().catch(e => { console.error(e); process.exit(1); });

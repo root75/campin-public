@@ -804,7 +804,8 @@ const STYLE_POINTS = "#pt-resultats{position:fixed;inset:0;z-index:91;display:gr
   + "#pt-resultats .pt-r-couleur{display:inline-block;padding:.05em .7em;border-radius:8px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45)}"
   + "#pt-resultats .pt-r-note{margin:0;text-align:center;color:#5b6873}"
   + "#pt-resultats button{justify-self:center;font:inherit;font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:12px;cursor:pointer;border:2px solid #1f4e79;background:#1f4e79;color:#fff}"
-  + "#pt-resultats button:disabled{opacity:.6;cursor:default}";
+  + "#pt-resultats button:disabled{opacity:.6;cursor:default}"
+  + "#pt-resultats th{font-size:.8em}#pt-resultats td.pt-r-date{white-space:nowrap}#pt-resultats td.pt-r-date,#pt-resultats td.pt-r-motif{color:#1a3fa0;font-weight:700;text-align:center;vertical-align:middle}#pt-resultats td.pt-r-prof{color:#5b6873;font-style:italic;font-size:.8em;text-align:center;vertical-align:middle}#pt-resultats .pt-r-res{margin-top:.2em;color:#1f2a33}#pt-resultats tr.pt-r-com td{font-size:.85em;color:#1f2a33;background:#f4f6f8}";
 const COULEURS_POINTS = { bleu: "#1f5fa8", vert: "#2e9e5b", jaune: "#e3a922", orange: "#d9691e" };
 let pointsVus = "";
 function pointsPortail(l){
@@ -822,27 +823,27 @@ function montrePoints(r, signal){
   if(!document.getElementById("style-pt-points")){ const st = document.createElement("style"); st.id = "style-pt-points"; st.textContent = STYLE_POINTS; document.head.append(st); }
   const el = (b, c, t) => { const e = document.createElement(b); if(c) e.className = c; if(t !== undefined) e.textContent = t; return e; };
   const fond = el("div"); fond.id = "pt-resultats"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Mes résultats");
-  const boite = el("div", "pt-r"), t = el("table"), tete = el("tr"), th = el("th", "pt-r-titre", "Mes points"); th.colSpan = 3;
-  tete.append(th); t.append(tete);
-  const noms = el("tr"); noms.append(el("th", null, "Cours"), el("th", null, "Évaluation"), el("th", null, "Résultat")); t.append(noms);
-  r.lignes.forEach(x => {
-    const tr = el("tr"), res = el("td", "pt-r-res"), mc = /^(bleu|vert|jaune|orange)\b\s*(.*)$/i.exec(String(x.resultat || "").trim());
-    if(mc){ const p = el("span", "pt-r-couleur", mc[1]); p.style.background = COULEURS_POINTS[mc[1].toLowerCase()]; res.append(p); if(mc[2]) res.append(document.createTextNode(" " + mc[2])); } else res.textContent = x.resultat || "";
-    tr.append(el("td", null, x.cours || ""), el("td", null, x.evaluation || ""), res); t.append(tr);
-    if(x.commentaire){ const tc = el("tr"), td = el("td"); td.colSpan = 3; td.append(el("b", null, "Commentaire : "), document.createTextNode(x.commentaire)); tc.append(td); t.append(tc); }
-  });
-  const ok = el("button", null, ""); ok.type = "button"; ok.disabled = true;
+  const boite = el("div", "pt-r"), t = el("table"), page = (r.lignes.find(x => x.page) || {}).page;
+      // La vue de l'élève ressemble à la ligne modèle du tableau (Vincent, 16/12/2026) : la page « Communication(s) » de son
+      // JDC, une ligne par évaluation, déjà remplie comme il doit l'écrire. Date du jour ; Motif : « NUMÉRIQUE » (Form. Num.)
+      // ou « INFO », le titre de l'évaluation, sa cote en dessous. Le commentaire se lit, il ne se recopie pas.
+      const jour = (d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date());
+      const noms = el("tr"); ["Date", "Motif", "Nom et paraphe", "Signature du responsable de l’élève"].forEach(x => noms.append(el("th", null, x))); t.append(noms);
+      r.lignes.forEach(x => {
+        const tr = el("tr"), motif = el("td", "pt-r-motif"), res = el("div", "pt-r-res"), mc = /^(bleu|vert|jaune|orange)\b\s*(.*)$/i.exec(String(x.resultat || "").trim());
+        if(mc){ const p = el("span", "pt-r-couleur", mc[1]); p.style.background = COULEURS_POINTS[mc[1].toLowerCase()]; res.append(p); if(mc[2]) res.append(document.createTextNode(" " + mc[2])); } else res.textContent = x.resultat || "";
+        motif.append(el("b", null, (/^form/i.test(x.cours || "") ? "NUMÉRIQUE" : "INFO") + " : "), document.createTextNode(x.evaluation || ""), res);
+        tr.append(el("td", "pt-r-date", jour), motif, el("td", "pt-r-prof", "M. Louviaux paraphe"), el("td", "pt-r-prof", "à faire signer")); t.append(tr);
+        if(x.commentaire){ const tc = el("tr", "pt-r-com"), td = el("td"); td.colSpan = 4; td.append(el("b", null, "Commentaire du professeur (à lire, pas à recopier) : "), document.createTextNode(x.commentaire)); tc.append(td); t.append(tc); }
+      });
+      const ok = el("button", null, ""); ok.type = "button"; ok.disabled = true;
   let reste = 20;
   const compte = () => { ok.textContent = reste > 0 ? "J'ai noté ✓ (dans " + reste + " s)" : "J'ai noté ✓"; ok.disabled = reste > 0; };
   compte();
   const minuterie = setInterval(() => { reste -= 1; compte(); if(reste <= 0) clearInterval(minuterie); }, 1000);
   ok.addEventListener("click", () => { try { localStorage.setItem("campin-resultats:" + r.id, String(signal)); } catch(e) {} clearInterval(minuterie); fond.remove(); });
-  const page = (r.lignes.find(x => x.page) || {}).page;
   boite.append(el("h2", null, "🧮 Mes résultats"), t,
-    el("p", "pt-r-note",
-          // La page « Communication(s) » existe dans le JDC des 1re-2e et dans celui des 3e (Vincent, 15/12/2026, photos) ;
-          // son numéro vient de la colonne « Page JDC » de la feuille, quand il est connu.
-          "Recopie-le dans ton journal de classe, à la page « Communication(s) »" + (page ? ", p. " + page : "") + ". Date : " + ((d => ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2))(new Date())) + ". Motif : le cours, l’évaluation, ton résultat."), ok);
+    el("p", "pt-r-note", "Recopie chaque ligne dans ton journal de classe, à la page « Communication(s) »" + (page ? ", p. " + page : "") + ", comme au tableau."), ok);
   fond.append(boite); document.body.append(fond);
 }
 function lienPortail(l){
