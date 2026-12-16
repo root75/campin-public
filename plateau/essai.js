@@ -72,6 +72,15 @@
   const ileVue = () => S.clan >= 0 ? { cl: S.clan, g: ileG(S.clan), n: ilePoses(ileG(S.clan)), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3 } : undefined;
   // « &aide=1 » : une pause d'aide en cours (comme Code.gs, plateauPauseAide).
   function pauseAide(){ if(vue.has("aide") && !S.paVu){ S.paVu = 1; S.pa = Date.now() + 180000; } return Math.max(0, (S.pa || 0) - Date.now()); }
+  // Les clans au tableau (16/12/2026) : « &clans=1 » = la formation, avant « lancer la partie » ; le prof déplace un élève.
+  function equipesVu(){
+    const base = [[{ p: "🦊", n: "Léa", r: "🧭 Capitaine" }, { p: "🐼", n: "Noah", r: "🛡️ Protecteur" }, { p: "🦉", n: "Inès", r: "💪 Encourageur" }],
+      [{ p: "🐙", n: "Sami", r: "🧭 Capitaine" }, { p: "🦖", n: "Maya", r: "🔑 Porte-clés" }], [{ p: "🐝", n: "Lina", r: "🧭 Capitaine" }, { p: "🐢", n: "Tom", r: "🛡️ Protecteur" }], []];
+    const tous = base.flat().concat([{ p: "🦋", n: "Zoé" }, { p: "🐞", n: "Hugo" }]), dep = S.dep || {};
+    const l = base.map(g => g.filter(m => dep[m.p] === undefined));
+    tous.forEach(m => { if(dep[m.p] !== undefined && l[dep[m.p]]) l[dep[m.p]].push(m); });
+    return l;
+  }
   function etat(){
     const P = portes();
     return { pauseAide: pauseAide(), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
@@ -186,8 +195,8 @@
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
-        terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") || S.finM ? 1 : 2, total: 3, finis: 8, pause: vue.has("pause") || S.finM ? 15000 : 0, prof: !!S.finM, suivante: true, but: 20, passage: { passes: 1, total: 4, clans: true } }, equipes: [[{ p: "🦊", n: "Léa", r: "🧭 Capitaine" }, { p: "🐼", n: "Noah", r: "🛡️ Protecteur" }, { p: "🦉", n: "Inès", r: "💪 Encourageur" }],
-          [{ p: "🐙", n: "Sami", r: "🧭 Capitaine" }, { p: "🦖", n: "Maya", r: "🔑 Porte-clés" }], [{ p: "🐝", n: "Lina", r: "🧭 Capitaine" }, { p: "🐢", n: "Tom", r: "🛡️ Protecteur" }]], dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
+        terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") || S.finM ? 1 : 2, total: 3, finis: 8, pause: vue.has("pause") || S.finM ? 15000 : 0, prof: !!S.finM, suivante: true, but: 20, passage: { passes: 1, total: 4, clans: true } }, equipes: equipesVu(), sansClan: vue.has("clans") && !S.go ? [{ p: "🦋", n: "Zoé" }, { p: "🐞", n: "Hugo" }].filter(m => !(S.dep || {})[m.p]) : [],
+        attendGo: vue.has("clans") && !S.go, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], r: "le soleil", persos: ["🦖"], prenoms: ["Maya"], justes: 1, essais: 9 },
           medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
@@ -201,7 +210,8 @@
     plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
     plateauPauseAide: (c, m) => { S.pa = m === 0 ? 0 : Date.now() + 180000; ecris(S); return { ok: true }; },
     plateauFinManche: () => { S.finM = 1; ecris(S); return {}; },
-    plateauGo: () => { S.finM = 0; ecris(S); return {}; },
+    plateauGo: () => { S.finM = 0; S.go = 1; ecris(S); return {}; },
+    plateauClanDeplacer: (c, p, k) => { S.dep = Object.assign({}, S.dep, { [p]: Number(k) }); ecris(S); return { ok: true }; },
     plateauSkin: (c, sk) => { S.sw = sk; ecris(S); return etat(); },
     plateauJeu: (c, id, res) => {
       if(!S.jeu) return { deja: true, etat: etat() };

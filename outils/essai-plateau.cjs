@@ -398,6 +398,25 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('.pl-point-revoir').click(); await essai.waitForSelector('.pl-point');
     while (await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).count()) await essai.locator('.pl-point .pl-b', { hasText: 'Suivant' }).click();
     await essai.waitForSelector('.pl-point .pl-terminer');
+    // « ✏️ Modifier les clans » au bilan (16/12/2026) : le professeur déplace un élève, puis « ✔ C'est bon ».
+    await essai.locator('.pl-point .pl-mod-clans').click();
+    await essai.waitForSelector('.pl-clans-forme');
+    assert.match(await essai.locator('.pl-clans-forme h2').textContent(), /Modifier les clans/);
+    await essai.locator('.pl-clans-forme .pl-cf-eleve', { hasText: 'Noah' }).click();
+    await essai.locator('.pl-clans-forme .pl-cf-col').nth(3).click();
+    await essai.waitForFunction(() => /Noah/.test((document.querySelectorAll('.pl-clans-forme .pl-cf-col')[3] || {}).textContent || ''), null, { timeout: 15000 });
+    await essai.locator('.pl-clans-forme .pl-b', { hasText: "C'est bon" }).click();
+    await essai.waitForFunction(() => !document.querySelector('.pl-clans-forme'));
+    // On crée les clans ensemble (16/12/2026) : au tableau, les clans avec les prénoms, ceux qui n'ont pas de clan ; on lance.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&clans=1');
+    await essai.waitForSelector('.pl-clans-forme .pl-cf-col');
+    assert.match(await essai.locator('.pl-clans-forme').textContent(), /On crée les clans ensemble.*🤫 Ton clan se parle dans le chat.*Léa.*Pas encore de clan.*Zoé/s);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - clans ensemble.png') });
+    await essai.locator('.pl-clans-forme .pl-cf-sans .pl-cf-eleve', { hasText: 'Zoé' }).click();
+    await essai.locator('.pl-clans-forme .pl-cf-col').first().click();
+    await essai.waitForFunction(() => /Zoé/.test((document.querySelector('.pl-clans-forme .pl-cf-col') || {}).textContent || ''), null, { timeout: 15000 });
+    await essai.locator('.pl-clans-forme .pl-b', { hasText: 'lancer la partie' }).click();
+    await essai.waitForFunction(() => !document.querySelector('.pl-clans-forme'), null, { timeout: 15000 });
     assert.deepEqual(erreursEssai, []);
     console.log('essai-plateau : OK');
   } finally { await nav.close(); }
