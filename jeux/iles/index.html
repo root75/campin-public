@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>L'île du clan — essai</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:18px;background:linear-gradient(#dff3fb,#fffdf7 60%);color:#1f2a33;line-height:1.45;min-height:100vh}
+h1{margin:0 0 4px;font-size:1.6rem}
+.essai{font-size:.9rem;color:#5b6670;margin:0 0 14px}
+.essai a{color:#1f2a33;font-weight:600}
+#choix{max-width:40rem;margin:8vh auto;text-align:center}
+#choix p{font-size:1.15rem}
+#clans{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:18px}
+#clans button{font:inherit;font-size:1.2rem;font-weight:700;width:9.5rem;padding:16px 8px;border-radius:16px;border:4px solid;background:#fff;cursor:pointer}
+#clans button span{display:block;font-size:2.6rem}
+#clans button:hover{transform:translateY(-3px)}
+#jeu{display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:18px;max-width:72rem;margin:0 auto}
+@media (max-width:880px){#jeu{grid-template-columns:1fr}}
+.scene{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:12px;position:relative}
+.scene h2{margin:0;font-size:1.3rem;display:flex;justify-content:space-between;align-items:center}
+#tourner{font:inherit;font-size:1rem;border:2px solid #1f2a33;background:#fff;border-radius:10px;padding:4px 10px;cursor:pointer}
+canvas{width:100%;height:auto;display:block;cursor:pointer}
+.jauge{height:12px;border-radius:6px;background:#e9eef2;overflow:hidden;margin:6px 0 2px}
+.jauge i,#jauge{display:block;height:100%;width:0;border-radius:6px;transition:width .6s}
+#jauge-txt{font-size:.95rem;font-weight:600}
+aside{display:flex;flex-direction:column;gap:14px}
+.carte{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px}
+.reserve{font-size:1.15rem;font-weight:700;padding:8px 10px;border-radius:10px;background:#f2f4f6}
+.reserve.plein{background:#fff3c4}
+#palette{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.bloc{font:inherit;font-size:.92rem;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:2px solid #d6dde3;background:#fff;cursor:pointer;text-align:left}
+.bloc i{width:22px;height:22px;border-radius:5px;border:2px solid rgba(0,0,0,.15);flex:none}
+.bloc.choisi{border-color:#1f2a33;background:#f6f8fa;box-shadow:inset 0 0 0 1px #1f2a33}
+.bloc:disabled{cursor:default;color:#9aa4ad}
+#defi-genre{display:inline-block;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#1f2a33;color:#fff;border-radius:6px;padding:2px 8px}
+#defi-q{font-size:1.12rem;font-weight:600;margin:8px 0 10px}
+#defi{display:flex;gap:6px}
+#rep{flex:1;font:inherit;font-size:1.05rem;padding:8px 10px;border-radius:10px;border:2px solid #c4ccd3;min-width:0}
+#valider{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:0;background:#1f2a33;color:#fff;cursor:pointer}
+.verdict{display:none;margin-top:8px;padding:8px 10px;border-radius:10px;font-size:1rem}
+.verdict.ok{display:block;background:#dff5df}.verdict.ko{display:block;background:#fde6e1}
+.bandeau{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;background:#1f2a33;color:#fff;font-size:1.1rem;font-weight:600;padding:10px 18px;border-radius:999px;transition:.35s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
+.bandeau.vu{opacity:1;transform:translate(-50%,0)}
+.bandeau.fort{background:#7a3cf0;font-size:1.3rem}
+#fete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+#fete span{position:absolute;top:-40px;font-size:2rem;animation:tombe 2s ease-in forwards}
+@keyframes tombe{to{transform:translateY(110vh) rotate(300deg)}}
+#tableau{max-width:96rem;margin:0 auto}
+#tableau h1{font-size:2.2rem;display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+#tab-total{font-size:1.4rem;color:#36424d}
+#iles4{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (min-width:1500px){#iles4{grid-template-columns:repeat(4,1fr)}}
+#iles4 figure{margin:0;background:#fff;border-radius:18px;border:5px solid;padding:10px}
+#iles4 figcaption{display:flex;justify-content:space-between;font-size:1.5rem;font-weight:700}
+.au-tableau .bandeau{font-size:1.6rem;bottom:28px}
+.aide{font-size:.88rem;color:#5b6670;margin:6px 0 0}
+</style>
+</head>
+<body>
+<script src="../garde.js"></script>
+<p class="essai" id="essai">Essai sans classe ni serveur : trois camarades imaginaires bâtissent avec toi, rien n'est envoyé.
+<a href="?vue=eleve">Comme un élève</a> · <a href="?vue=tableau">Au tableau</a> · <a href="?zero">Remettre à zéro</a></p>
+
+<section id="choix" hidden>
+  <h1>🏝️ L'île du clan</h1>
+  <p>Chaque clan bâtit son île, ensemble. Un défi réussi = des blocs à poser.<br>Plus le clan pose de blocs, plus il en découvre de nouveaux.</p>
+  <p><b>Choisis ton clan :</b></p>
+  <div id="clans"></div>
+</section>
+
+<section id="jeu" hidden>
+  <div class="scene">
+    <h2><span id="titre-clan"></span><button id="tourner" title="Faire tourner l'île d'un quart de tour">↻ Tourner</button></h2>
+    <div class="jauge"><i id="jauge"></i></div>
+    <div id="jauge-txt"></div>
+    <canvas id="ile" aria-label="L'île du clan, vue en 3D"></canvas>
+    <p class="aide">Clique sur une case de l'île pour y poser le bloc choisi. Les blocs s'empilent.</p>
+  </div>
+  <aside>
+    <div class="carte">
+      <span id="defi-genre"></span>
+      <div id="defi-q"></div>
+      <form id="defi" autocomplete="off"><input id="rep" placeholder="Ta réponse"><button id="valider">Valider</button></form>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="carte">
+      <div class="reserve" id="reserve"></div>
+      <div id="palette"></div>
+    </div>
+  </aside>
+</section>
+
+<section id="tableau" hidden>
+  <h1><span>🏝️ Les îles des clans</span><span id="tab-total"></span></h1>
+  <div id="iles4"></div>
+</section>
+
+<div class="bandeau" id="bandeau"></div>
+<div id="fete"></div>
+<script>
+if(!Garde.ouvert()){ Garde.ferme('🏝️ L\'île du clan'); }
+else { const s = document.createElement('script'); s.src = 'iles.js?v=essai-20261216'; document.body.appendChild(s); }
+</script>
+</body>
+</html>
