@@ -19,6 +19,13 @@
   // « Combien tu mises ? » (Vincent, 14/12/2026, à notre façon) : la mise se choisit avant de voir la question.
   const MISES = [{ t: "🙂 Facile", b: "" }, { t: "😎 Moyen", b: "+1 case" }, { t: "🔥 Corsé", b: "+2 cases" }];
   const el = (tag, cls, t) => { const n = document.createElement(tag); if(cls) n.className = cls; if(t != null) n.textContent = t; return n; };
+  /* L'île du clan (Vincent, 16/12/2026, carte « le plateau remplit l'île ») : chaque bonne réponse donne des blocs ; l'élève
+     les pose sur l'île de son clan (🏝️ dans la bande du clan) ; au bilan, un écran montre les îles. Le dessin est dans
+     jeux/iles/iles.js (window.Iles), chargé seulement quand il sert, à côté de ce fichier. */
+  const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
+  let ilesCharge = null;
+  const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=ile-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -704,6 +711,8 @@
 .pl-clan{border-color:#7b4fc4;background:#f7f2ff}
 .pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
 .pl-point h2{margin:0 0 12px}
+.pl-ile-btn{margin-left:auto}.pl-ile-plein{background:#fff3c4;border-color:#e8b400;animation:pl-ile-pouls 1.6s ease-in-out infinite}@keyframes pl-ile-pouls{50%{transform:scale(1.06)}}
+.pl-ile-fen{position:fixed;inset:3vh 3vw;z-index:2950;background:#f4fbff;border:5px solid #1f8fc4;border-radius:22px;padding:16px 20px;overflow:auto;box-shadow:0 14px 50px #0007}.pl-ile-fermer{float:right;margin:0 0 8px 8px}
 .pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
 .pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
 .pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-aide-recue{background:#fff6d6;border:2px solid #e8b400;border-radius:12px;padding:8px 10px;margin:6px 0}.pl-aide-recue .pl-b{margin-left:6px}.pl-muet{margin-left:6px;border:0;background:none;cursor:pointer;opacity:.5}.pl-muet:hover{opacity:1}.pl-point-poste{position:fixed;inset:4vh 4vw;z-index:2900;overflow:auto;box-shadow:0 10px 40px #0008}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
@@ -1432,7 +1441,24 @@
         if(dc.gagnants) setTimeout(() => { z.remove(); placeDc(); }, 7000);
       } catch(x){ try { console.error("plateau dcGrand", x); } catch(_){} }
     }
+    // L'île du clan, en grand par-dessus le plateau ; elle reste ouverte aux relectures et se met à jour.
+    let ileFen = null;
+    function ouvreIle(e, mon){
+      if(ileFen) return;
+      const z = el("div", "pl-ile-fen"), fermer = el("button", "pl-b pl-vide pl-ile-fermer", "✖ Retour au plateau"); fermer.type = "button";
+      z.setAttribute("role", "dialog"); z.append(fermer, el("p", "pl-petit", "Chargement de l'île…")); fond.append(z);
+      const f = ileFen = { z, ed: null };
+      fermer.addEventListener("click", () => { z.remove(); if(ileFen === f) ileFen = null; });
+      chargeIles().then(() => {
+        if(ileFen !== f) return; z.lastChild.remove();
+        f.ed = window.Iles.editeur(z, { clan: mon ? { i: mon.i, n: mon.n, coul: mon.coul } : null,
+          poser: (x, y, l) => appel("plateauIle", o.cours, e.id, x, y, l).then(r => { if(r && r.ferme){ montre(r); return r; } return r; }) });
+        f.ed.maj(e.ile);
+      }, () => { if(ileFen === f) z.lastChild.textContent = "L'île ne se charge pas : recharge la page (F5)."; });
+    }
     function montre(e, retour){
+      if(ileFen && ileFen.ed && e && e.ile) ileFen.ed.maj(e.ile);
+      if(e && e.ile) chargeIles().catch(() => {});
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
       const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
@@ -1516,6 +1542,11 @@
           if(e.porteClan) b.append(el("span", null, "🚪 " + e.porteClan.la + " sur " + e.porteClan.total + " à la porte " + e.porteClan.c));
           const aide = (e.pions || []).filter(p => p.h && p.k === e.clan.mien && p.p !== e.perso).map(p => p.p + (p.n ? " " + p.n : ""));
           if(aide.length) b.append(el("span", null, "🙋 " + aide.join(", ") + " demande de l'aide"));
+          if(e.ile){
+            const bi = el("button", "pl-b pl-ile-btn" + (e.ile.ib ? " pl-ile-plein" : ""), "🏝️ Notre île · 🧱 " + (e.ile.ib || 0)); bi.type = "button";
+            bi.title = e.ile.ib ? "Pose tes blocs sur l'île de ton clan" : "Chaque bonne réponse donne " + (e.ile.par || 3) + " blocs";
+            bi.addEventListener("click", () => ouvreIle(e, mon)); b.append(bi);
+          }
           cote.append(b);
         } catch(_){}
       }
@@ -1654,7 +1685,7 @@
               else if(r.effet && r.effet.type === "jeu") annonce(fond, r.effet.surprise ? "🎁 5 bonnes réponses : mini-jeu surprise !" : "🕹️ Case mini-jeu !", true);
               else if(r.acc) annonce(fond, r.acc + " Nouvel accessoire pour ton personnage !");
               montre(r.etat, r.juste
-              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : r.etat && r.etat.case >= e.cases ? "✅ Bravo ! 🏰 Tu es arrivé : ton clan marque un point." : "✅ Bravo ! Tu es à la porte : trouvez l'énigme avec ton clan.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.guide ? " 💡 Merci à " + r.guide + " pour l'indice !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") }
+              ? { juste: true, tresor: !!r.tresor, effet, texte: (r.presque ? "Presque parfait : on écrit « " + r.presque + " ». " : "") + (e.defi.bonus ? "✅ Bravo ! Un point pour ton clan." : effet ? "✅ Bonne réponse !" : r.avance > 0 ? "✅ Bravo ! Tu avances de " + r.avance + " case" + (r.avance > 1 ? "s" : "") + "." : r.etat && r.etat.case >= e.cases ? "✅ Bravo ! 🏰 Tu es arrivé : ton clan marque un point." : "✅ Bravo ! Tu es à la porte : trouvez l'énigme avec ton clan.") + (r.bonus > 0 ? " Ta mise " + MISES[Math.min(r.bonus, 2)].t + " rapporte +" + r.bonus + "." : "") + (r.pousse ? " 💪 Tu as poussé " + r.pousse + " d'une case !" : "") + (r.coupPouce ? " 💪 +1 case grâce au coup de pouce !" : "") + (r.guide ? " 💡 Merci à " + r.guide + " pour l'indice !" : "") + (r.cles2 ? " 🔑 Porte-clés : deux clés pour la classe !" : "") + (r.blocs && r.etat && r.etat.ile ? " 🧱 +" + r.blocs + " blocs pour l'île du clan !" : "") }
               : { juste: false, texte: "Raté. La réponse était : " + r.attendu + "." }); });
           }, err => { ok.disabled = champ.disabled = false; panne(err); });
         });
@@ -1849,6 +1880,14 @@
             .forEach((m, i) => { const c = el("div", "pl-geste"); c.style.animationDelay = (0.25 * i) + "s"; c.append(el("b", null, m.i), el("strong", null, m.prenom), el("span", null, m.n)); ml.append(c); });
           e2.append(el("h2", null, "👏 Bravo !"), ml); ecrans.push(e2);
         }
+        // Les îles des clans (16/12/2026), juste après le podium : sans noms. Le même nombre d'écrans au tableau et sur les
+        // postes (ils suivent l'écran du professeur), même si le dessin des îles n'est pas encore chargé.
+        if((e.iles || []).some(x => x.n > 0)){
+          const ei = el("div", "pl-ecran"); ei.append(el("h2", null, "🏝️ Les îles des clans"));
+          if(window.Iles && window.Iles.vignettes) ei.append(window.Iles.vignettes(e.iles, e.clan && e.clan.clans));
+          else { ei.append(el("p", null, e.iles.map(x => { const c = (e.clan && e.clan.clans || [])[x.cl] || {}; return (c.i || "") + " " + (c.n || "") + " : 🧱 " + x.n; }).join(" · "))); chargeIles().catch(() => {}); }
+          ecrans.splice(1, 0, ei);
+        }
         if(belle){ const e3 = el("div", "pl-ecran"); e3.append(belle); ecrans.push(e3); }
         // Les rôles de la manche (Vincent, 15/12/2026 : « qui était sauveur, qui avait telle fonction ») : clan par clan.
         if((e.equipes || []).some(l => (l || []).some(g => g.r))){
@@ -2028,6 +2067,7 @@
       // Le bandeau (Vincent, 15/12/2026 : la colonne de droite, « on ne la verra jamais ») : une info à la fois, en bas de
       // l'écran, qui change en fondu toutes les 8 s, sans clignoter ; la plus récente d'abord.
       const infos = [];
+      if((e.iles || []).some(x => x.n > 0)){ chargeIles().catch(() => {}); infos.push("🏝️ Les îles : " + e.iles.map(x => { const c = (e.clan && e.clan.clans || [])[x.cl] || {}; return (c.i || "") + " " + x.n + " blocs"; }).join(" · ")); }
       if(e.tresor){ if(avant && !avant.tresor) annonce(z, "💎 " + e.tresor.prenom + " a trouvé le trésor caché ! Toute la classe reçoit 💎", true, 3);
         infos.push("💎 " + e.tresor.prenom + " a trouvé le trésor caché : toute la classe reçoit 💎"); }
       else if(e.bilan !== undefined) infos.push("💎 Un trésor est caché sur une case du plateau. Qui le trouvera ?");
