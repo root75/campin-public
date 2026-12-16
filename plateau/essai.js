@@ -184,7 +184,7 @@
         terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") || S.finM ? 1 : 2, total: 3, finis: 8, pause: vue.has("pause") || S.finM ? 15000 : 0, prof: !!S.finM, suivante: true, but: 20, passage: { passes: 1, total: 4, clans: true } }, equipes: [[{ p: "🦊", n: "Léa", r: "🧭 Capitaine" }, { p: "🐼", n: "Noah", r: "🛡️ Protecteur" }, { p: "🦉", n: "Inès", r: "💪 Encourageur" }],
           [{ p: "🐙", n: "Sami", r: "🧭 Capitaine" }, { p: "🦖", n: "Maya", r: "🔑 Porte-clés" }], [{ p: "🐝", n: "Lina", r: "🧭 Capitaine" }, { p: "🐢", n: "Tom", r: "🛡️ Protecteur" }]], dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
-          belle: { genre: DEFIS[0][0], q: DEFIS[0][1], prenoms: ["Maya"], justes: 1, essais: 9 },
+          belle: { genre: DEFIS[0][0], q: DEFIS[0][1], r: "le soleil", persos: ["🦖"], prenoms: ["Maya"], justes: 1, essais: 9 },
           medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
         fil: S.autres.filter(a => a.g > 0).map((a, k) => ({ prenom: a.prenom, n: a.g, t: k })).concat(S.g ? [{ prenom: "Toi", n: S.g, t: 99 }] : []).reverse() }; },
     // Le chat du clan, en essai : un camarade imaginaire répond une fois.
