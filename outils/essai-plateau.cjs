@@ -322,7 +322,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Envoyé : la bulle se ferme toute seule (16/12/2026).
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'), null, { timeout: 5000 });
     await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });
-    await essai.waitForSelector('.pl-aide-boite');
+    await essai.waitForSelector('.pl-aide-boite .pl-aide-q');
     await essai.keyboard.press('Escape');
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
     await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });

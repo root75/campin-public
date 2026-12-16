@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=belle-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=echap-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -1561,7 +1561,11 @@
       const fermeBas = el("button", "pl-b pl-aide-fin", "✖ Fermer"); fermeBas.type = "button"; fermeBas.addEventListener("click", fin);
       const nom = m.p + " " + (m.n || ""), corpsA = el("div", null, el("p", null, "La question arrive…"));
       b.append(ferme, el("h3", null, "🤝 Aider " + nom), corpsA, fermeBas); fond.append(b);
-      setTimeout(() => { if(b.isConnected){ document.addEventListener("keydown", esc, true); document.addEventListener("pointerdown", dehors, true); } }, 0);
+      // Échap tout de suite (16/12/2026 : rouverte juste après une fermeture automatique, elle ne se fermait plus à Échap dans
+      // l'essai) ; le clic à côté seulement après le clic qui l'a ouverte. La bulle prend le clavier.
+      document.addEventListener("keydown", esc, true); b.tabIndex = -1; b.addEventListener("keydown", esc);
+      try { b.focus({ preventScroll: true }); } catch(_){}
+      setTimeout(() => { if(b.isConnected) document.addEventListener("pointerdown", dehors, true); }, 0);
       appel("plateauAideVoir", o.cours, e.id, m.p).then(r => {
         if(!b.isConnected) return;
         if(!r || r.ferme){ corpsA.replaceChildren(el("p", null, "La partie est finie.")); return; }
