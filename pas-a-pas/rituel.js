@@ -373,6 +373,8 @@ const Rituel = (() => {
       + ".rituel-jdc-ligne input,.rituel-jdc-ligne select,.rituel-jdc-ligne textarea{font:inherit;padding:3px 5px;min-width:0;box-sizing:border-box}.rituel-jdc-ligne textarea{min-height:2.1em;resize:vertical}"
       + ".rituel-jdc-lim{white-space:nowrap;align-self:center}.rituel-jdc-aide{margin:.2em 0 0;font-size:.85em;color:var(--doux,#5b6770)}"
       + "@media (max-width:900px){.rituel-jdc-ligne{grid-template-columns:1fr 1fr}.rituel-jdc-ligne textarea{grid-column:1/-1}}"
+      + ".rituel-phrase{margin:18px auto 0;max-width:60rem;padding:10px 16px;border-left:4px solid #e3a922;background:#fbf0d4;border-radius:0 10px 10px 0;text-align:left}"
+      + ".rituel-phrase blockquote{margin:0;font-size:clamp(1.1rem,1.6vw,1.6rem);font-style:italic}.rituel-phrase figcaption{margin-top:4px;color:var(--doux,#5b6770)}"
       + ".jdc-papier td.jdc-case{font-weight:400}.jdc-papier .jdc-sujet{font-weight:800}"
       + ".rituel-journal{margin:14px 0 0;padding:10px 14px;border-left:6px solid var(--fromage,#e3a922);background:var(--fromage-pale,#fbf0d4);border-radius:8px;text-align:left}"
       + ".rituel-journal p{margin:.15em 0}.rituel-pour{font-weight:700}.rituel-texte .rituel-ligne{min-height:1em}.rituel-texte strong{background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}"
@@ -632,6 +634,10 @@ const Rituel = (() => {
   function surScene(box, i, m){
     if(i !== 0 || !m || m.type !== "ecran") return;
     style(); const j = blocJournal(false); if(j) box.append(j);
+    // La phrase du jour (Vincent, 16/12/2026) : la même que sous « Bonjour » sur les postes (portail/coin.js), projetée
+    // pour toute la classe sous le déroulé du jour. Pas de bouton ; sans coin.js, rien.
+    const c = typeof CoinEssai !== "undefined" && CoinEssai.phraseDu ? CoinEssai.phraseDu(new Date()) : null;
+    if(c){ const f = txt("figure", "rituel-phrase"); f.append(txt("blockquote", null, "💬 " + c.texte), txt("figcaption", null, "— " + c.source)); box.append(f); }
   }
 
   /* Toutes les 5 s : le compte à rebours, et l'écran de fin qui s'ouvre seul. Une fois par cours (clé : classes +

@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=echap-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=aide-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -714,6 +714,8 @@
 .pl-en-route{display:flex;flex-direction:column;gap:2px;font-size:.95rem;color:#5d3a18}.pl-en-route span{white-space:nowrap}
 .pl-en-q{font-size:1.4rem;font-weight:900;margin:4px 0}.pl-en-ind{display:grid;gap:6px;margin:6px 0}
 .pl-en-ind p{margin:0;background:#fff8c9;border:2px dashed #c9a227;border-radius:10px;padding:8px 10px;font-size:1.2rem;font-weight:700;transform:rotate(-.6deg)}
+.pl-en-ind p.pl-en-membre{display:flex;align-items:center;gap:6px;flex-wrap:wrap;transform:none}.pl-en-membre.pl-en-pas{background:#f1eee4;border-color:#bbb;color:#6b6257;font-weight:600}
+.pl-en-membre.pl-en-moi{border-style:solid;border-color:#e0a800}.pl-en-montre{display:block;width:100%;font-size:1.2rem;margin:6px 0}
 .pl-en-autres{font-size:1.4rem;letter-spacing:4px}.pl-en-f{display:flex;gap:8px;margin-top:8px}.pl-en-f input{flex:1;font-size:1.3rem;padding:6px;text-transform:uppercase}
 .pl-en-f button{font-size:1.2rem}.pl-en-secours{font-weight:800;color:#8a5a2b}.pl-en-non{animation:pl-secoue .45s}@keyframes pl-secoue{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 .pl-case.pl-porte.pl-ouverte{background:#d8efd9;border-color:#2e7d3a}
@@ -874,6 +876,7 @@
 .pl-choix-clan button:disabled{opacity:.45;cursor:default}
 .pl-dc{border:3px solid #c9661a;border-radius:14px;padding:10px 12px;background:#fff7ec}
 .pl-dc h3{margin:0 0 4px}
+.pl-pause-aide{border:5px solid #1f8fc4;background:#eef6ff}.pl-pause-aide h3{font-size:1.5rem;margin:0 0 6px}.pl-pause-aide-l{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pl-pause-aide .pl-b{margin:4px 6px 0 0}
 .pl-besoin{margin:8px 0;padding:10px 12px;border-radius:14px;background:#eef6ff;border:3px solid #1f8fc4;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pl-besoin p{margin:0;width:100%;font-weight:800;font-size:1.1rem}.pl-besoin-b{display:inline-flex;align-items:center;gap:6px}.pl-besoin-b .pl-perso svg{width:28px;height:28px}
 .pl-attente-aide{margin:6px 0;padding:8px 12px;border-radius:12px;background:#fff6d6;border:2px dashed #e0a800;font-weight:700}
 .pl-chat-vu{animation:pl-chat-vu 1.2s ease-out 2}@keyframes pl-chat-vu{0%{box-shadow:0 0 0 0 #2e7d3acc}100%{box-shadow:0 0 0 14px #2e7d3a00}}
@@ -1389,7 +1392,7 @@
     /* La porte-énigme du clan (Vincent, 15/12/2026 : « escape game », « tout doit se comprendre visuellement ») : la porte
        dessinée avec son cadenas, les camarades déjà devant elle, ceux qui arrivent ; l'énigme ; MON indice, les autres
        indices chez les camarades (à partager dans le chat) ; le mot de passe, que n'importe qui du clan peut tenter. */
-    let saisieEn = "", porteClanVu = 0, guidesVu = null;
+    let saisieEn = "", porteClanVu = 0, guidesVu = null, pauseRelire = 0;
     function carteEnigme(e){
       const pc = e.porteClan, en = pc.enigme, c = el("div", "pl-carte pl-enigme");
       const scene = el("div", "pl-en-scene"), la = el("div", "pl-en-la"), route = el("div", "pl-en-route");
@@ -1400,7 +1403,28 @@
       const porteD = el("div", "pl-en-porte"); porteD.append(el("b", null, "🔒"));
       scene.append(la, porteD, route);
       c.append(scene, el("p", "pl-en-q", "🔐 " + en.q));
-      const ind = el("div", "pl-en-ind"); (en.mes || []).forEach(t => ind.append(el("p", "pl-en-mien", "🧩 " + t + "  · ton indice")));
+      const ind = el("div", "pl-en-ind");
+      if(Array.isArray(en.membres)){
+        /* Une seule carte, tout le clan (Vincent, 16/12/2026 : « mettre ses indices en commun dans le chat, c'est pas clair ») :
+           une ligne par membre, son indice s'il est arrivé ou s'il l'a montré, sinon « pas encore là ». */
+        c.prepend(el("p", "pl-en-titre", "🔒 La porte du clan"));
+        en.membres.forEach(x => {
+          const l = el("p", "pl-en-membre" + (x.vu || x.moi ? "" : " pl-en-pas") + (x.moi ? " pl-en-moi" : ""));
+          l.append(persoDe(x.p, x.v), el("b", null, " " + (x.moi ? "Toi" : (x.n || "")) + " : "));
+          if(x.t && x.t.length && (x.vu || x.moi)) l.append(el("span", null, "« " + x.t.join(" » « ") + " »" + (x.moi && !x.vu ? " (toi seul le vois)" : "")));
+          else l.append(el("span", null, "🔒 pas encore là" + (x.c !== undefined ? " (case " + x.c + "/" + pc.c + ")" : "") + ", avance pour débloquer ton indice !"));
+          ind.append(l);
+        });
+        c.append(ind);
+        if(!pc.arrive && !en.montre){
+          const mo = el("button", "pl-b pl-go pl-en-montre", "📤 Montrer mon indice au clan"); mo.type = "button";
+          mo.addEventListener("click", () => { mo.disabled = true; appel("plateauEnigmeMontrer", o.cours, e.id).then(r => { if(!vivant()) return; if(r && r.etat) montre(r.etat); },
+            err => { mo.disabled = false; c.append(el("p", "pl-erreur", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible."))); }); });
+          c.append(mo);
+        }
+        c.append(el("p", "pl-petit", "💬 Le chat sert à discuter de la réponse ; n'importe qui du clan tape le mot de passe."));
+      } else {
+      (en.mes || []).forEach(t => ind.append(el("p", "pl-en-mien", "🧩 " + t + "  · ton indice")));
       // Les indices gagnés par les camarades arrivés à la porte (Vincent, 16/12/2026), avec leur personnage.
       let vus = (en.mes || []).length;
       (en.autres || []).forEach(x => { const pi = (e.pions || []).find(y => y.p === x.p) || {};
@@ -1409,9 +1433,10 @@
       c.append(ind);
       const autres = Math.max(0, (en.n || 0) - vus);
       if(autres) c.append(el("p", "pl-en-autres", "🧩".repeat(autres) + " ➜ 💬"));
+      }
       if(en.secours) c.append(el("p", "pl-en-secours", "💡 " + en.secours));
       const f = el("form", "pl-en-f"), t = el("input"), ok = el("button", "pl-b", "🗝️ Ouvrir");
-      t.type = "text"; t.maxLength = 40; t.autocomplete = "off"; t.spellcheck = false; t.placeholder = "Mot de passe"; t.setAttribute("aria-label", "Le mot de passe de la porte");
+      t.type = "text"; t.maxLength = 40; t.autocomplete = "off"; t.spellcheck = false; t.placeholder = "Mot de passe du clan…"; t.setAttribute("aria-label", "Le mot de passe de la porte");
       t.value = saisieEn; t.addEventListener("input", () => { saisieEn = t.value; }); ok.type = "submit";
       const attente = Number(en.attente) || 0;
       if(attente > 0){ ok.disabled = true; setTimeout(() => { if(ok.isConnected) ok.disabled = false; }, attente); }
@@ -1531,7 +1556,7 @@
       b.append(ferme, vue, lignes, extras);
       z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); z.remove(); } }); z.append(b); fond.append(z); dessine();
     }
-    const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0,
+    const signature = e => JSON.stringify([e.pauseAide > 0 ? Math.ceil(e.pauseAide / 60000) : 0, e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0,
       !!e.attendGo, !!e.defi, (e.aides || []).length]);   // une aide reçue redessine (elle débloque la question mise de côté)   // « C'est parti ! » (16/12/2026, 1C : des postes restaient sur « Les clans sont prêts ») : le premier défi redessine tout
     let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
@@ -1962,6 +1987,24 @@
         fin.append(el("h3", null, "🎉 Tous tes défis sont joués !"), el("p", null, "Reste avec la classe : clique sur le personnage d'un camarade pour lui envoyer un encouragement, et regarde le plateau au tableau."));
         action = fin;
       }
+      /* La pause d'aide (Vincent, 16/12/2026 : « faire des pauses pour aider les membres du clan, pour construire l'île, pour
+         le perso ») : pas de défi ; d'abord « Aider » les camarades du clan, puis l'île et le personnage. */
+      if(e.pauseAide > 0 && !(e.dc && !e.dc.gagnants)){
+        if(action) action.remove();
+        const pa = el("div", "pl-carte pl-pause-aide"), mem = ((e.clanEtat && e.clanEtat.membres) || []).filter(m => !m.moi)
+          .sort((a, b) => (b.h || 0) - (a.h || 0) || (Number(a.c) || 0) - (Number(b.c) || 0));
+        pa.append(el("h3", null, "🤝 Pause d'aide · encore " + Math.max(1, Math.ceil(e.pauseAide / 60000)) + " min"),
+          el("p", null, mem.length ? "Pas de défi pendant la pause. D'abord, aide un camarade de ton clan :" : "Pas de défi pendant la pause."));
+        const lb = el("div", "pl-pause-aide-l");
+        mem.slice(0, 6).forEach(m => { const bt = el("button", "pl-b pl-besoin-b"); bt.type = "button";
+          bt.append(persoDe(m.p, m.v), document.createTextNode(" Aider " + (m.n || m.p) + (m.h ? " 🙋" : "") + (m.c !== undefined ? " · case " + m.c : "")));
+          bt.addEventListener("click", () => aider(m)); lb.append(bt); });
+        pa.append(lb, el("p", "pl-petit", "Ensuite : construis l'île de ton clan (🏝️ Notre île) ou habille ton personnage (🎨 en haut)."));
+        if(e.ile){ const bi = el("button", "pl-b pl-vide", "🏝️ Notre île"); bi.type = "button"; bi.addEventListener("click", () => ouvreIle(e, e.clan && e.clan.clans ? e.clan.clans[e.clan.mien] : null)); pa.append(bi); }
+        const bp = el("button", "pl-b pl-vide", "🎨 Mon personnage"); bp.type = "button"; bp.addEventListener("click", () => atelier()); pa.append(bp);
+        action = pa; action.classList.add("pl-action"); cote.append(action);
+        clearTimeout(pauseRelire); pauseRelire = setTimeout(() => { if(vivant()) relire(); }, Math.min(e.pauseAide + 800, 30000));
+      }
       const porte = portePoste(e), dessin = plateau(e, e.perso, avant);
       if(action){ action.classList.add("pl-action"); cote.append(action); }
       // Le résultat du défi précédent, en tête de la carte suivante (Vincent, 15/12/2026 : « il faudrait que ça apparaisse
@@ -2222,6 +2265,10 @@
     // « ⏭️ Finir la manche » (Vincent, 15/12/2026) : le temps manque, la porte s'ouvre pour tous et le bilan arrive.
     const finM = b("⏭️ Finir la manche", true, () => { finM.disabled = true;
       o.serveur("plateauFinManche", o.classes).then(() => { finM.disabled = false; lit(); }, err => { finM.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); });
+    // La pause d'aide (Vincent, 16/12/2026 : « important les moments d'aides ») : 3 min sans défi, on aide son clan.
+    const pAide = b("🤝 Pause d'aide (3 min)", true, () => { pAide.disabled = true; const fin_ = pAide.dataset.en === "1";
+      o.serveur("plateauPauseAide", o.classes, fin_ ? 0 : 3).then(() => { pAide.disabled = false; if(!fin_) annonce(z, "🤝 Pause d'aide : aidez votre clan !", true, 3); lit(); },
+        err => { pAide.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); });
     b("⏸️ Pause : arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
     b("Fermer (Esc) · le jeu continue", true, ferme);
     boutons.append(boutonPleinEcran(document.documentElement));
@@ -2252,6 +2299,11 @@
       titre.textContent = "🎲 Le plateau de la classe" + (o.classes.length > 1 ? " " + etat.classe : "") + " · " + MONDE.nom;
       note.textContent = e.presents + " joueur" + (e.presents > 1 ? "s" : "") + " aujourd'hui" + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total + " (" + e.manche.finis + " l'ont finie)" : "");
       finM.hidden = !e.manche || !!e.manche.pause || !!e.attendGo || !!e.pasOuvert || !e.manche.suivante;
+      pAide.hidden = !e.manche || !!e.manche.pause || !!e.attendGo || !!e.pasOuvert || e.pauseAide === undefined;
+      pAide.dataset.en = e.pauseAide > 0 ? "1" : "0";
+      pAide.textContent = e.pauseAide > 0 ? "▶️ Fin de la pause d'aide (encore " + Math.ceil(e.pauseAide / 60000) + " min)" : "🤝 Pause d'aide (3 min)";
+      pAide.classList.toggle("pl-vide", !(e.pauseAide > 0));
+      if(e.pauseAide > 0) note.textContent = "🤝 Pause d'aide : pas de défi, chacun aide son clan · " + note.textContent;
       // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
       if(etat.mSig !== undefined && etat.mSig !== mSig && e.manche && !e.manche.pause) annonce(z, "🚀 Manche " + e.manche.n + " : c'est reparti !", true, 3);

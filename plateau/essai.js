@@ -70,9 +70,11 @@
   }
   const ilePoses = g => g.reduce((n, c) => n + Math.floor(c.length / 3), 0);
   const ileVue = () => S.clan >= 0 ? { cl: S.clan, g: ileG(S.clan), n: ilePoses(ileG(S.clan)), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3 } : undefined;
+  // « &aide=1 » : une pause d'aide en cours (comme Code.gs, plateauPauseAide).
+  function pauseAide(){ if(vue.has("aide") && !S.paVu){ S.paVu = 1; S.pa = Date.now() + 180000; } return Math.max(0, (S.pa || 0) - Date.now()); }
   function etat(){
     const P = portes();
-    return { id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
+    return { pauseAide: pauseAide(), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
@@ -87,7 +89,10 @@
     if(!vue.has("porte") || S.enOk || S.clan < 0) return null;
     return { c: 10, la: 2, total: 4, arrive: place(S.bonnes, P, S.x) >= 10, reste: 300000,
       manquent: [{ p: S.autres[1].p, n: S.autres[1].prenom, c: 6 }, { p: S.autres[5].p, n: S.autres[5].prenom, c: 8 }],
-      enigme: { q: "Le mot de passe est un fruit.", mes: ["Je suis jaune."], n: 3, autres: [{ p: S.autres[0].p, n: S.autres[0].prenom, t: ["Je suis courbé."] }], attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") ? "B · 6 lettres" : undefined } };
+      enigme: { q: "Le mot de passe est un fruit.", mes: ["Je suis jaune."], n: 3, autres: [{ p: S.autres[0].p, n: S.autres[0].prenom, t: ["Je suis courbé."] }],
+        montre: S.enMo ? 1 : 0, membres: [{ p: S.perso || "🦊", v: S.av || "", n: "", moi: 1, la: place(S.bonnes, P, S.x) >= 10 ? 1 : 0, c: place(S.bonnes, P, S.x), t: ["Je suis jaune."], vu: place(S.bonnes, P, S.x) >= 10 || S.enMo ? 1 : 0 },
+          { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, la: 1, c: 10, t: ["Je suis courbé."], vu: 1 },
+          { p: S.autres[1].p, n: S.autres[1].prenom, moi: 0, la: 0, c: 6, t: [], vu: 0 }], attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") ? "B · 6 lettres" : undefined } };
   }
   function defiVu(k){
     const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
@@ -177,7 +182,7 @@
       ecris(S); return { ok: !pourquoi, pourquoi, ile: ileVue() };
     },
     plateauClasse: () => { const P = portes();
-      return { iles: [0, 1, 2, 3].map(cl => ({ cl, g: ileG(cl), n: ilePoses(ileG(cl)) })), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
+      return { pauseAide: pauseAide(), iles: [0, 1, 2, 3].map(cl => ({ cl, g: ileG(cl), n: ilePoses(ileG(cl)) })), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
@@ -194,6 +199,7 @@
       if(q) S.q = Date.now(); S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
     plateauAideVoir: (c, id, p) => { const a = S.autres.find(x => x.p === p) || {}; return { p, prenom: a.prenom || "", aide: p === S.autres[1].p ? 1 : 0, genre: "Énigme", q: "Qu'est-ce qui a des dents mais ne mord jamais ?" }; },
     plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
+    plateauPauseAide: (c, m) => { S.pa = m === 0 ? 0 : Date.now() + 180000; ecris(S); return { ok: true }; },
     plateauFinManche: () => { S.finM = 1; ecris(S); return {}; },
     plateauGo: () => { S.finM = 0; ecris(S); return {}; },
     plateauSkin: (c, sk) => { S.sw = sk; ecris(S); return etat(); },
@@ -214,6 +220,7 @@
     plateauAvatar: (c, v, liste) => { v = String(v || ""); const ok = x => /^\d{8}$/.test(x) || /^px:(?:[0-9a-v.][1-9a-z])+$/.test(x); if(v && !ok(v)) throw new Error("Personnage inconnu."); S.av = v; if(Array.isArray(liste)) S.avc = liste.map(String).filter(ok).slice(0, 3); ecris(S); return etat(); },
     plateauAideIndice: (c, id, p, t) => ({ ok: true, prive: t !== undefined }),
     plateauAideMerci: () => { S.merci = 1; ecris(S); return { ok: true }; },
+    plateauEnigmeMontrer: () => { S.enMo = 1; ecris(S); return { ok: true, etat: etat() }; },
     plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const ok = norm(v) === "banane"; if(ok){ S.enOk = true; conquiert(S.clan); } ecris(S); return { ok, porte: 10, etat: etat() }; },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
