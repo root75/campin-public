@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=deplie-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=compact-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -665,7 +665,8 @@
 .pl-note{margin:0;font-weight:700;font-size:1.1rem}
 .pl-boutons{display:flex;gap:8px;flex-wrap:wrap}
 .pl-cg-clic{cursor:pointer;border-radius:10px;transition:background .15s}.pl-cg-clic:hover,.pl-cg-clic:focus{background:#fff4d6;outline:none}
-.pl-cg-sos{background:#ffe9e0;animation:pl-pulse 1.4s ease-in-out infinite}.pl-cg-btn{margin-left:auto;padding:4px 12px;border-radius:999px;background:#2e7d3a;color:#fff;font-weight:800;font-size:.95rem}
+.pl-cg-sos{background:#ffe9e0;animation:pl-sos 1.6s ease-in-out infinite}@keyframes pl-sos{50%{background:#ffc9b3}}
+.pl-clan-grand li .pl-petit{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-clan-grand li .pl-cg-btn{flex:none}.pl-cg-btn{margin-left:auto;padding:4px 12px;border-radius:999px;background:#2e7d3a;color:#fff;font-weight:800;font-size:.95rem}
 .pl-aide-boite{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2900;width:min(640px,92vw);max-height:86vh;overflow:auto;background:#fffdf6;border:5px solid #2e7d3a;border-radius:20px;padding:18px 22px;box-shadow:0 20px 60px #0007;font-size:1.15rem}
 .pl-aide-boite .pl-aide-x{position:absolute;right:10px;top:10px;display:block;border:2px solid #2e7d3a;border-radius:999px;background:#fff;color:#1f2a33;width:2.2rem;height:2.2rem;font-size:1.2rem;line-height:1;cursor:pointer}
 .pl-aide-boite .pl-aide-fin{display:block;margin:14px auto 0;font-size:1.1rem}
@@ -863,9 +864,9 @@
 @keyframes pl-scene-roule{0%{transform:perspective(500px) translateY(0) rotateX(0) rotateZ(0)}25%{transform:perspective(500px) translateY(-70px) rotateX(120deg) rotateZ(25deg)}50%{transform:perspective(500px) translateY(0) rotateX(220deg) rotateZ(-15deg) scale(1.05,.92)}75%{transform:perspective(500px) translateY(-35px) rotateX(300deg) rotateZ(10deg)}100%{transform:perspective(500px) translateY(0) rotateX(360deg) rotateZ(0)}}
 .pl-clan-grand{border:4px solid var(--pl-clan,#5b6873);border-radius:16px;padding:12px 16px;background:#fff;font-size:1.25rem}
 .pl-clan-grand h3{margin:0 0 8px;font-size:1.6rem}.pl-clan-grand ul{list-style:none;margin:0;padding:0}
-.pl-clan-grand li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0;border-bottom:1px dashed #ddd}
+.pl-clan-grand li{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 12px;padding:4px 0;border-bottom:1px dashed #ddd}
 .pl-clan-grand li.pl-attendu{font-weight:700}.pl-clan-grand li.pl-fini{opacity:.75}
-.pl-cg-perso{font-size:2.2rem}.pl-cg-aide p{margin:8px 0}
+.pl-cg-perso{font-size:1.8rem}.pl-cg-aide p{margin:8px 0}
 .pl-attente-go{border-color:#2e7d3a;background:#eef9ec}.pl-go{font-size:1.3rem;padding:10px 18px}
 :fullscreen .pl-fond{position:fixed;inset:0;overflow:auto}
 .pl-arcade{border-color:#e3a922;background:#fff8e1}.pl-arcade-l{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -913,12 +914,12 @@
 @keyframes pl-cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){.pl-case .pl-pion,.pl-yeux,.pl-cg-clic .pl-perso{animation:none}}
 .pl-pion .pl-fanion{position:absolute;left:-6px;bottom:-4px;font-size:.45em;min-width:0;padding:0 2px;border-radius:2px 6px 6px 2px;box-shadow:0 0 0 1px #fff}
-.pl-emblemes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.pl-emblemes button{font-size:1.5rem;padding:6px 10px;border-radius:10px;border:3px solid #d9cdf2;background:#fff;cursor:pointer}
+.pl-emblemes{display:flex;gap:4px;flex-wrap:nowrap;margin-top:6px}
+.pl-emblemes button{flex:1 1 0;min-width:0;font-size:1.15rem;padding:3px 2px;border-radius:10px;border:3px solid #d9cdf2;background:#fff;cursor:pointer}
 .pl-emblemes button.pl-choisi{border-color:#7b4fc4;background:#efe7ff}
 .pl-emblemes small{display:block;font-size:.75rem}
-.pl-clans{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:6px}
-.pl-clans li{border:2px solid #d9cdf2;border-radius:10px;padding:6px 8px;background:#fff}
+.pl-clans{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:4px}
+.pl-clans li{border:2px solid #d9cdf2;border-radius:10px;padding:2px 8px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95em}
 .pl-clans li.pl-mien{border-color:#7b4fc4;box-shadow:0 0 0 2px #7b4fc433}
 .pl-choix-clan{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .pl-choix-clan button{flex:1 1 7rem;font:inherit;font-size:1.1rem;font-weight:700;padding:10px;border-radius:12px;border:3px solid #7b4fc4;background:#fff;cursor:pointer}
@@ -989,6 +990,7 @@
 .pl-regles{margin-top:12px}.pl-regles ul{columns:2 320px;column-gap:28px}.pl-regles li{break-inside:avoid}
 .pl-regles summary{cursor:pointer;font-weight:800}
 .pl-regles ul{margin:6px 0 0;padding-left:1.1em}.pl-regles li{margin:4px 0}
+.pl-pret:disabled{animation:none !important;background:#c9d1cb !important;border-color:#c9d1cb !important;box-shadow:none !important;color:#3d4a42 !important;cursor:wait;font-size:1.2rem}   /* il attend : calme (Vincent, 16/12/2026) */
 .pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
 .pl-belle{border-color:#e3a922;background:#fff8e1}
@@ -2110,8 +2112,8 @@
             b.addEventListener("click", () => aider(m)); aideZ.append(b); });
         }
         const tic = () => { if(!go.isConnected) return; if(aideDonnee > (pauseDe[cle] - 60000) && pauseDe[cle] > Date.now()) pauseDe[cle] = Date.now(); const n = reste();
-          if(n > 0){ go.disabled = true; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : aide ton clan, encourage-le, habille ton personnage (🎨 en haut)."; setTimeout(tic, 1000); }
-          else { go.disabled = false; attente.remove(); aideZ.remove(); } };
+          if(n > 0){ go.disabled = true; go.textContent = "⏳ Encore " + n + " s avant le défi suivant"; attente.textContent = "⏳ Prochain défi dans " + n + " s. En attendant : aide ton clan, encourage-le, habille ton personnage (🎨 en haut)."; setTimeout(tic, 1000); }
+          else { go.disabled = false; go.textContent = "🎯 Je suis prêt pour le défi suivant !"; attente.remove(); aideZ.remove(); } };
         action.append(aideZ, attente, go); setTimeout(tic, 0);   // après la mise en page : la carte n'est pas encore dans la page, sinon le compte à rebours restait vide
       } else if(cle && cle !== rangee && !(e.dc && !e.dc.gagnants) && !(e.porteClan && e.porteClan.enigme && e.porteClan.arrive)){   // le défi de clan ou la porte-énigme d'abord : une chose à la fois
         action.classList.add("pl-focus");
