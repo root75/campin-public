@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=editeur-ile-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=fermer-aide-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -618,7 +618,8 @@
 .pl-cg-clic{cursor:pointer;border-radius:10px;transition:background .15s}.pl-cg-clic:hover,.pl-cg-clic:focus{background:#fff4d6;outline:none}
 .pl-cg-sos{background:#ffe9e0;animation:pl-pulse 1.4s ease-in-out infinite}.pl-cg-btn{margin-left:auto;padding:4px 12px;border-radius:999px;background:#2e7d3a;color:#fff;font-weight:800;font-size:.95rem}
 .pl-aide-boite{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2900;width:min(640px,92vw);max-height:86vh;overflow:auto;background:#fffdf6;border:5px solid #2e7d3a;border-radius:20px;padding:18px 22px;box-shadow:0 20px 60px #0007;font-size:1.15rem}
-.pl-aide-x{position:absolute;right:10px;top:10px;border:0;background:none;font-size:1.4rem;cursor:pointer}
+.pl-aide-boite .pl-aide-x{position:absolute;right:10px;top:10px;display:block;border:2px solid #2e7d3a;border-radius:999px;background:#fff;color:#1f2a33;width:2.2rem;height:2.2rem;font-size:1.2rem;line-height:1;cursor:pointer}
+.pl-aide-boite .pl-aide-fin{display:block;margin:14px auto 0;font-size:1.1rem}
 .pl-aide-q{font-size:1.5rem;font-weight:800;margin:.3em 0}.pl-aide-genre{margin:0;color:#555}
 .pl-aide-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pl-aide-f input{flex:1;min-width:12rem;font-size:1.1rem;padding:8px}
 .pl-aide-mots{display:flex;flex-wrap:wrap;gap:6px}.pl-aide-mots button{font-size:1rem;padding:6px 10px}
@@ -1491,7 +1492,8 @@
       b.append(ferme, vue, lignes, extras);
       z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); z.remove(); } }); z.append(b); fond.append(z); dessine();
     }
-    const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0]);
+    const signature = e => JSON.stringify([e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0,
+      !!e.attendGo, !!e.defi]);   // « C'est parti ! » (16/12/2026, 1C : des postes restaient sur « Les clans sont prêts ») : le premier défi redessine tout
     let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
@@ -1512,9 +1514,15 @@
       const e = dernier; if(!e) return;
       fond.querySelectorAll(".pl-aide-boite").forEach(x => x.remove());
       const b = el("div", "pl-aide-boite"), ferme = el("button", "pl-aide-x", "✖"); ferme.type = "button"; ferme.title = "Fermer";
-      ferme.addEventListener("click", () => b.remove());
+      // Se ferme de partout (Vincent, 16/12/2026, en 1C : « on ne sait pas fermer le message ») : ✖, grand bouton, Échap, clic à côté.
+      const fin = () => { b.remove(); document.removeEventListener("keydown", esc, true); document.removeEventListener("pointerdown", dehors, true); };
+      const esc = ev => { if(ev.key === "Escape"){ ev.stopPropagation(); fin(); } };
+      const dehors = ev => { if(b.isConnected && !b.contains(ev.target)) fin(); };
+      ferme.addEventListener("click", fin);
+      const fermeBas = el("button", "pl-b pl-aide-fin", "✖ Fermer"); fermeBas.type = "button"; fermeBas.addEventListener("click", fin);
       const nom = m.p + " " + (m.n || ""), corpsA = el("div", null, el("p", null, "La question arrive…"));
-      b.append(ferme, el("h3", null, "🤝 Aider " + nom), corpsA); fond.append(b);
+      b.append(ferme, el("h3", null, "🤝 Aider " + nom), corpsA, fermeBas); fond.append(b);
+      setTimeout(() => { if(b.isConnected){ document.addEventListener("keydown", esc, true); document.addEventListener("pointerdown", dehors, true); } }, 0);
       appel("plateauAideVoir", o.cours, e.id, m.p).then(r => {
         if(!b.isConnected) return;
         if(!r || r.ferme){ corpsA.replaceChildren(el("p", null, "La partie est finie.")); return; }
