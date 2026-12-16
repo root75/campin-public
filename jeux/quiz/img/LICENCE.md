@@ -8,3 +8,5 @@ copiés tels quels le 15/12/2026.
 
 Le nom du fichier est le code Unicode de l'émoji (`1f427.svg` = manchot). Une question du quiz l'appelle par
 son champ `img` dans `jeux/quiz/quiz.json`. On choisit une image qui montre le sujet, jamais la réponse.
+
+Le plateau (`pas-a-pas/plateau.js`, CADEAUX_IMG) en reprend aussi quelques-uns pour illustrer les cases cadeau « Le savais-tu ? » (16/12/2026).

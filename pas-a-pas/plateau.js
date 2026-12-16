@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=compact-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=de-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -43,13 +43,16 @@
   const CADEAUX = {
     3: "Une pieuvre a trois cœurs et le sang bleu.",
     6: "Le miel ne se périme jamais : on en a retrouvé de bon à manger dans des tombes vieilles de 3 000 ans.",
-    8: "Les loutres de mer se tiennent par la patte pour dormir, pour ne pas dériver.",
+    8: "Les loutres de mer (de petits animaux qui flottent sur le dos dans l'océan) se tiennent par la patte pour dormir, pour ne pas dériver.",
     12: "Un éclair est cinq fois plus chaud que la surface du Soleil.",
     14: "Les bananes sont légèrement radioactives. Il en faudrait des millions pour que ça compte.",
     17: "Une journée sur Vénus dure plus longtemps qu'une année sur Vénus.",
     22: "Les manchots offrent parfois un galet à celui ou celle qu'ils aiment.",
     25: "Le cœur d'une baleine bleue est grand comme une petite voiture.",
     28: "Il y a plus d'arbres sur Terre que d'étoiles dans notre galaxie." };
+  // Une image pour chaque fait (Vincent, 16/12/2026 : « c'est quoi une loutre de mer ? tu peux ajouter une image ? ») :
+  // les émojis Twemoji du quiz (CC BY 4.0, jeux/quiz/img/LICENCE.md), copiés sur le site.
+  const CADEAUX_IMG = { 3: "1f419", 6: "1f36f", 8: "1f9a6", 12: "26a1", 14: "1f34c", 17: "1fa90", 22: "1f427", 25: "1f40b", 28: "1f333" };
   /* Les règles du plateau, repliées (Vincent, 15/12/2026 : « un petit truc à déplier qui explique le règlement »). */
   function regles(etat){
     const d = el("details", "pl-carte pl-regles"); d.open = !!(etat && etat.regles); d.addEventListener("toggle", () => { if(etat) etat.regles = d.open; });
@@ -395,13 +398,12 @@
         b.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + k + ")"; b.classList.add("pl-deplie-ouvert");
         document.addEventListener("keydown", touche, true); b.addEventListener("click", termine);
         const n = Math.min(40, a - de), tic = n > 6 ? Math.max(180, Math.round(2000 / n)) : 320;
-        tm.push(setTimeout(termine, 9000 + n * tic));   // le minuteur maximum
-        pause(500).then(() => fini ? null : lancer()).then(() => {
-          let i = de; const pas = () => { if(fini) return Promise.resolve();
-            if(i >= a) return Promise.resolve();
-            i++; const c = cases[i]; if(c){ c.classList.remove("pl-cachee"); c.append(pion); pion.classList.remove("pl-hop"); void pion.offsetWidth; pion.classList.add("pl-hop"); }
-            return pause(tic).then(pas); };
-          return pas();
+        tm.push(setTimeout(termine, 16000 + n * 800));   // le minuteur maximum
+        // Les deux (Vincent, 16/12/2026 : « l'animation était plus belle tantôt, mais elle est plus claire ici ») : la scène
+        // où il saute de case en case, puis on le voit atterrir sur le grand plateau.
+        pause(500).then(() => fini ? null : lancer()).then(() => fini ? null : voyage(dans, perso, de, a, total)).then(() => {
+          if(fini) return; const c = cases[a]; if(c){ c.classList.remove("pl-cachee"); c.append(pion); pion.classList.remove("pl-hop"); void pion.offsetWidth; pion.classList.add("pl-hop"); }
+          return pause(600);
         }).then(() => fini ? null : pause(700)).then(() => { if(fini) return; b.classList.remove("pl-deplie-ouvert"); b.style.transform = ""; return pause(480); }).then(termine, termine);
       } catch(_){ termine(); }
     });
@@ -498,8 +500,9 @@
       z.setAttribute("role", "status"); rang.append(...faces); z.append(el("p", "pl-bravo", titre || "✅ Bravo !"), rang, mot); hote(dans).append(z);
       let tour = 0; const tours = calme() ? 0 : 12, total = des.reduce((a, x) => a + x, 0), pareil = des.length === 2 && des[0] === des[1];
       const roule = () => {
-        if(tour < tours){ faces.forEach((de, i) => { face(de, 1 + Math.floor(Math.random() * 6)); de.style.transform = "rotate(" + ((tour + i) % 2 ? -14 : 14) + "deg)"; }); tour++; return setTimeout(roule, 60 + tour * tour * 2); }
-        faces.forEach((de, i) => { face(de, des[i]); de.style.transform = "none"; de.classList.add("pl-de-pose"); });
+        // Le beau dé, celui de la chance, pour tous les lancers (Vincent, 15 et 16/12/2026) : il rebondit et bascule en 3D.
+        if(tour < tours){ faces.forEach((de, i) => { face(de, 1 + Math.floor(Math.random() * 6)); if(!tour){ de.classList.add("pl-de-roule"); de.style.animationDelay = (i * 0.15) + "s"; } }); tour++; return setTimeout(roule, 90 + tour * tour * 2); }
+        faces.forEach((de, i) => { face(de, des[i]); de.classList.remove("pl-de-roule"); de.style.transform = "none"; de.classList.add("pl-de-pose"); });
         // Le message dit le vrai nombre de cases : les dés, plus le bonus de la mise ; la porte fermée, si elle l'arrête.
         const cases = n => n + " case" + (n > 1 ? "s" : ""), b = Math.max(0, bonus || 0), p2 = Math.max(0, plus2 || 0), vt = Math.max(0, vent || 0), voulu = total + b + p2 + vt;
         // Le vent dans le dos (16/12/2026) : dit à lui seul, jamais « tu es dernier ».
@@ -990,6 +993,10 @@
 .pl-regles{margin-top:12px}.pl-regles ul{columns:2 320px;column-gap:28px}.pl-regles li{break-inside:avoid}
 .pl-regles summary{cursor:pointer;font-weight:800}
 .pl-regles ul{margin:6px 0 0;padding-left:1.1em}.pl-regles li{margin:4px 0}
+.pl-roles-tab{margin:10px 0;padding:10px 14px;border-radius:14px;background:#f3eeff;border:2px solid #d9cdf2}.pl-roles-tab h3{margin:0 0 6px}
+.pl-roles-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}.pl-role-tab{display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:10px;padding:6px 10px}.pl-role-tab b{font-size:1.15em}
+.pl-role-grand h2{font-size:2.4rem;margin:.2em 0}.pl-role-phrase{font-size:1.3rem;font-weight:700}
+.pl-fait-img{display:block;width:96px;height:96px;margin:6px auto;animation:pl-rep-in .6s ease-out}
 .pl-pret:disabled{animation:none !important;background:#c9d1cb !important;border-color:#c9d1cb !important;box-shadow:none !important;color:#3d4a42 !important;cursor:wait;font-size:1.2rem}   /* il attend : calme (Vincent, 16/12/2026) */
 .pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
 .pl-tresor{border-color:#1f6fb5;background:#eef6ff}
@@ -1062,6 +1069,7 @@
 .pl-des{pointer-events:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2950;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 30px;border-radius:20px;background:#1f2a33;color:#fff;box-shadow:0 10px 40px #0006}
 .pl-des-rang{display:flex;gap:16px}
 .pl-de{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;padding:12px;box-sizing:border-box;border-radius:18px;background:#fff;box-shadow:inset 0 -5px 0 #d8d2c4;transition:transform .08s}
+.pl-de.pl-de-roule{animation:pl-scene-roule .8s ease-in-out infinite}.pl-des .pl-de{width:118px;height:118px}
 .pl-de span{border-radius:50%}.pl-de .pl-pip{background:#c2337a}
 .pl-de.pl-de-pose{animation:pl-pose .35s ease-out}
 @keyframes pl-pose{0%{transform:scale(1.25)}100%{transform:scale(1)}}
@@ -1727,6 +1735,13 @@
           r.cibles.forEach(x => { const b = el("button", null, "🛡️ " + x.p + " " + x.n); b.type = "button"; b.addEventListener("click", () => agit("plateauProtege", x.p)); l.append(b); });
           c.append(l); }
       }
+      if(r.c === "ecl"){
+        if(r.fait) c.append(el("p", "pl-etat", "🔍 Tu as dévoilé un indice à ton clan pour cette manche."));
+        else if((r.cibles || []).length){ const l = el("div", "pl-role-choix");
+          r.cibles.forEach(x => { const b = el("button", null, "🔍 L'indice de " + x.p + " " + x.n); b.type = "button"; b.addEventListener("click", () => agit("plateauEclaire", x.p)); l.append(b); });
+          c.append(l); }
+        else c.append(el("p", "pl-etat", "🔍 Quand ton clan arrive devant la porte, reviens ici."));
+      }
       if(r.c === "cap"){
         if(r.fait || r.choisi) c.append(el("p", "pl-etat", "🧭 Sujet du prochain défi de clan : " + (r.choisi || "choisi") + "."));
         else { const l = el("div", "pl-role-choix");
@@ -1888,13 +1903,15 @@
       // Un rôle qui demande un choix (Vincent, 15/12/2026 : « ils ne voient pas quand ils sont protecteur qu'ils doivent choisir
       // qui protéger », « un grand pop-up tranquille, puis on continue ») : une fois par manche, en grand, sans minuteur.
       try {
-        const r = e.role, aChoisir = r && ((r.c === "prot" && !r.fait && (r.cibles || []).length) || (r.c === "cap" && !r.fait && !r.choisi && (r.sujets || []).length));
+        // Au début de chaque manche, chaque rôle en grand, avec « J'ai compris » (Vincent, 16/12/2026 : « expliquer clairement »).
+        const r = e.role, aChoisir = r && !e.attendGo && !e.pasOuvert;
         const cle = e.id + ":" + (e.manche ? e.manche.n : 1) + ":" + (r && r.c);
         if(aChoisir && roleVu !== cle){
           roleVu = cle;
           const z = el("div", "pl-mini pl-role-grand"), b = el("div", "pl-mini-boite"); z.setAttribute("role", "dialog");
-          const plusTard = el("button", "pl-b pl-vide", "Plus tard"); plusTard.type = "button"; plusTard.addEventListener("click", () => z.remove());
-          b.append(el("h2", null, r.i + " Tu es " + r.n + " cette manche !"), el("p", null, r.m), carteRole(e), plusTard);
+          const plusTard = el("button", "pl-b pl-go", "👍 J'ai compris"); plusTard.type = "button"; plusTard.addEventListener("click", () => z.remove());
+          const cr = carteRole(e); cr.firstChild.remove();
+          b.append(el("p", "pl-petit", "🎭 Ton rôle dans ton clan, cette manche"), el("h2", null, r.i + " " + r.n), el("p", "pl-role-phrase", r.m), ...(cr.children.length ? [cr] : []), plusTard);
           b.addEventListener("click", ev => { if(ev.target.tagName === "BUTTON" && ev.target !== plusTard) setTimeout(() => z.remove(), 300); });
           z.append(b); fond.append(z);
         }
@@ -1928,7 +1945,8 @@
         let k = 0; for(let i = avant.moi + 1; i <= e.case; i++) if(cadeau(i, e.cases)) k = i;
         if(k){
           const cad = el("div", "pl-cadeau"), ouvre = el("button", null, "🎁"); ouvre.type = "button"; ouvre.setAttribute("aria-label", "Ouvrir le cadeau de la case " + k);
-          ouvre.addEventListener("click", () => { cad.replaceChildren(el("p", null, "Le savais-tu ?"), el("p", "pl-fait", cadeau(k, e.cases))); confettis(fond, 25); });
+          ouvre.addEventListener("click", () => { const im = el("img", "pl-fait-img"); im.alt = ""; if(CADEAUX_IMG[k]) im.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/quiz/img/" + CADEAUX_IMG[k] + ".svg");
+            cad.replaceChildren(el("p", null, "Le savais-tu ?"), ...(CADEAUX_IMG[k] ? [im] : []), el("p", "pl-fait", cadeau(k, e.cases))); confettis(fond, 25); });
           cad.append(el("p", null, "Case cadeau ! Clique pour l'ouvrir."), ouvre);
           cote.append(cad);
         }
@@ -2311,6 +2329,18 @@
   /* Les clans en grand, au tableau (Vincent, 16/12/2026 : « les clans se forment au tableau avec les prénoms, on voit les
      4 groupes », « je puisse déplacer moi-même un membre d'un groupe à l'autre ») : glisser un prénom sur un autre clan,
      ou cliquer le prénom puis le clan. */
+  /* Les quatre rôles, expliqués à toute la classe au début du jeu (Vincent, 16/12/2026 : « il faut leur expliquer à quoi
+     ils servent, clairement ») ; qui a quoi ne se dit jamais au tableau. */
+  const ROLES_TXT = [["🛡️", "Protecteur", "tu choisis un camarade de ton clan : s'il se trompe, il a un second essai."],
+    ["🔍", "Éclaireur", "devant la porte, tu dévoiles au clan l'indice d'un camarade qui n'est pas encore arrivé."],
+    ["💪", "Encourageur", "ton petit mot donne +1 case à la prochaine bonne réponse d'un camarade."],
+    ["🧭", "Capitaine", "tu choisis le sujet du défi de clan et tu envoies la réponse du clan."]];
+  function rolesTableau(){
+    const z = el("div", "pl-roles-tab"); z.append(el("h3", null, "🎭 Chacun reçoit un rôle, qui change à chaque manche"));
+    const l = el("div", "pl-roles-liste");
+    ROLES_TXT.forEach(([i, n, t]) => { const c = el("div", "pl-role-tab"); c.append(el("b", null, i + " " + n), el("span", null, t)); l.append(c); });
+    z.append(l); return z;
+  }
   function panneauClans(e, o, etat, lancer){
     const z = el("div", "pl-point pl-clans-forme"), cols = el("div", "pl-cf-cols"), clans = (e.clan && e.clan.clans) || [];
     const deplace = (p, k) => { etat.selP = ""; o.serveur("plateauClanDeplacer", o.classes, p, k).then(() => { if(etat.lit) etat.lit(); }, err => o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err)); };
@@ -2331,6 +2361,7 @@
     });
     z.append(el("h2", null, lancer ? "⚔️ On crée les clans ensemble" : "✏️ Modifier les clans"),
       el("p", "pl-petit", "Glisse un prénom vers un autre clan (ou clique le prénom, puis le clan). 🤫 Ton clan se parle dans le chat, pas à voix haute."), cols);
+    if(lancer) z.append(rolesTableau());
     if((e.sansClan || []).length){ const sc = el("div", "pl-cf-sans"); sc.append(el("b", null, "⏳ Pas encore de clan : "), ...e.sansClan.map(m => puce(m, -1))); z.append(sc); }
     const bas = el("div", "pl-ecran-nav");
     if(lancer){ const go = el("button", "pl-b pl-go", "▶️ Les clans sont prêts : lancer la partie"); go.type = "button"; go.addEventListener("click", () => { go.disabled = true; lancer(); }); bas.append(go); }
@@ -2477,6 +2508,7 @@
         const l = el("ul");
         ["🎲 Chacun joue sur son poste ; on se pose, on réfléchit ensemble.", "⚔️ D'abord, on crée les clans ensemble, au tableau : on joue ensemble, on s'aide.",
          "🤫 Ton clan se parle dans le chat, pas à voix haute.",
+         "🎭 Chacun a un rôle dans son clan : 🛡️ Protecteur, 🔍 Éclaireur, 💪 Encourageur, 🧭 Capitaine.",
          "🎯 Bonne réponse = un lancer de dé pour avancer.", "🔐 Aux portes, une énigme : chacun du clan a un indice, on trouve ensemble.",
          "🚪 Une manche = jusqu'à la porte : quand tous les clans sont passés, on fait le bilan ensemble."].forEach(t => l.append(el("li", null, t)));
         pr.append(el("h2", null, "🎲 Le plateau de la classe"), el("p", null, "Rien n'est encore ouvert sur les postes. Présente le jeu, puis ouvre-le."), l, ouvre);

@@ -81,6 +81,22 @@
     tous.forEach(m => { if(dep[m.p] !== undefined && l[dep[m.p]]) l[dep[m.p]].push(m); });
     return l;
   }
+  // Les rôles, comme Code.gs (PL_ROLES) : un par manche, qui tourne ; les camarades du clan sont les deux premiers imaginaires.
+  const ROLES = [["prot", "🛡️", "Protecteur", "Choisis un camarade de ton clan : sa prochaine réponse ratée lui donne un second essai. Une fois par manche."],
+    ["ecl", "🔍", "Éclaireur", "Quand ton clan est devant la porte, dévoile d'un clic l'indice d'un camarade qui n'est pas encore arrivé. Une fois par manche."],
+    ["enc", "💪", "Encourageur", "Ton petit mot à un camarade de ton clan lui donne un coup de pouce : +1 case à sa prochaine bonne réponse. Clique sur son personnage."],
+    ["cap", "🧭", "Capitaine", "Choisis le sujet du prochain défi de clan."]];
+  function roleVu(){
+    if(!S.perso || S.clan < 0 || vue.has("mise6")) return null;   // les essais automatiques n'ont pas la carte du rôle
+    const mc = S.n >= 5 ? 2 : 1, x = ROLES[(S.partie + mc) % ROLES.length], fait = (S.rf || {})[S.partie + ":" + mc] || "";
+    const r = { c: x[0], i: x[1], n: x[2], m: x[3], fait: !!fait };
+    const cam = S.autres.slice(0, 2).map(a => ({ p: a.p, n: a.prenom, ok: fait === a.p }));
+    if(r.c === "prot") r.cibles = cam;
+    if(r.c === "ecl") r.cibles = vue.has("porte") ? cam.slice(1) : [];
+    if(r.c === "cap"){ r.sujets = ["Énigme", "Culture", "Maths"]; r.choisi = fait; }
+    return r;
+  }
+  function roleFait(v){ const mc = S.n >= 5 ? 2 : 1; S.rf = S.rf || {}; S.rf[S.partie + ":" + mc] = v; ecris(S); return etat(); }
   function etat(){
     const P = portes();
     return { pauseAide: pauseAide(), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
@@ -89,9 +105,9 @@
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
       reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: S.n >= 5 ? 2 : 1, total: 2, attente: false, pause: false }, clan: clans(),
       clanEtat: S.clan >= 0 ? { manche: S.n >= 5 ? 2 : 1, total: 5, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n % 5, c: 1, h: 0 },
-        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
+        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, role: roleVu(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
       // L'aide privée, en essai : quelques secondes après « Demander à mon clan », un camarade t'envoie un indice, pour toi seul.
-      ile: ileVue(), aides: S.q && Date.now() - S.q > 4000 ? [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "Pense à ce qu'on utilise pour se coiffer 😉", m: S.merci ? 1 : 0 }] : undefined };
+      ile: ileVue(), aides: S.q && S.qk === S.n && Date.now() - S.q > 4000 ? [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "Ça commence par « " + String((defi(S.n + 1, mise(S.n + 1) || 1)[2] || ["?"])[0]).charAt(0).toUpperCase() + " » 😉", m: S.merci ? 1 : 0 }] : undefined };
   }
   // « &porte=1 » : la porte-énigme du clan (comme Code.gs) ; « &secours=1 » : avec la première lettre.
   function porteEnigme(P){
@@ -205,7 +221,7 @@
     plateauChatLire: () => ({ messages: (S.chat || [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "On s'aide ! Demandez si vous bloquez 🙂" }]) }),
     plateauChatEcrire: (c, id, texte, q) => { S.chat = S.chat || [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "On s'aide ! Demandez si vous bloquez 🙂" }];
       const x = q ? "❓ Aidez-moi : « la question de mon défi »" + (texte ? " " + texte : "") : String(texte || "").slice(0, 200);
-      if(q) S.q = Date.now(); S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
+      if(q){ S.q = Date.now(); S.qk = S.n; } S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
     plateauAideVoir: (c, id, p) => { const a = S.autres.find(x => x.p === p) || {}; return { p, prenom: a.prenom || "", aide: p === S.autres[1].p ? 1 : 0, genre: "Énigme", q: "Qu'est-ce qui a des dents mais ne mord jamais ?" }; },
     plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
     plateauPauseAide: (c, m) => { S.pa = m === 0 ? 0 : Date.now() + 180000; ecris(S); return { ok: true }; },
@@ -223,6 +239,9 @@
       const e = etat(); return { ok, attendu, avance: e.case - avant, etat: e };
     },
     plateauSuggestion: (c, id, t) => { t = String(t || "").trim(); if(t.length < 5) throw new Error("Écris ton idée en quelques mots."); if(S.idee) throw new Error("Tu as déjà envoyé ton idée pour cette partie. Merci !"); S.idee = t; ecris(S); return { ok: true }; },
+    plateauProtege: (c, id, p) => roleFait(p),
+    plateauEclaire: (c, id, p) => roleFait(p),
+    plateauSujet: (c, id, g) => roleFait(g),
     plateauMot: (c, id, p, k) => { S.envois = (S.envois || 0) + 1; if(S.envois > 6) throw new Error("Tu as envoyé tous tes mots de cette partie."); ecris(S); return { reste: 6 - S.envois }; },
     plateauClan: (c, id, k) => { if(S.clan < 0){ if(!(k >= 0 && k < 4)) throw new Error("Clan inconnu."); if(k === 0) throw new Error("Ce clan est complet : choisis-en un autre."); S.clan = k; S.ve = -1; ecris(S); } return etat(); },
     plateauEmbleme: (c, id, k) => { if(S.clan < 0) throw new Error("Rejoins d'abord un clan."); if(Date.now() - S.debut >= clanMs()) throw new Error("Le vote est fini : le drapeau est choisi."); S.ve = k; ecris(S); return etat(); },
