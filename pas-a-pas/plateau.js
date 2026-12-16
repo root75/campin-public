@@ -354,6 +354,10 @@
         const heros = el("div", "pl-voyage-heros", perso || "🙂"), ombre = el("div", "pl-voyage-ombre"), titre = el("p", "pl-voyage-titre", "Case " + de);
         const scene = el("div", "pl-voyage-scene"), loin = el("div", "pl-voyage-loin");
         for(let i = 0; i < 14; i++) loin.append(el("span", null, decor((de + i * 3) % (total || 30), total) || "🌲"));
+        // Les empreintes montrent le chemin parcouru pendant le saut.
+        const chemin = el("div", "pl-trajet");
+        for(let i = 0; i < n; i++) chemin.append(el("span"));
+        z.append(chemin);
         scene.append(piste); z.append(loin, titre, scene, ombre, heros); hote(dans).append(z);
         // La largeur à plat d'une case (offsetWidth) : la perspective grossit getBoundingClientRect (×3,5 mesuré), la piste
         // filait alors trop loin et le personnage sautait dans le vide (Vincent, 15/12/2026).
@@ -363,7 +367,14 @@
         requestAnimationFrame(() => z.classList.add("pl-voyage-ouvert"));
         const saute = () => {
           if(fini) return;
-          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose"); return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 450); }, 1100); }
+          if(k >= n){ titre.textContent = "Case " + a + " !"; heros.classList.add("pl-voyage-pose");
+            piste.children[n + 1].classList.add("pl-atterri");
+            for(let i = 0; i < 8; i++){
+              const etoile = el("span", "pl-etincelle", "✦");
+              etoile.style.setProperty("--angle", (i * 45) + "deg");
+              z.append(etoile);
+            } return setTimeout(() => { z.classList.remove("pl-voyage-ouvert"); setTimeout(termine, 450); }, 1100); }
+          chemin.children[k].classList.add("pl-parcouru");
           k++; heros.classList.remove("pl-voyage-saut"); void heros.offsetWidth; heros.classList.add("pl-voyage-saut");
           piste.style.transform = "translateX(" + (-pas() * (1 + k)) + "px)"; titre.textContent = "Case " + (de + k);
           loin.style.transform = "translateX(" + (-28 * k) + "px)";   // le lointain défile plus lentement : la profondeur
@@ -1107,6 +1118,18 @@
 .pl-voyage-ombre.pl-voyage-saut-ombre{animation:pl-ombre .66s ease-out}
 @keyframes pl-ombre{45%{transform:scale(.55);opacity:.5}}
 .pl-voyage-case{flex:none;width:146px;height:150px;border-radius:16px;background:linear-gradient(#fff,#ece6d6);border:3px solid #cfc6ad;box-shadow:0 10px 0 #b9b09a;position:relative;display:grid;place-items:center}
+ .pl-trajet{position:absolute;display:flex;bottom:10px;left:15%;width:70%;gap:5px;justify-content:center;z-index:5}
+.pl-trajet span{height:7px;flex:1;max-width:36px;border-radius:8px;background:#24355355;border:1px solid white}
+.pl-trajet .pl-parcouru{background:#ffcf42;box-shadow:0 0 8px #fff5ac}
+.pl-voyage-case.pl-atterri{background:linear-gradient(#fffde1,#ffd96b);border-color:#fff;box-shadow:0 10px 0 #b77624,0 0 28px #ffda59}
+.pl-etincelle{position:absolute;top:50%;left:50%;color:#ffdc47;font-size:30px;text-shadow:0 2px 3px #88450a;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ .pl-etincelle{animation:pl-rayon .72s ease-out both}
+ @keyframes pl-rayon{0%{transform:rotate(var(--angle)) translateY(-36px) scale(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-126px) scale(1.2)}}
+ .pl-des .pl-de-chiffre{position:relative;background:linear-gradient(145deg,#fffef1,#ffdc70);color:#32234f;border-radius:24%;box-shadow:inset 0 -7px #dd9725,0 10px 24px #25153966}
+ .pl-des .pl-de-chiffre::after{content:"";position:absolute;inset:0;border:4px solid #fff4ac;border-radius:inherit;animation:pl-onde .58s ease-out both}
+ @keyframes pl-onde{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.55)}}
+}
 .pl-voyage-case.pl-vide{visibility:hidden}
 .pl-voyage-num{position:absolute;top:6px;left:10px;font-weight:800;color:#5b6873}
 .pl-voyage-decor{font-size:3.2rem;opacity:.85}

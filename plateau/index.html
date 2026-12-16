@@ -27,8 +27,8 @@ professeur et le serveur corrige.</p>
 <a class="b" href="?vue=eleve&amp;jeu=trois">Essayer les trois pareils</a>
 <a class="b" href="?vue=eleve&amp;dc=1">Essayer un défi de clan</a>
 <a class="b vide" href="?zero">Remettre l'essai à zéro</a></p>
-<p>Chaque clic sur « Jouer une partie » ouvre une nouvelle partie de huit défis : c'est ce qui se passe d'une séance
-à l'autre. La porte de la case 10 s'ouvre quand la classe a assez de clés.</p>
+<p>Chaque clic sur « Jouer une partie » ouvre une nouvelle partie de vingt défis en trois manches : c'est ce qui se passe d'une séance
+à l'autre. Aux cases 20 et 40, réunis les indices du clan pour ouvrir la porte.</p>
 </main>
 <script>
 /* Page d'essai réservée au professeur (Vincent, 15/12/2026 : un élève de 3e y jouait pendant le cours, la page étant
@@ -46,7 +46,7 @@ professeur et le serveur corrige.</p>
     return;
   }
   const charge = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; document.body.appendChild(s); });
-  charge('../pas-a-pas/plateau.js?v=cles-20261216').then(() => charge('essai.js?v=cles-20261216'));
+  charge('../pas-a-pas/plateau.js?v=trajet60').then(() => charge('essai.js?v=cles-20261216'));
 })();
 </script>
 </body>
