@@ -25,7 +25,7 @@
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=fermer-aide-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=porte-bilan-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -692,7 +692,7 @@
 .pl-case.pl-porte{position:relative}.pl-cadenas{position:absolute;right:-6px;top:-10px;font-size:1.9em;filter:drop-shadow(0 2px 2px #0005);animation:pl-cadenas 2.4s ease-in-out infinite;pointer-events:none;z-index:2}
 @keyframes pl-cadenas{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}85%{transform:rotate(-8deg)}90%{transform:rotate(5deg)}}
 .pl-pion.pl-devant{animation:pl-pietine 1.1s ease-in-out infinite}@keyframes pl-pietine{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.pl-enigme{border:4px solid #8a5a2b;background:#fbf3e6}.pl-en-scene{display:flex;align-items:flex-end;gap:14px;justify-content:center;margin:4px 0 10px;flex-wrap:wrap}
+.pl-enigme{border:5px solid #e0a800;background:#fff8df;box-shadow:0 0 0 6px #ffe58a;animation:pl-en-brille 2.4s ease-in-out infinite}@keyframes pl-en-brille{50%{box-shadow:0 0 0 12px #ffe58a88}}@media (prefers-reduced-motion:reduce){.pl-enigme{animation:none}}.pl-en-titre{margin:0 0 6px;font-size:1.4rem;font-weight:900;text-align:center}.pl-enigme .pl-en-q{font-size:1.5rem;font-weight:800}.pl-en-ind p{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff;font-size:1.15rem;display:flex;align-items:center;gap:6px}.pl-en-ind .pl-en-mien{border:2px solid #2e7d3a}.pl-en-ind .pl-en-gagne{border:2px dashed #7b4fc4}.pl-en-ind .pl-en-gagne svg,.pl-en-ind .pl-en-gagne span:first-child{width:28px;height:28px}.pl-en-va{display:block;width:100%;background:#e0a800 !important;border-color:#e0a800 !important;color:#1f2a33 !important;font-size:1.15rem}.pl-point-x{position:absolute;right:14px;top:12px;width:2.6rem;height:2.6rem;border-radius:999px;border:3px solid #7b4fc4;background:#fff;color:#1f2a33;font-size:1.4rem;line-height:1;cursor:pointer;z-index:1}.pl-point-revoir{position:fixed;right:24px;bottom:24px;z-index:2800}.pl-terminer{margin-left:12px}.pl-en-scene{display:flex;align-items:flex-end;gap:14px;justify-content:center;margin:4px 0 10px;flex-wrap:wrap}
 .pl-en-porte{position:relative;width:86px;height:118px;border-radius:44px 44px 6px 6px;background:repeating-linear-gradient(90deg,#9b6a3a 0 20px,#8a5a2b 20px 22px);border:5px solid #5d3a18;box-shadow:inset 0 0 0 3px #b98552}
 .pl-en-porte b{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:2.6rem;animation:pl-cadenas 2.4s ease-in-out infinite}
 .pl-en-porte.pl-ouvre{animation:pl-ouvre 1s ease-out forwards}@keyframes pl-ouvre{to{transform:perspective(400px) rotateY(-75deg);opacity:.3}}
@@ -860,6 +860,7 @@
 .pl-choix-clan button:disabled{opacity:.45;cursor:default}
 .pl-dc{border:3px solid #c9661a;border-radius:14px;padding:10px 12px;background:#fff7ec}
 .pl-dc h3{margin:0 0 4px}
+.pl-chat-vu{animation:pl-chat-vu 1.2s ease-out 2}@keyframes pl-chat-vu{0%{box-shadow:0 0 0 0 #2e7d3acc}100%{box-shadow:0 0 0 14px #2e7d3a00}}
 .pl-chat{border:3px solid #2e7d3a;border-radius:14px;padding:8px 10px;background:#f2fbf0}.pl-chat h3{margin:0 0 4px}.pl-chat-l{max-height:220px;overflow:auto;display:grid;gap:4px;margin-bottom:6px}.pl-chat-m{background:#fff;border-radius:10px;padding:4px 8px}.pl-chat-m.pl-moi{background:#dff3dc}.pl-chat-f{display:flex;gap:6px}.pl-chat-f input{flex:1;font:inherit;padding:6px}.pl-demande{margin-left:6px}
 .pl-dc-barres{display:grid;gap:8px;margin:10px 0}.pl-dc-barre{background:#eee3d0;border-radius:10px;overflow:hidden;position:relative;height:42px}.pl-dc-barre span{position:absolute;left:10px;top:8px;font-weight:800;z-index:1}.pl-dc-plein{height:100%;transition:width 1.6s ease-out;opacity:.75}
 .pl-dc-bandeau{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2900;background:#c9661a;color:#fff;font-weight:900;font-size:clamp(1.1rem,2.6vw,1.8rem);padding:8px 18px;border-radius:14px;box-shadow:0 6px 20px #0006;animation:pl-glisse .6s ease-out}
@@ -1202,6 +1203,7 @@
     chatT.type = "text"; chatT.maxLength = 200; chatT.autocomplete = "off"; chatT.placeholder = "Écris à ton clan…"; chatT.setAttribute("aria-label", "Message à ton clan"); chatB.type = "submit";
     chatF.append(chatT, chatB); chatZ.append(el("h3", null, "💬 Le chat de mon clan"), chatL, chatF, chatM);
     let chatDernier = 0, chatTimer = 0, chatPartie = "";
+    let demandeFaite = "";
     const chatAjoute = l => { (l || []).forEach(m => { if(m.i <= chatDernier) return; chatDernier = m.i;
       const li = el("div", "pl-chat-m" + (m.moi ? " pl-moi" : "")); li.append(el("b", null, m.p + " " + (m.n || "") + " : "), el("span", null, m.x)); chatL.append(li); });
       while(chatL.children.length > 30) chatL.firstChild.remove(); chatL.scrollTop = chatL.scrollHeight; };
@@ -1210,6 +1212,15 @@
       err => { chatM.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Le chat arrive bientôt."); return false; });
     chatF.addEventListener("submit", ev => { ev.preventDefault(); const v = chatT.value.trim(); if(!v || chatB.disabled) return; chatB.disabled = true;
       chatEcris(v, false).then(ok => { chatB.disabled = false; if(ok) chatT.value = ""; chatT.focus(); }); });
+    /* Amène l'élève au chat de son clan : la question en grand se range, « Plus d'infos » s'ouvre s'il le cache, le champ prend la main. */
+    function voirChat(){
+      const v = fond.querySelector(".pl-action.pl-focus .pl-voir"); if(v) v.click();
+      for(let p = chatZ.parentElement; p; p = p.parentElement) if(p.tagName === "DETAILS") p.open = true;
+      if(!chatZ.isConnected) return;
+      chatZ.scrollIntoView({ behavior: "smooth", block: "center" });
+      chatZ.classList.remove("pl-chat-vu"); void chatZ.offsetWidth; chatZ.classList.add("pl-chat-vu");
+      setTimeout(() => chatT.focus({ preventScroll: true }), 300);
+    }
     function chatSuit(e){
       const dans = e && e.clan && e.clan.mien >= 0 && !e.clan.choisir;
       if(!dans){ clearInterval(chatTimer); chatTimer = 0; return false; }
@@ -1367,8 +1378,14 @@
       const porteD = el("div", "pl-en-porte"); porteD.append(el("b", null, "🔒"));
       scene.append(la, porteD, route);
       c.append(scene, el("p", "pl-en-q", "🔐 " + en.q));
-      const ind = el("div", "pl-en-ind"); (en.mes || []).forEach(t => ind.append(el("p", null, "🧩 " + t))); c.append(ind);
-      const autres = Math.max(0, (en.n || 0) - (en.mes || []).length);
+      const ind = el("div", "pl-en-ind"); (en.mes || []).forEach(t => ind.append(el("p", "pl-en-mien", "🧩 " + t + "  · ton indice")));
+      // Les indices gagnés par les camarades arrivés à la porte (Vincent, 16/12/2026), avec leur personnage.
+      let vus = (en.mes || []).length;
+      (en.autres || []).forEach(x => { const pi = (e.pions || []).find(y => y.p === x.p) || {};
+        x.t.forEach(t => { vus++; const l = el("p", "pl-en-gagne"); l.append(persoDe(x.p, pi.v), el("span", null, " 🧩 " + t + "  · gagné par " + (x.n || x.p))); ind.append(l); }); });
+      c.prepend(el("p", "pl-en-titre", "🔐 La porte de ton clan : trouvez le mot de passe ensemble !"));
+      c.append(ind);
+      const autres = Math.max(0, (en.n || 0) - vus);
       if(autres) c.append(el("p", "pl-en-autres", "🧩".repeat(autres) + " ➜ 💬"));
       if(en.secours) c.append(el("p", "pl-en-secours", "💡 " + en.secours));
       const f = el("form", "pl-en-f"), t = el("input"), ok = el("button", "pl-b", "🗝️ Ouvrir");
@@ -1850,7 +1867,13 @@
         f.append(champ, ok);
         if(e.clan && e.clan.mien >= 0 && !e.defi.bonus){   // « Demander à mon clan » (Vincent, 15/12/2026)
           const dm = el("button", "pl-b pl-vide pl-demande", "📤 Demander à mon clan"); dm.type = "button";
-          dm.addEventListener("click", () => { dm.disabled = true; chatSuit(e); chatEcris("", true).then(ok_ => { dm.textContent = ok_ ? "📤 Envoyé à ton clan : regarde le chat" : "📤 Demander à mon clan"; dm.disabled = !!ok_; }); });
+          // Après l'envoi, le bouton mène au chat (Vincent, 16/12/2026, en 1C : « regarde le chat » → un bouton vers le chat).
+          // La demande est retenue pour ce défi : un redessin du plateau ne remet pas le bouton à zéro.
+          const cleDm = (e.id || "") + ":" + e.defi.k, voir = () => { dm.textContent = "💬 Envoyé ! Voir le chat de mon clan"; };
+          if(demandeFaite === cleDm) voir();
+          dm.addEventListener("click", () => {
+            if(demandeFaite === cleDm){ voirChat(); return; }
+            dm.disabled = true; chatSuit(e); chatEcris("", true).then(ok_ => { dm.disabled = false; if(ok_){ demandeFaite = cleDm; fond.querySelectorAll(".pl-demande").forEach(x => { x.textContent = "💬 Envoyé ! Voir le chat de mon clan"; }); } }); });
           f.append(dm);
         }
         f.addEventListener("submit", ev => {
@@ -1970,6 +1993,9 @@
       cote.append(det); if(e.idees) cote.append(boiteIdees(e));
       // Les règles sous le plateau, en pleine largeur (Vincent, 15/12/2026 : « il y a déjà beaucoup à droite »).
       const gauche = el("div", "pl-gauche"); gauche.append(dessin); if(enigmeLa) gauche.append(porte);
+      if(enigmeLa){ const va = el("button", "pl-b pl-en-va", "🔐 L'énigme de la porte ↓"); va.type = "button";
+        va.addEventListener("click", () => { porte.scrollIntoView({ behavior: "smooth", block: "center" }); const t = porte.querySelector("input"); if(t) setTimeout(() => t.focus({ preventScroll: true }), 400); });
+        cote.prepend(va); }
       const chat = chatSuit(e);
       if(blocClan && (clanBas || chat || cClan)){
         const bloc = el("div", "pl-bloc-clan"), g = el("div", "pl-bloc-g"), d = el("div", "pl-bloc-d");
@@ -2131,7 +2157,13 @@
     b("Fermer (Esc) · le jeu continue", true, ferme);
     boutons.append(boutonPleinEcran(document.documentElement));
     tete.append(titre, note, boutons); z.append(tete, corps); document.body.append(z);
-    z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); ferme(); } }); z.focus();
+    z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation();
+      const xp = z.querySelector(".pl-point .pl-point-x"); if(xp){ xp.click(); return; }   // d'abord le point des clans, puis le plateau
+      ferme(); } }); z.focus();
+    // Échap ferme le point des clans même quand le clavier n'est plus dans le plateau (après un clic sur un bouton redessiné).
+    const escPoint = ev => { if(!z.isConnected) return document.removeEventListener("keydown", escPoint);
+      if(ev.key !== "Escape" || z.contains(ev.target)) return; const xp = z.querySelector(".pl-point .pl-point-x"); if(xp){ ev.preventDefault(); xp.click(); } };
+    document.addEventListener("keydown", escPoint);
     let vuTableau = null, filVu = null;
     function dessine(e){
       if(ouvert !== etat) return;
@@ -2180,8 +2212,21 @@
         if(k > 0){ const p_ = el("button", "pl-b pl-vide", "◀"); p_.type = "button"; p_.addEventListener("click", () => va(-1)); nav_.append(p_); }
         nav_.append(pts);
         if(k < ecrans.length - 1){ const s_ = el("button", "pl-b pl-go", "Suivant ▶"); s_.type = "button"; s_.addEventListener("click", () => va(1)); nav_.append(s_); }
-        pt.append(nav_);
-        z.append(pt);
+        // Fermer le point des clans sans arrêter la partie (Vincent, 16/12/2026, en 1C : « je n'ai pas de croix après le
+        // podium, juste manche suivante ») : ✖, Échap ; « 📊 Revoir le point » le rouvre. Sur le dernier écran, « ⏹ Terminer ».
+        if(k === ecrans.length - 1){
+          const fin_ = el("button", "pl-b pl-vide pl-terminer", "⏹ Terminer la partie"); fin_.type = "button"; fin_.title = "Arrêter le plateau sur les postes (les personnages et leurs cases sont gardés)";
+          fin_.addEventListener("click", () => { fin_.disabled = true; o.serveur("arreterPlateau", o.classes).then(ferme, err => { fin_.disabled = false; o.erreur(err); }); });
+          nav_.append(fin_);
+        }
+        const x_ = el("button", "pl-point-x", "✖"); x_.type = "button"; x_.title = "Fermer (Échap) · la partie continue";
+        x_.addEventListener("click", () => { etat.bilFerme = e.manche.n; dessine(e); z.focus({ preventScroll: true }); });
+        pt.append(x_, nav_);
+        if(etat.bilFerme === e.manche.n){
+          const rv = el("button", "pl-b pl-vide pl-point-revoir", "📊 Revoir le point des clans"); rv.type = "button";
+          rv.addEventListener("click", () => { etat.bilFerme = null; dessine(e); z.focus({ preventScroll: true }); });
+          z.append(rv);
+        } else z.append(pt);
       }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       // Le verrou (Vincent, 15/12/2026 : « le plateau démarre alors que je n'en ai pas encore parlé ») : la partie est
