@@ -370,7 +370,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForSelector('#sq-pl .pl-cg-obj');
     assert.match(await essai.locator('#sq-pl .pl-cg-obj').textContent(), /Objectif du clan.*sur 3/s);
     // Aider un camarade : un clic sur son nom montre sa question, l'indice part à lui seul.
-    if (await essai.locator('#sq-pl .pl-defi.pl-focus .pl-voir').count()) await essai.locator('#sq-pl .pl-defi.pl-focus .pl-voir').click();   // la question en grand se range
+    // Le défi reste dans la colonne de droite (16/12/2026) ; le résultat du défi de clan se referme seul après 7 s.
+    await essai.waitForFunction(() => !document.querySelector('.pl-dc-grand'), null, { timeout: 10000 });
+    assert.equal(await essai.locator('#sq-pl .pl-defi.pl-focus').count(), 0, 'plus de question par-dessus le clan');
     await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });   // la ligne de celui qui demande de l'aide palpite
     await essai.waitForSelector('.pl-aide-boite .pl-aide-q');
     await essai.locator('.pl-aide-boite input').fill('ça se trouve dans une trousse');

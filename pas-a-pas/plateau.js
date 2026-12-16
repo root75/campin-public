@@ -62,6 +62,17 @@
       secret.append(som, el("p", null, n === 1 ? "✨ Trois petites lumières dansent entre les feuilles…" : "⭐ Une constellation dessine le toit d’un refuge…")); texte.append(secret); }
     carte.append(paysage, texte); return carte;
   }
+  // Sur le poste, l'expédition tient sur une ligne (Vincent, 16/12/2026 : « le bandeau du haut prend beaucoup de place pour
+  // rien » ; 236 px sur un écran de 768). Le grand décor reste pour l'annonce ✨ du changement de manche et le bilan.
+  function chapitreLigne(e){
+    const n = Math.max(1, Math.min(3, Number(e.manche && e.manche.n) || 1)), c = CHAPITRES[n - 1];
+    const l = el("div", "pl-exp-ligne"); l.style.setProperty("--exp-ciel", c.ciel); l.style.setProperty("--exp-sol", c.sol);
+    l.setAttribute("aria-label", "L’aventure de la manche " + n);
+    l.append(el("b", null, c.icone + " Manche " + n + "/3 · " + c.nom), el("span", "pl-exp-ligne-but", c.but));
+    const route = el("span", "pl-exp-ligne-route");
+    CHAPITRES.forEach((x, i) => { const b = el("span", i < n ? "pl-exp-ouvert" : "pl-exp-secret", i < n ? x.icone : "🔒"); b.title = i < n ? x.nom : "À découvrir"; route.append(b); });
+    l.append(route); return l;
+  }
   // Les cases cadeau : une surprise à ouvrir quand on y arrive. Des faits étonnants, rien à savoir ni à retenir.
   const CADEAUX = {
     3: "Une pieuvre a trois cœurs et le sang bleu.",
@@ -847,6 +858,7 @@
 .pl-aide{background:#fff3c9;border:2px solid #e3a922;border-radius:10px;padding:8px 10px;font-weight:700}
 .pl-action.pl-focus{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(42rem,92vw);max-height:88vh;overflow:auto;z-index:1100;font-size:1.35rem;box-shadow:0 0 0 100vmax #1f2a3388,0 12px 40px #0006}
 .pl-action.pl-focus .pl-q{font-size:1.8rem}
+.pl-action.pl-vif{border-width:3px;box-shadow:0 0 0 4px #2bb5a033,0 8px 24px #0002;animation:pl-glisse .5s ease-out}.pl-action.pl-vif .pl-q{font-size:1.35rem}.pl-action.pl-vif .pl-voir{display:none}
 .pl-voir{float:right;margin:0 0 6px 8px;padding:4px 10px;border-radius:8px;border:2px solid #cfc6ad;background:#fff;font-size:.95rem;cursor:pointer}
 .pl-role{margin:0;padding:6px 10px;border-radius:10px;background:#eef6ff;border:2px solid #1f8fc4;font-weight:700}
 .pl-role p{margin:0}
@@ -1089,6 +1101,7 @@
 .pl-roles-tab{margin:10px 0;padding:10px 14px;border-radius:14px;background:#f3eeff;border:2px solid #d9cdf2}.pl-roles-tab h3{margin:0 0 6px}
 .pl-roles-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}.pl-role-tab{display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:10px;padding:6px 10px}.pl-role-tab b{font-size:1.15em}
 .pl-role-grand h2{font-size:2.4rem;margin:.2em 0}.pl-role-phrase{font-size:1.3rem;font-weight:700}
+.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
 .pl-fait-img{display:block;width:96px;height:96px;margin:6px auto;animation:pl-rep-in .6s ease-out}
 .pl-pret:disabled{animation:none !important;background:#c9d1cb !important;border-color:#c9d1cb !important;box-shadow:none !important;color:#3d4a42 !important;cursor:wait;font-size:1.2rem}   /* il attend : calme (Vincent, 16/12/2026) */
 .pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
@@ -1147,6 +1160,9 @@
 .pl-exp-objet{position:absolute;font-size:clamp(34px,4vw,60px);left:calc(7% + var(--exp-i)*27%);bottom:calc(12% + var(--exp-i)*7%);filter:drop-shadow(0 5px 3px #162b4933);z-index:1}
 .pl-exp-lueur{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff1a0;box-shadow:0 0 12px 4px #ffe79380;left:calc(10% + var(--exp-i)*12%);top:calc(12% + var(--exp-i)*7%)}
 .pl-exp-texte{padding:16px 16px 16px 0;flex:1}.pl-exp-texte h3{margin:4px 0;font-size:1.35rem}.pl-exp-texte p{margin:6px 0;line-height:1.4}.pl-exp-texte small{font-weight:700;color:#5f6575}.pl-exp-route{display:flex;gap:10px;margin:10px 0}.pl-exp-route span{border-radius:50%;padding:6px 10px;border:2px solid #dfd6bc;background:#eee8dd}.pl-exp-route .pl-exp-ouvert{background:#ffed9c;border-color:#bf913d}.pl-exp-secret{opacity:.55}.pl-exp-suite{font-style:italic}.pl-exp-indice summary{cursor:pointer;font-weight:700;font-size:.95rem}.pl-exp-indice p{font-size:.95rem}.pl-expedition-bilan{max-width:750px;margin:14px auto}
+.pl-exp-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 10px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,var(--exp-ciel),var(--exp-sol));color:#1d2838;font-size:1rem}
+.pl-exp-ligne b{background:#fffcf3d9;border-radius:999px;padding:2px 10px}.pl-exp-ligne-but{flex:1;min-width:12rem;font-weight:600;text-shadow:0 1px 0 #fff8}
+.pl-exp-ligne-route{display:flex;gap:4px}.pl-exp-ligne-route span{border-radius:50%;padding:1px 5px;background:#fffcf3cc}.pl-exp-ligne-route .pl-exp-secret{opacity:.6}
 @media (prefers-reduced-motion:no-preference){.pl-exp-objet{animation:pl-exp-flotte 6s ease-in-out infinite alternate;animation-delay:calc(var(--exp-i)*-.9s)}.pl-exp-lueur{animation:pl-exp-brille 4s ease-in-out infinite alternate;animation-delay:calc(var(--exp-i)*-.7s)}@keyframes pl-exp-flotte{to{transform:translateY(-5px) rotate(3deg)}}@keyframes pl-exp-brille{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:translateY(-8px)}}}
 @media(max-width:600px){.pl-expedition{gap:10px}.pl-exp-paysage{min-width:90px;min-height:210px}.pl-exp-texte h3{font-size:1.1rem}.pl-exp-texte{padding:12px 10px 12px 0}.pl-exp-objet{font-size:34px}.pl-exp-route{gap:5px}}
 .pl-trajet{position:absolute;display:flex;bottom:10px;left:15%;width:70%;gap:5px;justify-content:center;z-index:5}
@@ -2086,7 +2102,11 @@
           cote.append(b);
         } catch(_){}
       }
-      if(e.role) cote.append(carteRole(e));
+      // Le rôle en badge (Vincent, 16/12/2026 : regrouper personnage, clan, île et rôle, « gagner pas mal de place ») :
+      // l'explication s'ouvre au clic ; elle a déjà été dite en grand au début de la manche.
+      if(e.role){ const cr = carteRole(e), d = el("details", "pl-role-badge"), r = e.role;
+        cr.firstChild.remove(); d.append(el("summary", null, "🎭 Ton rôle : " + r.i + " " + r.n), el("p", null, r.m), ...(cr.children.length ? [cr] : []));
+        const bande = cote.querySelector(".pl-bande-clic"); if(bande) bande.after(d); else cote.append(d); }
       // Un rôle qui demande un choix (Vincent, 15/12/2026 : « ils ne voient pas quand ils sont protecteur qu'ils doivent choisir
       // qui protéger », « un grand pop-up tranquille, puis on continue ») : une fois par manche, en grand, sans minuteur.
       try {
@@ -2096,9 +2116,10 @@
         if(aChoisir && roleVu !== cle){
           roleVu = cle;
           const z = el("div", "pl-mini pl-role-grand"), b = el("div", "pl-mini-boite"); z.setAttribute("role", "dialog");
-          const plusTard = el("button", "pl-b pl-go", "👍 J'ai compris"); plusTard.type = "button"; plusTard.addEventListener("click", () => z.remove());
+          const plusTard = el("button", "pl-b pl-go", (e.manche ? e.manche.n : 1) > 1 ? "👍 J'ai compris" : "🚀 C'est parti !"); plusTard.type = "button"; plusTard.addEventListener("click", () => z.remove());
           const cr = carteRole(e); cr.firstChild.remove();
-          b.append(el("p", "pl-petit", "🎭 Ton rôle dans ton clan, cette manche"), el("h2", null, r.i + " " + r.n), el("p", "pl-role-phrase", r.m), ...(cr.children.length ? [cr] : []), plusTard);
+          const nomClan = e.clan && e.clan.mien >= 0 && e.clan.clans ? e.clan.clans[e.clan.mien] : null;
+          b.append(el("p", "pl-petit", nomClan && nomClan.n ? "🎭 Ton clan " + (nomClan.i || "") + " " + nomClan.n + ", ton rôle cette manche" : "🎭 Ton rôle dans ton clan, cette manche"), el("h2", null, r.i + " " + r.n), el("p", "pl-role-phrase", r.m), ...(cr.children.length ? [cr] : []), plusTard);
           b.addEventListener("click", ev => { if(ev.target.tagName === "BUTTON" && ev.target !== plusTard) setTimeout(() => z.remove(), 300); });
           z.append(b); fond.append(z);
         }
@@ -2334,9 +2355,11 @@
           else { go.disabled = false; go.textContent = "🎯 Je suis prêt pour le défi suivant !"; attente.remove(); aideZ.remove(); } };
         action.append(aideZ, attente, go); setTimeout(tic, 0);   // après la mise en page : la carte n'est pas encore dans la page, sinon le compte à rebours restait vide
       } else if(cle && cle !== rangee && !(e.dc && !e.dc.gagnants && !e.dc.repondu) && !(e.porteClan && e.porteClan.enigme && e.porteClan.arrive)){   // le défi de clan ou la porte-énigme d'abord : une chose à la fois
-        action.classList.add("pl-focus");
+        // Le défi reste dans la colonne de droite (Vincent, 16/12/2026) : un pop-up cacherait le chat et « Aider », et pousserait
+        // à enchaîner. Il est mis en valeur sur place ; les pop-ups restent pour les arrêts du clan (drapeau, porte).
+        action.classList.add("pl-vif");
         const voir = el("span", "pl-voir", "👀 Voir le plateau"); voir.setAttribute("role", "button"); voir.tabIndex = 0;   // pas un <button> : les boutons de la carte restent les réponses
-        const range = () => { rangee = cle; action.classList.remove("pl-focus"); voir.remove(); };
+        const range = () => { rangee = cle; action.classList.remove("pl-vif"); voir.remove(); };
         voir.addEventListener("click", range); voir.addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); range(); } });
         action.prepend(voir);
       }
@@ -2399,7 +2422,7 @@
       grille.append(gauche, cote);
       // Le défi de clan posé dans le plateau survit au redessin (sa saisie et ses propositions restent).
       const dcPose = corps.querySelector(".pl-dc-grand"); if(dcPose) fond.append(dcPose);
-      corps.replaceChildren(chapitre(e), grille, dessin, regles(reglesEtat));
+      corps.replaceChildren(chapitreLigne(e), grille, dessin, regles(reglesEtat));
       placeDc();
       vivantes = { e, porte, dessin };
     }
