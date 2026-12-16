@@ -99,7 +99,78 @@
     n: [6, 10, 10, 5, 5, 10, 8, 5]   // le nombre de choix de chaque couche
   };
   const avOk = v => /^\d{8}$/.test(String(v || "")) && String(v).split("").every((c, i) => Number(c) < AV.n[i]);
-  function avatarSvg(v){
+// Le personnage en pixel art (Vincent, 16/12/2026 : « en mode pixel art, comme ça ils voient aussi les pixels »).
+  // Une grille de 16 × 16, les mêmes huit choix que le dessin : peau, coiffure, couleur des cheveux, yeux, haut, couleur du haut, accessoire, bouche.
+    function pixelSvg(v, grille){
+    const d = String(v).split("").map(Number), [pe, co, cc, ye, ha, hc, ac, bo] = d;
+    const P = AV.peau[pe], C = AV.chev[cc], H = AV.haut[hc];
+    const g = Array.from({ length: 16 }, () => Array(16).fill(null));
+    const px = (x, y, c) => { if(x >= 0 && x < 16 && y >= 0 && y < 16) g[y][x] = c; };
+    const rect = (x0, y0, x1, y1, c) => { for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++) px(x, y, c); };
+    const ligne = (y, xs, c) => xs.forEach(x => px(x, y, c));
+    const fonce = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = c => Math.max(0, Math.round(c * k)); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(x => x.toString(16).padStart(2, "0")).join(""); };
+    const Cs = fonce(C, .75), Hs = fonce(H, .8), Ps = fonce(P, .88);
+    // les cheveux derrière (longs, tresses…)
+    if(co === 3){ rect(3, 4, 4, 13, C); rect(11, 4, 12, 13, C); }
+    if(co === 2){ rect(3, 4, 3, 10, C); rect(12, 4, 12, 10, C); }
+    if(co === 5){ rect(12, 5, 13, 11, C); px(13, 12, C); }
+    if(co === 7){ rect(1, 7, 2, 9, C); rect(13, 7, 14, 9, C); }
+    if(co === 4){ rect(2, 2, 13, 9, C); }
+    // le haut
+    rect(3, 13, 12, 15, H); rect(2, 14, 13, 15, H); ligne(13, [3, 12], Hs);
+    if(ha === 1){ ligne(13, [6, 9], "#ffffff"); rect(6, 14, 6, 15, "#ffffff"); rect(9, 14, 9, 15, "#ffffff"); }
+    if(ha === 2){ ligne(13, [6, 9], "#ffffff"); ligne(14, [7, 8], "#ffffff"); px(7, 15, "#ffffff"); }
+    if(ha === 3){ ligne(14, [2,3,4,5,6,7,8,9,10,11,12,13], "#ffffffaa"); }
+    if(ha === 4){ rect(7, 13, 8, 15, Hs); }
+    // le cou et la tête
+    rect(7, 12, 8, 12, Ps);
+    rect(5, 3, 10, 3, P); rect(4, 4, 11, 10, P); rect(5, 11, 10, 11, P); ligne(11, [5, 10], Ps);
+    px(3, 7, P); px(12, 7, P); px(3, 8, Ps); px(12, 8, Ps);
+    // les joues
+    px(5, 9, "#ff8a9a"); px(10, 9, "#ff8a9a");
+    // les yeux
+    const k = "#231a2b";
+    if(ye === 0){ rect(5, 6, 6, 7, k); rect(9, 6, 10, 7, k); px(5, 6, "#ffffff"); px(9, 6, "#ffffff"); }
+    if(ye === 1){ rect(5, 6, 6, 7, "#ffffff"); rect(9, 6, 10, 7, "#ffffff"); px(6, 7, k); px(10, 7, k); px(6, 6, "#3b82f6"); px(10, 6, "#3b82f6"); }
+    if(ye === 2){ px(5, 7, k); px(6, 6, k); px(7, 7, k); px(8, 7, k); px(9, 6, k); px(10, 7, k); px(7, 7, P); px(8, 7, P); px(4, 7, null); px(4, 7, P); }
+    if(ye === 3){ rect(5, 6, 6, 7, k); px(5, 6, "#ffffff"); ligne(7, [9, 10], k); }
+    if(ye === 4){ rect(5, 5, 6, 7, k); rect(9, 5, 10, 7, k); px(5, 5, "#ffffff"); px(9, 5, "#ffffff"); }
+    // la bouche
+    const m = "#8a2f3a";
+    if(bo === 0){ px(6, 9, m); ligne(10, [7, 8], m); px(9, 9, m); }
+    if(bo === 1){ rect(6, 9, 9, 9, m); ligne(10, [7, 8], m); ligne(9, [7, 8], "#ffffff"); }
+    if(bo === 2){ rect(7, 9, 8, 10, m); }
+    if(bo === 3){ px(6, 9, m); ligne(10, [7, 8], m); px(9, 9, m); px(8, 11, "#ff6b81"); }
+    if(bo === 4){ ligne(10, [6, 7, 8, 9], m); }
+    // les cheveux devant
+    const frange = () => { rect(4, 2, 11, 3, C); px(4, 4, C); px(11, 4, C); ligne(2, [4, 11], Cs); };
+    if(co === 1){ rect(5, 2, 10, 3, C); px(4, 3, C); px(11, 3, C); }
+    if(co === 2 || co === 3 || co === 8){ frange(); px(5, 4, C); px(10, 4, C); }
+    if(co === 4){ rect(3, 1, 12, 3, C); ligne(4, [3, 4, 11, 12], C); ligne(1, [3, 12], null); }
+    if(co === 5){ frange(); rect(12, 3, 12, 5, C); }
+    if(co === 6){ frange(); ligne(1, [5, 7, 9, 11], C); ligne(0, [5, 9], C); }
+    if(co === 7){ frange(); }
+    if(co === 8){ rect(6, 0, 9, 1, C); }
+    if(co === 9){ frange(); ligne(4, [6, 9], C); }
+    // l'accessoire
+    if(ac === 1){ const l = pe >= 3 ? "#f5d76e" : "#3a2f45"; /* lunettes légères : le haut des verres et le pont */ ligne(5, [4, 5, 6, 7, 8, 9, 10, 11], l); px(4, 6, l); px(11, 6, l); px(4, 7, l); px(11, 7, l); px(7, 6, l); px(8, 6, l); ligne(8, [5, 6, 9, 10], l); }
+    if(ac === 2){ rect(4, 6, 7, 7, "#111111"); rect(8, 6, 11, 7, "#111111"); px(5, 6, "#555555"); px(9, 6, "#555555"); }
+    if(ac === 3){ rect(4, 1, 11, 3, "#d33a2c"); rect(9, 3, 14, 3, "#a22018"); px(7, 1, "#ffffff"); }
+    if(ac === 4){ rect(4, 0, 11, 3, "#3b82f6"); rect(3, 3, 12, 3, "#ffffff"); px(7, 0, "#ffffff"); px(8, 0, "#ffffff"); }
+    if(ac === 5){ ligne(2, [5, 6, 7, 8, 9, 10], "#333333"); ligne(3, [4, 11], "#333333"); rect(2, 6, 3, 9, "#333333"); rect(12, 6, 13, 9, "#333333"); }
+    if(ac === 6){ rect(10, 1, 13, 3, "#ec4899"); px(11, 2, "#be185d"); px(12, 2, "#be185d"); }
+    if(ac === 7){ rect(5, 1, 10, 2, "#f5c518"); ligne(0, [5, 7, 8, 10], "#f5c518"); px(7, 1, "#e0344a"); px(8, 1, "#3b82f6"); }
+    // le contour sombre, pixel par pixel, comme dans les jeux en blocs
+    let s = '<svg class="pl-av pl-av-px" viewBox="-1 -1 18 18" shape-rendering="crispEdges" aria-hidden="true">';
+    const plein = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 16 && g[y][x];
+    for(let y = -1; y <= 16; y++) for(let x = -1; x <= 16; x++)
+      if(!plein(x, y) && (plein(x - 1, y) || plein(x + 1, y) || plein(x, y - 1) || plein(x, y + 1)) && y < 16) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#2a2230"/>';
+    for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++) if(g[y][x]) s += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + g[y][x] + '"/>';
+    if(grille){ for(let i = 0; i <= 16; i++) s += '<path d="M' + i + ' 0 V16 M0 ' + i + ' H16" stroke="#ffffff88" stroke-width=".06"/>'; }
+    return s + "</svg>";
+  }
+  function avatarSvg(v){ return pixelSvg(v); }   // le pixel art d'abord (Vincent, 16/12/2026)
+  function avatarSvgLisse(v){
     const d = String(v).split("").map(Number), [pe, co, cc, ye, ha, hc, ac, bo] = d;
     const P = AV.peau[pe], C = AV.chev[cc], H = AV.haut[hc], f = (x, c) => x.replace(/<(path|circle|ellipse|rect|polygon)(?![^>]*fill=)/g, "<$1 fill=\"" + c + "\"");
     let s = '<svg class="pl-av" viewBox="0 0 64 64" aria-hidden="true">';
