@@ -1105,7 +1105,7 @@
 .pl-chut .pl-mini-boite{text-align:center;animation:pl-glisse .5s ease-out}.pl-chut-g{font-size:5rem;margin:0}.pl-chut h2{font-size:2.2rem;margin:.2em 0}.pl-chut p{font-size:1.3rem}.pl-averti .pl-mini-boite{border:5px solid #d9822b}
 .pl-calme{border:3px solid #7d8bb5;background:#f2f4fb}.pl-calme-t{font-size:2rem;font-weight:800;text-align:center}.pl-moment{font-size:1.2rem}.pl-moment .pl-go{font-size:1.3rem;padding:12px 18px}
 .pl-pion-menu{position:fixed;z-index:4000;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 8px 24px #0004}
-.pl-joueurs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;max-height:60vh;overflow:auto;margin:8px 0 12px}.pl-joueur{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d8d2c2;border-radius:12px;padding:8px;background:#fff}.pl-joueur-moi{border-color:#e3a922;background:#fff8d6}.pl-joueur-perso{font-size:3rem;line-height:1}.pl-joueur-perso svg{width:4rem;height:4rem}.pl-joueur-n{font-weight:700;text-align:center}.pl-joueur-clan{position:absolute;top:6px;right:6px}.pl-tu-aides{border-color:#1f8fc4!important;background:#eef6ff}.pl-tu-aides-t{font-size:1.5rem;margin:6px 0}.pl-consigne{font-size:1.1rem;font-weight:700;background:#fff8d6;border:3px solid #e0b400;border-radius:12px;padding:6px 10px;margin:0 0 8px}.pl-pool{border:3px solid #1f8fc4;border-radius:14px;padding:8px 10px;background:#eef6ff;margin-top:10px}.pl-pool h3{margin:0 0 6px}.pl-pool-clan{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.9rem;margin-bottom:6px}.pl-pool-h{font-weight:700;color:#b04a00}.pl-pool-q{background:#fff;border:2px solid #9cc8e6;border-radius:10px;padding:6px 8px;margin:6px 0}.pl-pool-q .pl-aide-q{font-size:1.15rem;margin:4px 0}.pl-pool-qui{margin:0;font-weight:700}.pl-pool-moi{font-weight:700;color:#1f6b2a;margin:4px 0}.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
+.pl-joueurs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;max-height:60vh;overflow:auto;margin:8px 0 12px}.pl-joueur{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d8d2c2;border-radius:12px;padding:8px;background:#fff}.pl-joueur-moi{border-color:#e3a922;background:#fff8d6}.pl-joueur-perso{font-size:3rem;line-height:1}.pl-joueur-perso svg{width:4rem;height:4rem}.pl-joueur-n{font-weight:700;text-align:center}.pl-joueur-clan{position:absolute;top:6px;right:6px}.pl-tu-aides{border-color:#1f8fc4!important;background:#eef6ff}.pl-tu-aides-t{font-size:1.5rem;margin:6px 0}.pl-que-defi > .pl-cote:has(.pl-retour.pl-dans) > .pl-retour:not(.pl-dans){display:none}.pl-chut-b{background:#6b4bb8!important;color:#fff!important;font-size:1.15em}.pl-chut-carte{text-align:center;border:5px solid #6b4bb8!important;background:#f3efff}.pl-chut-carte .pl-chut-g{font-size:6rem;margin:0;line-height:1.1}.pl-chut-carte h2{font-size:2rem;margin:6px 0}.pl-consigne{font-size:1.1rem;font-weight:700;background:#fff8d6;border:3px solid #e0b400;border-radius:12px;padding:6px 10px;margin:0 0 8px}.pl-pool{border:3px solid #1f8fc4;border-radius:14px;padding:8px 10px;background:#eef6ff;margin-top:10px}.pl-pool h3{margin:0 0 6px}.pl-pool-clan{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.9rem;margin-bottom:6px}.pl-pool-h{font-weight:700;color:#b04a00}.pl-pool-q{background:#fff;border:2px solid #9cc8e6;border-radius:10px;padding:6px 8px;margin:6px 0}.pl-pool-q .pl-aide-q{font-size:1.15rem;margin:4px 0}.pl-pool-qui{margin:0;font-weight:700}.pl-pool-moi{font-weight:700;color:#1f6b2a;margin:4px 0}.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
 .pl-fait-img{display:block;width:96px;height:96px;margin:6px auto;animation:pl-rep-in .6s ease-out}
 .pl-pret:disabled{animation:none !important;background:#c9d1cb !important;border-color:#c9d1cb !important;box-shadow:none !important;color:#3d4a42 !important;cursor:wait;font-size:1.2rem}   /* il attend : calme (Vincent, 16/12/2026) */
 .pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
@@ -2497,10 +2497,17 @@
       if(!gauche.children.length) grille.classList.add("pl-corps-seul");   // rien à gauche (choix du clan) : pas de grand vide
       /* Pendant les défis, il n'y a que le défi (Vincent, 17/12/2026 : « trop d'excitation », « quand c'est les défis il n'y a
          que ça à l'écran ») : ni clan, ni chat ; ils reviennent aux moments d'aide et d'île. La porte-énigme reste (arrêt du clan). */
+      /* 🤫 Tant qu'on n'a pas le silence, on ne passe pas à la suite (Vincent, 17/12/2026) : le défi attend le « ▶️ Continuer »
+         du professeur ; seulement le chut à l'écran, relu toutes les 6 s. */
+      if(e.chut && action && action.classList.contains("pl-defi") && !dcEnCours && !enigmeLa){
+        const ch = el("div", "pl-carte pl-chut-carte pl-action");
+        ch.append(el("p", "pl-chut-g", "🤫"), el("h2", null, "Chut ! On attend le silence."), el("p", null, "Les défis arrivent dès que toute la classe est silencieuse."));
+        action.replaceWith(ch); action = ch; grille.classList.add("pl-que-defi"); chutVu = e.id + ":" + (e.manche ? e.manche.n : 1);
+        clearTimeout(pauseRelire); pauseRelire = setTimeout(() => { if(vivant()) relire(); }, 6000); }
       const queDefi = action && action.classList.contains("pl-defi") && !(e.pauseAide > 0) && !dcEnCours && !enigmeLa;
       if(queDefi){ grille.classList.add("pl-que-defi"); action.classList.remove("pl-vif");
         if(e.clan && e.clan.mien >= 0 && e.clanEtat){
-          cote.prepend(el("p", "pl-consigne", "🎯 D'abord ton défi. Bloqué ? « 📤 Demander à mon clan ». Ensuite, la carte te dit : tu aides ton clan."));
+          cote.prepend(el("p", "pl-consigne", "🎯 Ton défi d'abord. Bloqué ? 📤 Demande à ton clan."));
           if(demandeFaite && demandeFaite === (e.id || "") + ":" + (e.defi && e.defi.k) && !action.querySelector(".pl-pool")) action.append(poolClan(e)); }
         // 🤫 Un grand « Chut » quand les défis (re)commencent : au départ et après chaque moment sans défi.
         const cleC = e.id + ":" + (e.manche ? e.manche.n : 1);
@@ -2735,12 +2742,17 @@
       o.serveur("plateauFinManche", o.classes).then(() => { finM.disabled = false; lit(); }, err => { finM.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); });
     // La pause d'aide (Vincent, 16/12/2026 : « important les moments d'aides ») : 3 min sans défi, on aide son clan.
     const pAide = b("🤝 Pause d'aide (3 min)", true, () => { pAide.disabled = true; const fin_ = pAide.dataset.en === "1";
-      o.serveur("plateauPauseAide", o.classes, fin_ ? 0 : 3, "aide").then(() => { pAide.disabled = false; annonce(z, fin_ ? "🤫 Chut : les défis reprennent !" : "🤝 Pause d'aide : aidez votre clan !", true, 3); lit(); },
+      o.serveur("plateauPauseAide", o.classes, fin_ ? 0 : 3, "aide").then(() => { pAide.disabled = false; annonce(z, fin_ ? "🤫 Chut ! On attend le silence." : "🤝 Pause d'aide : aidez votre clan !", true, 3); lit(); },
         err => { pAide.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); });
     // Les autres moments sans défi (Vincent, 17/12/2026) : l'île du clan, le personnage.
     const moment = (t, genre, msg) => { const x = b(t, true, () => { x.disabled = true;
       o.serveur("plateauPauseAide", o.classes, 3, genre).then(() => { x.disabled = false; annonce(z, msg, true, 3); lit(); },
         err => { x.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); }); return x; };
+    // 🤫 Le chut (Vincent, 17/12/2026 : « tant qu'on n'a pas le silence, on ne passe pas à la suite ; moi j'ai un bouton continuer »).
+    const chutB = b("▶️ Continuer : le silence est là, les défis !", true, () => { chutB.disabled = true;
+      o.serveur("plateauChutFin", o.classes).then(() => { chutB.disabled = false; annonce(z, "🎯 Les défis commencent, en silence.", true, 3); lit(); },
+        err => { chutB.disabled = false; o.erreur(String(err).includes("is not a function") ? "Bientôt disponible." : err); }); });
+    chutB.hidden = true; chutB.classList.add("pl-chut-b");
     const mIle = moment("🏝️ Moment île", "ile", "🏝️ Construisez votre île ensemble !"), mPerso = moment("🎨 Moment personnage", "perso", "🎨 Prenez le temps de dessiner votre personnage !");
     b("⏸️ Pause : arrêter sur les postes", true, () => { o.serveur("arreterPlateau", o.classes).then(ferme, o.erreur); });
     b("Fermer (Esc) · le jeu continue", true, ferme);
@@ -2777,6 +2789,7 @@
       const NOMS_M = { perso: "🎨 personnage", ile: "🏝️ île", aide: "🤝 aide" };
       pAide.textContent = e.pauseAide > 0 ? "▶️ Fin du moment " + (NOMS_M[e.moment] || NOMS_M.aide) + " : les défis (encore " + Math.ceil(e.pauseAide / 60000) + " min)" : "🤝 Pause d'aide (3 min)";
       mIle.hidden = mPerso.hidden = pAide.hidden || e.pauseAide > 0;
+      chutB.hidden = !e.chut || pAide.hidden; if(e.chut && !pAide.hidden) note.textContent = "🤫 Chut ! On attend le silence avant les défis · " + note.textContent;
       pAide.classList.toggle("pl-vide", !(e.pauseAide > 0));
       if(e.pauseAide > 0) note.textContent = ({ perso: "🎨 Moment du personnage : chacun dessine le sien", ile: "🏝️ Moment de l'île : chaque clan construit la sienne" }[e.moment] || "🤝 Pause d'aide : pas de défi, chacun aide son clan") + " · " + note.textContent;
       // Le point des clans (Vincent, 15/12/2026 : « des pauses régulières qui annoncent le statut des clans ») : en grand.
