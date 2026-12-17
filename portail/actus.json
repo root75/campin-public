@@ -1,6 +1,18 @@
 {
- "maj": "2026-12-16",
+ "maj": "2026-12-17",
  "actus": [
+  {
+   "titre": "Belgique: des élections début 2027?",
+   "lien": "https://www.lejde.be/belgique/2026/12/17/belgique-des-elections-debut-2027-48222/",
+   "source": "Le JDE",
+   "date": "2026-12-17"
+  },
+  {
+   "titre": "Gaston découvre le monde: Belle nature et rugby en Nouvelle-Zélande",
+   "lien": "https://www.lejde.be/monde/2026/12/17/gaston-decouvre-le-monde-belle-nature-et-rugby-en-nouvelle-zelande-48072/",
+   "source": "Le JDE",
+   "date": "2026-12-17"
+  },
   {
    "titre": "De moins en moins de journalistes pour informer…",
    "lien": "https://www.lejde.be/belgique/2026/12/16/de-moins-en-moins-de-journalistes-pour-informer-48198/",
@@ -26,7 +38,7 @@
    "date": "2026-12-16"
   },
   {
-   "titre": "Recette : Les brownies de Noël de Valériane et Leo",
+   "titre": "Recette: les brownies de Noël de Valériane et Leo (vidéo)",
    "lien": "https://www.lejde.be/uncategorized/2026/12/16/recette-les-brownies-de-noel-de-valeriane-et-leo-48102/",
    "source": "Le JDE",
    "date": "2026-12-16"
@@ -42,18 +54,6 @@
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/cinema-comment-ahmed-sylla-a-prete-sa-voix-au-chat-chapeaute_8282990.html",
    "source": "franceinfo junior",
    "date": "2026-12-13"
-  },
-  {
-   "titre": "Israël: Benjamin Netanyahou n’est plus Premier ministre…",
-   "lien": "https://www.lejde.be/monde/2026/12/11/israel-benjamin-netanyahou-nest-plus-premier-ministre-48109/",
-   "source": "Le JDE",
-   "date": "2026-12-11"
-  },
-  {
-   "titre": "Le ski et le réchauffement climatique",
-   "lien": "https://www.lejde.be/agence-kids/2026/12/09/le-ski-et-le-rechauffement-climatique-48069/",
-   "source": "Le JDE",
-   "date": "2026-12-09"
   },
   {
    "titre": "Prochaine mission spatiale, objectif Lune, Mars : Thomas Pesquet répond à des questions d'enfants",
