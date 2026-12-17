@@ -1214,8 +1214,7 @@
     "lignes": [
      "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Cela suffit-il pour agir ?",
      "Écris ta justification et un moyen de vérifier, puis compare."
-    ],
-    "reponse": "Non, son compte peut être piraté. Je m’arrête, j’observe la demande et je vérifie en personne ou auprès de l’école."
+    ]
    },
    {
     "type": "fin",
@@ -1223,6 +1222,7 @@
     "min": 3,
     "methode": "Chacun pour soi",
     "lignes": [
+     "Non, son compte peut être piraté. Je m’arrête, j’observe la demande et je vérifie en personne ou auprès de l’école.",
      "Situe-toi sur les deux critères.",
      "Déconnecte-toi du poste partagé."
     ]
