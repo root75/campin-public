@@ -50,7 +50,13 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 .juge-choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.juge-choix>p{flex-basis:100%;margin:0}.juge-retour{margin-top:8px;border-radius:10px;padding:8px 12px}.juge-retour.ok{background:#e2f3ea}.juge-retour.ko{background:#f8e3e0}
 .repere.regle,.repere.cote{background:var(--fromage-pale);border-left-color:#c27c0e}.repere.cote ol{margin:6px 0 0;padding-left:1.3rem}
 </style>
-</head>
+<style>
+[data-juge] button {display:block; white-space:normal; height:auto; margin:.5rem 0; text-align:left}
+@media (prefers-reduced-motion:no-preference){
+ [data-juge] > b {display:block; animation:apparition .32s ease-out}
+ @keyframes apparition {from{opacity:0; transform:translateY(6px)}}
+}
+</style></head>
 <body>
 <nav class="campin-navigation" aria-label="Navigation du site">
   <details class="campin-menu">
@@ -109,7 +115,7 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=sous-cases-20261112"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=classroom-20261113"></script>
 <script src="https://root75.github.io/campin-public/messagerie-3/pas-a-pas/demos.js?v=cci-20261112"></script>
-<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=20261215c"></script>
+<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=enquete-v2"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/campin-extension.js?v=cote-20261118"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>

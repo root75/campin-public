@@ -17,7 +17,7 @@ assert.equal(COURS, 'messagerie-3-imposteur');
 const c = JSON.parse(lit('pas-a-pas/cours.json')).cours.find(x => x.id === COURS);
 assert.deepEqual(c, { id: COURS, titre: 'Messagerie 03 — L’imposteur', chemin: 'messagerie-3-imposteur/pas-a-pas/', etapes: BLOCS.length,
   preuves: 'messagerie-3-imposteur/pas-a-pas/preuves.json', criteres: GRILLE.criteres.length });
-assert.equal(BLOCS.length, 2, 'écrire, puis juger');
+assert.equal(BLOCS.length, 4, 'échange et simulations');
 
 // Preuves : trois variantes du même type par bloc, chacune sa bonne réponse.
 const P = JSON.parse(fs.readFileSync(base + 'preuves.json', 'utf8')).blocs;
@@ -45,17 +45,16 @@ assert.notDeepEqual(cartes.slice(0, 30).map(x => x.imposteur), Array.from({ leng
 
 // Le verdict.
 const imp = cartes.find(x => x.imposteur), hon = cartes.find(x => !x.imposteur);
-assert.equal(verdict(hon, 'fiable', '', 'Ana').juste, true);
-assert.equal(verdict(hon, 'piege', 'urgence', 'Ana').juste, false);
-assert.equal(verdict(imp, 'fiable', '', 'Ana').juste, false);
-assert.equal(verdict(imp, 'piege', imp.indices[0], 'Ana').juste, true);
-assert.match(verdict(imp, 'piege', Object.keys(INDICES).find(k => !imp.indices.includes(k)), 'Ana').titre, /regarde mieux/);
-assert.match(verdict(imp, 'fiable', '', 'Ana').texte, /vrai compte/, 'le piège venait d’un vrai compte');
+assert.deepEqual(verdict([0,'rappel',0],0,['rappel']),[true,true,true]);
+assert.deepEqual(verdict([1,'doute',1],1,['doute']),[true,true,true]);
+assert.deepEqual(verdict([2,imp.indices[1],2],2,imp.indices),[true,true,true]);
+assert.deepEqual(verdict([2,'rappel',0],2,imp.indices),[true,false,false]);
+assert.deepEqual(verdict([0,'rappel',0],2,imp.indices),[false,false,false]);
+for(const bloc of P.slice(2)) assert.equal(new Set(bloc.map(q=>q.c[0])).size,3);
 
-// Les blocs.
 const [B1, B2] = BLOCS;
 // Une seule vue par bloc (Vincent, 15/12/2026) : le camarade tiré sous le geste « À », la carte sous le geste du texte.
-assert.deepEqual(B1.ensembles, [[1,2,3,4,5,6]]); assert.deepEqual(B2.ensembles, [[1,2,3,4]]);
+assert.deepEqual(B1.ensembles, [[1,2,3,4,5,6]]); assert.deepEqual(B2.ensembles, [[1]]);
 const gA = B1.gestes.find(g => g.sous && /<b>À<\/b>/.test(g.geste)), gT = B1.gestes.find(g => g.sous && /corps/.test(g.geste));
 assert.ok(gA && /data-rappel="corrNom"/.test(gA.sous), 'le camarade tiré, sous le geste « À »');
 assert.ok(gT && /data-carte/.test(gT.sous), 'la carte secrète, sous le geste du texte');
@@ -95,9 +94,9 @@ assert.ok(JSON.stringify(seq).length < 90000);
 const M = seq.moments;
 assert.equal(M[0].titre, 'Aujourd’hui'); assert.ok(M[0].lignes.some(l => /^Et après : /.test(l)));
 assert.equal(M[M.length - 1].type, 'fin');
-assert.deepEqual(M.filter(m => m.type === 'atelier').map(m => m.blocs), [[1, 1], [2, 2]], 'tout le monde envoie avant de juger');
+assert.deepEqual(M.filter(m => m.type === 'atelier').map(m => m.blocs), [[1, 1], [2, 2], [3, 3], [4, 4]], 'tout le monde envoie avant de juger');
 assert.ok(M.some(m => /🎲/.test(m.repere || '')), 'un élève tiré au sort raconte');
-assert.ok(M.reduce((s, m) => s + m.min, 0) <= 25, 'environ 25 min');
+assert.ok(M.reduce((s, m) => s + m.min, 0) === 50, '50 min');
 
 // Règles de la maison et garde-fous.
 const ecrit = JSON.stringify(seq) + fiche;

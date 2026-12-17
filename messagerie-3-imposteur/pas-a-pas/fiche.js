@@ -1,9 +1,9 @@
 /* Messagerie 03 — L'imposteur. DONNÉES seulement : le moteur est pas-a-pas/blocs.js.
    Un échange de vrais mails entre élèves (Vincent, 03/12/2026 : « que l'élève choisisse un de ses camarades dans la
-   liste et envoie un faux mail […] simuler un imposteur »). Au cours qui suit « Clic ou piège ? », 25 min.
+   liste et envoie un faux mail […] simuler un imposteur »). Au cours qui suit « Clic ou piège ? », 50 min.
    Chacun écrit au camarade tiré au sort par le serveur (Code.gs, correspondant : une ronde), DEPUIS SON PROPRE COMPTE,
    le texte de sa carte secrète : « honnête » (un rappel ordinaire) ou « imposteur » (deux indices d'un message piège).
-   Le destinataire juge le message reçu, « fiable » ou « piège », nomme l'indice, et le site lui dit s'il a vu juste
+   Le destinataire juge le message reçu, nomme un indice et choisit sa réaction, et le site lui dit s'il a vu juste
    (Code.gs, expediteur : qui m'écrit).
    Garde-fous : jamais de faux compte, jamais le nom d'un adulte, aucun vrai lien (le site inventé n'a pas d'adresse),
    personne ne répond au message, personne n'envoie de mot de passe.
@@ -12,10 +12,10 @@
    Questions de preuve : preuves.json (3 variantes par bloc, tirées et corrigées par le serveur).
    Fiche prof : campin-pedagogique, cours/activites-info-2e/sequences/04-messagerie/PROF-03.md, « Variante : L'imposteur ». */
 const COURS = 'messagerie-3-imposteur';
-const VERSION_PARCOURS = 'v1';
+const VERSION_PARCOURS = 'v2';
 const PRESENTATION = 'missions';
 const ECRAN_LEGER = true;
-const PREUVES = 'https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/preuves.json?v=20261203';
+const PREUVES = 'https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/preuves.json?v=enquete-v2';
 const HORS_SUIVI = 'Entraînement libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 let EMAIL = '';   // rempli par le moteur (etat du serveur)
 
@@ -53,19 +53,6 @@ function carte(adresse, quand){
   const paire = PAIRES[(h >>> 4) % PAIRES.length];
   return { imposteur:true, indices:paire, texte:'Bonjour, ' + paire.map(k => INDICES[k].phrase).join(' ') };
 }
-/* Le verdict du destinataire : { juste, titre, texte }. Un piège bien vu compte avec l'un des deux indices glissés. */
-function verdict(c, choix, indice, prenom){
-  const qui = prenom || 'Ton camarade';
-  const glisses = c.indices.map(k => INDICES[k].nom.toLowerCase()).join(' et ');
-  if(!c.imposteur) return choix === 'fiable'
-    ? { juste:true, titre:'✅ Bien vu !', texte:qui + ' était honnête : un rappel ordinaire, sans rien te demander.' }
-    : { juste:false, titre:'😮 Raté : c’était un vrai message.', texte:qui + ' était honnête. Rien d’urgent, pas de mot de passe, pas de site, pas de cadeau : tu pouvais lui faire confiance.' };
-  if(choix === 'fiable') return { juste:false, titre:'🎭 Piégé !', texte:qui + ' était l’imposteur. Les indices : ' + glisses + '. Le message venait pourtant de son vrai compte.' };
-  return c.indices.includes(indice)
-    ? { juste:true, titre:'🛡️ Imposteur démasqué !', texte:qui + ' était bien l’imposteur. Les indices : ' + glisses + '.' }
-    : { juste:true, titre:'🛡️ Imposteur démasqué, mais regarde mieux…', texte:'C’était bien un piège. Les indices glissés : ' + glisses + '.' };
-}
-
 /* ===== Bloc 1 : le camarade tiré au sort (même appel que Clic ou piège ?) et la carte secrète ===== */
 function correspondant(api, essai){
   const repere = api.zone.querySelector('.correspondant');
@@ -90,46 +77,99 @@ const TIRE = '<aside class="repere correspondant"><b>🎲 Le camarade tiré au s
 const CARTE = '<details class="carte-cachee"><summary>🃏 Ta carte secrète : clique pour la retourner. Ne la montre à personne.</summary><div data-carte class="carte-secrete"><p>Ta carte arrive dans quelques secondes. Rien ? En classe, ouvre ce cours depuis Mes cours, avec ton compte scolaire.</p></div></details>';
 
 /* ===== Bloc 2 : le verdict ===== */
-const JUGE = '<aside class="repere juge" data-juge><b>⚖️ Fiable ou piège ?</b><p data-de>Le site cherche qui t’a écrit…</p>'
-  + '<div class="juge-choix" data-etape="choix" hidden><button type="button" class="btn vide" data-v="fiable">✅ Fiable</button><button type="button" class="btn vide" data-v="piege">🎣 Piège</button></div>'
-  + '<div class="juge-choix" data-etape="indice" hidden><p>Quel indice t’a mis la puce à l’oreille ?</p>'
-  + Object.keys(INDICES).map(k => '<button type="button" class="btn vide" data-i="' + k + '">' + INDICES[k].nom + '</button>').join('') + '</div>'
-  + '<div class="juge-retour" data-etape="retour" hidden></div></aside>';
-function juge(api, essai){
+const JUGE = '<aside class="repere juge" data-juge aria-live="polite"></aside>';
+const DECISIONS = ['🟢 Je peux faire ce qui est demandé','🟠 Je dois vérifier avant d’agir','🔴 C’est un piège'];
+const SIGNES = {rappel:'Rappel ordinaire sans demande sensible', doute:'Changement inattendu à confirmer',
+  ...Object.fromEntries(Object.entries(INDICES).map(([k,v])=>[k,v.nom]))};
+const ACTIONS = ['Je prépare mes affaires sans répondre.', 'Je vérifie en personne ou dans le canal officiel habituel.', 'Je ne donne rien et je préviens un adulte.'];
+const DOSSIERS = [
+  ['Pense à prendre ta farde pour le cours de demain.',0,'rappel','Préparer ta farde ne demande aucune donnée privée.'],
+  ['Pour récupérer ta feuille, donne ton mot de passe à ton binôme.',2,'motdepasse','Même ton binôme ne doit jamais connaître ton mot de passe.'],
+  ['Tu as gagné une console pour avoir terminé ta feuille ! Donne ton adresse pour la recevoir.',2,'cadeau','Le cadeau inattendu sert à obtenir ton adresse. Ne communique rien.'],
+  ['Changement pour demain, on se retrouve à l’autre entrée de l’école. Préviens les autres.',1,'doute','Ce changement est possible. Vérifie auprès de l’école avant de te déplacer ou de faire circuler la nouvelle.']
+];
+function verdict(choix, attendu, indices){
+  return [choix[0]===attendu, indices.includes(choix[1]), choix[2]===attendu];
+}
+function enquete(api, bloc){
   const z = api.zone.querySelector('[data-juge]');
   if(!z || z.dataset.pret) return;
-  const de = z.querySelector('[data-de]'), etapes = n => z.querySelector('[data-etape="' + n + '"]');
-  const montre = n => ['choix','indice','retour'].forEach(x => { etapes(x).hidden = x !== n; });
-  const fin = (c, v, i, prenom) => {
-    const r = verdict(c, v, i, prenom), b = etapes('retour');
-    b.className = 'juge-retour ' + (r.juste ? 'ok' : 'ko');
-    b.innerHTML = '<p><b>' + r.titre + '</b></p><p>' + r.texte + '</p><p class="note">Juste ou raté, continue : la question arrive en dessous.</p>';
-    montre('retour');
-    api.garde('verdict', v + (i ? ':' + i : ''));
+  z.dataset.pret = '1';
+  function ajoute(tag, texte, clic){
+    const el = document.createElement(tag);
+    el.textContent = texte;
+    if(clic){ el.type='button'; el.className='btn vide'; el.onclick=clic; }
+    z.append(el);
+    return el;
+  }
+  function fin(){
+    ajoute('p','Termine la question de preuve ci-dessous.');
     z.dispatchEvent(new Event('exercice-reussi'));
-  };
-  const branche = r => {
-    z.dataset.pret = '1';
-    const c = carte(r.adresse), prenom = String(r.prenom || r.nom || '');
-    de.innerHTML = 'Ouvre le message « ' + OBJET + ' » de <b>' + (r.nom || r.adresse) + '</b>. Lis-le, puis décide :';
-    montre('choix');
-    etapes('choix').addEventListener('click', e => { const v = e.target.closest('[data-v]'); if(!v) return;
-      if(v.dataset.v === 'fiable') fin(c, 'fiable', '', prenom); else montre('indice'); });
-    etapes('indice').addEventListener('click', e => { const i = e.target.closest('[data-i]'); if(i) fin(c, 'piege', i.dataset.i, prenom); });
-  };
-  if(!api.suivi){ de.textContent = 'En classe, le site te dit ici qui t’a écrit. En entraînement, rien ne s’affiche.'; return; }
-  api.serveur('expediteur', COURS).then(r => {
-    if(!z.isConnected) return;
-    if(r && r.adresse) branche(r);
-    else if(r && r.attente && (essai||0) < 20){ de.textContent = 'Personne ne t’a encore écrit : attends un peu, le message arrive.'; setTimeout(() => juge(api, (essai||0)+1), 8000); }
-    else de.textContent = 'Le site ne trouve pas qui t’a écrit. Sonne la cloche 🔔 : ton professeur t’aide.';
-  }).catch(() => { de.textContent = 'Le site ne trouve pas qui t’a écrit. Sonne la cloche 🔔 : ton professeur t’aide.'; });
+  }
+  function dossier(numero, message, modele){
+    const reel = numero === null;
+    const attendu = reel ? (modele.imposteur ? 2 : 0) : DOSSIERS[numero][1];
+    const indices = reel ? (modele.imposteur ? modele.indices : ['rappel']) : [DOSSIERS[numero][2]];
+    const choix = [];
+    function etape(n){
+      z.replaceChildren();
+      ajoute('b',message);
+      if(n < 3){
+        ajoute('p',['1 · Quel est ton verdict ?','2 · Quel élément le justifie ?','3 · Que fais-tu dans la vraie vie ?'][n]);
+        const options = [DECISIONS,SIGNES,ACTIONS][n];
+        for(const [k,v] of Object.entries(options)) ajoute('button',v,()=>{choix[n]=n===1?k:Number(k);etape(n+1);});
+        if(n) ajoute('button','← Revenir',()=>etape(n-1));
+        return;
+      }
+      const ok = verdict(choix, attendu, indices);
+      if(reel){
+        ajoute('p', 'Carte prévue · '+(modele.imposteur?'Imposteur':'Honnête')+' — '+modele.texte);
+        ajoute('p','Le site ne lit pas Outlook. Si le texte diffère, montre-le au professeur et explique ton choix. Aucun point en jeu.');
+      } else {
+        const cle = 'enquete-'+jour()+'-'+numero;
+        if(!api.valeurs()[cle]) api.garde(cle,ok);
+        ajoute('p',DOSSIERS[numero][3]);
+      }
+      [DECISIONS[attendu], indices.map(i=>SIGNES[i]).join(' et '), ACTIONS[attendu]].forEach((t,i)=>
+        ajoute('p',(ok[i]?'✓ ':'À revoir · ')+t));
+      if(bloc===3 && numero<2) ajoute('button','Message suivant →',()=>simulation(numero+1));
+      else {
+        if(bloc===4){
+          const bilan = DOSSIERS.map((_,i)=>api.valeurs()['enquete-'+jour()+'-'+i]);
+          if(bilan.every(Boolean)){
+            const oublis = bilan.flatMap((r,i)=>r[1]?[]:[SIGNES[DOSSIERS[i][2]]]);
+            ajoute('b','Premier essai · '+bilan.flat().filter(Boolean).length+'/12 · Verdicts '+bilan.filter(r=>r[0]).length+'/4 · Indices à revoir : '+(oublis.join(', ')||'aucun'));
+          } else ajoute('p','Bilan incomplet sur ce poste. Signale-le au professeur.');
+        }
+        fin();
+      }
+    }
+    etape(0);
+  }
+  function simulation(i){ dossier(i,'Simulation '+(i+1)+'/4 · '+DOSSIERS[i][0]); }
+  if(bloc!==2) return simulation(bloc===3?0:3);
+  z.replaceChildren();
+  const info = ajoute('p','Recherche du camarade…');
+  ajoute('button','📭 Je n’ai toujours rien reçu',()=>{
+    z.replaceChildren();
+    ajoute('p','Regarde dans Courrier indésirable. Demande au professeur de valider le secours sur ce poste.');
+    ajoute('button','Professeur · ouvrir la simulation',()=>dossier(null,'Secours fictif · '+HONNETES[0],{texte:HONNETES[0],imposteur:false}));
+    ajoute('button','Réessayer',()=>{delete z.dataset.pret; enquete(api,2);});
+  });
+  const absent = ()=>info.textContent='Expéditeur indisponible. Demande le secours au professeur.';
+  if(!api.suivi) return absent();
+  api.serveur('expediteur', COURS).then(r=>{
+    if(!info.isConnected) return;
+    if(!r || !r.adresse) return absent();
+    const texte = 'Lis « '+OBJET+' » de '+(r.nom||r.adresse)+' dans Outlook. Ne réponds pas.';
+    info.textContent=texte;
+    ajoute('button','Analyser ce message',()=>dossier(null,texte,carte(r.adresse)));
+  }).catch(absent);
 }
-
 const BLOCS = [
  /* Une seule vue (Vincent, 15/12/2026, à l'essai : la « partie 1 » cochée, on ne revoyait plus le camarade ni la carte) :
     le camarade tiré au sort s'affiche sous le geste « À », la carte secrète sous le geste du texte. */
- {partie:'À toi', titre:'Ta carte secrète, puis ton message', min:10, ensembles:[[1,2,3,4,5,6]],
+ {partie:'À toi', titre:'Ta carte secrète, puis ton message', min:8, ensembles:[[1,2,3,4,5,6]],
   veux:'Écrire un vrai message à un camarade : honnête, ou piégé si je suis l’imposteur.',
   avant:REEL,
   arrive:api=>{ correspondant(api); montreCarte(api); },
@@ -138,16 +178,18 @@ const BLOCS = [
   demos:{'cote 1.2':['cote']},
   coince:['Pas de nom dans l’encadré 🎲 : attends quelques secondes, le site attend qu’un camarade arrive à ce bloc. Toujours rien ? Ton professeur te donne un nom.','Ma carte ne se retourne pas : clique sur la ligne « 🃏 Ta carte secrète ». Toujours rien ? Ouvre le cours depuis Mes cours.','Outlook propose plusieurs lignes : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».','Je suis l’imposteur et j’ai peur de mal faire : recopie simplement le texte de ta carte. Les indices y sont déjà.'],
   q:{serveur:true}},
- {partie:'À toi', titre:'Fiable ou piège ?', min:6, ensembles:[[1,2,3,4]],
-  veux:'Juger le message que j’ai reçu, et dire à quel indice je reconnais un piège.',
-  avant:JUGE,   // « tout est réel » et le côte à côte : au bloc 1 seulement (Vincent, 15/12/2026)
-  arrive:api=>juge(api),
-  exerciceAvantPreuve:'[data-juge]',
-  gestes:['Dans <b>Boîte de réception</b>, ouvre le message « '+OBJET+' » : son expéditeur est nommé dans l’encadré ⚖️.','Lis-le en cherchant les <b>indices d’un piège</b> : l’urgence, une demande de mot de passe, un site inconnu, un cadeau trop beau.','Dans l’encadré ⚖️, clique sur <b>Fiable</b> ou sur <b>Piège</b>, puis sur l’indice.',{geste:'Lis la <b>réponse du site</b> : avais-tu vu juste ?',attention:'⚠️ Ne réponds pas au message. N’envoie jamais ton mot de passe, même à un camarade.'}],
-  vois:'Dans l’encadré ⚖️, la réponse du site : honnête ou imposteur, et les indices.',
-  coince:[{html:'Je n’ai pas reçu de message : regarde aussi dans <b>Courrier indésirable</b>. Toujours rien ? Ton camarade ne l’a peut-être pas encore envoyé : attends un peu.'},{html:'L’encadré ⚖️ nomme un autre camarade que celui qui m’a écrit : juge le message de <b>ce camarade-là</b>, et dis-le à ton professeur à la fin.'},'Le message vient d’une vraie adresse @arcampin.be : ça ne suffit pas. Un compte piraté écrit aussi depuis une vraie adresse. Regarde ce que le message te demande.'],
-  scene:{avant:['🎭','Un imposteur se cache peut-être…'],juste:['🛡️','Bien joué : tu sais juger un message.'],faux:['🎣','Relis les quatre indices, puis réessaie.']},
-  q:{serveur:true}}
+ ...['Le message reçu','Trois messages fictifs','Le dernier doute'].map((titre,i)=>({
+  partie:'Enquête', titre, min:[6,8,5][i], ensembles:[[1]],
+  veux:'Justifier ma décision et choisir une réaction sûre.',
+  avant:JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
+  gestes:[{geste:['Lis le <b>message reçu</b> sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
+    'Analyse les <b>trois messages</b> sur ce site. Seul ton premier essai compte pour le défi collectif.',
+    'Décide avant de transmettre une information. Note ton <b>total</b> sur 12, tes verdicts sur 4 et les indices à revoir.'][i], attention:'Ne réponds pas au message. Ne donne jamais ton mot de passe.'}],
+  vois:'La correction explique le geste à faire.',
+  coince:['En cas de doute, vérifie par un autre canal.','Si le message manque, utilise le secours avec ton professeur.'],
+  scene:{avant:['🔎','Observe la demande.'],juste:['🛡️','Bien vu !'],faux:['🔎','Relis la correction.']},
+  q:{serveur:true}
+ }))
 ];
 
 /* Un but par vue, en titre, puis les gestes (règle du 30/11/2026). Clé = « bloc.rang » de la PREMIÈRE case de la vue. */
@@ -176,9 +218,9 @@ const GRILLE = {
   ]
 };
 const FIN = {
-  titre:'Bravo : tu as démasqué l’imposteur',
+  titre:'Enquête terminée',
   bulle:'Partie terminée !',
-  texte:'Un vrai compte peut envoyer un piège : je juge ce que le message me demande, pas seulement qui l’envoie.',
+  texte:'Je m’arrête. J’observe la demande. Je vérifie par un autre canal, même si je connais l’adresse.',
   motsCroises:'messagerie-3',
   revision:{titre:'Bien communiquer en ligne — je révise ↗', texte:'Un quiz de 5 questions, 15 cartes, et ta fiche de révision à imprimer.', url:'https://root75.github.io/campin-public/messagerie-3/'},
   citation:{texte:'La méfiance est mère de la sûreté.', auteur:'Jean de La Fontaine', source:'Le Chat et un vieux Rat, Fables, livre III', lien:'Un message qui te presse ou te demande ton mot de passe : méfie-toi d’abord.'},

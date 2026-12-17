@@ -1603,6 +1603,27 @@ function scene(){
   $("seq-suiv").disabled = SEQ.etat.i === n-1;
   if(vis && m.type === "ecran") box.append(...(m.question ? [txt("h2","grand",m.question)] : []), vis);
   if(!vis && (m.type === "ecran" || m.type === "fin" || m.type === "atelier")){
+    if(m.bilanImposteur){
+      const bilan = txt("div","moyen"), sortie = txt("p","reponse-projetee");
+      const noms = ["Rappel","Mot de passe","Cadeau","Changement"];
+      const champs = ["Séries complètes","Points","Verdicts justes",...noms.map(n=>"Oublis · "+n)].map(n=>{
+        const label = txt("label",null,n+" "), input = document.createElement("input");
+        input.type="number"; input.min="0"; input.style.cssText="width:5em;font:inherit;margin:0 .6em .4em 0";
+        label.append(input); bilan.append(label); return input;
+      });
+      bilan.oninput=()=>{
+        const [n,p,v,...oublis]=champs.map(c=>c.valueAsNumber);
+        const manque=oublis.reduce((a,b)=>a+b,0), max=Math.max(...oublis);
+        if(!n || champs.some(c=>!c.checkValidity() || !c.value) || v>4*n || max>n ||
+           p<v+4*n-manque || p>v+8*n-manque){
+          sortie.textContent="Complète les totaux et vérifie leur cohérence (0 si aucun oubli)."; return;
+        }
+        sortie.textContent=(p*5>=48*n?"🎉 Objectif atteint ! ":"Encore un effort ! ")+
+          (100*p/(12*n)).toFixed(1)+" % · "+v+"/"+(4*n)+" verdicts justes · "+(2*n)+" pièges présentés · "+
+          (max?"À revoir : "+noms.filter((_,i)=>oublis[i]===max).join(", ")+" ("+max+")":"Tous les indices repérés !");
+      };
+      box.append(bilan,sortie);
+    }
     (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", duJour(l, lancement()))));
     if(m.paires){ const g = txt("div","paires"); m.paires.forEach(([a,b])=>{ const c = txt("div","paire"); c.append(txt("b",null,a), txt("span",null,b)); g.append(c); }); box.append(g); }
     if(m.exemple && !m.trace) box.append(txt("p","exemple", m.exemple));   // avec un tableau (trace), l'exemple est la version texte des postes élèves
