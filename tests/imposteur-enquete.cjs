@@ -1,11 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {chromium} = require('playwright');
+
 const chemin = __dirname+'/../';
 const seq = require('../pas-a-pas/sequences.json')['messagerie-3-imposteur'];
 assert.equal(seq.moments.reduce((total,m)=>total+m.min,0),50);
 assert.deepEqual(seq.moments.filter(m=>m.blocs).map(m=>m.blocs[0]),[1,2,3,4]);
-(async()=>{
+// Les tests Node du dépôt tournent sans navigateur. Lancer avec --chromium pour le parcours interactif.
+if(process.argv.includes('--chromium')) (async()=>{
+ const {chromium}=require('playwright');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox']});
  try{
   const page=await browser.newPage();

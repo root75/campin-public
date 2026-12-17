@@ -82,7 +82,7 @@
     "type": "qcm",
     "q": "Un ami réclame ton code de connexion.",
     "c": [
-     "Je refuse et je préviens un adulte.",
+     "Je garde mon code secret et je préviens un adulte.",
      "Je réponds pour négocier.",
      "Je transmets la demande."
     ],
@@ -97,7 +97,7 @@
     "type": "qcm",
     "q": "Un inconnu promet un cadeau contre ton adresse privée.",
     "c": [
-     "Je refuse et je préviens un adulte.",
+     "Je refuse le cadeau et je signale la demande.",
      "Je réponds pour négocier.",
      "Je transmets la demande."
     ],
@@ -112,7 +112,7 @@
     "type": "qcm",
     "q": "Un message menace de supprimer tes fichiers si tu donnes trop tard ton mot de passe.",
     "c": [
-     "Je refuse et je préviens un adulte.",
+     "Je ne donne rien et je montre la menace au professeur.",
      "Je réponds pour négocier.",
      "Je transmets la demande."
     ],
@@ -129,7 +129,7 @@
     "type": "qcm",
     "q": "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Il annonce un changement de salle. Son adresse suffit-elle pour agir ?",
     "c": [
-     "Non, je vérifie autrement.",
+     "Non, je consulte l’horaire officiel.",
      "Oui, je reconnais son nom.",
      "Oui, le domaine est celui de l’école."
     ],
@@ -144,7 +144,7 @@
     "type": "qcm",
     "q": "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Il annonce une sortie annulée. Son adresse suffit-elle pour agir ?",
     "c": [
-     "Non, je vérifie autrement.",
+     "Non, je demande au professeur en personne.",
      "Oui, je reconnais son nom.",
      "Oui, le domaine est celui de l’école."
     ],
@@ -159,7 +159,7 @@
     "type": "qcm",
     "q": "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Il te demande de relayer une nouvelle consigne. Son adresse suffit-elle pour agir ?",
     "c": [
-     "Non, je vérifie autrement.",
+     "Non, je vérifie auprès de l’école.",
      "Oui, je reconnais son nom.",
      "Oui, le domaine est celui de l’école."
     ],

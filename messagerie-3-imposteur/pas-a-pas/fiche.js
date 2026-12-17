@@ -88,6 +88,9 @@ const DOSSIERS = [
   ['Tu as gagné une console pour avoir terminé ta feuille ! Donne ton adresse pour la recevoir.',2,'cadeau','Le cadeau inattendu sert à obtenir ton adresse. Ne communique rien.'],
   ['Changement pour demain, on se retrouve à l’autre entrée de l’école. Préviens les autres.',1,'doute','Ce changement est possible. Vérifie auprès de l’école avant de te déplacer ou de faire circuler la nouvelle.']
 ];
+function verdict(choix, attendu, indices){
+  return [choix[0]===attendu, indices.includes(choix[1]), choix[2]===attendu];
+}
 function enquete(api, bloc){
   const z = api.zone.querySelector('[data-juge]');
   if(!z || z.dataset.pret) return;
@@ -118,7 +121,7 @@ function enquete(api, bloc){
         if(n) ajoute('button','← Revenir',()=>etape(n-1));
         return;
       }
-      const ok = [choix[0]===attendu, indices.includes(choix[1]), choix[2]===attendu];
+      const ok = verdict(choix, attendu, indices);
       if(reel){
         ajoute('p', 'Carte prévue · '+(modele.imposteur?'Imposteur':'Honnête')+' — '+modele.texte);
         ajoute('p','Le site ne lit pas Outlook. Si le texte diffère, montre-le au professeur et explique ton choix. Aucun point en jeu.');
@@ -155,7 +158,7 @@ function enquete(api, bloc){
   });
   const absent = ()=>info.textContent='Expéditeur indisponible. Demande le secours au professeur.';
   if(!api.suivi) return absent();
-  api.serveur('expediteur',COURS).then(r=>{
+  api.serveur('expediteur', COURS).then(r=>{
     if(!info.isConnected) return;
     if(!r || !r.adresse) return absent();
     const texte = 'Lis « '+OBJET+' » de '+(r.nom||r.adresse)+' dans Outlook. Ne réponds pas.';
@@ -179,11 +182,11 @@ const BLOCS = [
   partie:'Enquête', titre, min:[6,8,5][i], ensembles:[[1]],
   veux:'Justifier ma décision et choisir une réaction sûre.',
   avant:JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
-  gestes:[['Lis le message reçu sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
-    'Analyse les trois messages sur ce site. Seul ton premier essai compte pour le défi collectif.',
-    'Décide avant de transmettre une information. Note ton total sur 12, tes verdicts sur 4 et les indices à revoir.'][i]],
+  gestes:[{geste:['Lis le <b>message reçu</b> sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
+    'Analyse les <b>trois messages</b> sur ce site. Seul ton premier essai compte pour le défi collectif.',
+    'Décide avant de transmettre une information. Note ton <b>total</b> sur 12, tes verdicts sur 4 et les indices à revoir.'][i], attention:'Ne réponds pas au message. Ne donne jamais ton mot de passe.'}],
   vois:'La correction explique le geste à faire.',
-  coince:['En cas de doute, vérifie par un autre canal. Si le message manque, utilise le secours avec ton professeur.'],
+  coince:['En cas de doute, vérifie par un autre canal.','Si le message manque, utilise le secours avec ton professeur.'],
   scene:{avant:['🔎','Observe la demande.'],juste:['🛡️','Bien vu !'],faux:['🔎','Relis la correction.']},
   q:{serveur:true}
  }))
@@ -225,4 +228,4 @@ const FIN = {
   lien:'<a href="https://root75.github.io/campin-public/messagerie-3/" target="_blank" rel="noopener">la page « Bien communiquer en ligne »</a>'
 };
 
-if(typeof module!=='undefined') module.exports = { BLOCS, FIN, GRILLE, COURS, carte, INDICES, empreinte };
+if(typeof module!=='undefined') module.exports = { BLOCS, FIN, GRILLE, COURS, carte, verdict, INDICES, empreinte };
