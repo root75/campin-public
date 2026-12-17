@@ -35,6 +35,14 @@ const Cloche = (() => {
     if (style) return; style = true;
     const s = el('style');
     s.textContent = `.verif>p{display:none!important}
+#aide.transmission #aide-texte,#aide.active #aide-texte{display:block;max-width:min(23rem,85vw);line-height:1.4;padding:9px 12px;border-radius:12px;background:#e6f6ed;color:#125541;border:1px solid #65aa8e}
+#aide.transmission #aide-texte{background:#edf5ff;color:#154767;border-color:#789dbc}
+#aide.active #aide-btn:has(.mot){width:auto;height:auto;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:7px;border-radius:12px;font-size:1.1rem}
+#aide.active #aide-btn .mot{position:static;width:auto;height:auto;clip:auto;font-size:.95rem;font-weight:bold}
+#aide.active #aide-btn:has(.mot){animation:none}
+#aide.active #aide-btn .mot{max-width:65vw}
+#aide.active #aide-btn:has(.mot):before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:#167b68}
+#aide .cloche-rep{border-left:5px solid #167b68;overflow-wrap:anywhere}
 .epuise:not(.active)>button{opacity:.55;border-style:dashed!important}
 #aide.active #aide-btn{animation:sonne 1s ease 2,cloche-attend 3s ease-in-out 2s infinite}
 @keyframes cloche-attend{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(9deg)}86%{transform:rotate(-8deg)}94%{transform:rotate(4deg)}}
@@ -99,7 +107,7 @@ const Cloche = (() => {
       const rep = el('p', 'cloche-rep'), dit = el('p', 'cloche-note'), f = el('form'), champ = el('input'), ok = el('button', null, 'Envoyer');
       rep.hidden = true; rep.setAttribute('role', 'status'); dit.setAttribute('role', 'status');
       champ.type = 'text'; champ.maxLength = MOT_MAX; champ.autocomplete = 'off';
-      champ.placeholder = 'Un mot pour le professeur (facultatif)'; champ.setAttribute('aria-label', 'Un mot pour le professeur, facultatif');
+      champ.placeholder = 'Précise ton problème (facultatif)'; champ.setAttribute('aria-label', 'Un mot pour le professeur, facultatif');
       ok.type = 'submit';
       f.append(champ, ok);
       f.addEventListener('submit', e => {

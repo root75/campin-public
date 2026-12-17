@@ -313,6 +313,70 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
 .repere-prof textarea{display:block;width:100%;margin-top:8px;font:inherit}
 .repere-prof summary,.outils-atelier summary{cursor:pointer}
 .chrono.depasse{color:#943b15}
+/* Une barre pour la navigation, une pour les gestes pendant la séance. */
+body{background:#f3f6fa;color:#183348}
+.page{max-width:75rem;gap:12px}
+.page>header,.en-classe header{padding-top:0;gap:8px}
+.onglets{background:#102f45;color:white;padding:10px 16px;align-items:center;border:0;border-radius:12px}
+.onglets .onglet,.onglets .maj{color:#d5e5f1}
+.onglets .onglet.ici,.onglets .onglet:hover{color:white;border-color:#68dfc1}
+.onglets .outils-secondaires{color:var(--encre)}
+#bandeau{background:white;border:1px solid #d6e0e7;padding:15px 20px;align-items:center}
+#bandeau:not(.cours){display:grid;grid-template-columns:1fr;counter-reset:geste}
+#bandeau:not(.cours)>div:has(>.bd-lab){display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e6ecf1}
+#bandeau:not(.cours)>div:has(>.bd-lab):before{counter-increment:geste;content:counter(geste);padding:6px 12px;border-radius:30px;background:#e6f0fa;color:#164e78;font-weight:bold}
+#bandeau .bd-lab{font-size:1.04rem;letter-spacing:0;text-transform:none;font-weight:bold;color:#183348;margin:0 auto 0 0}
+#bandeau .bd-etat,.pilotage,.navigation-fil,.actions-ligne,.ecran-classe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#bandeau .bd-etat{color:#183348;flex:1}
+.pastille-classe{background:#e6f0fa;color:#164e78;padding:9px 14px;border-radius:9px}
+#bandeau .fin-cours{color:#a0393d;border:1px solid #e8cacc}
+.pendant #bandeau{border-radius:14px 14px 0 0;border-bottom:0}
+.pilotage{background:white;padding:8px 18px 14px;margin-top:-8px;border:1px solid #d6e0e7;border-top:0;border-radius:0 0 12px 12px}
+.pilotage .ouvert{background:#dcf6eb;color:#126346;border-color:#a1d5bc}
+.menu-classe{margin-left:auto;position:relative}
+.menu-classe>summary{list-style:none}
+.menu-classe>div{position:absolute;right:0;top:110%;width:min(310px,80vw);padding:14px;background:white;box-shadow:0 4px 24px #1233;border-radius:10px;z-index:7}
+.pendant #bandeau:not(.journal-visible) #rituel-bande:not(:has(input,textarea)){display:none!important}
+.navigation-fil{background:#eaf4fb;padding:8px 12px;border-radius:10px}
+.navigation-fil #fil-actuel{flex:1;border:0;padding:0;background:transparent}
+#bande[data-active="case-chat"]>.case:not(#case-chat),#bande[data-active="case-lien"]>.case:not(#case-lien){display:none}
+.pendant .autre-seance:not([open]){justify-self:end}
+.pendant .autre-seance>summary{font-size:.92rem;font-weight:bold}
+#chiffres .chiffre{display:flex;align-items:center;gap:9px;font-size:.87rem;font-weight:600;padding:8px 10px}
+#chiffres .chiffre b{font-size:1.35rem}
+.suivi-prof{width:100%}
+.suivi-prof :is(th,.ligne-prof td):is(:nth-child(2),:nth-child(6),:nth-child(8)){display:none}
+.suivi-prof .actions-ligne{white-space:nowrap;gap:5px}
+.actions-ligne .btn{font-size:.9rem;padding:5px 9px}
+.suivi-prof .ligne-prof>td:nth-child(7){white-space:normal;overflow-wrap:anywhere;max-width:22rem}
+.outil-prof{width:min(38rem,94vw);padding:20px}
+.equipes li{padding:8px}
+.ecran-classe{position:fixed;inset:0;z-index:9000;flex-direction:column;justify-content:center;text-align:center;padding:5vw;background:#f3f6fa;gap:24px}
+.ecran-classe h1{font-size:clamp(2rem,4vw,4rem)}
+.ecran-classe p,.ecran-classe strong{font-size:1.6rem}
+.ecran-classe select{max-width:100%}
+.partage-classe .page,.partage-classe .repere-prof,.partage-classe #rituel-classe{display:none!important}
+.partage-classe #projection{z-index:9100}
+@media(max-width:740px){.menu-classe{margin-left:0}.menu-classe>div{position:fixed;left:5vw;top:20vh}.onglets{gap:6px}.onglets .onglet{padding:6px}.suivi-prof .ligne-prof>td:nth-child(7){min-width:10rem}}
+
+.onglets>.btn.vide,.onglets .plus>summary.btn{background:white;color:#134866;border-color:#fff}
+.onglets h1{color:white}
+.pendant .page>header{gap:7px}
+.pendant #bandeau{margin-bottom:1px}
+.pendant .navigation-fil{margin-top:-2px}
+.page>header .btn{border-width:1px}
+#bandeau .bd-etat span{font-size:1.16rem}
+.page>header .menu-classe>div{background:white;z-index:10}
+#bandeau .bd-etat .heure-fin{color:#176847;font-size:.88rem}
+#bandeau select{max-width:100%}
+#bandeau:not(.cours):before{content:"Préparer la séance";font-size:1.4rem;font-weight:bold}
+#repere-reprise{padding:9px 14px;color:#164e78;background:#eaf4fb;border-radius:8px}
+.pendant .navigation-fil #fil-actuel{font-size:.92rem}
+@media(min-width:950px){.pendant #autre-seance:not([open]){margin-bottom:-50px;z-index:2;margin-right:15px}.pendant .navigation-fil{padding-right:235px}}
+.avec-pilotage #bandeau:not(.cours,.avant-ouvert)~#bande,
+.avec-pilotage #bandeau:not(.cours,.avant-ouvert) #rituel-bande:not(:has(input,textarea)){display:none!important}
+.avec-pilotage #bandeau:not(.cours) .bd-go{background:#115575;color:white}
+@media(min-width:950px){.pendant #autre-seance:not([open]){transform:translateY(12px)}}
 </style>
 </head>
 <body>
@@ -461,12 +525,13 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=grandclan-20261215-formatives-atelier-20261217"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=grandclan-20261215-formatives-atelier-20261217-pilotage1"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 <script defer src="https://root75.github.io/campin-public/portail/coin.js?v=20261216"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=phrase-20261216"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=page-20261216"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/planning.js?v=20261207b"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/pilotage.js?v=1"></script>
 </body>
 </html>
 
