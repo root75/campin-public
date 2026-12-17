@@ -50,6 +50,7 @@
   if(vue.has("zero")){ try { localStorage.removeItem(CLE); } catch(e){} history.replaceState(null, "", location.pathname); }
   let S = lis() || neuf();
   if(!Array.isArray(S.v)) S = neuf();   // un essai commencé avant les cases spéciales : on repart de zéro
+  window.plEssaiPause = ms => { S.pa = ms ? Date.now() + ms : 0; S.paVu = 1; S.mo = "aide"; ecris(S); };   // pour l'essai automatique
 
   function portes(){
     const tous = S.autres.map(a => a.b).concat(S.perso ? [S.bonnes] : []), cles = tous.reduce((a, x) => a + x, 0);
@@ -110,7 +111,7 @@
   function roleFait(v){ const mc = Math.min(3, 1 + Math.floor(S.n / 7)); S.rf = S.rf || {}; S.rf[S.partie + ":" + mc] = v; ecris(S); return etat(); }
   function etat(){
     const P = portes();
-    return { pauseAide: pauseAide(), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
+    return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || vue.get("moment") || "aide") : "", averti: S.wn || 0, calme: Math.max(0, (S.wt || 0) - Date.now()), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
@@ -220,7 +221,7 @@
       ecris(S); return { ok: !pourquoi, pourquoi, ile: ileVue() };
     },
     plateauClasse: () => { const P = portes();
-      return { pauseAide: pauseAide(), iles: [0, 1, 2, 3].map(cl => ({ cl, g: ileG(cl), n: ilePoses(ileG(cl)) })), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
+      return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || "aide") : "", iles: [0, 1, 2, 3].map(cl => ({ cl, g: ileG(cl), n: ilePoses(ileG(cl)) })), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
@@ -237,7 +238,8 @@
       if(q){ S.q = Date.now(); S.qk = S.n; } S.chat.push({ i: S.chat.length + 1, p: S.perso, n: "", moi: 1, x }); S.chat = S.chat.slice(-20); ecris(S); return { messages: S.chat }; },
     plateauAideVoir: (c, id, p) => { const a = S.autres.find(x => x.p === p) || {}; return { p, prenom: a.prenom || "", aide: p === S.autres[1].p ? 1 : 0, genre: "Énigme", q: "Qu'est-ce qui a des dents mais ne mord jamais ?" }; },
     plateauOuvrir: () => { S.ouvert = 1; ecris(S); return {}; },
-    plateauPauseAide: (c, m) => { S.pa = m === 0 ? 0 : Date.now() + 180000; ecris(S); return { ok: true }; },
+    plateauPauseAide: (c, m, g) => { S.pa = m === 0 ? 0 : Date.now() + 180000; S.mo = g || "aide"; ecris(S); return { ok: true }; },
+    plateauAvertir: () => { S.wn = (S.wn || 0) + 1; if (S.wn >= 2) S.wt = Date.now() + 120000; ecris(S); return { ok: true, n: S.wn, calme: S.wn >= 2 }; },
     plateauFinManche: () => { S.finM = 1; ecris(S); return {}; },
     plateauGo: () => { S.finM = 0; S.go = 1; ecris(S); return {}; },
     plateauClanDeplacer: (c, p, k) => { S.dep = Object.assign({}, S.dep, { [p]: Number(k) }); ecris(S); return { ok: true }; },

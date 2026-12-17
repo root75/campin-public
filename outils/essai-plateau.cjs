@@ -319,13 +319,18 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.locator('.pl-trois .pl-piece').nth(7).click();
     assert.equal(await essai.locator('.pl-trois .pl-voisine').count(), 0, 'second clic sur la même : annulé');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - les trois pareils.png') });
-    // La boîte à idées : l'enveloppe, une idée, merci ; une seule par partie.
+    // Pendant les défis, il n'y a que le défi (Vincent, 17/12/2026) : ni clan, ni chat, ni boîte à idées.
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve');
+    await essai.waitForSelector('#sq-pl .pl-que-defi .pl-defi');
+    assert.equal(await essai.locator('#sq-pl .pl-idee .pl-env').isVisible(), false, 'boîte à idées cachée pendant les défis');
+    // La boîte à idées, au moment d'aide : l'enveloppe, une idée, merci ; une seule par partie.
+    await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&aide=1');
     await essai.waitForSelector('#sq-pl .pl-idee .pl-env');
     await essai.locator('#sq-pl .pl-idee .pl-env').click();
     await essai.fill('#sq-pl .pl-idee textarea', 'Plus de mini-jeux svp');
     await essai.locator('#sq-pl .pl-idee .pl-b').click();
     await essai.waitForFunction(() => /Merci pour ton idée/.test((document.querySelector('#sq-pl .pl-idee') || {}).textContent || ''));
+    await essai.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && typeof v === 'object' && 'pa' in v) { v.pa = 0; localStorage.setItem(k, JSON.stringify(v)); } } catch (_) {} } });   // fin de la pause d'aide de l'essai
     // Les clans (Vincent, 15/12/2026) : on rejoint un clan ; un clan complet refuse. Puis le défi de clan : une réponse, le résultat au bout du chrono.
     await essai.addInitScript(() => { window.PL_DC_MS = 25000; window.PL_CLAN_MS = 120000; });
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?mise6=1&vue=eleve&dc=1');
@@ -367,13 +372,26 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc')].some(x => /Ton clan avance d'une case/.test(x.textContent)));
     await essai.waitForSelector('#sq-pl .pl-defi.pl-action');
     // L'objectif commun du clan, sous le plateau : que tout le clan finisse la manche.
-    await essai.waitForSelector('#sq-pl .pl-cg-obj');
-    assert.match(await essai.locator('#sq-pl .pl-cg-obj').textContent(), /Objectif du clan.*sur 3/s);
-    // Aider un camarade : un clic sur son nom montre sa question, l'indice part à lui seul.
-    // Le défi reste dans la colonne de droite (16/12/2026) ; le résultat du défi de clan se referme seul après 7 s.
+    // Pendant les défis, le clan est caché (17/12/2026 : « il n'y a que ça à l'écran ») ; le résultat du défi de clan se referme seul après 7 s.
     await essai.waitForFunction(() => !document.querySelector('.pl-dc-grand'), null, { timeout: 10000 });
     assert.equal(await essai.locator('#sq-pl .pl-defi.pl-focus').count(), 0, 'plus de question par-dessus le clan');
-    await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });   // la ligne de celui qui demande de l'aide palpite
+    assert.equal(await essai.locator('#sq-pl .pl-cg-obj').isVisible(), false, 'le clan caché pendant les défis');
+    // D'abord son défi (17/12/2026 : « ses propres questions, puis tu aides maintenant, sur la même carte ») : une consigne, pas encore le pool.
+    await essai.waitForSelector('#sq-pl .pl-que-defi .pl-consigne');
+    assert.equal(await essai.locator('#sq-pl .pl-pool').count(), 0, 'le défi d\'abord');
+    // 👥 Les joueurs (Vincent, 17/12/2026) : tous les personnages d'un clic, par ordre alphabétique, Toi d'abord.
+    await essai.locator('#sq-pl .pl-btn-joueurs').click();
+    await essai.waitForSelector('.pl-joueurs .pl-joueur');
+    assert.ok(await essai.locator('.pl-joueurs .pl-joueur').count() >= 10, 'tous les joueurs');
+    assert.match(await essai.locator('.pl-joueurs .pl-joueur').first().textContent(), /Toi/);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - les joueurs.png') });
+    await essai.keyboard.press('Escape');
+    await essai.waitForFunction(() => !document.querySelector('.pl-joueurs'));
+    // Le moment d'aide (17/12/2026, « deux moments séparés ») : le clan revient, la question de celui qui demande s'ouvre toute seule.
+    await essai.evaluate(() => window.plEssaiPause(180000));
+    await essai.waitForSelector('#sq-pl .pl-pause-aide .pl-pool .pl-pool-q', { timeout: 40000 });
+    // Aider un camarade : sa question, l'indice part à lui seul.
+    await essai.locator('#sq-pl .pl-pool .pl-besoin-b').first().click();
     await essai.waitForSelector('.pl-aide-boite .pl-aide-q');
     await essai.locator('.pl-aide-boite input').fill('ça se trouve dans une trousse');
     await essai.locator('.pl-aide-boite form button').click();
@@ -383,21 +401,24 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     // Se ferme de partout (16/12/2026, 1C : « on ne sait pas fermer le message ») : Échap, grand bouton, clic à côté.
     // Envoyé : la bulle se ferme toute seule (16/12/2026).
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'), null, { timeout: 5000 });
-    await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });
+    await essai.locator('#sq-pl .pl-pool .pl-besoin-b').first().click();
     await essai.waitForSelector('.pl-aide-boite .pl-aide-q');
     await essai.keyboard.press('Escape');
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
-    await essai.locator('#sq-pl .pl-cg-clic').first().click({ force: true });
+    await essai.locator('#sq-pl .pl-pool .pl-besoin-b').first().click();
     await essai.waitForSelector('.pl-aide-boite');
     await essai.locator('.pl-aide-boite .pl-aide-fin').click();
     await essai.waitForFunction(() => !document.querySelector('.pl-aide-boite'));
-    // « Demander à mon clan », puis le même bouton mène au chat (16/12/2026, 1C) : le champ du chat prend la main.
+    // Fin du moment d'aide : « Demander à mon clan » met la question dans le pool (17/12/2026).
+    await essai.evaluate(() => window.plEssaiPause(0));
+    await essai.waitForSelector('#sq-pl .pl-que-defi .pl-defi', { timeout: 40000 });
     if (await essai.locator('#sq-pl .pl-demande').count()) {
       await essai.evaluate(() => document.querySelector('#sq-pl .pl-demande').click());
-      await essai.waitForFunction(() => /Voir le chat/.test((document.querySelector('#sq-pl .pl-demande') || {}).textContent || ''), null, { timeout: 8000 });
-      await essai.evaluate(() => document.querySelector('#sq-pl .pl-demande').click());
-      await essai.waitForFunction(() => document.activeElement && document.activeElement.closest && !!document.activeElement.closest('.pl-chat'), null, { timeout: 5000 });
-      console.log('  demander puis voir le chat : OK');
+      await essai.waitForFunction(() => /pool/.test((document.querySelector('#sq-pl .pl-demande') || {}).textContent || ''), null, { timeout: 8000 });
+      // En attendant l'aide, la même carte montre les questions du clan.
+      await essai.waitForFunction(() => /«/.test((document.querySelector('#sq-pl .pl-defi .pl-pool .pl-pool-q .pl-aide-q') || {}).textContent || ''), null, { timeout: 30000 });
+      if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi et pool du clan.png') });
+      console.log('  demander au clan : dans le pool, OK');
     } else console.log('  (pas de bouton « Demander à mon clan » à cette étape)');
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
