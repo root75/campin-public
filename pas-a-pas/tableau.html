@@ -245,7 +245,6 @@ tr.vise{outline:3px solid var(--encre-bouton);outline-offset:-3px}
 .filtre-aide{display:inline-flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer}
 .filtre-aide input{accent-color:var(--encre-bouton);width:17px;height:17px}
 #erreur-tableau{color:var(--faux);font-weight:600}
-.nom .intervenir{font-size:.85rem;padding:2px 8px;margin-left:8px;border-width:1px;color:var(--encre-bouton)}
 .liste-interventions{margin:6px 0 0;padding-left:1.1rem;font-size:.9rem;color:var(--doux)}
 #intervention-notee .btn{margin-left:8px;padding:2px 10px}
 @media(max-width:640px){.outils-secondaires>details{min-width:100%}.chiffres{position:static}.entete-panneau h2{font-size:1.15rem}}
@@ -274,6 +273,50 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
 .case .btn{padding:4px 10px;font-size:.95rem}
 .case .cl-mode .cl-etiquette:empty{display:none}
 .case .seq-etat .maj{flex-basis:100%;font-size:1rem;color:var(--encre);font-weight:700}
+.chiffre.tresor{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;
+  padding:5px 12px;border-radius:10px;white-space:normal;font-weight:400}
+.chiffre.tresor b{font-size:1.15rem;white-space:nowrap}
+.chiffre.tresor .btn{margin-inline-start:auto;padding:3px 10px;font-size:.9rem}
+
+/* Suivi en classe */
+.en-classe .page{gap:9px}
+.en-classe #plafond-seance:not(.limite),.en-classe #plafond-seance>:not(#plafond-etat){display:none!important}
+.en-classe header{padding-top:6px;gap:8px}
+#quoi .btn{font-size:.94rem;padding:6px 9px}
+#quoi select{min-width:0}
+@media(min-width:1050px){#quoi #cours{max-width:31%}}
+.en-classe .nom{white-space:nowrap}
+.en-classe #demo{margin:0;font-size:.88rem;padding:4px 10px}
+.en-classe .chiffres{gap:6px}
+.en-classe .chiffre:not(.tresor){padding:6px 10px;font-size:.92rem}
+.en-classe .chiffre:not(.tresor) b{font-size:1.55rem}
+.chiffre[data-etat="aide"]{background:#ffebea;border-color:#cc4943;color:#842322}
+.chiffre[data-etat="bute"]{background:#ffead6;border-color:#da7a25;color:#813b08}
+.chiffre[data-etat="silencieux"]{background:#fff3d4;border-color:#c89119;color:#714800}
+.chiffre[data-etat="inactif"]{background:#fffbd5;border-color:#c1ac27;color:#60540c}
+.chiffre[data-etat="fini"]{background:var(--juste-pale);border-color:var(--juste);color:#105538}
+.nom .intervenir{color:var(--encre-bouton);min-width:44px;min-height:36px;font-size:1rem}
+#fil-actuel,#bilan{background:white;border-left:4px solid var(--encre-bouton);border-radius:6px;padding:8px 12px}
+#fil-actuel{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+#fil-actuel span{flex:1 1 16rem;color:var(--doux)}
+#conducteur-liste [aria-current="step"]{background:var(--encre-bouton);color:white}
+#bilan p{margin:4px 0}
+@media(max-width:900px){.chiffres{position:static}.en-classe .chiffre:not(.tresor){flex-basis:7rem}}
+
+.scene .atelier{gap:1.6vh}
+.atelier .grand{font-size:clamp(1.7rem,3.8vw,4rem)}
+.atelier .moyen{font-size:clamp(1.25rem,2.4vw,2.4rem)}
+.atelier p,.repere-prof p{margin:0}
+#suivi-atelier,.outils-atelier{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px}
+#suivi-atelier{margin-top:1vh;background:white;padding:14px 20px;border-radius:12px;font-size:clamp(1rem,1.55vw,1.6rem)}
+#suivi-atelier progress{accent-color:var(--juste);max-width:40vw}
+#suivi-atelier b{color:#116044;background:var(--juste-pale);padding:4px 10px;border-radius:6px}
+.suite-atelier{font-weight:bold;color:var(--encre-bouton);font-size:1.2rem}
+.repere-prof{color:var(--doux);font-size:1rem;max-width:56rem}
+.repere-prof[open]{background:white;padding:12px;border-radius:8px;text-align:left;width:100%}
+.repere-prof textarea{display:block;width:100%;margin-top:8px;font:inherit}
+.repere-prof summary,.outils-atelier summary{cursor:pointer}
+.chrono.depasse{color:#943b15}
 </style>
 </head>
 <body>
@@ -307,6 +350,11 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
       <button class="btn vide" type="button" id="terminer" hidden>Terminer la séance</button>
       <button class="btn vide" type="button" id="reprendre-seance" hidden>Rouvrir la séance</button>
     </div></details>
+    <div class="reglages">
+      <button class="btn vide" id="commandes" type="button" aria-controls="bande" aria-expanded="true" hidden>En classe</button>
+      <button class="btn vide" id="fil" type="button" aria-controls="conducteur" aria-expanded="true" hidden>Fil conducteur</button>
+    </div>
+    <div id="fil-actuel" hidden></div>
     <div class="bande" id="bande">
       <div class="case" id="case-mode" hidden><span class="cl-etiquette">Mode cours</span><div class="cl-actions" id="bloc-seance-modes"></div></div>
       <div class="case" id="case-chat" hidden><span class="cl-etiquette">Chat de la classe</span><span class="chat-seance" id="chat-seance" hidden></span><div class="cl-actions" id="bloc-seance-chats"></div></div>
@@ -318,6 +366,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   <section class="panneau" id="chat-classe-fil" hidden></section>
   <p class="demo" id="demo" hidden>APERÇU FICTIF — aucune donnée réelle, aucune commande enregistrée. Le vrai tableau s'ouvre par l'adresse Apps Script, suivie de <b>?vue=prof</b>.</p>
 
+  <section id="bilan" hidden></section>
   <section class="panneau" id="conducteur" hidden>
     <div class="entete-panneau"><h2 id="conducteur-titre">Séquence — déroulé à projeter</h2><button class="btn discret" type="button" id="conducteur-actualiser" title="Recharger les consignes et les temps, sans réinitialiser les élèves">Actualiser le déroulé</button></div>
     <p id="conducteur-objectif"></p>
@@ -416,7 +465,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=grandclan-20261215-enquete"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=suivi-atelier-20261217"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 <script defer src="https://root75.github.io/campin-public/portail/coin.js?v=20261216"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=phrase-20261216"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>
