@@ -132,7 +132,7 @@ const estInactif=(e,d)=>!e.fini && d.maintenant - e.derniere > INACTIF;
 const estSilencieux=(e,d)=>!e.fini && !e.aide && !!e.depuisBloc && d.maintenant - e.depuisBloc > SILENCIEUX && !estInactif(e,d);
 const FILTRES={
   aide:{titre:"Attendent de l'aide", garde:e=>!!e.aide},
-  bute:{titre:"Butent (3 erreurs ou +)", garde:e=>!e.fini && e.erreursIci>=3},
+  bute:{titre:"Butent (≥ 3 erreurs)", garde:e=>!e.fini && e.erreursIci>=3},
   silencieux:{titre:"Coincés sans sonner (10 min)", garde:estSilencieux},
   inactif:{titre:"Inactifs > 8 min", garde:estInactif},
   fini:{titre:"Ont fini", garde:e=>e.fini}
@@ -292,6 +292,7 @@ function dessinePlafond(){
   if(cle === clePlafond) return;          // ne pas défaire ce que le professeur est en train de choisir
   clePlafond = cle;
   const dernier = plafond && plafond<n ? plafond : n;
+  z.classList.toggle("limite",dernier<n);
   $("plafond-blocs").replaceChildren(...Array.from({length:n},(_,k)=>{
     const ouvert = k<dernier, b = txt("button","btn "+(ouvert ? "plein" : "vide"),(ouvert ? "" : "🔒 ")+(k+1)); b.type = "button"; b.dataset.bloc = k+1;
     b.style.cssText = "min-width:2.6rem;padding:4px 8px"; b.title = "Ouvrir les blocs 1 à "+(k+1)+(k+1<n ? ", fermer les suivants" : "");
@@ -318,6 +319,7 @@ function signaleCloches(n){
 function dessine(d){
   if(verifieMain(d)) return;
   dernieresDonnees = d;
+  actualiseAtelier();
   dessineChatSeance(d);
   signaleCloches((d.eleves||[]).filter(e=>e.aide).length);
   if($("ramener-classe"))$("ramener-classe").hidden=true;
@@ -361,6 +363,7 @@ function dessine(d){
   tuileAbsents.addEventListener("click",()=>filtreCompteur("absents"));
   $("chiffres").replaceChildren(txt("div","chiffre"), ...(liste.length ? [tuileAbsents] : []), ...cles.map(cle=>{
     const v = compte(cle), x = txt("button","chiffre"+(v && cle!=="fini" ? " alerte" : ""));
+    if(v) x.dataset.etat = cle;
     x.type = "button"; x.setAttribute("aria-pressed", String(filtreEleves===cle));
     x.title = filtreEleves===cle ? "Revoir toute la classe" : "Ne montrer que ces élèves";
     x.append(txt("b",null,v), txt("span",null,FILTRES[cle].titre));
@@ -581,9 +584,29 @@ function syntheses(d, el, n, ids){
   const sans = el.filter(e=>!e.humeur).length;
   if(sans) zh.append(txt("p","astuce",sans+" élève"+(sans>1?"s n'ont":" n'a")+" pas encore choisi."));
   resume("resume-humeur", HUMEURS.map(([m],i)=>parHumeur[i] ? m+" "+parHumeur[i] : "").filter(Boolean).join(" · ") || "pas encore de réponse");
-  const pires = Array.from({length:n},(_,k)=>[k+1, d.parBloc[ids ? ids[k] : k+1] || 0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  const principales = parBloc => Array.from({length:n},(_,k)=>[k+1, parBloc[ids ? ids[k] : k+1] || 0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  const pires = principales(d.parBloc);
   resume("resume-blocs", pires.length ? (d.declaratif ? "le plus de cloches : " : "le plus d’erreurs : ") + pires.map(([k,v])=>(d.declaratif ? "étape " : "bloc ")+k+" ("+v+")").join(", ") : (d.declaratif ? "aucune cloche" : "aucune erreur") + " pour l’instant");
 
+  const bilan = $("bilan"), seance = choisie();
+  if(bilan){
+    bilan.hidden = !seance.debut || enCours(seance, Number($("seance").value));
+    if(!bilan.hidden){
+      const groupe = d._classes ? el.filter(e=>e.classe===seance.classe) : el;
+      const difficultes = d._blocsSeance ? principales(d._blocsSeance) : pires;
+      const finis = groupe.filter(e=>e.fini).length;
+      bilan.replaceChildren(txt("strong",null,"Bilan de séance · "+seance.classe),
+        txt("p",null,groupe.length ? finis+" sur "+groupe.length+" ont terminé · "+(groupe.length-finis)+" à suivre" : "Aucune activité enregistrée."));
+      if(difficultes.length){
+        const ligne = txt("p",null,d.declaratif ? "À revoir selon les appels à l’aide — " : "À revoir selon les erreurs — ");
+        difficultes.forEach(([k,v],i)=>{
+          if(i) ligne.append(" · ");
+          ligne.append(lienBloc(ids ? ids[k-1] : k,(d.declaratif ? "Étape " : "Bloc ")+k+" ("+v+")"));
+        });
+        bilan.append(ligne);
+      }
+    }
+  }
   const za = $("avis"); za.replaceChildren();
   AVIS.forEach(([k,t])=>{
     const col = txt("div"); col.append(txt("h3",null,t));
@@ -694,6 +717,7 @@ function majReponses(force){
 voletReponses();
 $("cours").addEventListener("change", ()=>majReponses());
 function charge(){
+  if($("bilan") && contexteAffiche!==$("cours").value+":"+choisie().debut) $("bilan").hidden=true;
   if(!SUIVI){ dessine(demo()); return; }
   majReponses();
   const s = choisie();
@@ -705,6 +729,7 @@ function charge(){
     return Promise.all([s].concat(autres).map(x=>serveur("donnees", cours, x.debut, x.fin, x.classe))).then(l=>{
       if(demande!==numeroChargement || $("cours").value!==cours || choisie().debut!==s.debut) return;
       const d = l[0]; d._allerRetour = Date.now() - depart; d.eleves.forEach(e=>{ e.classe = s.classe; });
+      d._blocsSeance = {...d.parBloc}; // Le bilan reste celui de la séance sélectionnée.
       d._chats = [[s.classe, d]].concat(l.slice(1).map((dk,k)=>[autres[k].classe, dk]));
       l.slice(1).forEach((dk,k)=>{
         dk.eleves.forEach(e=>{ e.classe = autres[k].classe; e._seance = autres[k]; e._d = dk; });
@@ -740,14 +765,14 @@ function demo(){
   const vr = (...l) => l.map(([erreurs,eleves],k)=>({v:k+1, erreurs, eleves}));
   return { maintenant:t, parBloc:{1:2,4:5,5:3,6:9,8:4,9:6,10:2,12:1},
     variantes:{1:vr([1,3],[1,2],[0,3]), 4:vr([1,3],[4,3],[0,2]), 6:vr([2,3],[1,2],[6,3]), 9:vr([2,2],[2,3],[2,3])}, eleves:[
-    e("lina.dubois@arcampin.be",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
-    e("noah.martin@arcampin.be",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
-    e("ines.lambert@arcampin.be",12,2,0,2,{fini:true, humeur:"😄 Super", avis:{plu:"Les questions pour passer au bloc suivant, on sait tout de suite si c'est juste.", progres:"Ça coince ? quand je me trompais.", gene:""}}),
-    e("adam.peeters@arcampin.be",3,5,3,1,{depuisBloc:t-9*m, humeur:"😣 Pas bien"}),
-    e("lucas.renard@arcampin.be",4,1,1,2,{depuisBloc:t-14*m, humeur:"😐 Bof"}),
-    e("sara.janssens@arcampin.be",7,4,0,11,{phrases:{2:"Si je lis pas le message je sais pas quelle erreur c'est."}}),
-    e("yanis.leroy@arcampin.be",8,6,2,0,{aide:{bloc:9,depuis:t-1*m,motif:"accord"}, humeur:"😐 Bof"}),
-    e("emma.dupont@arcampin.be",12,1,0,1,{fini:true, humeur:"🙂 Bien", avis:{plu:"Travailler à mon rythme.", progres:"Refaire le programme moi-même.", gene:"Attendre que la page charge au début."}})
+    e("lina.dubois@example.invalid",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
+    e("noah.martin@example.invalid",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
+    e("ines.lambert@example.invalid",12,2,0,2,{fini:true, humeur:"😄 Super", avis:{plu:"Les questions pour passer au bloc suivant, on sait tout de suite si c'est juste.", progres:"Ça coince ? quand je me trompais.", gene:""}}),
+    e("adam.peeters@example.invalid",3,5,3,1,{depuisBloc:t-9*m, humeur:"😣 Pas bien"}),
+    e("lucas.renard@example.invalid",4,1,1,2,{depuisBloc:t-14*m, humeur:"😐 Bof"}),
+    e("sara.janssens@example.invalid",7,4,0,11,{phrases:{2:"Si je lis pas le message je sais pas quelle erreur c'est."}}),
+    e("yanis.leroy@example.invalid",8,6,2,0,{aide:{bloc:9,depuis:t-1*m,motif:"accord"}, humeur:"😐 Bof"}),
+    e("emma.dupont@example.invalid",12,1,0,1,{fini:true, humeur:"🙂 Bien", avis:{plu:"Travailler à mon rythme.", progres:"Refaire le programme moi-même.", gene:"Attendre que la page charge au début."}})
   ]};
 }
 
@@ -792,6 +817,22 @@ function reglageCadenas(){
     :"Pas de cadenas pour ce cours : ses sites ne sont pas encore listés (pas-a-pas/sites.json). Le bouton « 🔒 Lancer » reste disponible.";
 }
 /* Terminer : la séance en cours s'arrête, les élèves ne sont plus envoyés sur ce cours. Rien n'est effacé. */
+// Le rafraîchissement périodique conserve le choix du professeur.
+let vueSeance = "";
+function vueClasse(compacte){
+  document.body.classList.toggle("en-classe",compacte);
+  $("bande").hidden = compacte;
+  $("commandes").textContent = compacte ? "Commandes" : "En classe";
+  $("commandes").setAttribute("aria-expanded",String(!compacte));
+  ouvreFil(!compacte && !choisie().debut);
+}
+function ouvreFil(ouvert){
+  $("fil").setAttribute("aria-expanded",String(ouvert));
+  $("conducteur").hidden = !ouvert || $("fil").hidden;
+}
+$("commandes")?.addEventListener("click",()=>vueClasse(!$("bande").hidden));
+$("fil")?.addEventListener("click",()=>ouvreFil($("conducteur").hidden));
+
 function etatTerminer(){
   const i=Number($("seance").value),s=SEANCES[i]||{};
   $("terminer").hidden=!enCours(s,i);
@@ -799,6 +840,13 @@ function etatTerminer(){
   $("reprendre-seance").hidden=!(s.debut && derniere(s,i) && s.active===false);
   $("reprendre-seance").textContent="Rouvrir pour "+(s.classe||"la classe");
   /* La case « Séance » dit l'état ; un seul bouton plein, celui du geste attendu. */
+  const cleVue = [$("cours").value,s.debut,s.classe,enCours(s,i)].join("|");
+  if($("commandes") && vueSeance!==cleVue){
+    vueSeance=cleVue;
+    $("commandes").hidden=!enCours(s,i);
+    $("bilan").hidden=true;
+    vueClasse(enCours(s,i));
+  }
   const etat=$("etat-seance");if(!etat)return;
   const ouverte=enCours(s,i),classes=dernieresDonnees&&dernieresDonnees._classes?dernieresDonnees._classes.join(" + "):s.classe;
   etat.textContent=ouverte?"▶ "+classes+" en cours":s.debut?s.classe+" · séance terminée":"Aucune séance pour ce cours";
@@ -1182,6 +1230,94 @@ function duJour(texte, lance){
 const lancement = () => SEQ.etat ? SEQ.etat.lance : 0;
 
 /* L'état dans l'en-tête du tableau : lancer, reprendre, arrêter. */
+// Repères locaux du professeur, séparés par cours et par classe.
+function cleProf(){
+  return ["tableau",SUIVI ? "classe" : "demo",$("cours").value,choisie().classe].join(":");
+}
+function dernierMoment(){
+  try {
+    const repere = JSON.parse(localStorage.getItem(cleProf()));
+    if(repere && SEQ.contenu.moments[repere.i]?.titre===repere.titre) return repere;
+  } catch(e){}
+  return null;
+}
+function notesProf(m){
+  const pli = txt("details","repere-prof");
+  pli.append(txt("summary",null,"Notes prof · visibles à l’écran si ouvertes"));
+  if(m.repere) pli.append(txt("p",null,m.repere));
+  const cle = cleProf()+":note:"+m.titre;
+  const note = txt("textarea"), etat = txt("small");
+  note.rows = 2;
+  note.placeholder = "Mon rappel pour cette classe…";
+  note.setAttribute("aria-label","Note personnelle pour ce moment");
+  pli.addEventListener("toggle",()=>{
+    if(!pli.open) return;
+    etat.textContent = "Sur ce navigateur uniquement. Évite les données personnelles.";
+    try { note.value = localStorage.getItem(cle) || ""; }
+    catch(e){ etat.textContent = "Stockage local indisponible."; }
+  });
+  note.addEventListener("input",()=>{
+    try {
+      if(note.value) localStorage.setItem(cle,note.value);
+      else localStorage.removeItem(cle);
+      etat.textContent = "Enregistré sur ce navigateur.";
+    } catch(e){ etat.textContent = "Enregistrement impossible."; }
+  });
+  pli.append(note,etat);
+  return pli;
+}
+
+// Une seule catégorie par élève, même si plusieurs alertes sont actives.
+function bilanAtelier(d,classe,[debut,fin]){
+  let finis=0, aides=0, total=0;
+  for(const e of d.eleves){
+    if(d._classes && e.classe!==classe) continue;
+    total++;
+    const valide = e.etapes
+      ? Array.from({length:fin-debut+1},(_,i)=>e.etapes[debut-1+i]).every(Boolean)
+      : e.atteint>=fin;
+    if(e.fini || valide) finis++;
+    else if(estCoince(e,d)) aides++;
+  }
+  return {finis,aides,total,encours:total-finis-aides};
+}
+function actualiseAtelier(){
+  const zone = $("suivi-atelier");
+  if(!zone || !SEQ.etat || $("projection").hidden) return;
+  const d = dernieresDonnees, s = choisie(), m = momentCourant();
+  if(!d || (SUIVI && contexteAffiche!==$("cours").value+":"+s.debut)){
+    zone.textContent = "Suivi en attente…";
+    return;
+  }
+  const {finis,aides,total,encours} = bilanAtelier(d,s.classe,m.blocs);
+  zone.replaceChildren();
+  if(!total){ zone.textContent="Aucune activité enregistrée pour cette classe."; return; }
+  const barre = txt("progress");
+  barre.max=total; barre.value=finis;
+  barre.setAttribute("aria-label","Progression de l’atelier");
+  zone.append(txt("strong",null,finis+" / "+total+" · atelier terminé"),barre,
+    txt("span",null,encours+" en cours · "+aides+" à accompagner"));
+  if(finis/total>=.8) zone.append(txt("b",null,"Mise en commun possible"));
+}
+function defiAtelier(){
+  const cours = $("cours").value;
+  if(cours==="python-1") return "Change une valeur dans ton exemple. Prédis le résultat, puis vérifie-le.";
+  if(cours==="python-2") return "Invente une erreur dans une copie de ton code. Explique comment la repérer.";
+  if(cours==="python-3") return "Choisis une autre saisie. Prédis son type et le résultat du programme.";
+  if(cours==="python-4") return "Trouve deux valeurs qui font prendre deux chemins différents au programme.";
+  if(cours==="labo-07") return "Choisis un indice observé et explique quelle autre cause il permet d’écarter.";
+  return "Invente une nouvelle situation où la même règle s’applique. Justifie ton choix.";
+}
+
+function reprendreProjection(){
+  const demande = demandeSequence;
+  serveur("reprendreSequence",$("cours").value,choisie().classe).then(e=>{
+    if(demande!==demandeSequence || SEQ.apercu) return;
+    if(!e){ chargeSequence(); return; }
+    SEQ.etat=e;
+    ouvreProjection();
+  }).catch(erreur);
+}
 function dessineEtatSeq(){
   const z = $("seq-etat"); z.replaceChildren();
   dessinePlafond();   // le plafond affiché suit le moment du cours collectif
@@ -1215,6 +1351,10 @@ function dessineEtatSeq(){
     if(ouverte && SEQ.deplie !== cle && $("conducteur-details")){ SEQ.deplie = cle; $("conducteur-details").open = true; }
   }
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
+  if(ouverte && !SEQ.etat && !SEQ.repere && !SUIVI){
+    const dernier = dernierMoment();
+    if(dernier) b("Repartir du moment "+(dernier.i+1)+" · "+dernier.titre,"vide",()=>allerA(dernier.i,"",true));
+  }
   b("Répéter sans les élèves", "vide", repeter);
   // « projetes » : à côté du cours collectif de la leçon, des déroulés pour le tableau seulement (une évaluation sur feuille).
   if(SEQ.projetes && !SEQ.etat) SEQ.projetes.forEach(d => b("Projeter · " + d.nom, "vide", () => projeteAussi(d)));
@@ -1242,11 +1382,11 @@ function choisitDeroule(k){ SEQ.choix = k; SEQ.contenu = deroule(k); dessineCond
    pour cette classe » en voulant revoir Messagerie 03 avant le cours). */
 const seanceOuverte = () => { const s = choisie(), k = SEANCES.indexOf(s); return !!(s.classe && k >= 0 && enCours(s, k)); };
 function repeter(i){
-  SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.etat = null; SEQ.depuis = 0;
+  SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.demoAvant = DEMO_ETAT; SEQ.etat = null; SEQ.depuis = 0;
   allerA(typeof i === "number" ? i : 0, "", true);
 }
 function finRepetition(){
-  SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
+  DEMO_ETAT = SEQ.demoAvant; SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
   if(SEQ.projetes && SEQ.contenu && SEQ.contenu.projete){ SEQ.contenu = SEQ.base; dessineConducteur(); }
   dessineEtatSeq();
 }
@@ -1264,7 +1404,23 @@ function dessineConducteur(){
      sont pas visibles » — il voulait lancer les mots croisés ensemble de la leçon). Seul l'état « en cours · moment N »
      (case Cours collectif du bandeau) reste caché au repos, comme décidé le 06/12. */
   panneau.hidden = !c;
-  if(panneau.hidden) return;
+  if($("fil")){
+    $("fil").hidden = !c;
+    const zone = $("fil-actuel"), i = SEQ.etat?.i, m = c?.moments[i];
+    zone.replaceChildren();
+    zone.hidden = !m || SEQ.apercu || $("terminer").hidden;
+    if(!zone.hidden){
+      const suivant = c.moments[i+1];
+      const blocs = m.blocs ? " · bloc"+(m.blocs[0]===m.blocs[1] ? " "+m.blocs[0] : "s "+m.blocs.join(" à ")) : "";
+      const retour = txt("button","btn vide","Reprendre la projection");
+      retour.type="button";
+      retour.addEventListener("click",reprendreProjection);
+      zone.append(txt("strong",null,"Maintenant "+(i+1)+"/"+c.moments.length+" · "+m.titre+blocs),
+        txt("span",null,suivant ? "Ensuite · "+suivant.titre : "Dernier moment"),retour);
+    }
+    ouvreFil($("fil").getAttribute("aria-expanded")==="true" && (SEQ.apercu || m?.type!=="atelier"));
+  }
+  if(!c) return;
   $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Séquence — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
   $("conducteur-objectif").textContent = (c.objectif || "") + " · Environ " + duree + " min, à adapter au groupe.";
@@ -1281,6 +1437,7 @@ function dessineConducteur(){
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
     const li = txt("li"), b = txt("button","btn vide",(i <= atteint ? "✓ " : "")+m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
+    if(i === enCoursI) b.setAttribute("aria-current","step");
     if(i <= atteint) li.classList.add("fait");
     b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
     if(i === enCoursI) li.append(txt("span","repere-ici","← en cours"));
@@ -1292,7 +1449,7 @@ function dessineConducteur(){
     if(m.code) li.append(txt("pre","programme-projete",m.code));
     if(m.trace) li.append(tableTrace(m.trace));
     if(m.exemple) li.append(txt("p",null,m.exemple));
-    if(m.repere) li.append(txt("p","astuce",m.repere));
+    li.append(notesProf(m));
     if(m.blocs){
       const liens = txt("p",null,"Fiche élève : ");
       liens.append(lienBloc(m.blocs[0],"bloc "+m.blocs[0]));
@@ -1502,12 +1659,21 @@ function allerA(i, phase, nouvelle){
 }
 function ouvreProjection(){
   $("projection").hidden = false; document.body.style.overflow = "hidden";
-  if(!SEQ.depuis) SEQ.depuis = Date.now();
+  const cle = cleProf()+":"+SEQ.etat.lance+":"+SEQ.etat.i;
+  if(!SEQ.depuis || cle!==SEQ.horloge) SEQ.depuis = Date.now();
+  SEQ.horloge = cle;
+  if(!SUIVI && !SEQ.apercu && choisie().classe){
+    try { localStorage.setItem(cleProf(),JSON.stringify({i:SEQ.etat.i,titre:momentCourant().titre})); } catch(e){}
+  }
+  document.querySelector(".page").inert = true;
   dessineEtatSeq(); scene(); rafraichitReponses();
   clearInterval(SEQ.minuterie);
   SEQ.minuterie = setInterval(()=>{ chrono(); rafraichitReponses(); }, 3000);
 }
 function fermeProjection(){
+  if(SUIVI && !confirm("Le tableau de bord affiche les noms et le suivi individuel. As-tu coupé la projection de l’écran partagé ?")) return;
+  document.querySelector(".page").inert = false;
+  $("scene").querySelectorAll(".repere-prof").forEach(pli=>pli.open=false);
   $("projection").hidden = true; document.body.style.overflow = "";
   clearInterval(SEQ.minuterie);
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -1546,7 +1712,9 @@ function chrono(){
   const m = momentCourant(), s = Math.floor((Date.now() - SEQ.depuis)/1000);
   const c = $("seq-chrono");
   c.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0") + (m.min ? " / ≈" + m.min + " min" : "");
-  c.classList.toggle("depasse", !!m.min && s > m.min*60);
+  const ecart = s - m.min*60;
+  c.classList.toggle("depasse", ecart>0 && !!m.min);
+  if(m.min) c.textContent += ecart>0 ? " · +"+Math.ceil(ecart/60)+" min" : " · reste "+Math.ceil(-ecart/60)+" min";
 }
 
 /* L'action propre au moment, dans la barre du bas. */
@@ -1657,11 +1825,19 @@ function scene(){
     m.questions.forEach(t=>q.append(txt("p",null,t))); box.append(q);
   }
   if(m.type === "atelier"){
-    box.append(txt("p","atelier-note","Travail autonome : les fiches restent accessibles sur les postes."));
-    if(m.blocs){ const l=txt("p"); l.append(lienBloc(m.blocs[0],"Voir le bloc "+m.blocs[0]+" en aperçu")); box.append(l); }
-  }
-  if(m.repere){
-    const d=txt("details","repere-prof"); d.append(txt("summary",null,"Repère professeur — visible si ouvert au projecteur"),txt("p",null,m.repere)); box.append(d);
+    box.classList.add("atelier");
+    if(m.blocs){
+      const suivi = txt("div");
+      suivi.id="suivi-atelier";
+      if(!SEQ.apercu) box.append(suivi);
+      const outils = txt("div","outils-atelier");
+      const defi = txt("details");
+      defi.append(txt("summary",null,"Défi facultatif"),txt("p",null,defiAtelier()));
+      outils.append(lienBloc(m.blocs[0],"Aperçu du bloc "+m.blocs[0]),defi);
+      box.append(outils);
+    }
+    const suite = SEQ.contenu.moments[SEQ.etat.i+1];
+    if(suite) box.append(txt("p","suite-atelier","Ensuite · "+suite.titre));
   }
   if(m.type === "mots"){
     box.append(txt("h2","grand", m.question));
@@ -1697,8 +1873,18 @@ function scene(){
   }
   if(m.type === "tri") box.append(tri(m, r));
   if(m.type === "vote") box.append(vote(m, r, SEQ.etat.phase));
+  box.append(notesProf(m));
+  const ancien = $("scene").querySelector(".repere-prof");
+  const identifiant = cleProf()+":"+SEQ.etat.lance+":"+SEQ.etat.i+":"+SEQ.etat.phase;
+  const meme = $("scene").dataset.moment===identifiant;
+  const saisie = meme && ancien?.contains(document.activeElement) ? document.activeElement : null;
+  if(meme && ancien && ancien.open) box.querySelector(".repere-prof").replaceWith(ancien);
+  $("scene").dataset.moment=identifiant;
   if(typeof Rituel !== "undefined") Rituel.surScene(box, SEQ.etat.i, m);   // le journal du jour sous l'écran « Aujourd'hui » (rituel.js)
   $("scene").replaceChildren(box);
+  if(!meme) $("scene").scrollTop=0;
+  if(saisie?.isConnected) saisie.focus({preventScroll:true});
+  actualiseAtelier();
   action(); chrono(); pousseCommun();
 }
 
@@ -1897,7 +2083,7 @@ const DEMO_CL = {
        classes:{ "1C":["messagerie-1"], "2B":["messagerie-1","messagerie-2"], "2E":["messagerie-1","messagerie-2"], "3F":["python-1"] },
        modes:{}, listes:["messagerie-1","messagerie-2"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
        derniers:{ "2B":{ cours:"messagerie-1", quand:Date.now() - 7 * 86400000, active:false }, "2E":{ cours:"messagerie-1", quand:Date.now() - 20 * 60000, active:true }, "3F":{ cours:"python-1", quand:Date.now() - 2 * 86400000, active:false } },
-       eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
+       eleves:[{email:"lea.dupont@example.invalid",classe:"2B"},{email:"noah.martin@example.invalid",classe:"2E"},{email:"sami.benali@example.invalid",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();
     return { classe:c, lien:"https://classroom.google.com/", travaux:[
@@ -1965,11 +2151,11 @@ const DEMO_CL = {
   chatLire(depuis, c){ const s = this.d.chats[c]; if(!s) return { ouvert:false };
     return { ouvert:true, classe:c, salon:s.debut, jusqua:s.jusqua, muet:false, muets:s.muets, dernier:this.fil.length,
       masques:this.fil.filter(m=>m.masque).map(m=>m.id), messages:this.fil.filter(m=>m.id > depuis).map(m=>({ ...m })) }; },
-  chatEcrire(t, depuis, c){ this.fil.push({ id:this.fil.length + 1, t:Date.now(), nom:"Le professeur", email:"prof@arcampin.be", texte:t, moi:true, masque:false }); return this.chatLire(depuis, c); },
+  chatEcrire(t, depuis, c){ this.fil.push({ id:this.fil.length + 1, t:Date.now(), nom:"Le professeur", email:"prof@example.invalid", texte:t, moi:true, masque:false }); return this.chatLire(depuis, c); },
   chatMasquer(c, id, oui){ this.fil.find(m=>m.id === id).masque = oui; return this.chatLire(0, c); },
   chatParole(c, e, oui){ const s = this.d.chats[c]; s.muets = s.muets.filter(x=>x !== e); if(oui) s.muets.push(e); return this.chatLire(0, c); },
   interventionsEleves(){ const t = Date.now(), j = 86400000;
-    return { depuis: t - 80 * j, eleves: { "lea.dupont@arcampin.be":[{ t:t - 2 * j, cours:"messagerie-1", bloc:4, motif:"consigne" }, { t:t - 9 * j, cours:"messagerie-1", bloc:2, motif:"cloche" }, { t:t - 9 * j + 600000, cours:"messagerie-1", bloc:3, motif:"comportement" }] } }; },
+    return { depuis: t - 80 * j, eleves: { "lea.dupont@example.invalid":[{ t:t - 2 * j, cours:"messagerie-1", bloc:4, motif:"consigne" }, { t:t - 9 * j, cours:"messagerie-1", bloc:2, motif:"cloche" }, { t:t - 9 * j + 600000, cours:"messagerie-1", bloc:3, motif:"comportement" }] } }; },
   changerClasse(e, c){ if(c) this.d.eleves.find(x=>x.email===e).classe = c; else this.d.eleves = this.d.eleves.filter(x=>x.email!==e); return this.d; }
 };
 function serveurCl(fn, ...args){
@@ -2512,7 +2698,21 @@ async function chargeCatalogue(frais=false){
 }
 actualiser.addEventListener("click",()=>chargeCatalogue(true));
 if(!SUIVI){document.title="APERÇU FICTIF — tableau professeur";$("demo").hidden=false;}
-const ADRESSE_TABLEAU='https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=prof';
+// Le raccourci public reste la source de l'adresse du tableau pour les nouveaux onglets.
+const ACCES_PROF = "https://root75.github.io/campin-public/prof/";
+async function liensProf(){
+  try {
+    const reponse = await fetch(ACCES_PROF,{credentials:"omit"});
+    if(!reponse.ok) return;
+    const doc = new DOMParser().parseFromString(await reponse.text(),"text/html");
+    const url = new URL(doc.querySelector("main a[href]").href);
+    if(url.protocol!=="https:" || url.hostname!=="script.google.com" || url.searchParams.get("vue")!=="prof") return;
+    for(const [nom,o] of Object.entries(ONGLETS)){
+      if(o.id) url.searchParams.set("onglet",nom); else url.searchParams.delete("onglet");
+      if($(o.lien)) $(o.lien).href=url.href;
+    }
+  } catch(e){ /* Le clic ordinaire reste sur place et le raccourci ouvre la séance. */ }
+}
 /* Trois onglets dans la même page : Séance (le tableau du cours), Cours et classes, Élèves. On passe de l'un à
    l'autre sans recharger : le suivi continue, et les cloches restent comptées dans le titre de l'onglet du navigateur.
    ?onglet=classes ou ?onglet=eleves ouvre directement cet onglet. Même script, mêmes droits professeur. */
@@ -2534,7 +2734,8 @@ function montreOnglet(nom){
   try{if(SUIVI&&google.script.history)google.script.history.replace(null,o.id?{vue:'prof',onglet:nom}:{vue:'prof'},'');}catch(e){}
 }
 function ouvreVueProf(parametres){
-  const lien=o=>SUIVI?ADRESSE_TABLEAU+(o?'&onglet='+o:''):location.pathname+(o?'?onglet='+o:'');
+  if(SUIVI) liensProf();
+  const lien=o=>SUIVI?ACCES_PROF:location.pathname+(o?'?onglet='+o:'');
   for(const [nom,o] of Object.entries(ONGLETS)){
     const a=$(o.lien);if(!a)continue;
     a.href=lien(o.id?nom:'');a.target='_top';
@@ -2604,7 +2805,7 @@ function annonceIntervention(e, cours, id, motif){
   });
 }
 /* Aperçu fictif : les interventions restent dans la page. */
-const DEMO_INTERVENTIONS = { par:{ "adam.peeters@arcampin.be":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
+const DEMO_INTERVENTIONS = { par:{ "adam.peeters@example.invalid":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
   ajoute(e, motif){ const id = "i" + Date.now(); (this.par[e.email] = this.par[e.email] || []).push({ t:Date.now(), motif, id }); return { id }; },
   retire(e, id){ this.par[e.email] = (this.par[e.email] || []).filter(x=>x.id !== id); return { annulee:true }; } };
 
@@ -2661,7 +2862,7 @@ function choisirValidation(qui, n, e){
   return new Promise(ok=>{ d.onclose = ()=>ok(d.returnValue==="ok" ? Number(sel.value) : 0); d.returnValue = ""; d.showModal(); });
 }
 /* Aperçu fictif : les validations restent dans la page. */
-const DEMO_VALIDEES = { par:{ "lucas.renard@arcampin.be":4 },
+const DEMO_VALIDEES = { par:{ "lucas.renard@example.invalid":4 },
   ajoute(e, bloc){ this.par[e.email] = bloc; return { valide:true, bloc }; },
   applique(e){ const k = this.par[e.email]; if(!k) return e;
     if(k > e.atteint){ e.parProf = Array.from({length:k-e.atteint},(_,i)=>e.atteint+1+i); e.atteint = k; e.erreursIci = 0; if(e.aide && e.aide.bloc<=k) e.aide = null; }
