@@ -1,5 +1,5 @@
 {
- "_lisezmoi": "Messagerie 03 — L'imposteur (version 2026-12-03). Bloc 1 : saisie de ce que l'élève lit sur SON message envoyé (règle sur la réponse sans accents, sans majuscules et sans points). Bloc 2 : QCM expliqué sur les indices d'un message piège. Trois variantes par bloc, tirées par élève côté serveur (règle anti-recopie), chacune avec sa bonne réponse ; c[0] est la bonne.",
+ "_lisezmoi": "Quatre blocs, trois variantes par preuve. Le premier choix est juste avant mélange.",
  "blocs": [
   [
    {
@@ -75,6 +75,100 @@
      "Même un camarade peut se faire voler son compte."
     ],
     "juste": "Je juge aussi ce que le message demande."
+   }
+  ],
+  [
+   {
+    "type": "qcm",
+    "q": "Un ami réclame ton code de connexion.",
+    "c": [
+     "Je refuse et je préviens un adulte.",
+     "Je réponds pour négocier.",
+     "Je transmets la demande."
+    ],
+    "p": [
+     null,
+     "Un code de connexion reste secret.",
+     "Un code de connexion reste secret."
+    ],
+    "juste": "Un code de connexion reste secret."
+   },
+   {
+    "type": "qcm",
+    "q": "Un inconnu promet un cadeau contre ton adresse privée.",
+    "c": [
+     "Je refuse et je préviens un adulte.",
+     "Je réponds pour négocier.",
+     "Je transmets la demande."
+    ],
+    "p": [
+     null,
+     "La promesse sert à obtenir tes données.",
+     "La promesse sert à obtenir tes données."
+    ],
+    "juste": "La promesse sert à obtenir tes données."
+   },
+   {
+    "type": "qcm",
+    "q": "Un message menace de supprimer tes fichiers si tu donnes trop tard ton mot de passe.",
+    "c": [
+     "Je refuse et je préviens un adulte.",
+     "Je réponds pour négocier.",
+     "Je transmets la demande."
+    ],
+    "p": [
+     null,
+     "La menace cherche à te faire agir sans réfléchir.",
+     "La menace cherche à te faire agir sans réfléchir."
+    ],
+    "juste": "La menace cherche à te faire agir sans réfléchir."
+   }
+  ],
+  [
+   {
+    "type": "qcm",
+    "q": "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Il annonce un changement de salle. Son adresse suffit-elle pour agir ?",
+    "c": [
+     "Non, je vérifie autrement.",
+     "Oui, je reconnais son nom.",
+     "Oui, le domaine est celui de l’école."
+    ],
+    "p": [
+     null,
+     "Son compte peut être piraté. Consulte l’horaire officiel.",
+     "Son compte peut être piraté. Consulte l’horaire officiel."
+    ],
+    "juste": "Son compte peut être piraté. Consulte l’horaire officiel."
+   },
+   {
+    "type": "qcm",
+    "q": "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Il annonce une sortie annulée. Son adresse suffit-elle pour agir ?",
+    "c": [
+     "Non, je vérifie autrement.",
+     "Oui, je reconnais son nom.",
+     "Oui, le domaine est celui de l’école."
+    ],
+    "p": [
+     null,
+     "Son compte peut être piraté. Demande au professeur en personne.",
+     "Son compte peut être piraté. Demande au professeur en personne."
+    ],
+    "juste": "Son compte peut être piraté. Demande au professeur en personne."
+   },
+   {
+    "type": "qcm",
+    "q": "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Il te demande de relayer une nouvelle consigne. Son adresse suffit-elle pour agir ?",
+    "c": [
+     "Non, je vérifie autrement.",
+     "Oui, je reconnais son nom.",
+     "Oui, le domaine est celui de l’école."
+    ],
+    "p": [
+     null,
+     "Son compte peut être piraté. Vérifie auprès de l’école avant de la transmettre.",
+     "Son compte peut être piraté. Vérifie auprès de l’école avant de la transmettre."
+    ],
+    "juste": "Son compte peut être piraté. Vérifie auprès de l’école avant de la transmettre."
    }
   ]
  ]
