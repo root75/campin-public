@@ -121,7 +121,7 @@ body {background:#e8f0f3;color:#152e43}
  #bloc:has(.bareme-jeu) .avant > div {display:grid;grid-template-columns: minmax(210px, .75fr) minmax(0,1.55fr);align-items:start;gap:16px}
  #bloc:has(.bareme-jeu) .avant > div:has(.bareme-jeu:not([open])) {grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion: no-preference) {
  .carte-cachee[open] .carte-secrete {animation:retourne .42s ease-out}
  .certificat,.source-mail {animation:arrive .32s ease-out}
  @keyframes retourne {from{transform:perspective(650px) rotateY(-80deg);opacity:.2}}

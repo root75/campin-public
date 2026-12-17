@@ -1839,7 +1839,7 @@ function scene(){
       if(typeof dernieresDonnees!=="undefined" && dernieresDonnees && typeof contexteAffiche!=="undefined" && contexteAffiche===$("cours").value+":"+choisie().debut) charger.click();
 
     }
-    (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", l)));
+    (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", duJour(l, lancement()))));
     if(m.alerteMission){
       const enveloppe=txt("div",null,"✉  ALERTE   /   MISSION 03");
       enveloppe.style.cssText="background:#122e48;color:#b4f4dd;border-radius:16px;padding:24px;font:bold 1.3em system-ui;letter-spacing:.08em";
