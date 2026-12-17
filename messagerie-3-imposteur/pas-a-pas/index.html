@@ -51,11 +51,30 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 .repere.regle,.repere.cote{background:var(--fromage-pale);border-left-color:#c27c0e}.repere.cote ol{margin:6px 0 0;padding-left:1.3rem}
 </style>
 <style>
-[data-juge] button {display:block; white-space:normal; height:auto; margin:.5rem 0; text-align:left}
-@media (prefers-reduced-motion:no-preference){
- [data-juge] > b {display:block; animation:apparition .32s ease-out}
- @keyframes apparition {from{opacity:0; transform:translateY(6px)}}
-}
+
+#bloc:has([data-juge]) {gap:12px}
+#bloc:has([data-juge]) > .sablier {justify-self:start; width:fit-content; font-size:.86em; padding:5px 12px}
+#bloc:has([data-juge]) > h2 {margin:0}
+#bloc:has([data-juge]) > h2 + .actions {margin:0;gap:6px;align-items:center}
+#bloc:has([data-juge]) > h2 + .actions button {min-height:32px;min-width:32px;padding:3px 8px}
+#bloc:has([data-juge]) .preuve:empty, .avant:has([data-juge]) > summary {display:none}
+#bloc:has([data-juge]) > .but {margin:0;background:none;border:0;padding:0;font-size:1em;font-weight:500}
+#bloc .avant:has([data-juge]) {margin:0;padding:0}
+#bloc [data-juge] {border:1px solid #c6dade;background:white;border-radius:16px;padding:16px;display:grid;gap:12px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#bloc [data-juge] > * {margin:0}
+#bloc [data-juge] button {white-space:normal;height:auto;text-align:left;min-height:44px;font-size:1rem;line-height:1.35;padding:10px 14px}
+.source-mail {color:#18566a;font-weight:800;font-size:.88em;letter-spacing:.03em}
+.texte-mail {background:#f0f6f7;padding:14px;border-radius:10px;line-height:1.45}
+.progression-mail,.options-mail {display:grid;gap:7px}
+.progression-mail {grid-template-columns:repeat(3,1fr);font-size:.82em;color:#526373}
+.progression-mail span {text-align:center;border-bottom:3px solid #dde5e8;padding:5px 0}
+.progression-mail .actif {color:#14536a;font-weight:800;border-color:#19657e}
+.progression-mail .termine {color:#12624e;border-color:#37a084}
+#bloc .options-mail button {background:white;border:1px solid #b4cbd2;color:#163f50;width:100%;margin:0}
+#bloc .options-mail button:is(:hover,:focus-visible) {background:#e5f5f7;border-color:#14536a;box-shadow:inset 4px 0 #14536a}
+#bloc .retour-mail {background:none;border:none;color:#17586d;text-decoration:underline;justify-self:start;cursor:pointer}
+#bloc:has([data-juge]) .faire .attention {font-size:.9em;padding:6px 10px}
+@media(min-width:760px){.indices-mail {grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <nav class="campin-navigation" aria-label="Navigation du site">
@@ -115,7 +134,7 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=sous-cases-20261112"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=classroom-20261113"></script>
 <script src="https://root75.github.io/campin-public/messagerie-3/pas-a-pas/demos.js?v=cci-20261112"></script>
-<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=enquete-v2"></script>
+<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=enquete-visuel3"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/campin-extension.js?v=cote-20261118"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>

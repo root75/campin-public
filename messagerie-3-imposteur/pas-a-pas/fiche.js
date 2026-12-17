@@ -95,6 +95,9 @@ function enquete(api, bloc){
   const z = api.zone.querySelector('[data-juge]');
   if(!z || z.dataset.pret) return;
   z.dataset.pret = '1';
+  const panneau=z.closest('details.avant');
+  if(panneau) panneau.open=true;
+  const exemple = bloc===2 && !api.suivi;
   function ajoute(tag, texte, clic){
     const el = document.createElement(tag);
     el.textContent = texte;
@@ -113,16 +116,30 @@ function enquete(api, bloc){
     const choix = [];
     function etape(n){
       z.replaceChildren();
-      ajoute('b',message);
+      const nom = exemple ? 'Exemple · sans envoi' : reel ? 'Courrier reçu' : 'Simulation '+(numero+1)+' sur 4';
+      ajoute('div','✉  '+nom).className='source-mail';
+      ajoute('div',message).className='texte-mail';
+      const nav=ajoute('div','');
+      nav.className='progression-mail';
+      ['Verdict','Indice','Réaction'].forEach((lib,i)=>{
+        const item=document.createElement('span');
+        item.textContent=(i<n?'✓ ': (i+1)+' · ')+lib;
+        item.className=i===n?'actif':i<n?'termine':'';
+        nav.append(item);
+      });
       if(n < 3){
-        ajoute('p',['1 · Quel est ton verdict ?','2 · Quel élément le justifie ?','3 · Que fais-tu dans la vraie vie ?'][n]);
+        ajoute('p',['Quel est ton verdict ?','Quel élément le justifie ?','Que fais-tu dans la vraie vie ?'][n]);
+        const groupe=ajoute('div','');
+        groupe.className='options-mail'+(n===1?' indices-mail':'');
         const options = [DECISIONS,SIGNES,ACTIONS][n];
-        for(const [k,v] of Object.entries(options)) ajoute('button',v,()=>{choix[n]=n===1?k:Number(k);etape(n+1);});
-        if(n) ajoute('button','← Revenir',()=>etape(n-1));
+        for(const [k,v] of Object.entries(options)) groupe.append(ajoute('button',v,()=>{choix[n]=n===1?k:Number(k);etape(n+1);}));
+        if(n) ajoute('button','← Revenir',()=>etape(n-1)).className='retour-mail';
         return;
       }
       const ok = verdict(choix, attendu, indices);
-      if(reel){
+      if(exemple){
+        ajoute('p','Un camarade peut avoir perdu le contrôle de son compte. Garde ton mot de passe secret.');
+      } else if(reel){
         ajoute('p', 'Carte prévue · '+(modele.imposteur?'Imposteur':'Honnête')+' — '+modele.texte);
         ajoute('p','Le site ne lit pas Outlook. Si le texte diffère, montre-le au professeur et explique ton choix. Aucun point en jeu.');
       } else {
@@ -146,7 +163,7 @@ function enquete(api, bloc){
     }
     etape(0);
   }
-  function simulation(i){ dossier(i,'Simulation '+(i+1)+'/4 · '+DOSSIERS[i][0]); }
+  function simulation(i){ dossier(i,DOSSIERS[i][0]); }
   if(bloc!==2) return simulation(bloc===3?0:3);
   z.replaceChildren();
   const info = ajoute('p','Recherche du camarade…');
@@ -157,13 +174,15 @@ function enquete(api, bloc){
     ajoute('button','Réessayer',()=>{delete z.dataset.pret; enquete(api,2);});
   });
   const absent = ()=>info.textContent='Expéditeur indisponible. Demande le secours au professeur.';
-  if(!api.suivi) return absent();
+  if(exemple) return dossier(null,'Bonjour, ta feuille de révision est prête. '+INDICES.motdepasse.phrase,{imposteur:true,indices:['motdepasse']});
   api.serveur('expediteur', COURS).then(r=>{
     if(!info.isConnected) return;
     if(!r || !r.adresse) return absent();
     const texte = 'Lis « '+OBJET+' » de '+(r.nom||r.adresse)+' dans Outlook. Ne réponds pas.';
     info.textContent=texte;
-    ajoute('button','Analyser ce message',()=>dossier(null,texte,carte(r.adresse)));
+    const ouvrir=ajoute('button','Analyser ce message →',()=>dossier(null,texte,carte(r.adresse)));
+    ouvrir.className='btn plein';
+    info.after(ouvrir);
   }).catch(absent);
 }
 const BLOCS = [
@@ -180,7 +199,7 @@ const BLOCS = [
   q:{serveur:true}},
  ...['Le message reçu','Trois messages fictifs','Le dernier doute'].map((titre,i)=>({
   partie:'Enquête', titre, min:[6,8,5][i], ensembles:[[1]],
-  veux:'Justifier ma décision et choisir une réaction sûre.',
+  veux:['Lis le message sans répondre.','Analyse chaque message. Ton premier essai compte.','Vérifie avant de transmettre.'][i],
   avant:JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
   gestes:[{geste:['Lis le <b>message reçu</b> sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
     'Analyse les <b>trois messages</b> sur ce site. Seul ton premier essai compte pour le défi collectif.',
