@@ -1090,11 +1090,12 @@
     "min": 3,
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
-     "Des imposteurs se cachent dans la classe… Tu reconnais son adresse. Peux-tu suivre sa demande ?",
+     "Des imposteurs ont infiltré la classe. Vous avez 50 minutes pour protéger votre messagerie.",
      "11 min · Règles et envoi secret. 11 min · Enquête et révélation.",
      "13 min · Quatre simulations. 12 min · Défi, bilan et déconnexion.",
-     "Et après : applique les trois réflexes dans ta boîte de réception."
-    ]
+     "Et après : un vote surprise et ton bilan."
+    ],
+    "alerteMission": true
    },
    {
     "type": "ecran",
@@ -1191,7 +1192,7 @@
     ],
     "lignes": [
      "Faut-il transmettre la nouvelle ?",
-     "Sur un papier sans nom, note ton score sur 12, tes verdicts sur 4 et les indices manqués."
+     "Lis ton certificat. En cas de problème de transmission, garde tes résultats sur papier."
     ],
     "questions": [
      "Quel geste te protège ?"
@@ -1199,7 +1200,7 @@
    },
    {
     "type": "ecran",
-    "titre": "Défi de classe",
+    "titre": "Le bouclier de la classe",
     "min": 5,
     "methode": "En classe",
     "lignes": [
@@ -1207,17 +1208,27 @@
      "Quel indice nous a échappé ? Comment vérifier autrement ?"
     ],
     "bilanImposteur": true,
-    "repere": "Additionner les résultats anonymes des séries complètes. Compter les oublis par indice."
+    "repere": "Actualiser le bouclier depuis le suivi de la séance. Si des séries manquent, saisir les totaux de toute la classe."
    },
    {
-    "type": "ecran",
-    "titre": "Une dernière question",
+    "type": "vote",
+    "titre": "Le dernier message",
     "min": 4,
-    "methode": "En classe",
-    "lignes": [
-     "Ton meilleur ami écrit depuis sa vraie adresse scolaire. Cela suffit-il pour agir ?",
-     "Écris ta justification et un moyen de vérifier, puis compare."
-    ]
+    "methode": "Vote individuel puis discussion",
+    "question": "Que fais-tu avant de prévenir les autres ?",
+    "choix": [
+     "Je transmets",
+     "Je vérifie",
+     "Je signale un piège certain"
+    ],
+    "situations": [
+     {
+      "texte": "Un camarade écrit « La visite de demain est annulée. Fais passer le message à toute la classe. »",
+      "bonne": 1,
+      "explication": "Une annulation est possible. Vérifie auprès du professeur ou dans le canal officiel avant de la relayer."
+     }
+    ],
+    "repere": "Clore le vote avant de montrer les résultats. Tirer un élève au sort pour justifier son choix puis révéler la réponse. Hors cote."
    },
    {
     "type": "fin",
@@ -1225,7 +1236,7 @@
     "min": 3,
     "methode": "Chacun pour soi",
     "lignes": [
-     "Non, son compte peut être piraté. Je m’arrête, j’observe la demande et je vérifie en personne ou auprès de l’école.",
+     "Même une adresse connue peut être piratée. Je m’arrête, j’observe et je vérifie autrement.",
      "Situe-toi sur les deux critères.",
      "Déconnecte-toi du poste partagé."
     ]
