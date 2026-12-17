@@ -74,8 +74,8 @@ function montreCarte(api, essai){
   const adresse=EMAIL || 'exemple';
   const c = carte(adresse);
   z.className = 'carte-secrete ' + (c.imposteur ? 'imposteur' : 'honnete');
-  z.innerHTML = '<p class="carte-role">' + (c.imposteur ? '🎭 Tu es <b>l’imposteur</b>' : '🙂 Tu es <b>honnête</b>') + '</p>'
-    + '<p>' + (c.imposteur ? 'Ton message contient deux indices d’un piège. Ton camarade doit les trouver.' : 'Ton message est un vrai rappel. Ton camarade doit te faire confiance.') + '</p>'
+  z.innerHTML = '<p class="carte-role">' + (c.imposteur ? '🎭 Tu es <b>l’imposteur</b>' : '🛡️ Tu es <b>agent de confiance</b>') + '</p>'
+    + '<p>' + (c.imposteur ? 'Ton message contient deux indices d’un piège. Ton camarade doit les trouver.' : 'Ton message est un vrai rappel. Garde ta carte secrète et mène aussi ton enquête.') + '</p>'
     + '<p class="carte-texte">' + c.texte + '<br>Repère du jeu : '+repereJeu(adresse)+'</p><p class="note">Recopie ce texte avec le repère dans ton message, puis signe de ton prénom.</p>';
 }
 function controleEnvoi(api){
@@ -89,7 +89,8 @@ function controleEnvoi(api){
       champ.select();
       return;
     }
-    zone.textContent='✓ Repère correct. Vérifie maintenant ton message dans Éléments envoyés.';
+    api.garde('messager-'+jour(),true);
+    zone.textContent='✉ Badge Messager · Repère correct. Vérifie maintenant ton message dans Éléments envoyés.';
     zone.dispatchEvent(new Event('exercice-reussi'));
   };
 }
@@ -97,8 +98,8 @@ const TIRE = '<aside class="repere correspondant"><b>🎲 Le camarade tiré au s
 const CARTE = '<details class="carte-cachee"><summary>🃏 Ta carte secrète : clique pour la retourner. Ne la montre à personne.</summary><div data-carte class="carte-secrete"><p>Ta carte arrive dans quelques secondes. Rien ? En classe, ouvre ce cours depuis Mes cours, avec ton compte scolaire.</p></div></details>';
 
 /* ===== Bloc 2 : le verdict ===== */
-const BAREME = `<section class="bareme-jeu" aria-label="Grille de cotation">
-  <h3>Comment gagner tes 5 points ?</h3>
+const BAREME = `<details class="bareme-jeu" open><summary>Grille U2 · Formative sur 5</summary>
+  <h3>Comment gagner tes 5 points ?</h3>
   <p>U2 · Communication et collaboration</p>
   <p><strong>4 points</strong> · Pour chaque message, choisis si tu peux agir, si tu dois vérifier ou si tu dois refuser. Chaque verdict juste vaut 1 point.</p>
   <p><strong>1 point</strong> · Pour le quatrième message, choisis aussi la réaction qui protège les autres.</p>
@@ -110,7 +111,7 @@ const BAREME = `<section class="bareme-jeu" aria-label="Grille de cotation">
     <p><b>C4 · Explicitation de la démarche numérique</b> — Je justifie mon choix par un indice. L’indice compte pour le défi collectif.</p>
     <p>★ Les décisions et la dernière réaction évaluent ces deux critères essentiels.</p>
   </details>
-</section>`;
+</details>`;
 const JUGE = '<aside class="repere juge" data-juge aria-live="polite"></aside>';
 const DECISIONS = ['🟢 Je peux faire ce qui est demandé','🟠 Je dois vérifier avant d’agir','🔴 C’est un piège'];
 const SIGNES = {rappel:'Rappel ordinaire sans demande sensible', doute:'Changement inattendu à confirmer',
@@ -122,6 +123,14 @@ const DOSSIERS = [
   ['Tu as gagné une console pour avoir terminé ta feuille ! Donne ton adresse pour la recevoir.',2,'cadeau','Le cadeau inattendu sert à obtenir ton adresse. Ne communique rien.'],
   ['Changement pour demain, on se retrouve à l’autre entrée de l’école. Préviens les autres.',1,'doute','Ce changement est possible. Vérifie auprès de l’école avant de te déplacer ou de faire circuler la nouvelle.']
 ];
+// Les indices sont des extraits des messages, sans duplication du texte.
+const PASSAGES = [
+  ['Pense à','prendre ta farde','pour le cours de demain.'],
+  ['Pour récupérer ta feuille,','donne ton mot de passe','à ton binôme.'],
+  ['Tu as gagné une console','pour avoir terminé ta feuille !','Donne ton adresse','pour la recevoir.'],
+  ['Changement pour demain,','on se retrouve à l’autre entrée de l’école.','Préviens les autres.']
+];
+const A_RELEVER = [[1],[1],[0,2],[1]];
 function verdict(choix, attendu, indices){
   return [choix[0]===attendu, indices.includes(choix[1]), choix[2]===attendu];
 }
@@ -157,14 +166,48 @@ function enquete(api, bloc){
   }
   function dossier(numero, message, modele){
     const reel = numero === null;
+    const grille=api.zone.querySelector('.bareme-jeu');
+    if(grille && numero>0) grille.open=false;
     const attendu = reel ? (modele.imposteur ? 2 : 0) : DOSSIERS[numero][1];
     const indices = reel ? (modele.imposteur ? modele.indices : ['rappel']) : [DOSSIERS[numero][2]];
     const choix = [];
     function etape(n){
       z.replaceChildren();
+      if(grille && n>0) grille.open=false;
       const nom = exemple ? 'Exemple · sans envoi' : reel ? 'Courrier reçu' : 'Simulation '+(numero+1)+' sur 4';
       ajoute('div','✉  '+nom).className='source-mail';
-      ajoute('div',message).className='texte-mail';
+      const mail=ajoute('div',message);
+      mail.className='texte-mail';
+      if(!reel && (n===1 || n===3)){
+        mail.replaceChildren();
+        const cibles=A_RELEVER[numero];
+        const selection=new Set();
+        let valider;
+        PASSAGES[numero].forEach((texte,i)=>{
+          const morceau=document.createElement(n===1?'button':cibles.includes(i)?'mark':'span');
+          morceau.textContent=texte;
+          if(n===1){
+            morceau.type='button';
+            morceau.setAttribute('aria-pressed','false');
+            morceau.onclick=()=>{
+              if(selection.has(i)) selection.delete(i); else selection.add(i);
+              morceau.setAttribute('aria-pressed',String(selection.has(i)));
+              valider.disabled=!selection.size;
+            };
+          }
+          mail.append(morceau,' ');
+        });
+        if(n===1){
+          const consigne=ajoute('p',['Surligne ce qu’on te demande de préparer.','Surligne la demande qui te met en danger.','Surligne la promesse et la demande de données.','Surligne le changement à confirmer.'][numero]);
+          mail.before(consigne);
+          valider=ajoute('button','Valider le surlignage →',()=>{
+            choix[1]=selection.size===cibles.length && cibles.every(i=>selection.has(i))?indices[0]:'autre';
+            etape(2);
+          });
+          valider.className='btn plein';
+          valider.disabled=true;
+        }
+      }
       const nav=ajoute('div','');
       nav.className='progression-mail';
       ['Verdict','Indice','Réaction'].forEach((lib,i)=>{
@@ -173,6 +216,11 @@ function enquete(api, bloc){
         item.className=i===n?'actif':i<n?'termine':'';
         nav.append(item);
       });
+      z.querySelector('.source-mail').after(nav);
+      if(!reel && n===1){
+        ajoute('button','← Revenir',()=>etape(0)).className='retour-mail';
+        return;
+      }
       if(n < 3){
         ajoute('p',['Quel est ton verdict ?','Quel élément le justifie ?','Que fais-tu dans la vraie vie ?'][n]);
         const groupe=ajoute('div','');
@@ -191,6 +239,8 @@ function enquete(api, bloc){
       } else {
         const cle = 'enquete-'+jour()+'-'+numero;
         if(!api.valeurs()[cle]) api.garde(cle,ok);
+        if(!ok.every(Boolean)) api.garde(cle+'-erreur',true);
+        else if(api.valeurs()[cle+'-erreur']) api.garde('perseverance-'+jour(),true);
         ajoute('p',DOSSIERS[numero][3]);
       }
       [DECISIONS[attendu], indices.map(i=>SIGNES[i]).join(' et '), ACTIONS[attendu]].forEach((t,i)=>
@@ -206,8 +256,24 @@ function enquete(api, bloc){
           const bilan = DOSSIERS.map((_,i)=>api.valeurs()['enquete-'+jour()+'-'+i]);
           const cote=formative(bilan);
           if(cote){
-            ajoute('b',(api.suivi?'':'Entraînement · ')+cote).className='cote-jeu';
+            const badges=[];
+            if(api.valeurs()['messager-'+jour()]) badges.push('✉ Messager');
+            if(bilan[1][0] && bilan[2][0]) badges.push('🔎 Détective');
+            if(bilan[3][0]) badges.push('💡 Esprit critique');
+            if(bilan[3][2]) badges.push('🛡 Protecteur');
+            if(bilan.every(r=>r[0]) && bilan[3][2]) badges.push('★ Expert');
+            if(api.valeurs()['perseverance-'+jour()]) badges.push('↻ Persévérance');
+            const certificat=ajoute('section','');
+            certificat.className='certificat';
+            certificat.append(ajoute('small','CERTIFICAT DE MISSION  /  MESSAGERIE 03'),ajoute('h3','Détective numérique'));
+            const insignes=ajoute('div','');
+            for(const badge of badges) insignes.append(ajoute('span',badge));
+            certificat.append(insignes);
+            certificat.append(ajoute('b',(api.suivi?'':'Entraînement · ')+cote));
             ajoute('p','Verdicts · '+bilan.map((r,i)=>(i+1)+(r[0]?' ✓':' ✗')).join(' · ')+' — Dernière réaction · '+(bilan[3][2]?'1/1':'0/1'));
+            const pistes=['Distingue un rappel ordinaire d’une demande sensible.','Garde tes codes secrets.','Méfie-toi des cadeaux contre des données.','Repère un changement inattendu.','Confirme la nouvelle par un autre canal avant de la relayer.'];
+            const prochain=[...bilan.map(r=>r[0]),bilan[3][2]].indexOf(false);
+            certificat.append(ajoute('p',prochain<0?'Prochain défi · Explique un indice à un camarade.':'Prochain pas · '+pistes[prochain]));
             if(api.suivi){
               const statut=ajoute('p','');
               const envoyer=async()=>{
@@ -215,6 +281,9 @@ function enquete(api, bloc){
                 try{
                   await api.serveur('noter',COURS,{type:'phrase',etape:4,reponse:cote});
                   statut.textContent='Cote transmise au professeur.';
+                  try{
+                    await api.serveur('noter',COURS,{type:'phrase',etape:3,reponse:'Bouclier '+bilan.flat().map(Number).join('')});
+                  }catch(e){statut.textContent+=' Donne ton score sur 12 au professeur pour le bouclier.';}
                 }catch(e){
                   statut.textContent='Cote non transmise. Réessaie ou montre ce résultat au professeur.';
                   const bouton=ajoute('button','Réessayer l’envoi',()=>{bouton.remove();envoyer();});
@@ -290,8 +359,8 @@ const BLOCS = [
   veux:['Lis le message sans répondre.','Lis les critères avant de commencer.','Dernier message · 1 point pour le verdict et 1 pour la réaction.'][i],
   avant:(i===1?BAREME:"")+JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
   gestes:[{geste:['Lis le <b>message reçu</b> sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
-    'Analyse les <b>trois messages</b> sur ce site. Seul ton premier essai compte pour le défi collectif.',
-    'Décide avant de transmettre une information. Note ton <b>total</b> sur 12, tes verdicts sur 4 et les indices à revoir.'][i], attention:'Ne réponds pas au message. Ne donne jamais ton mot de passe.'}],
+    'Pour chaque <b>message</b>, décide, surligne les indices et choisis ta réaction.',
+    'Décide avant de transmettre une information. Consulte ton <b>certificat</b> et repère ton prochain défi.'][i], attention:i===0?'Ne réponds pas au message. Ne donne jamais ton mot de passe.':undefined}],
   vois:'La correction explique le geste à faire.',
   coince:['En cas de doute, vérifie par un autre canal.','Si le message manque, utilise le secours avec ton professeur.'],
   scene:{avant:['🔎','Observe la demande.'],juste:['🛡️','Bien vu !'],faux:['🔎','Relis la correction.']},

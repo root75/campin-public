@@ -81,6 +81,52 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 #bloc .retour-mail {background:none;border:none;color:#17586d;text-decoration:underline;justify-self:start;cursor:pointer}
 #bloc:has([data-juge]) .faire .attention {font-size:.9em;padding:6px 10px}
 @media(min-width:760px){.indices-mail {grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Le dossier de l'élève */
+body {background:#e8f0f3;color:#152e43}
+.page {max-width:950px}
+#bloc,.entete {border-radius:20px;box-shadow:0 12px 35px #0f30460e}
+#bloc {background:#fff;padding:clamp(15px,3vw,30px);border:1px solid #d5e0e6}
+#bloc h2,.entete h1 {font-family:inherit;font-weight:850;letter-spacing:-.03em}
+#bloc h2 {font-size:clamp(1.45rem,3vw,2rem);color:#142f48}
+#bloc:has([data-juge]) > .sablier {color:#315368;background:#edf3f6;border:0;border-radius:8px;font-size:.81rem}
+#bloc:has([data-juge]) > .but {font-size:1rem;color:#425969}
+#bloc .bareme-jeu {background:#f2f6fa;font-size:.95rem;line-height:1.4;padding:.8rem 1rem;border-radius:12px}
+#bloc .bareme-jeu h3 {margin-top:10px;font:700 1.05rem system-ui}
+#bloc .bareme-jeu summary {font-weight:750;color:#183d5a}
+#bloc [data-juge] {border:1px solid #bed1dd;gap:14px;padding:clamp(14px,2.4vw,25px);overflow:hidden;background:#fbfdff}
+#bloc .source-mail {color:#b4f4dd;background:#122e48;padding:14px 20px;margin:calc(-1 * clamp(14px,2.4vw,25px));margin-bottom:0;font:700 .88rem/1.3 system-ui;letter-spacing:.07em;text-transform:uppercase}
+#bloc .texte-mail {background:#fff;border:1px solid #c9d9e3;border-left:4px solid #147c79;border-radius:4px 12px 12px 4px;line-height:1.65;color:#112b42;padding:16px}
+#bloc [data-juge] .texte-mail button {display:inline;background:#ecf3fa;color:#153950;border:1px dashed #64859a;border-radius:6px;min-height:36px;font:inherit;line-height:1.4;padding:3px 6px;margin:3px 0;cursor:pointer}
+#bloc [data-juge] .texte-mail button:hover {border-color:#0a5b68}
+#bloc [data-juge] .texte-mail button[aria-pressed=true],#bloc mark {background:#ffdf77;color:#342707;border-color:#94670a}
+#bloc .progression-mail span {font-weight:650;font-size:clamp(.78rem,2vw,.93rem);padding:4px 0 9px}
+#bloc .progression-mail .actif {color:#095857;border-color:#07837e}
+#bloc .options-mail {gap:9px}
+#bloc .options-mail button {border-radius:10px;display:flex;align-items:center;gap:10px;background:white;padding:13px;font-weight:650}
+#bloc .options-mail button:after {content:'›';margin-left:auto;font-size:1.35rem}
+#bloc .options-mail button:hover {background:#def7ee}
+#bloc .carte-cachee {border:none;background:#142f48;border-radius:14px;color:#fff;padding:14px}
+#bloc .carte-cachee summary {color:#baf3dd;cursor:pointer}
+#bloc .carte-secrete {color:#152e43;padding:16px}
+#bloc .carte-secrete.imposteur {background:#ffe5da}
+#bloc .carte-secrete.honnete {background:#d6faea}
+#bloc .certificat {background:linear-gradient(125deg,#102b45,#11525e);color:white;padding:22px;border-radius:14px;display:grid;gap:12px}
+#bloc .certificat h3,#bloc .certificat p {margin:0;color:white}
+#bloc .certificat h3 {font-size:1.65rem}
+#bloc .certificat small {letter-spacing:.13em;color:#9be7d7}
+#bloc .certificat span {display:inline-block;padding:6px 10px;background:#ffe594;color:#382905;border-radius:20px;margin:0 5px 5px 0;font-weight:700;font-size:.88rem}
+#bloc [data-juge] button:focus-visible {outline:3px solid #b25407;outline-offset:3px}
+#bloc [data-juge] button:disabled {opacity:.55}
+@media(min-width:850px){
+ #bloc:has(.bareme-jeu) .avant > div {display:grid;grid-template-columns: minmax(210px, .75fr) minmax(0,1.55fr);align-items:start;gap:16px}
+ #bloc:has(.bareme-jeu) .avant > div:has(.bareme-jeu:not([open])) {grid-template-columns:1fr}
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+ .carte-cachee[open] .carte-secrete {animation:retourne .42s ease-out}
+ .certificat,.source-mail {animation:arrive .32s ease-out}
+ @keyframes retourne {from{transform:perspective(650px) rotateY(-80deg);opacity:.2}}
+ @keyframes arrive {from{transform:translateY(-8px);opacity:0}}
+}
 </style></head>
 <body>
 <nav class="campin-navigation" aria-label="Navigation du site">
@@ -140,7 +186,7 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=sous-cases-20261112"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=classroom-20261113"></script>
 <script src="https://root75.github.io/campin-public/messagerie-3/pas-a-pas/demos.js?v=cci-20261112"></script>
-<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=enquete-grille6"></script>
+<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=mission7"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/campin-extension.js?v=cote-20261118"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>

@@ -24,7 +24,7 @@ if(process.argv.includes('--chromium')) (async()=>{
     window.ouvrir=(bloc,r)=>{
       document.body.innerHTML=BLOCS[bloc-1].avant;
       document.querySelector('[data-juge]').addEventListener('exercice-reussi',()=>document.body.append('Validé'));
-      BLOCS[bloc-1].arrive({zone:document.body,suivi:true,serveur:async(n,c,e)=>{if(n==='noter') window.cote=e; else return r;},valeurs:()=>etat,garde:(k,v)=>etat[k]=v});
+      BLOCS[bloc-1].arrive({zone:document.body,suivi:true,serveur:async(n,c,e)=>{if(n==='noter') {if(e.etape===4) window.cote=e; else window.collectif=e;} else return r;},valeurs:()=>etat,garde:(k,v)=>etat[k]=v});
     };
   });
   const clic=async(...labels)=>{for(const name of labels)await page.getByRole('button',{name}).click()};
@@ -41,18 +41,21 @@ if(process.argv.includes('--chromium')) (async()=>{
   await page.evaluate(()=>ouvrir(3));
   await contient('Comment gagner tes 5 points');
   await contient('Ton premier essai compte');
-  await clic(/Je peux/,/Rappel/,/Je prépare/,/suivant/,/piège/,/mot de passe/,/Je ne donne/,/suivant/,/piège/,/cadeau/,/Je ne donne/);
+  await clic(/Je peux/,/prendre ta farde/,/Valider le surlignage/,/Je prépare/,/suivant/,/piège/,/mot de passe/,/Valider le surlignage/,/Je ne donne/,/suivant/,/piège/,/gagné une console/,/Donne ton adresse/,/Valider le surlignage/,/Je ne donne/);
   await contient('Validé');
   await page.evaluate(()=>ouvrir(4));
-  await clic(/vérifier/,/Changement/,/Je vérifie/);
+  await clic(/vérifier/,/autre entrée/,/Valider le surlignage/,/Je vérifie/);
   await contient('12/12');
   await page.evaluate(()=>ouvrir(4));
-  await clic(/Je peux/,/Rappel/,/Je prépare/);
+  await clic(/Je peux/,/Préviens les autres/,/Valider le surlignage/,/Je prépare/);
   assert.equal(await page.getByText('Validé').count(),0);
-  await clic(/Corriger/,/vérifier/,/Changement/,/Je vérifie/);
+  await clic(/Corriger/,/vérifier/,/autre entrée/,/Valider le surlignage/,/Je vérifie/);
   await contient('Validé');
   await contient('12/12');
   await contient('Formative 5/5');
+  await contient('Expert');
+  await contient('Persévérance');
+  assert.equal(await page.evaluate(()=>collectif.reponse),'Bouclier 111111111111');
   assert.deepEqual(await page.evaluate(()=>[cote.type,cote.etape,cote.reponse.startsWith('Formative 5/5')]),['phrase',4,true]);
   const js=fs.readFileSync(chemin+'pas-a-pas/tableau.js','utf8');
   await page.evaluate(()=>{
@@ -64,7 +67,10 @@ if(process.argv.includes('--chromium')) (async()=>{
   await contient('Exemple — Formative 5/5');
   await page.evaluate(()=>document.body.replaceChildren());
   const debut=js.indexOf('if(m.bilanImposteur)');
-  await page.addScriptTag({content:'{const m={bilanImposteur:true},box=document.body;'+js.match(/const txt = .*$/m)[0]+js.slice(debut,js.indexOf('(m.lignes||[])',debut))+'}'});
+  await page.addScriptTag({content:'{const dernieresDonnees={eleves:[{phrases:{3:collectif.reponse}}]},m={bilanImposteur:true},box=document.body;'+js.match(/const txt = .*$/m)[0]+js.slice(debut,js.indexOf('(m.lignes||[])',debut))+'}'});
+  await clic(/Actualiser le bouclier/);
+  assert.equal(await page.locator('progress').evaluate(p=>p.value),100);
+  await page.locator('summary').click();
   for(const [i,n] of [5,48,18,0,1,2,1].entries())await page.locator('input').nth(i).fill(String(n));
   await contient('Objectif atteint');
   await contient('Cadeau (2)');

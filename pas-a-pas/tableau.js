@@ -1805,15 +1805,63 @@ function scene(){
         const manque=oublis.reduce((a,b)=>a+b,0), max=Math.max(...oublis);
         if(!n || champs.some(c=>!c.checkValidity() || !c.value) || v>4*n || max>n ||
            p<v+4*n-manque || p>v+8*n-manque){
+          jauge.removeAttribute("value"); etatBouclier.textContent="";
           sortie.textContent="Complète les totaux et vérifie leur cohérence (0 si aucun oubli)."; return;
         }
-        sortie.textContent=(p*5>=48*n?"🎉 Objectif atteint ! ":"Encore un effort ! ")+
+        jauge.value=100*p/(12*n);
+        etatBouclier.textContent="🛡 Protection de la classe · "+n+" séries complètes · objectif 80 %";
+        sortie.textContent=(p*5>=48*n?"🎉 Objectif atteint ! Badge collectif « Gardiens de la classe » ":"Encore un effort ! ")+
           (100*p/(12*n)).toFixed(1)+" % · "+v+"/"+(4*n)+" verdicts justes · "+(2*n)+" pièges présentés · "+
           (max?"À revoir : "+noms.filter((_,i)=>oublis[i]===max).join(", ")+" ("+max+")":"Tous les indices repérés !");
       };
-      box.append(bilan,sortie);
+      const jauge=document.createElement("progress");
+      jauge.max=100;
+      jauge.style.cssText="width:100%;height:28px;accent-color:#078577";
+      jauge.setAttribute("aria-label","Protection de la classe");
+      const charger=txt("button","btn","Actualiser le bouclier");
+      charger.type="button";
+      const etatBouclier=txt("p","moyen");
+      const secours=document.createElement("details");
+      secours.append(txt("summary",null,"Totaux anonymes · saisie de secours"),bilan);
+      charger.onclick=()=>{
+        const series=(dernieresDonnees?.eleves||[]).map(e=>e.phrases?.[3]).filter(v=>/^Bouclier [01]{12}$/.test(v)).map(v=>v.slice(-12));
+        if(!series.length){
+          etatBouclier.textContent="Aucune série complète reçue. Actualise le suivi ou utilise les totaux de secours.";
+          return;
+        }
+        const total=i=>series.filter(v=>v[i]==="1").length;
+        const valeurs=[series.length,series.reduce((a,v)=>a+v.split("1").length-1,0),
+          total(0)+total(3)+total(6)+total(9),...[1,4,7,10].map(i=>series.length-total(i))];
+        champs.forEach((c,i)=>c.value=valeurs[i]);
+        bilan.oninput();
+      };
+      box.append(etatBouclier,jauge,sortie,charger,secours);
+      if(typeof dernieresDonnees!=="undefined" && dernieresDonnees && typeof contexteAffiche!=="undefined" && contexteAffiche===$("cours").value+":"+choisie().debut) charger.click();
+
     }
     (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", duJour(l, lancement()))));
+    if(m.alerteMission){
+      const enveloppe=txt("div",null,"✉  ALERTE   /   MISSION 03");
+      enveloppe.style.cssText="background:#122e48;color:#b4f4dd;border-radius:16px;padding:24px;font:bold 1.3em system-ui;letter-spacing:.08em";
+      const son=txt("button","btn","♫ Écouter le signal");
+      son.type="button";
+      son.onclick=()=>{
+        const ctx=new AudioContext(), gain=ctx.createGain();
+        gain.gain.value=.045;
+        gain.connect(ctx.destination);
+        [440,660,880].forEach((hz,i)=>{
+          const o=ctx.createOscillator();
+          o.frequency.value=hz;
+          o.connect(gain); o.start(ctx.currentTime+i*.16); o.stop(ctx.currentTime+i*.16+.12);
+          if(i===2) o.onended=()=>ctx.close();
+        });
+      };
+      box.append(enveloppe,son);
+      if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+        enveloppe.animate([{transform:"perspective(500px) rotateX(-80deg)",opacity:0},{transform:"none",opacity:1}],{duration:670});
+        [...box.querySelectorAll("h2,p")].forEach((l,i)=>l.animate([{opacity:0},{opacity:1}],{delay:400+i*480,duration:450,fill:"backwards"}));
+      }
+    }
     if(m.paires){ const g = txt("div","paires"); m.paires.forEach(([a,b])=>{ const c = txt("div","paire"); c.append(txt("b",null,a), txt("span",null,b)); g.append(c); }); box.append(g); }
     if(m.exemple && !m.trace) box.append(txt("p","exemple", m.exemple));   // avec un tableau (trace), l'exemple est la version texte des postes élèves
     if(m.reponse && SEQ.montre) box.append(txt("p","reponse-projetee", duJour(m.reponse, lancement())));
