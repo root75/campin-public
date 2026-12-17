@@ -9,6 +9,7 @@ const sequences = require("../pas-a-pas/sequences.json");
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || (fs.existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined)});
   try {
     const page = await browser.newPage({viewport:{width:1366,height:768}});
+    await page.clock.setFixedTime(new Date("2026-12-20T06:00:00Z"));
     page.setDefaultTimeout(4000);
     const erreurs = [];
     page.on("pageerror", e=>erreurs.push(e.message));

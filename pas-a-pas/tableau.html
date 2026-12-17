@@ -273,10 +273,6 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
 .case .btn{padding:4px 10px;font-size:.95rem}
 .case .cl-mode .cl-etiquette:empty{display:none}
 .case .seq-etat .maj{flex-basis:100%;font-size:1rem;color:var(--encre);font-weight:700}
-.chiffre.tresor{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;
-  padding:5px 12px;border-radius:10px;white-space:normal;font-weight:400}
-.chiffre.tresor b{font-size:1.15rem;white-space:nowrap}
-.chiffre.tresor .btn{margin-inline-start:auto;padding:3px 10px;font-size:.9rem}
 
 /* Suivi en classe */
 .en-classe .page{gap:9px}
@@ -288,8 +284,8 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
 .en-classe .nom{white-space:nowrap}
 .en-classe #demo{margin:0;font-size:.88rem;padding:4px 10px}
 .en-classe .chiffres{gap:6px}
-.en-classe .chiffre:not(.tresor){padding:6px 10px;font-size:.92rem}
-.en-classe .chiffre:not(.tresor) b{font-size:1.55rem}
+.en-classe .chiffre{padding:6px 10px;font-size:.92rem}
+.en-classe .chiffre b{font-size:1.55rem}
 .chiffre[data-etat="aide"]{background:#ffebea;border-color:#cc4943;color:#842322}
 .chiffre[data-etat="bute"]{background:#ffead6;border-color:#da7a25;color:#813b08}
 .chiffre[data-etat="silencieux"]{background:#fff3d4;border-color:#c89119;color:#714800}
@@ -301,7 +297,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
 #fil-actuel span{flex:1 1 16rem;color:var(--doux)}
 #conducteur-liste [aria-current="step"]{background:var(--encre-bouton);color:white}
 #bilan p{margin:4px 0}
-@media(max-width:900px){.chiffres{position:static}.en-classe .chiffre:not(.tresor){flex-basis:7rem}}
+@media(max-width:900px){.chiffres{position:static}.en-classe .chiffre{flex-basis:7rem}}
 
 .scene .atelier{gap:1.6vh}
 .atelier .grand{font-size:clamp(1.7rem,3.8vw,4rem)}
@@ -465,7 +461,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:str
   </form>
 </dialog>
 
-<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=suivi-atelier-20261217"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/emotions.js?v=20261123b"></script><script defer src="https://root75.github.io/campin-public/derriere-lecran/visuels.js?v=20261123"></script><script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/applis.js?v=20261204"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/tableau.js?v=grandclan-20261215-atelier-20261217"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/python-couleurs.js"></script>
 <script defer src="https://root75.github.io/campin-public/portail/coin.js?v=20261216"></script><script defer src="https://root75.github.io/campin-public/pas-a-pas/rituel.js?v=phrase-20261216"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/mots-croises-ensemble.js?v=20261207"></script>

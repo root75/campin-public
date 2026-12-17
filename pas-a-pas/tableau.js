@@ -744,14 +744,14 @@ function demo(){
   const vr = (...l) => l.map(([erreurs,eleves],k)=>({v:k+1, erreurs, eleves}));
   return { maintenant:t, parBloc:{1:2,4:5,5:3,6:9,8:4,9:6,10:2,12:1},
     variantes:{1:vr([1,3],[1,2],[0,3]), 4:vr([1,3],[4,3],[0,2]), 6:vr([2,3],[1,2],[6,3]), 9:vr([2,2],[2,3],[2,3])}, eleves:[
-    e("lina.dubois@arcampin.be",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
-    e("noah.martin@arcampin.be",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
-    e("ines.lambert@arcampin.be",12,2,0,2,{fini:true, humeur:"😄 Super", avis:{plu:"Les questions pour passer au bloc suivant, on sait tout de suite si c'est juste.", progres:"Ça coince ? quand je me trompais.", gene:""}}),
-    e("adam.peeters@arcampin.be",3,5,3,1,{depuisBloc:t-9*m, humeur:"😣 Pas bien"}),
-    e("lucas.renard@arcampin.be",4,1,1,2,{depuisBloc:t-14*m, humeur:"😐 Bof"}),
-    e("sara.janssens@arcampin.be",7,4,0,11,{phrases:{2:"Si je lis pas le message je sais pas quelle erreur c'est."}}),
-    e("yanis.leroy@arcampin.be",8,6,2,0,{aide:{bloc:9,depuis:t-1*m,motif:"accord"}, humeur:"😐 Bof"}),
-    e("emma.dupont@arcampin.be",12,1,0,1,{fini:true, humeur:"🙂 Bien", avis:{plu:"Travailler à mon rythme.", progres:"Refaire le programme moi-même.", gene:"Attendre que la page charge au début."}})
+    e("lina.dubois@example.invalid",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
+    e("noah.martin@example.invalid",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
+    e("ines.lambert@example.invalid",12,2,0,2,{fini:true, humeur:"😄 Super", avis:{plu:"Les questions pour passer au bloc suivant, on sait tout de suite si c'est juste.", progres:"Ça coince ? quand je me trompais.", gene:""}}),
+    e("adam.peeters@example.invalid",3,5,3,1,{depuisBloc:t-9*m, humeur:"😣 Pas bien"}),
+    e("lucas.renard@example.invalid",4,1,1,2,{depuisBloc:t-14*m, humeur:"😐 Bof"}),
+    e("sara.janssens@example.invalid",7,4,0,11,{phrases:{2:"Si je lis pas le message je sais pas quelle erreur c'est."}}),
+    e("yanis.leroy@example.invalid",8,6,2,0,{aide:{bloc:9,depuis:t-1*m,motif:"accord"}, humeur:"😐 Bof"}),
+    e("emma.dupont@example.invalid",12,1,0,1,{fini:true, humeur:"🙂 Bien", avis:{plu:"Travailler à mon rythme.", progres:"Refaire le programme moi-même.", gene:"Attendre que la page charge au début."}})
   ]};
 }
 
@@ -1361,7 +1361,7 @@ function choisitDeroule(k){ SEQ.choix = k; SEQ.contenu = deroule(k); dessineCond
    pour cette classe » en voulant revoir Messagerie 03 avant le cours). */
 const seanceOuverte = () => { const s = choisie(), k = SEANCES.indexOf(s); return !!(s.classe && k >= 0 && enCours(s, k)); };
 function repeter(i){
-  SEQ.demoAvant = DEMO_ETAT; SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.etat = null; SEQ.depuis = 0;
+  SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.demoAvant = DEMO_ETAT; SEQ.etat = null; SEQ.depuis = 0;
   allerA(typeof i === "number" ? i : 0, "", true);
 }
 function finRepetition(){
@@ -1852,7 +1852,6 @@ function scene(){
   }
   if(m.type === "tri") box.append(tri(m, r));
   if(m.type === "vote") box.append(vote(m, r, SEQ.etat.phase));
-  if(typeof Rituel !== "undefined") Rituel.surScene(box, SEQ.etat.i, m);   // le journal du jour sous l'écran « Aujourd'hui » (rituel.js)
   box.append(notesProf(m));
   const ancien = $("scene").querySelector(".repere-prof");
   const identifiant = cleProf()+":"+SEQ.etat.lance+":"+SEQ.etat.i+":"+SEQ.etat.phase;
@@ -1860,6 +1859,7 @@ function scene(){
   const saisie = meme && ancien?.contains(document.activeElement) ? document.activeElement : null;
   if(meme && ancien && ancien.open) box.querySelector(".repere-prof").replaceWith(ancien);
   $("scene").dataset.moment=identifiant;
+  if(typeof Rituel !== "undefined") Rituel.surScene(box, SEQ.etat.i, m);   // le journal du jour sous l'écran « Aujourd'hui » (rituel.js)
   $("scene").replaceChildren(box);
   if(!meme) $("scene").scrollTop=0;
   if(saisie?.isConnected) saisie.focus({preventScroll:true});
@@ -2062,7 +2062,7 @@ const DEMO_CL = {
        classes:{ "1C":["messagerie-1"], "2B":["messagerie-1","messagerie-2"], "2E":["messagerie-1","messagerie-2"], "3F":["python-1"] },
        modes:{}, listes:["messagerie-1","messagerie-2"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
        derniers:{ "2B":{ cours:"messagerie-1", quand:Date.now() - 7 * 86400000, active:false }, "2E":{ cours:"messagerie-1", quand:Date.now() - 20 * 60000, active:true }, "3F":{ cours:"python-1", quand:Date.now() - 2 * 86400000, active:false } },
-       eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
+       eleves:[{email:"lea.dupont@example.invalid",classe:"2B"},{email:"noah.martin@example.invalid",classe:"2E"},{email:"sami.benali@example.invalid",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();
     return { classe:c, lien:"https://classroom.google.com/", travaux:[
@@ -2130,11 +2130,11 @@ const DEMO_CL = {
   chatLire(depuis, c){ const s = this.d.chats[c]; if(!s) return { ouvert:false };
     return { ouvert:true, classe:c, salon:s.debut, jusqua:s.jusqua, muet:false, muets:s.muets, dernier:this.fil.length,
       masques:this.fil.filter(m=>m.masque).map(m=>m.id), messages:this.fil.filter(m=>m.id > depuis).map(m=>({ ...m })) }; },
-  chatEcrire(t, depuis, c){ this.fil.push({ id:this.fil.length + 1, t:Date.now(), nom:"Le professeur", email:"prof@arcampin.be", texte:t, moi:true, masque:false }); return this.chatLire(depuis, c); },
+  chatEcrire(t, depuis, c){ this.fil.push({ id:this.fil.length + 1, t:Date.now(), nom:"Le professeur", email:"prof@example.invalid", texte:t, moi:true, masque:false }); return this.chatLire(depuis, c); },
   chatMasquer(c, id, oui){ this.fil.find(m=>m.id === id).masque = oui; return this.chatLire(0, c); },
   chatParole(c, e, oui){ const s = this.d.chats[c]; s.muets = s.muets.filter(x=>x !== e); if(oui) s.muets.push(e); return this.chatLire(0, c); },
   interventionsEleves(){ const t = Date.now(), j = 86400000;
-    return { depuis: t - 80 * j, eleves: { "lea.dupont@arcampin.be":[{ t:t - 2 * j, cours:"messagerie-1", bloc:4, motif:"consigne" }, { t:t - 9 * j, cours:"messagerie-1", bloc:2, motif:"cloche" }, { t:t - 9 * j + 600000, cours:"messagerie-1", bloc:3, motif:"comportement" }] } }; },
+    return { depuis: t - 80 * j, eleves: { "lea.dupont@example.invalid":[{ t:t - 2 * j, cours:"messagerie-1", bloc:4, motif:"consigne" }, { t:t - 9 * j, cours:"messagerie-1", bloc:2, motif:"cloche" }, { t:t - 9 * j + 600000, cours:"messagerie-1", bloc:3, motif:"comportement" }] } }; },
   changerClasse(e, c){ if(c) this.d.eleves.find(x=>x.email===e).classe = c; else this.d.eleves = this.d.eleves.filter(x=>x.email!==e); return this.d; }
 };
 function serveurCl(fn, ...args){
@@ -2677,7 +2677,21 @@ async function chargeCatalogue(frais=false){
 }
 actualiser.addEventListener("click",()=>chargeCatalogue(true));
 if(!SUIVI){document.title="APERÇU FICTIF — tableau professeur";$("demo").hidden=false;}
-const ADRESSE_TABLEAU='https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=prof';
+// Le raccourci public reste la source de l'adresse du tableau pour les nouveaux onglets.
+const ACCES_PROF = "https://root75.github.io/campin-public/prof/";
+async function liensProf(){
+  try {
+    const reponse = await fetch(ACCES_PROF,{credentials:"omit"});
+    if(!reponse.ok) return;
+    const doc = new DOMParser().parseFromString(await reponse.text(),"text/html");
+    const url = new URL(doc.querySelector("main a[href]").href);
+    if(url.protocol!=="https:" || url.hostname!=="script.google.com" || url.searchParams.get("vue")!=="prof") return;
+    for(const [nom,o] of Object.entries(ONGLETS)){
+      if(o.id) url.searchParams.set("onglet",nom); else url.searchParams.delete("onglet");
+      if($(o.lien)) $(o.lien).href=url.href;
+    }
+  } catch(e){ /* Le clic ordinaire reste sur place et le raccourci ouvre la séance. */ }
+}
 /* Trois onglets dans la même page : Séance (le tableau du cours), Cours et classes, Élèves. On passe de l'un à
    l'autre sans recharger : le suivi continue, et les cloches restent comptées dans le titre de l'onglet du navigateur.
    ?onglet=classes ou ?onglet=eleves ouvre directement cet onglet. Même script, mêmes droits professeur. */
@@ -2699,7 +2713,8 @@ function montreOnglet(nom){
   try{if(SUIVI&&google.script.history)google.script.history.replace(null,o.id?{vue:'prof',onglet:nom}:{vue:'prof'},'');}catch(e){}
 }
 function ouvreVueProf(parametres){
-  const lien=o=>SUIVI?ADRESSE_TABLEAU+(o?'&onglet='+o:''):location.pathname+(o?'?onglet='+o:'');
+  if(SUIVI) liensProf();
+  const lien=o=>SUIVI?ACCES_PROF:location.pathname+(o?'?onglet='+o:'');
   for(const [nom,o] of Object.entries(ONGLETS)){
     const a=$(o.lien);if(!a)continue;
     a.href=lien(o.id?nom:'');a.target='_top';
@@ -2769,7 +2784,7 @@ function annonceIntervention(e, cours, id, motif){
   });
 }
 /* Aperçu fictif : les interventions restent dans la page. */
-const DEMO_INTERVENTIONS = { par:{ "adam.peeters@arcampin.be":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
+const DEMO_INTERVENTIONS = { par:{ "adam.peeters@example.invalid":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
   ajoute(e, motif){ const id = "i" + Date.now(); (this.par[e.email] = this.par[e.email] || []).push({ t:Date.now(), motif, id }); return { id }; },
   retire(e, id){ this.par[e.email] = (this.par[e.email] || []).filter(x=>x.id !== id); return { annulee:true }; } };
 
@@ -2826,7 +2841,7 @@ function choisirValidation(qui, n, e){
   return new Promise(ok=>{ d.onclose = ()=>ok(d.returnValue==="ok" ? Number(sel.value) : 0); d.returnValue = ""; d.showModal(); });
 }
 /* Aperçu fictif : les validations restent dans la page. */
-const DEMO_VALIDEES = { par:{ "lucas.renard@arcampin.be":4 },
+const DEMO_VALIDEES = { par:{ "lucas.renard@example.invalid":4 },
   ajoute(e, bloc){ this.par[e.email] = bloc; return { valide:true, bloc }; },
   applique(e){ const k = this.par[e.email]; if(!k) return e;
     if(k > e.atteint){ e.parProf = Array.from({length:k-e.atteint},(_,i)=>e.atteint+1+i); e.atteint = k; e.erreursIci = 0; if(e.aide && e.aide.bloc<=k) e.aide = null; }
