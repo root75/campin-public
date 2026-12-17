@@ -601,6 +601,26 @@ function syntheses(d, el, n, ids){
    Le panneau est créé ici (pas dans tableau.html) et reste caché tant qu'aucune phrase n'est arrivée. */
 let phrasesAvecNoms = false;
 function phrasesLibres(el){
+  // Les cotes sont privées, même sur un poste qui projette le tableau.
+  let bilan=$("formative-imposteur");
+  if($("cours").value==="messagerie-3-imposteur"){
+    if($("panneau-phrases")) $("panneau-phrases").hidden=true;
+    if(!bilan){
+      bilan=txt("details","panneau");
+      bilan.id="formative-imposteur";
+      bilan.append(txt("summary",null,"Évaluation formative sur 5 · ouvrir hors projection"),txt("ul"));
+      $("avis").closest(".panneau").before(bilan);
+    }
+    bilan.hidden=false;
+    const liste=bilan.querySelector("ul");
+    liste.replaceChildren();
+    el.forEach(e=>{
+      const resultat=e.phrases && e.phrases[4];
+      liste.append(txt("li",null,nom(e.email)+" — "+(resultat || "Cote en attente")));
+    });
+    return;
+  }
+  if(bilan){ bilan.open=false; bilan.hidden=true; }
   let section = $("panneau-phrases");
   if(!section){
     section = txt("section","panneau"); section.id = "panneau-phrases";

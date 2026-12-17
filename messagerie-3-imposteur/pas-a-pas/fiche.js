@@ -111,6 +111,14 @@ const DOSSIERS = [
 function verdict(choix, attendu, indices){
   return [choix[0]===attendu, indices.includes(choix[1]), choix[2]===attendu];
 }
+// Les quatre verdicts et la réaction au dernier cas valent un point chacun.
+function formative(bilan){
+  if(bilan.length!==4 || !bilan.every(r=>Array.isArray(r) && r.length===3 && r.every(x=>typeof x==='boolean'))) return null;
+  const points=[...bilan.map(r=>r[0]),bilan[3][2]];
+  const criteres=['rappel','mot de passe','cadeau','changement','vérifier avant de relayer'];
+  const erreurs=criteres.filter((_,i)=>!points[i]);
+  return 'Formative '+points.filter(Boolean).length+'/5 · '+(erreurs.length?'À revoir : '+erreurs.join(', '):'Tous les critères réussis');
+}
 function enquete(api, bloc){
   const z = api.zone.querySelector('[data-juge]');
   if(!z || z.dataset.pret) return;
@@ -182,9 +190,26 @@ function enquete(api, bloc){
       else {
         if(bloc===4){
           const bilan = DOSSIERS.map((_,i)=>api.valeurs()['enquete-'+jour()+'-'+i]);
-          if(bilan.every(Boolean)){
+          const cote=formative(bilan);
+          if(cote){
+            ajoute('b',(api.suivi?'':'Entraînement · ')+cote).className='cote-jeu';
+            if(api.suivi){
+              const statut=ajoute('p','');
+              const envoyer=async()=>{
+                statut.textContent='Enregistrement de la cote…';
+                try{
+                  await api.serveur('noter',COURS,{type:'phrase',etape:4,reponse:cote});
+                  statut.textContent='Cote transmise au professeur.';
+                }catch(e){
+                  statut.textContent='Cote non transmise. Réessaie ou montre ce résultat au professeur.';
+                  const bouton=ajoute('button','Réessayer l’envoi',()=>{bouton.remove();envoyer();});
+                  statut.after(bouton);
+                }
+              };
+              envoyer();
+            }
             const oublis = bilan.flatMap((r,i)=>r[1]?[]:[SIGNES[DOSSIERS[i][2]]]);
-            ajoute('b','Premier essai · '+bilan.flat().filter(Boolean).length+'/12 · Verdicts '+bilan.filter(r=>r[0]).length+'/4 · Indices à revoir : '+(oublis.join(', ')||'aucun'));
+            ajoute('b','Défi collectif · Premier essai · '+bilan.flat().filter(Boolean).length+'/12 · Verdicts '+bilan.filter(r=>r[0]).length+'/4 · Indices à revoir : '+(oublis.join(', ')||'aucun'));
           } else ajoute('p','Bilan incomplet sur ce poste. Signale-le au professeur.');
         }
         fin();
@@ -247,7 +272,7 @@ const BLOCS = [
   q:{serveur:true}},
  ...['Le message reçu','Trois messages fictifs','Le dernier doute'].map((titre,i)=>({
   partie:'Enquête', titre, min:[6,8,5][i], ensembles:[[1]],
-  veux:['Lis le message sans répondre.','Analyse chaque message. Ton premier essai compte.','Vérifie avant de transmettre.'][i],
+  veux:['Lis le message sans répondre.','Formative sur 5 au premier essai. Un point par verdict et un point pour la dernière réaction.','Dernier message · 1 point pour le verdict et 1 pour la réaction.'][i],
   avant:JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
   gestes:[{geste:['Lis le <b>message reçu</b> sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
     'Analyse les <b>trois messages</b> sur ce site. Seul ton premier essai compte pour le défi collectif.',
@@ -295,4 +320,4 @@ const FIN = {
   lien:'<a href="https://root75.github.io/campin-public/messagerie-3/" target="_blank" rel="noopener">la page « Bien communiquer en ligne »</a>'
 };
 
-if(typeof module!=='undefined') module.exports = { BLOCS, FIN, GRILLE, COURS, carte, verdict, INDICES, empreinte };
+if(typeof module!=='undefined') module.exports = { BLOCS, FIN, GRILLE, COURS, carte, verdict, formative, INDICES, empreinte };
