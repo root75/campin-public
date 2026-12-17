@@ -602,12 +602,13 @@ function syntheses(d, el, n, ids){
 let phrasesAvecNoms = false;
 function phrasesLibres(el){
   // Les cotes sont privées, même sur un poste qui projette le tableau.
-  let bilan=$("formative-imposteur");
-  if($("cours").value==="messagerie-3-imposteur"){
+  let bilan=$("cotes-formatives");
+  const coteDe=e=>Object.values(e.phrases || {}).find(t=>/^Formative [0-5]\/5 · /.test(t));
+  if(el.some(coteDe)){
     if($("panneau-phrases")) $("panneau-phrases").hidden=true;
     if(!bilan){
       bilan=txt("details","panneau");
-      bilan.id="formative-imposteur";
+      bilan.id="cotes-formatives";
       bilan.append(txt("summary",null,"Évaluation formative sur 5 · ouvrir hors projection"),txt("ul"));
       $("avis").closest(".panneau").before(bilan);
     }
@@ -615,7 +616,7 @@ function phrasesLibres(el){
     const liste=bilan.querySelector("ul");
     liste.replaceChildren();
     el.forEach(e=>{
-      const resultat=e.phrases && e.phrases[4];
+      const resultat=coteDe(e);
       liste.append(txt("li",null,nom(e.email)+" — "+(resultat || "Cote en attente")));
     });
     return;

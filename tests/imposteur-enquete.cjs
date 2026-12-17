@@ -39,6 +39,8 @@ if(process.argv.includes('--chromium')) (async()=>{
   await clic(/Analyser/,/vérifier/,/Changement/,/Je vérifie/);
   await contient('Carte prévue');
   await page.evaluate(()=>ouvrir(3));
+  await contient('Comment gagner tes 5 points');
+  await contient('Ton premier essai compte');
   await clic(/Je peux/,/Rappel/,/Je prépare/,/suivant/,/piège/,/mot de passe/,/Je ne donne/,/suivant/,/piège/,/cadeau/,/Je ne donne/);
   await contient('Validé');
   await page.evaluate(()=>ouvrir(4));
@@ -57,8 +59,8 @@ if(process.argv.includes('--chromium')) (async()=>{
     document.body.innerHTML='<input id="cours" value="messagerie-3-imposteur"><section class="panneau"><div id="avis"></div></section>';
   });
   await page.addScriptTag({content:'{const $=id=>document.getElementById(id),nom=x=>x;'+js.match(/const txt = .*$/m)[0]+js.slice(js.indexOf('function phrasesLibres('),js.indexOf('let numeroChargement='))+';phrasesLibres([{email:"Exemple",phrases:{4:cote.reponse}}]);}'});
-  assert.equal(await page.locator('#formative-imposteur li').isVisible(),false);
-  await page.locator('#formative-imposteur summary').click();
+  assert.equal(await page.locator('#cotes-formatives li').isVisible(),false);
+  await page.locator('#cotes-formatives summary').click();
   await contient('Exemple — Formative 5/5');
   await page.evaluate(()=>document.body.replaceChildren());
   const debut=js.indexOf('if(m.bilanImposteur)');

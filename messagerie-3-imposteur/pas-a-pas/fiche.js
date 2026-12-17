@@ -97,6 +97,20 @@ const TIRE = '<aside class="repere correspondant"><b>🎲 Le camarade tiré au s
 const CARTE = '<details class="carte-cachee"><summary>🃏 Ta carte secrète : clique pour la retourner. Ne la montre à personne.</summary><div data-carte class="carte-secrete"><p>Ta carte arrive dans quelques secondes. Rien ? En classe, ouvre ce cours depuis Mes cours, avec ton compte scolaire.</p></div></details>';
 
 /* ===== Bloc 2 : le verdict ===== */
+const BAREME = `<section class="bareme-jeu" aria-label="Grille de cotation">
+  <h3>Comment gagner tes 5 points ?</h3>
+  <p>U2 · Communication et collaboration</p>
+  <p><strong>4 points</strong> · Pour chaque message, choisis si tu peux agir, si tu dois vérifier ou si tu dois refuser. Chaque verdict juste vaut 1 point.</p>
+  <p><strong>1 point</strong> · Pour le quatrième message, choisis aussi la réaction qui protège les autres.</p>
+  <p>Ton premier essai compte. Corrige ensuite pour avancer. Les cases et l’auto-évaluation ne donnent aucun point. Le défi sur 12 est séparé.</p>
+  <details><summary>Les quatre critères de la grille U2</summary>
+    <p><b>C1 · Choix et usage des outils de communication</b> — Je retrouve le bon message dans Outlook. Entraînement.</p>
+    <p><b>★ C2 · Respect du cadre éthique, juridique et relationnel</b> — Je repère les demandes qui mettent des données en danger.</p>
+    <p><b>★ C3 · Collaboration et efficacité de la communication</b> — Je décide si je peux agir ou transmettre une information sans risque.</p>
+    <p><b>C4 · Explicitation de la démarche numérique</b> — Je justifie mon choix par un indice. L’indice compte pour le défi collectif.</p>
+    <p>★ Les décisions et la dernière réaction évaluent ces deux critères essentiels.</p>
+  </details>
+</section>`;
 const JUGE = '<aside class="repere juge" data-juge aria-live="polite"></aside>';
 const DECISIONS = ['🟢 Je peux faire ce qui est demandé','🟠 Je dois vérifier avant d’agir','🔴 C’est un piège'];
 const SIGNES = {rappel:'Rappel ordinaire sans demande sensible', doute:'Changement inattendu à confirmer',
@@ -193,6 +207,7 @@ function enquete(api, bloc){
           const cote=formative(bilan);
           if(cote){
             ajoute('b',(api.suivi?'':'Entraînement · ')+cote).className='cote-jeu';
+            ajoute('p','Verdicts · '+bilan.map((r,i)=>(i+1)+(r[0]?' ✓':' ✗')).join(' · ')+' — Dernière réaction · '+(bilan[3][2]?'1/1':'0/1'));
             if(api.suivi){
               const statut=ajoute('p','');
               const envoyer=async()=>{
@@ -272,8 +287,8 @@ const BLOCS = [
   q:{serveur:true}},
  ...['Le message reçu','Trois messages fictifs','Le dernier doute'].map((titre,i)=>({
   partie:'Enquête', titre, min:[6,8,5][i], ensembles:[[1]],
-  veux:['Lis le message sans répondre.','Formative sur 5 au premier essai. Un point par verdict et un point pour la dernière réaction.','Dernier message · 1 point pour le verdict et 1 pour la réaction.'][i],
-  avant:JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
+  veux:['Lis le message sans répondre.','Lis les critères avant de commencer.','Dernier message · 1 point pour le verdict et 1 pour la réaction.'][i],
+  avant:(i===1?BAREME:"")+JUGE, arrive:api=>enquete(api,i+2), exerciceAvantPreuve:'[data-juge]',
   gestes:[{geste:['Lis le <b>message reçu</b> sans répondre. Choisis ton verdict, un indice et une réaction. Compare avec la carte prévue.',
     'Analyse les <b>trois messages</b> sur ce site. Seul ton premier essai compte pour le défi collectif.',
     'Décide avant de transmettre une information. Note ton <b>total</b> sur 12, tes verdicts sur 4 et les indices à revoir.'][i], attention:'Ne réponds pas au message. Ne donne jamais ton mot de passe.'}],
@@ -297,12 +312,12 @@ const GRILLE = {
   intro: '<p><b>Avant de partir : où en es-tu ?</b> Deux questions. Pour chacune, lis les quatre phrases, de A à D, et clique sur celle qui te ressemble le plus. Ce n’est pas coté. ★ = le plus important.</p>',
   niveaux: { A:'', B:'', C:'', D:'' },
   criteres: [
-    { n:'1. Sais-tu reconnaître un message piège ?', inc:true, regarde:'Critère : Explicitation de la démarche numérique',
+    { n:'1. Sais-tu reconnaître un message piège ?', inc:false, regarde:'Critère : Explicitation de la démarche numérique',
       A:'J’ai jugé juste et je sais expliquer chaque indice : l’urgence, le mot de passe, le site inconnu, le cadeau.',
       B:'J’ai jugé juste, et je nomme au moins un indice.',
       C:'Je me suis trompé, mais je comprends maintenant pourquoi.',
       D:'Je ne vois pas encore ce qui fait un piège.' },
-    { n:'2. As-tu joué le jeu honnêtement ?', inc:false, regarde:'Critère : Respect du cadre éthique, juridique et relationnel',
+    { n:'2. As-tu joué le jeu honnêtement ?', inc:true, regarde:'Critère : Respect du cadre éthique, juridique et relationnel',
       A:'J’ai écrit depuis mon compte, gardé ma carte secrète, et aidé un camarade sans lui souffler.',
       B:'J’ai écrit depuis mon compte et gardé ma carte secrète.',
       C:'J’ai montré ma carte, ou mon message n’est pas parti.',
