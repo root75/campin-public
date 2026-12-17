@@ -57,12 +57,14 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 #bloc:has([data-juge]) > h2 {margin:0}
 #bloc:has([data-juge]) > h2 + .actions {margin:0;gap:6px;align-items:center}
 #bloc:has([data-juge]) > h2 + .actions button {min-height:32px;min-width:32px;padding:3px 8px}
-#bloc:has([data-juge]) .preuve:empty, .avant:has([data-juge]) > summary {display:none}
+#bloc:has([data-juge],[data-envoi]) .preuve:empty, .avant:has([data-juge]) > summary {display:none}
 #bloc:has([data-juge]) > .but {margin:0;background:none;border:0;padding:0;font-size:1em;font-weight:500}
 #bloc .avant:has([data-juge]) {margin:0;padding:0}
 #bloc [data-juge] {border:1px solid #c6dade;background:white;border-radius:16px;padding:16px;display:grid;gap:12px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
 #bloc [data-juge] > * {margin:0}
 #bloc [data-juge] button {white-space:normal;height:auto;text-align:left;min-height:44px;font-size:1rem;line-height:1.35;padding:10px 14px}
+[data-juge] input {display:block;width:7em;margin-top:8px;font:inherit;letter-spacing:.2em;border:1px solid #18566a;border-radius:8px;padding:8px}
+[data-juge] > div:empty {display:none}
 .source-mail {color:#18566a;font-weight:800;font-size:.88em;letter-spacing:.03em}
 .texte-mail {background:#f0f6f7;padding:14px;border-radius:10px;line-height:1.45}
 .progression-mail,.options-mail {display:grid;gap:7px}
@@ -134,7 +136,7 @@ table.lettre{border-collapse:collapse;width:100%;font-size:1rem}table.lettre th,
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=sous-cases-20261112"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=classroom-20261113"></script>
 <script src="https://root75.github.io/campin-public/messagerie-3/pas-a-pas/demos.js?v=cci-20261112"></script>
-<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=enquete-visuel3"></script>
+<script src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/fiche.js?v=enquete-repere4"></script>
 <script defer src="https://root75.github.io/campin-public/pas-a-pas/campin-extension.js?v=cote-20261118"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>

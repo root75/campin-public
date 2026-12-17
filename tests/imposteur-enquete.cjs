@@ -27,6 +27,9 @@ if(process.argv.includes('--chromium')) (async()=>{
   await clic(/toujours rien/,/Professeur/,/Je peux/,/Rappel/,/Je prépare/);
   await contient('Validé');
   await page.evaluate(()=>ouvrir(2,{adresse:'test@example.org'}));
+  await clic(/Analyser/);
+  await contient('Vérifie le nom');
+  await page.locator('input').fill(await page.evaluate(()=>repereJeu('test@example.org').slice(-4)));
   await clic(/Analyser/,/vérifier/,/Changement/,/Je vérifie/);
   await contient('Carte prévue');
   await page.evaluate(()=>ouvrir(3));
@@ -34,6 +37,12 @@ if(process.argv.includes('--chromium')) (async()=>{
   await contient('Validé');
   await page.evaluate(()=>ouvrir(4));
   await clic(/vérifier/,/Changement/,/Je vérifie/);
+  await contient('12/12');
+  await page.evaluate(()=>ouvrir(4));
+  await clic(/Je peux/,/Rappel/,/Je prépare/);
+  assert.equal(await page.getByText('Validé').count(),0);
+  await clic(/Corriger/,/vérifier/,/Changement/,/Je vérifie/);
+  await contient('Validé');
   await contient('12/12');
   const js=fs.readFileSync(chemin+'pas-a-pas/tableau.js','utf8');
   const debut=js.indexOf('if(m.bilanImposteur)');

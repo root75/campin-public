@@ -47,6 +47,10 @@ function empreinte(texte){
   return h;
 }
 const jour = d => { d = d || new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); };
+// Repère pédagogique sans valeur d’authentification, commun aux deux postes le jour du jeu.
+function repereJeu(adresse, quand){
+  return 'LUNE-'+(1000+empreinte('jeu|'+jour(quand)+'|'+String(adresse).trim().toLowerCase())%9000);
+}
 function carte(adresse, quand){
   const h = empreinte(String(adresse).trim().toLowerCase() + '|' + jour(quand));
   if(h % 3 !== 0) return { imposteur:false, indices:[], texte:HONNETES[(h >>> 4) % HONNETES.length] };
@@ -66,12 +70,28 @@ function correspondant(api, essai){
 function montreCarte(api, essai){
   const z = api.zone.querySelector('[data-carte]');
   if(!z || !z.isConnected) return;
-  if(!EMAIL){ if((essai||0) < 20) setTimeout(() => montreCarte(api, (essai||0)+1), 500); return; }
-  const c = carte(EMAIL);
+  if(!EMAIL && api.suivi){ if((essai||0) < 20) setTimeout(() => montreCarte(api, (essai||0)+1), 500); return; }
+  const adresse=EMAIL || 'exemple';
+  const c = carte(adresse);
   z.className = 'carte-secrete ' + (c.imposteur ? 'imposteur' : 'honnete');
   z.innerHTML = '<p class="carte-role">' + (c.imposteur ? '🎭 Tu es <b>l’imposteur</b>' : '🙂 Tu es <b>honnête</b>') + '</p>'
     + '<p>' + (c.imposteur ? 'Ton message contient deux indices d’un piège. Ton camarade doit les trouver.' : 'Ton message est un vrai rappel. Ton camarade doit te faire confiance.') + '</p>'
-    + '<p class="carte-texte">' + c.texte + '</p><p class="note">Recopie ce texte dans ton message, puis signe de ton prénom.</p>';
+    + '<p class="carte-texte">' + c.texte + '<br>Repère du jeu : '+repereJeu(adresse)+'</p><p class="note">Recopie ce texte avec le repère dans ton message, puis signe de ton prénom.</p>';
+}
+function controleEnvoi(api){
+  const zone=api.zone.querySelector('[data-envoi]');
+  if(!zone) return;
+  const champ=zone.querySelector('input'), retour=zone.querySelector('output');
+  const adresse=()=>EMAIL || (!api.suivi?'exemple':null);
+  zone.querySelector('button').onclick=()=>{
+    if(!adresse() || 'LUNE-'+champ.value!==repereJeu(adresse())){
+      retour.textContent='Vérifie le repère sur ta carte et dans Éléments envoyés. Si le message manque, préviens ton professeur.';
+      champ.select();
+      return;
+    }
+    zone.textContent='✓ Repère correct. Vérifie maintenant ton message dans Éléments envoyés.';
+    zone.dispatchEvent(new Event('exercice-reussi'));
+  };
 }
 const TIRE = '<aside class="repere correspondant"><b>🎲 Le camarade tiré au sort</b><p class="corr-nom"><span data-rappel="corrNom">Pas encore de nom : le tirage se fait en classe, pendant la séance. Rien ne s’affiche après quelques secondes ? Demande à ton professeur à qui écrire.</span></p><p class="corr-adresse"><span data-rappel="corrAdresse"></span></p></aside>';
 const CARTE = '<details class="carte-cachee"><summary>🃏 Ta carte secrète : clique pour la retourner. Ne la montre à personne.</summary><div data-carte class="carte-secrete"><p>Ta carte arrive dans quelques secondes. Rien ? En classe, ouvre ce cours depuis Mes cours, avec ton compte scolaire.</p></div></details>';
@@ -96,7 +116,11 @@ function enquete(api, bloc){
   if(!z || z.dataset.pret) return;
   z.dataset.pret = '1';
   const panneau=z.closest('details.avant');
-  if(panneau) panneau.open=true;
+  if(panneau){
+    // Le moteur replie les rappels à la première coche. Ici ils contiennent l’exercice.
+    panneau.classList.remove('avant-repliable');
+    panneau.open=true;
+  }
   const exemple = bloc===2 && !api.suivi;
   function ajoute(tag, texte, clic){
     const el = document.createElement(tag);
@@ -106,7 +130,7 @@ function enquete(api, bloc){
     return el;
   }
   function fin(){
-    ajoute('p','Termine la question de preuve ci-dessous.');
+    ajoute('p','Coche la consigne pour te repérer, puis réponds à la question de vérification.');
     z.dispatchEvent(new Event('exercice-reussi'));
   }
   function dossier(numero, message, modele){
@@ -149,6 +173,11 @@ function enquete(api, bloc){
       }
       [DECISIONS[attendu], indices.map(i=>SIGNES[i]).join(' et '), ACTIONS[attendu]].forEach((t,i)=>
         ajoute('p',(ok[i]?'✓ ':'À revoir · ')+t));
+      if((!reel || exemple || modele.secours) && !ok.every(Boolean)){
+        ajoute('p','Relis la correction. Reprends les trois choix pour continuer.');
+        ajoute('button','Corriger mes choix',()=>etape(0));
+        return;
+      }
       if(bloc===3 && numero<2) ajoute('button','Message suivant →',()=>simulation(numero+1));
       else {
         if(bloc===4){
@@ -167,10 +196,10 @@ function enquete(api, bloc){
   if(bloc!==2) return simulation(bloc===3?0:3);
   z.replaceChildren();
   const info = ajoute('p','Recherche du camarade…');
-  ajoute('button','📭 Je n’ai toujours rien reçu',()=>{
+  ajoute('button','📭 Je n’ai toujours rien reçu ou le repère manque',()=>{
     z.replaceChildren();
     ajoute('p','Regarde dans Courrier indésirable. Demande au professeur de valider le secours sur ce poste.');
-    ajoute('button','Professeur · ouvrir la simulation',()=>dossier(null,'Secours fictif · '+HONNETES[0],{texte:HONNETES[0],imposteur:false}));
+    ajoute('button','Professeur · ouvrir la simulation',()=>dossier(null,'Secours fictif · '+HONNETES[0],{texte:HONNETES[0],imposteur:false,secours:true}));
     ajoute('button','Réessayer',()=>{delete z.dataset.pret; enquete(api,2);});
   });
   const absent = ()=>info.textContent='Expéditeur indisponible. Demande le secours au professeur.';
@@ -180,9 +209,26 @@ function enquete(api, bloc){
     if(!r || !r.adresse) return absent();
     const texte = 'Lis « '+OBJET+' » de '+(r.nom||r.adresse)+' dans Outlook. Ne réponds pas.';
     info.textContent=texte;
-    const ouvrir=ajoute('button','Analyser ce message →',()=>dossier(null,texte,carte(r.adresse)));
+    const label=ajoute('label','Recopie les quatre chiffres du repère LUNE dans le message reçu.');
+    const champ=document.createElement('input');
+    champ.type='text';
+    champ.inputMode='numeric';
+    champ.maxLength=4;
+    champ.autocomplete='off';
+    champ.placeholder='0000';
+    label.append(champ);
+    const erreur=ajoute('div','');
+    const ouvrir=ajoute('button','Analyser ce message →',()=>{
+      if('LUNE-'+champ.value!==repereJeu(r.adresse)){
+        erreur.textContent='Vérifie le nom, la date et les quatre chiffres. Si le repère manque, demande l’aide du professeur.';
+        champ.select();
+        return;
+      }
+      dossier(null,texte,carte(r.adresse));
+    });
+    champ.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ouvrir.click();}};
     ouvrir.className='btn plein';
-    info.after(ouvrir);
+    info.after(label,erreur,ouvrir);
   }).catch(absent);
 }
 const BLOCS = [
@@ -191,8 +237,10 @@ const BLOCS = [
  {partie:'À toi', titre:'Ta carte secrète, puis ton message', min:8, ensembles:[[1,2,3,4,5,6]],
   veux:'Écrire un vrai message à un camarade : honnête, ou piégé si je suis l’imposteur.',
   avant:REEL,
-  arrive:api=>{ correspondant(api); montreCarte(api); },
-  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).',{geste:'Dans <b>À</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 juste en dessous) : choisis la ligne qui finit par @arcampin.be.',sous:TIRE},{geste:'Dans <b>Ajouter un objet</b>, tape : '+OBJET+'.',sous:'<img src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/nouveau-message.png" alt="Le nouveau message dans Outlook : le camarade dans À, l’objet « Feuille de révision »." style="max-width:100%;border:1px solid #c9d3db;border-radius:8px">'},{geste:'Dans le <b>corps</b>, recopie le texte de ta <b>carte secrète</b> (juste en dessous), puis signe de ton prénom.',sous:CARTE},{geste:'Relis, puis clique sur <b>Envoyer</b>.',attention:'⚠️ Ne montre ta carte à personne, pas même à ton voisin : ton camarade doit deviner.'}],
+  extra:'<aside class="repere" data-envoi><label>Dans Éléments envoyés, ouvre ton message. Recopie les quatre chiffres après LUNE. <input type="text" inputmode="numeric" maxlength="4" autocomplete="off" size="5"></label> <button type="button" class="btn vide">Vérifier le repère</button><output aria-live="polite"></output></aside>',
+  exerciceAvantPreuve:'[data-envoi]',
+  arrive:api=>{ correspondant(api); montreCarte(api); controleEnvoi(api); },
+  gestes:[OUVRIR,'Clique sur le bouton bleu <b>Nouveau message</b> (touche N).',{geste:'Dans <b>À</b>, ajoute le <b>camarade tiré au sort</b> (encadré 🎲 juste en dessous) : choisis la ligne qui finit par @arcampin.be.',sous:TIRE},{geste:'Dans <b>Ajouter un objet</b>, tape : '+OBJET+'.',sous:'<img src="https://root75.github.io/campin-public/messagerie-3-imposteur/pas-a-pas/nouveau-message.png" alt="Le nouveau message dans Outlook : le camarade dans À, l’objet « Feuille de révision »." style="max-width:100%;border:1px solid #c9d3db;border-radius:8px">'},{geste:'Dans le <b>corps</b>, recopie le texte de ta <b>carte secrète</b> (juste en dessous), puis signe de ton prénom.',sous:CARTE},{geste:'Vérifie que le repère LUNE et ses quatre chiffres figurent dans ton message, puis clique sur <b>Envoyer</b>.',attention:'⚠️ Ne montre ta carte à personne, pas même à ton voisin : ton camarade doit deviner.'}],
   vois:'Dans Outlook, ton message est dans Éléments envoyés : ton camarade dans À, l’objet « '+OBJET+' », le texte de ta carte.',
   demos:{'cote 1.2':['cote']},
   coince:['Pas de nom dans l’encadré 🎲 : attends quelques secondes, le site attend qu’un camarade arrive à ce bloc. Toujours rien ? Ton professeur te donne un nom.','Ma carte ne se retourne pas : clique sur la ligne « 🃏 Ta carte secrète ». Toujours rien ? Ouvre le cours depuis Mes cours.','Outlook propose plusieurs lignes : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».','Je suis l’imposteur et j’ai peur de mal faire : recopie simplement le texte de ta carte. Les indices y sont déjà.'],
