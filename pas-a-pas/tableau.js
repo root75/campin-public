@@ -1574,7 +1574,7 @@ async function lanceJeu(j, classes, b, avant){
       if(!servies.length) throw new Error("Aucune classe servie.");
       MotsCroisesEnsemble.ouvre({ classes: servies, grille: j.id, base: SITE_JEUX, serveur: serveurCl, erreur });
     } else if(j.type === "plateau"){
-      if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
+      await chargePlateau();
       const parties = await serveurCl("plateauEnsemble", cl, "lancer"), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
       Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
@@ -1609,6 +1609,13 @@ function cleJeuxJour(){
   return h.toString(36);
 }
 let quizOutil = null;
+/* Le plateau (300 Ko) n'est chargé qu'au premier lancement, comme le quiz : le tableau s'ouvre plus vite (19/12/2026). */
+let plateauOutil = null;
+function chargePlateau(){
+  if(window.Plateau) return Promise.resolve();
+  return plateauOutil || (plateauOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
+    x.src = SITE_JEUX + "pas-a-pas/plateau.js?v=chut-20261217"; x.onload = oui; x.onerror = ()=>{ plateauOutil = null; non(new Error("Le plateau ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
+}
 function chargeQuiz(){
   if(window.Quiz) return Promise.resolve();
   return quizOutil || (quizOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
