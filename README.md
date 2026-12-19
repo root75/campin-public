@@ -19,6 +19,7 @@ est public. Les sources pédagogiques (fiches, mémoire) restent dans `campin-pe
 - `outils/nouveau-cours.cjs` — un cours pas à pas complet à partir d'une **fiche de séquence** (`pas-a-pas/modele/sequence.json`, à copier et remplir) : étapes, champs qui prouvent le geste, questions en trois versions, auto-évaluation, essentiel, quiz, mots croisés. Mode d'emploi : `pas-a-pas/MOTEUR.md`, « Créer un cours en remplissant une fiche ».
 - `revisions/je-revise/` — la page « je révise » commune (`?cours=<id>`) des cours créés par fiche : l'essentiel, le quiz, les cartes.
 - `outils/verifier-cours.cjs` — la vérification avant mise en ligne : chaque étape de chaque cours du catalogue ouverte dans Chromium (erreurs, fichiers et liens absents, images, nombre d'étapes, « Ça coince ? » vide, bouton affiché à tort au-dessus de la tâche). Lancée sur chaque PR ; mode d'emploi dans `pas-a-pas/MOTEUR.md`, section « Vérifier avant de publier ».
+- `turbowarp/` — l'éditeur TurboWarp (blocs, compatible .sb3) hébergé ici, pour coder sans rien installer : `turbowarp/editor.html?project_url=<.sb3>` ouvre un projet de départ. Construit depuis les sources, sans modification ; licence, commit source et mise à jour dans `turbowarp/LISEZMOI.md`.
 - `prof/` — raccourci vers le tableau professeur du même déploiement (`?vue=prof`).
 
 - `devine-le-poids/` — 3e TTR, Labo 04 (M3, unités de mesure).
