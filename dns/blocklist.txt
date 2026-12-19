@@ -51,6 +51,8 @@
 @@||slack.com^$important
 @@||snapcraft.io^$important
 @@||turbowarp.org^$important
+! 2026-12-19 allow — bibliothèque de lutins de TurboWarp hébergé (turbowarp/), sinon bloquée par ||scratch.mit.edu^.
+@@||cdn.assets.scratch.mit.edu^$important
 @@||veyon.io^$important
 @@||vsassets.io^$important
 ! 2026-11-29 allow — sites de la page « Je m'occupe » (je-m-occupe/), mesurés bloqués sur le serveur des labos.
