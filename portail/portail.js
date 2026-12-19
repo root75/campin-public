@@ -41,6 +41,10 @@ function affiche(d){
   $("porte-cours").href = d.mesCours;
   // Les blocs des cours (class « du-cours ») : pour le professeur et pour un élève de ses classes, pas pour les autres.
   if(d.prof || d.classe) racine.dataset.mesCours = "oui";
+  /* Professeur (pas en « Voir en tant que ») : les portes « Mes cours » / « Je révise » et les révisions sont pour les
+     élèves ; le professeur a le lien « Tableau du professeur » et voit leur portail par « Voir en tant que »
+     (Vincent, 19/12/2026 : « trop de boutons »). */
+  if(d.prof && !d.apercu) racine.dataset.prof = "oui";
   if(d.devoirs){
     $("porte-devoirs").href = d.devoirs;
     $("devoirs-detail").textContent = "Ouvrir le Classroom de " + d.classe + " ▸";
@@ -56,7 +60,7 @@ function affiche(d){
   // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
   globalThis.PortailClasse = { annee, cours: Array.isArray(d.cours) ? d.cours : [], prof: !!d.prof };
   try { document.dispatchEvent(new CustomEvent("portail-classe")); } catch(e) {}
-  mesRevisions(d.cours);
+  if(!d.prof || d.apercu) mesRevisions(d.cours);
   // La date sous la forme AAAAMMJJ : seulement pour une classe qui suit un cours où l'on crée et nomme un document.
   if(Array.isArray(d.cours) && d.cours.some(c => NOMMER.includes(c))) $("date-nommer").hidden = false;
   if((!d.prof || d.apercu) && d.devoirs && SUIVI){

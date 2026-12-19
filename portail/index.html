@@ -220,6 +220,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
    caché tant que le serveur n'a pas reconnu un élève de ses classes ou le professeur (Vincent, 06/12/2026) : d'autres
    professeurs occupent le local, et leurs élèves arrivent sur ce portail. portail.js pose data-mes-cours. */
 :root:not([data-mes-cours]) :is(.portes,#du-jour,#cette-annee,.pied .du-cours){display:none!important}
+/* Le professeur hors aperçu : ni les portes des élèves ni leurs révisions (portail.js pose data-prof, 19/12/2026). */
+:root[data-prof] :is(.portes,#revisions,.pied a.du-cours){display:none!important}
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
 .pied a{color:var(--doux)}
 .auteur{margin-left:auto}
