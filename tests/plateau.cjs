@@ -7,8 +7,10 @@ const js = lis('plateau.js'), fiche = lis('sequence-eleve.js'), tableau = lis('t
 // La fiche charge plateau.js au premier besoin et lui passe la partie reçue de moment().
 assert.match(fiche, /plateauClasse\(m && m\.pl\);/);
 assert.match(fiche, /pas-a-pas\/plateau\.js\?v=/);
-// Le tableau charge plateau.js ; l'étape de fin garde ses trois boutons : pas un de plus (Vincent, 08/12/2026).
-assert.match(html, /pas-a-pas\/plateau\.js\?v=/);
+// Le tableau charge plateau.js au premier lancement (19/12/2026 : plus à l'ouverture) ; l'étape de fin garde ses trois boutons : pas un de plus (Vincent, 08/12/2026).
+assert.doesNotMatch(html, /pas-a-pas\/plateau\.js\?v=/);
+assert.match(tableau, /pas-a-pas\/plateau\.js\?v=/);
+assert.match(tableau, /await chargePlateau\(\);/);
 const etape = tableau.slice(tableau.indexOf('function etapeRevisions'), tableau.indexOf('function tableTrace'));
 assert.equal((etape.match(/\bb\("/g) || []).length, 3, 'trois boutons à l\'étape de fin, comme avant le plateau');
 // Le bouton de fin déplie le choix des jeux (Vincent, 13/12/2026 : « moi je clique sur quel jeu on lance ») : plus d'alternance.
