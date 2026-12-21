@@ -195,7 +195,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.waitForFunction(() => /Envoyé à/.test((document.querySelector('.pl-mots-bulle') || {}).textContent || ''));
     await essai.waitForSelector('.pl-mots-bulle', { state: 'detached' });
     // La suite de la partie : la fusée de la case 8 (deux cases de plus), puis le trou de la case 14 (deux en arrière).
-    await pret(essai); await essai.fill('#sq-pl .pl-defi input', '7'); await essai.keyboard.press('Enter');
+    // Un défi à image (Vincent, 21/12/2026) : le drapeau s'affiche sous la question.
+    await pret(essai); await essai.waitForSelector('#sq-pl .pl-defi .pl-fig-drapeau img');
+    assert.match(await essai.locator('#sq-pl .pl-defi .pl-fig-drapeau img').getAttribute('src'), /jeux\/drapeaux\/img\/belgique\.png$/);
+    if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi a image.png') });
+    await essai.fill('#sq-pl .pl-defi input', 'Belgique'); await essai.keyboard.press('Enter');
     await essai.waitForSelector('#sq-pl .pl-effet');
     assert.match(await essai.locator('#sq-pl .pl-effet').textContent(), /fusée/);
     assert.match(await essai.locator('#sq-pl .pl-note').textContent(), /case 10 sur 60/);
