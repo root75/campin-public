@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Messagerie 01, version 1re (allégée : un mail correct) — page faite à partir de pas-a-pas/modele/index.html (moteur pas-a-pas/blocs.js, mode d'emploi pas-a-pas/MOTEUR.md). -->
+<script>
+/* Une erreur JavaScript s'affiche en haut de la page : sur un téléphone ou un poste d'élève, pas de console. */
+addEventListener("error", e => {
+  if(e.target && e.target.tagName === "LINK") return;   // une police qui manque n'empêche rien
+  if(e.target && e.target.tagName === "IMG"){   // une image qui ne vient pas : jusqu'à 4 essais espacés (2, 5, 10, 20 s), sans alarmer l'élève
+    const im = e.target, n = +(im.dataset.reessai || 0), attente = [2000, 5000, 10000, 20000][n];
+    if(attente){ im.dataset.reessai = n + 1; setTimeout(() => { im.src = im.src.replace(/[?&]r=\d+$/, "") + (im.src.replace(/[?&]r=\d+$/, "").includes("?") ? "&" : "?") + "r=" + Date.now(); }, attente); }
+    return;
+  }
+  const p = document.createElement("p");
+  p.style.cssText = "background:#f8e3e0;color:#b23a2e;border-left:5px solid #b23a2e;padding:8px 12px;margin:8px 0;font:14px/1.4 Arial,sans-serif";
+  p.textContent = "⚠ Erreur dans la page : " + (e.message || (e.target && e.target.src ? "chargement de " + e.target.src : "inconnue")) + (e.lineno ? " (ligne " + e.lineno + ")" : "");
+  if(e.lineno){   // les lignes telles que la page les a reçues : ce que le serveur a pu y changer
+    const pre = document.createElement("pre");
+    pre.style.cssText = "white-space:pre-wrap;word-break:break-all;margin:6px 0 0;font:12px/1.35 monospace";
+    pre.textContent = document.documentElement.outerHTML.split("\n").slice(Math.max(0, e.lineno-4), e.lineno+2)
+      .map((l,i) => (Math.max(0, e.lineno-4)+i+1) + "│" + l).join("\n");
+    p.append(pre);
+  }
+  (document.body || document.documentElement).prepend(p);
+}, true);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messagerie 01 — Un mail correct — pas à pas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/fiche.css?v=ordre-20261126-recul-20261127-but-20261130-revoir-20261207d">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/assets/navigation.css">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/python-missions.css?v=communs-20261112">
+<style>
+/* Styles repris de messagerie/pas-a-pas/index.html (Messagerie 01).
+   Couleurs propres à la messagerie, en deux thèmes : jamais un fond clair écrit en dur sous un texte qui suit
+   le thème (en sombre, l'encre claire de fiche.css devenait illisible sur le rose pâle du mail raté). */
+:root{--m-rate:#fff6f4;--m-rate-survol:#ffe9e4;--m-ok-fond:#eaf7ef;--m-ok:#1c7c4a;--m-perdu-fond:#f8e3e0;--m-perdu:#b23a2e;
+  --m-chaud-fond:#fff4d6;--m-chaud:#c27c0e;--m-droit-fond:#fff1e6;--m-droit-bord:#e8590c;--m-droit:#c2410c;
+  --m-bleu-fond:#eef6ff;--m-bleu:#0f6cbd;--m-eclat:#ffcf3f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m-rate:#2b2124;--m-rate-survol:#3a2a2e;--m-ok-fond:#183427;--m-ok:#6fd0a0;
+  --m-perdu-fond:#3d2120;--m-perdu:#f08b7f;--m-chaud-fond:#3a3120;--m-chaud:#e9b84a;--m-droit-fond:#3d2618;--m-droit-bord:#f08a4b;
+  --m-droit:#ffa36b;--m-bleu-fond:#16283a;--m-bleu:#6cb4f0;--m-eclat:#6b5512}}
+:root[data-theme="dark"]{--m-rate:#2b2124;--m-rate-survol:#3a2a2e;--m-ok-fond:#183427;--m-ok:#6fd0a0;
+  --m-perdu-fond:#3d2120;--m-perdu:#f08b7f;--m-chaud-fond:#3a3120;--m-chaud:#e9b84a;--m-droit-fond:#3d2618;--m-droit-bord:#f08a4b;
+  --m-droit:#ffa36b;--m-bleu-fond:#16283a;--m-bleu:#6cb4f0;--m-eclat:#6b5512}
+/* Propre à la Messagerie 01 : l'aperçu en direct à droite du bloc, et les maquettes de mail. Le reste est commun. */
+.fil{display:grid;gap:18px;min-width:0}
+#apercu-direct{display:grid;gap:10px;align-content:start}#apercu-direct h2{font-size:1.3rem;margin:0}#apercu-direct .note{margin:0}
+@media(min-width:1000px){.page{max-width:72rem}.deux{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px;align-items:start}#apercu-direct{position:sticky;top:90px}}
+@media(max-width:999px){.deux{display:grid;gap:18px}}
+.email{border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--carte)}
+.ligne-mail{display:flex;gap:16px;border-bottom:1px solid var(--trait);padding:12px 14px;overflow-wrap:anywhere;min-width:0}.ligne-mail b{min-width:42px}.ligne-mail span{min-width:0}
+.email .corps{padding:16px;min-height:120px}.email .corps p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.avant{display:grid;gap:10px}.avant h3{margin:6px 0 0}.avant ul,.faire ul{margin:0;padding-left:1.3rem}.faire p{margin:0 0 8px}
+.repere.cote{background:var(--m-chaud-fond);border-left-color:var(--m-chaud)}.repere.cote p{margin:6px 0}
+.grille-cote{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem;background:var(--carte)}
+.grille-cote th,.grille-cote td{border:1px solid var(--trait);padding:6px 10px;text-align:left;vertical-align:top}
+.grille-cote th:last-child,.grille-cote td:last-child{width:4.5rem;text-align:center;font-weight:700}
+.demo-case{margin:10px 0 0 34px;border:1px solid var(--trait);border-radius:12px;padding:6px 10px;background:var(--carte)}.demo-case>summary{cursor:pointer;font-weight:700;color:var(--encre-bouton)}
+/* Bloc 1 — le mail raté : chaque ligne est un bouton ; réparée, elle passe au vert. */
+.mail-rate{display:grid}.rate-ligne{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 14px;border-bottom:1px solid var(--trait);cursor:pointer;font:inherit;color:var(--encre);background:var(--m-rate);overflow-wrap:anywhere}
+.rate-ligne:hover{background:var(--m-rate-survol)}.rate-ligne:focus-visible{outline:3px solid var(--encre-bouton);outline-offset:-3px}
+.rate-ligne.reparee{background:var(--m-ok-fond)}.rate-ligne.juste{background:var(--m-perdu-fond)}.rate-ligne.reparee{animation:rate-repare .5s ease-out}.rate-ligne.reparee::after{content:" ✔";color:var(--m-ok);font-weight:800}
+.rate-dit{margin:0;padding:12px 14px;background:var(--papier);font-weight:700;min-height:3.2em}.rate-compte{margin:0;padding:10px 14px;font-weight:800}
+.mail-rate.repare .rate-compte{background:var(--m-ok-fond);color:var(--m-ok)}
+/* Une ligne juste cliquée : le clic était une erreur, croix rouge (Vincent, 20/11/2026). */
+.rate-ligne.juste::after{content:" ✘ clic perdu";color:var(--m-perdu);font-weight:800}.mail-rate.perdu .rate-compte{background:var(--m-perdu-fond);color:var(--m-perdu)}.mail-rate.perdu .rate-ligne{cursor:default;opacity:.75}
+.rate-encore{margin:10px 14px 14px;justify-self:start}.rate-encore[hidden]{display:none}
+@keyframes rate-repare{from{background:var(--m-eclat);transform:scale(1.02)}to{transform:none}}
+/* Bloc 10 — le correspondant tiré au sort. */
+.repere.correspondant{background:var(--m-bleu-fond);border-left-color:var(--m-bleu)}.correspondant p{margin:6px 0}
+.corr-nom .rappele{font-size:1.5rem;font-weight:800;animation:rate-repare .6s ease-out}.corr-adresse .rappele{font-family:ui-monospace,Consolas,monospace;font-size:1.1rem;font-weight:700;overflow-wrap:anywhere}
+.correspondant .rappele{background:none;padding:0;border:0}
+.email .rappele{background:none;padding:0;margin:0;border:0;border-radius:0;font-weight:inherit;color:inherit}
+/* Propre à cette version : le modèle en cinq parties, une couleur par partie (celles du visuel « Du message au mail »). */
+.modele-mail{list-style:none;margin:0;padding:0;display:grid;gap:6px}.modele-mail li{display:grid;gap:2px;border-left:5px solid var(--part);background:var(--papier);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+.modele-mail b{font-size:.85rem;color:var(--doux)}.modele-mail .m1{--part:#c27c0e}.modele-mail .m2{--part:#337568}.modele-mail .m3{--part:#7a6fd0}.modele-mail .m4,.modele-mail .m5{--part:#c0608a}
+.cinq-points{margin:0;padding-left:1.4rem;display:grid;gap:8px}.situations{margin:8px 0 0;padding-left:1.2rem;display:grid;gap:6px}
+.corr-ici{overflow-wrap:anywhere}#bloc .preuve .question{white-space:pre-line}
+</style>
+</head>
+<body>
+<nav class="campin-navigation" aria-label="Navigation du site">
+  <details class="campin-menu">
+    <summary>☰ Menu</summary>
+    <div class="campin-menu-liens">
+      <a href="https://root75.github.io/campin-public/portail/" target="_top">Mon portail</a>
+      <a href="https://root75.github.io/campin-public/cours/" target="_top">Mes cours</a>
+      <a href="https://root75.github.io/campin-public/portail/#revisions" target="_top">Mes révisions</a>
+      <a href="https://root75.github.io/campin-public/se-connecter/#rendre" target="_top">Rendre un devoir</a>
+      <a href="https://root75.github.io/campin-public/" target="_top">Accueil</a>
+    </div>
+  </details>
+</nav>
+
+<div class="page">
+  <header class="entete"><span class="mascotte" id="mascotte" aria-hidden="true" style="font-size:64px;line-height:1">✉️</span><div>
+    <div class="surtitre">Numérique · La messagerie · Messagerie 01</div>
+    <h1>Messagerie 01 — Un mail correct</h1>
+    <p class="bulle" id="bulle">Cinq parties, toujours dans le même ordre. Et de vrais mails.</p>
+  </div></header>
+  <p class="qui" id="qui"></p>
+
+  <section class="humeur" id="humeur" hidden aria-label="Humeur du jour"></section>
+
+  <div class="progres" id="progres" aria-hidden="true"></div>
+
+  <div class="deux">
+    <div class="fil">
+      <main class="panneau" id="bloc" aria-live="polite"></main>
+
+      <details class="coince" id="coince">
+        <summary>Ça coince ?</summary>
+        <ul id="coince-liste"></ul>
+        <p class="protocole">Toujours bloqué ? Relis le bloc → demande au voisin (il explique, il ne touche pas ta souris) → sonne la cloche 🔔, en haut à droite, et continue ce qui reste possible.</p>
+      </details>
+    </div>
+    <!-- Le modèle, ou le mail prêt à copier : dessiné par le moteur avec PARTAGE.apercu de la fiche, à chaque frappe. -->
+    <aside class="panneau" id="apercu-direct" aria-label="Le modèle" hidden></aside>
+  </div>
+
+  <section id="aide" aria-label="Demander de l’aide"><button id="aide-btn" type="button" aria-label="J'attends de l'aide" title="Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.">🔔<span class="mot">J'attends de l'aide</span></button><p id="aide-texte">Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.</p></section>
+  <div id="bravo" role="status" aria-live="polite"></div>
+
+  <div class="actions">
+    <button class="btn vide" type="button" id="memo-btn">📌 Les repères</button>
+  </div>
+
+  <footer><span id="pied"></span><span class="auteur">M. Louviaux</span></footer>
+</div>
+
+<dialog id="memo">
+  <h3>📌 Les repères</h3>
+  <div class="encart" style="margin-top:10px">
+    <table><tr><th>Dans un mail correct</th><th>Exemple</th></tr><tr><td>1 · Objet</td><td>Ma saison préférée</td></tr><tr><td>2 · Salutation</td><td>Bonjour Monsieur,</td></tr><tr><td>3 · Message</td><td>Ma saison préférée est l’été, car je peux nager dans la mer.</td></tr><tr><td>4 · Formule de fin</td><td>Bonne journée,</td></tr><tr><td>5 · Signature</td><td>Lina Dupont, 1Z</td></tr></table>
+  </div>
+  <div class="encart" style="margin-top:10px"><table><tr><th>J’écris à</th><th>Je salue</th></tr><tr><td>un professeur (un homme)</td><td>Bonjour Monsieur,</td></tr><tr><td>une professeure</td><td>Bonjour Madame,</td></tr><tr><td>un camarade</td><td>Bonjour et son prénom, puis une virgule</td></tr></table><p class="note">Dans Outlook, je choisis toujours la ligne qui finit par @arcampin.be.</p></div>
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn plein">Fermer</button></form>
+</dialog>
+
+<!-- Ordre : sequence-eleve (différé), fiche.js (les données), phrase-fin, blocs.js (le moteur). -->
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/recompense.js?v=tresor-20261117"></script>
+<script defer src="https://root75.github.io/campin-public/messagerie/pas-a-pas/visuels.js?v=enveloppe-20261117"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/sequence-eleve.js?v=modele-20261216"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=une-image-20261117"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=nuage-20261117"></script>
+<script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/demos.js?v=20261221"></script>
+<script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/fiche.js?v=moi-20261118-1re-20261221"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
+<script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=moi-20261118-chat-preuve-20261126-sablier-ordre-20261126-decoche-20261127-rond-20261127-recul-20261127-but-20261130-grille-20261201-revoir-20261207d"></script>
+</body>
+</html>

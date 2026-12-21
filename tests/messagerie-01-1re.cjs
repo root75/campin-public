@@ -1,0 +1,69 @@
+// Messagerie 01, version 1re (allégée, Vincent 21/12/2026) : un seul but, un mail correct ; un modèle toujours visible ;
+// un vrai mail à chaque séance. Six versions par question de preuve. La version des 2e ne bouge pas.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const racine=path.join(__dirname,'..'),base=path.join(racine,'messagerie-1-1re/pas-a-pas/');
+const lis=f=>fs.readFileSync(path.join(racine,f),'utf8');
+const F=require(base+'fiche.js'),src=fs.readFileSync(base+'fiche.js','utf8'),brut=fs.readFileSync(base+'preuves.json','utf8'),proofs=JSON.parse(brut);
+const page=fs.readFileSync(base+'index.html','utf8'),demos=fs.readFileSync(base+'demos.js','utf8');
+const N=6;
+
+assert.equal(F.COURS,'messagerie-1-1re');assert.equal(F.BLOCS.length,7);assert.equal(proofs.blocs.length,7);
+F.BLOCS.forEach((B,i)=>{assert.ok(B.q&&B.q.serveur,'bloc '+(i+1)+' corrigé par le serveur');for(const k of ['partie','titre','min','veux'])assert.ok(B[k],k+' '+(i+1));
+  assert.ok(B.coince.length,'coince '+(i+1));assert.ok(!B.gestes||B.gestes.length<=7,'7 cases au plus, bloc '+(i+1));});
+// Trois séances, et chacune tient largement dans une période : la version complète débordait.
+const parties=[...new Set(F.BLOCS.map(B=>B.partie))];assert.equal(parties.length,3);
+parties.forEach(p=>assert.ok(F.BLOCS.filter(B=>B.partie===p).reduce((t,B)=>t+B.min,0)<=25,p+' : 25 min au plus'));
+// Un vrai envoi dans chaque partie.
+parties.forEach(p=>assert.ok(F.BLOCS.some(B=>B.partie===p&&/Envoyer|envoie/.test(JSON.stringify(B.gestes||[]))),p+' : un mail part'));
+// Ni Cc, ni « Répondre à tous », ni vocabulaire de l'adresse, ni fichier à joindre.
+const lu=(src.slice(src.indexOf('const BLOCS = ['))+brut+demos).replace(/_lisezmoi[^\n]*/,'');
+for(const mot of [/\bCc\b/,/Répondre à tous/,/partie locale/,/domaine/,/Joindre/,/OneDrive/])assert.ok(!mot.test(lu),'version 1re : '+mot+' ne doit pas apparaître');
+assert.ok(!/\b[1-6][A-F]\b(?!:)/.test(lu),'pas de nom de classe');assert.ok(!/Louviaux|Michiels/.test(src+demos+brut),'pas de nom de professeur');
+assert.ok(!/photos?(?![a-zé])|smartphone|l[èe]ve la main|montre à ton voisin/i.test(src+brut+page),'ni photo, ni main levée');
+// Le panneau de droite : le modèle, puis son mail à lui, puis les cinq points seuls.
+const ap=(d,i)=>F.PARTAGE.apercu(d,i);
+for(const i of [1,3])assert.match(ap({},i),/Le modèle/);
+assert.match(ap({mail1:'<b>x</b>',objet1:'y'},2),/&lt;b&gt;x/);assert.match(ap({},2),/Le modèle/);
+for(const i of [5,6]){assert.match(ap({},i),/cinq points/);assert.ok(!/Lina/.test(ap({},i)),'pas de modèle au bloc '+(i+1));}
+
+// Les cinq points du brouillon : chaque faute fréquente des copies est relevée, et elle seule.
+const ko=(t,o={})=>F.M1R.criteres(t,'Lina Dupont','1Z',{objet:'Un chat',qui:'prof',question:false,...o}).map((c,k)=>c.err?k:-1).filter(k=>k>=0);
+const bon='Bonjour Monsieur,\nJ’aimerais avoir un chat, car il est calme.\nBonne journée,\nLina Dupont, 1Z';
+const cam='Bonjour Élise,\nQuel est ton sport préféré ?\nÀ bientôt,\nLina Dupont, 1Z',C={qui:'camarade',question:true,objet:'Ton sport'};
+assert.deepEqual(ko(bon),[]);assert.deepEqual(ko(bon.replace('Monsieur','Madame')),[]);assert.deepEqual(ko(bon.replace(/\n/g,'\n\n')),[]);assert.deepEqual(ko(cam,C),[]);
+assert.deepEqual(ko(bon,{objet:''}),[0]);assert.deepEqual(ko(bon,{objet:'Bonjour'}),[0]);
+assert.deepEqual(ko(bon.replace('Bonjour Monsieur,\n','')),[1]);assert.deepEqual(ko(bon.replace('Monsieur,','monsieur,')),[1]);
+assert.deepEqual(ko(bon.replace('Monsieur,\n','Monsieur, ')),[1],'salutation et message sur une ligne : une seule erreur');
+assert.deepEqual(ko(bon.replace('J’aimerais','j’aimerais')),[2]);assert.deepEqual(ko(bon.replace('calme.','calme')),[2]);assert.deepEqual(ko(bon.replace('car','pk')),[2]);
+assert.deepEqual(ko(bon.replace('Bonne journée,\n','')),[3]);assert.deepEqual(ko(bon.replace(', 1Z','')),[4]);
+assert.deepEqual(ko(cam.replace(' ?','.'),C),[2]);assert.deepEqual(ko(cam.replace(' Élise',''),C),[1]);
+
+// Six versions par question (Vincent, 21/12/2026 : « on peut en faire plus »), du même type, toutes différentes.
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,"'").replace(/[«»"“”.]/g,'').replace(/\s+/g,' ').trim();   // norm_ de Code.gs
+const regle=(r,x)=>new RegExp(r.motif).test(norm(x));
+proofs.blocs.forEach((l,i)=>{
+  if(i===1||i===3){assert.equal(l.length,1);assert.ok(regle(l[0].regle,i===1?bon:cam),'brouillon accepté '+(i+1));return;}
+  assert.equal(l.length,N,N+' versions, étape '+(i+1));assert.equal(new Set(l.map(v=>v.type)).size,1);
+  assert.equal(new Set(l.map(v=>v.q+(v.texte||''))).size,N,'énoncés distincts '+(i+1));
+  assert.equal(new Set(l.map(v=>v.type==='qcm'?v.c[0]:v.type==='trous'?v.mots.join():v.regle.motif)).size,N,'bonnes réponses distinctes '+(i+1));
+  l.forEach((v,k)=>{const ou=(i+1)+'.'+(k+1);
+    if(v.type==='qcm'){assert.equal(v.c.length,4);assert.equal(new Set(v.c).size,4,ou);assert.equal(v.p.length,4);v.p.forEach((p,j)=>assert.equal(!!p,j>0,'explication '+ou));assert.ok(v.juste);}
+    else if(v.type==='trous'){assert.equal(v.texte.split('___').length-1,v.mots.length,ou);assert.equal(new Set(v.mots.concat(v.pieges)).size,v.mots.length+v.pieges.length);assert.equal(v.phrase,l[0].phrase);assert.ok(v.juste&&v.aide);}
+    else assert.ok(v.faux&&v.aide,ou);});
+});
+const BONS={
+  3:[['Éléments envoyés','elements envoyes','dans Éléments envoyés'],['Brouillons','brouillon'],['Envoyer','le bouton Envoyer','envoyer.'],['Nouveau message','nouveau message'],['Boîte de réception','boite de reception'],['Éléments supprimés','elements supprimes']],
+  5:[['À','a','la ligne À','dans À','À :'],['Objet','ajouter un objet'],['arcampin.be','@arcampin.be','Arcampin.be'],['@','arobase','le signe @','l’arobase'],['Enter','la touche Enter','entrée'],['Ctrl + V','ctrl+v','Ctrl V','ctrl et v']]};
+for(const [n,listes] of Object.entries(BONS))listes.forEach((bons,k)=>{const l=proofs.blocs[n-1];
+  bons.forEach(b=>assert.ok(regle(l[k].regle,b),n+'.'+(k+1)+' doit accepter « '+b+' »'));
+  listes.forEach((a,j)=>{if(j!==k)assert.ok(!regle(l[k].regle,a[0]),n+'.'+(k+1)+' ne doit pas accepter « '+a[0]+' »');});});
+
+const cat=JSON.parse(lis('pas-a-pas/cours.json')).cours.find(c=>c.id===F.COURS);
+assert.ok(cat&&cat.etapes===7&&cat.preuves==='messagerie-1-1re/pas-a-pas/preuves.json'&&cat.criteres===F.GRILLE.criteres.length,'catalogue');
+assert.ok(JSON.parse(lis('pas-a-pas/sites.json')).cours[F.COURS].includes('outlook.office.com'),'Outlook autorisé');
+const seq=JSON.parse(lis('pas-a-pas/sequences.json'))[F.COURS],ateliers=seq.moments.filter(m=>m.type==='atelier').map(m=>m.blocs);
+assert.deepEqual(ateliers,[[1,3],[4,6],[7,7]]);assert.ok(!/\b\d{1,2} ?h ?\d\d/.test(JSON.stringify(seq)),'jamais une heure d’horloge');
+assert.equal(seq.moments.filter(m=>/aujourd’hui/.test(m.titre)&&/Et après/.test(m.lignes.join())).length,3,'trois écrans Aujourd’hui');
+// La version des 2e garde ses douze blocs.
+assert.equal(require('../messagerie/pas-a-pas/fiche.js').BLOCS.length,12);
+console.log('messagerie-01-1re : OK (7 blocs, '+N+' versions par question)');
