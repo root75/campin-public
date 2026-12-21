@@ -20,11 +20,10 @@ const lu=(src.slice(src.indexOf('const BLOCS = ['))+brut+demos).replace(/_lisezm
 for(const mot of [/\bCc\b/,/Répondre à tous/,/partie locale/,/domaine/,/Joindre/,/OneDrive/])assert.ok(!mot.test(lu),'version 1re : '+mot+' ne doit pas apparaître');
 assert.ok(!/\b[1-6][A-F]\b(?!:)/.test(lu),'pas de nom de classe');assert.ok(!/Louviaux|Michiels/.test(src+demos+brut),'pas de nom de professeur');
 assert.ok(!/photos?(?![a-zé])|smartphone|l[èe]ve la main|montre à ton voisin/i.test(src+brut+page),'ni photo, ni main levée');
-// Le panneau de droite : le modèle, puis son mail à lui, puis les cinq points seuls.
-const ap=(d,i)=>F.PARTAGE.apercu(d,i);
-for(const i of [1,3])assert.match(ap({},i),/Le modèle/);
-assert.match(ap({mail1:'<b>x</b>',objet1:'y'},2),/&lt;b&gt;x/);assert.match(ap({},2),/Le modèle/);
-for(const i of [5,6]){assert.match(ap({},i),/cinq points/);assert.ok(!/Lina/.test(ap({},i)),'pas de modèle au bloc '+(i+1));}
+// Une seule consigne à l'écran à la fois (Vincent, 21/12/2026) : un geste par vue, et le modèle seulement quand on écrit.
+F.BLOCS.forEach((B,i)=>{assert.ok(!B.ensembles&&!B.extra&&!B.avant,'une consigne à la fois, bloc '+(i+1));
+  assert.equal(!!F.PARTAGE.apercu({},i),[1,3].includes(i),'modèle à côté du brouillon seulement, bloc '+(i+1));});
+for(const [i,n] of [[2,1],[4,2]])for(const c of ['objet','mail'])assert.ok(JSON.stringify(F.BLOCS[i].gestes).includes('data-rappel=\\"'+c+n),'bloc '+(i+1)+' : '+c+' sous son geste');
 
 // Les cinq points du brouillon : chaque faute fréquente des copies est relevée, et elle seule.
 const ko=(t,o={})=>F.M1R.criteres(t,'Lina Dupont','1Z',{objet:'Un chat',qui:'prof',question:false,...o}).map((c,k)=>c.err?k:-1).filter(k=>k>=0);

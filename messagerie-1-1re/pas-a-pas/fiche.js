@@ -1,5 +1,5 @@
 /* Messagerie 01, version 1re — Un mail correct. DONNÉES seulement : le moteur est pas-a-pas/blocs.js.
-   Version ALLÉGÉE (Vincent, 21/12/2026) : un seul but, écrire un mail correct. Un modèle reste à l'écran, et l'élève
+   Version ALLÉGÉE (Vincent, 21/12/2026) : un seul but, écrire un mail correct. Un modèle reste à côté du brouillon, et l'élève
    envoie un vrai mail à chaque séance : à son professeur (blocs 1 à 3), à un camarade tiré au sort (blocs 4 à 6), puis
    seul, sans modèle (bloc 7). Ni Cc, ni « Répondre à tous », ni partie locale / domaine : Cc et Répondre viennent
    en Messagerie 02. La version complète (2e, cours messagerie-1) reste messagerie/pas-a-pas/ et ne change pas.
@@ -126,42 +126,38 @@ const M1R = (() => {
     }).catch(() => {});
   }
 
-  /* Le panneau de droite, toujours visible : le modèle quand l'élève écrit, son propre mail (à copier) quand il passe
-     dans Outlook, les cinq points sans modèle au bloc 7. */
+  /* Le modèle, à côté du brouillon (au-dessus sur un écran étroit) : seulement quand l'élève écrit, blocs 2 et 4. */
   const LIGNES = salut => [['Objet','Ma saison préférée'],['Salutation',salut],['Message','Ma saison préférée est l’été, car je peux nager dans la mer.'],['Formule de fin','Bonne journée,'],['Signature','Lina Dupont, 1Z']];
   const modele = (salut, message) => '<ol class="modele-mail">'+LIGNES(salut).map(([n,t],i)=>'<li class="m'+(i+1)+'"><b>'+(i+1)+' · '+n+'</b><span>'+(i===2 && message ? message : t)+'</span></li>').join('')+'</ol>';
-  const monMail = (objet, texte) => '<h2>Ton mail, prêt à partir</h2><div class="email"><div class="ligne-mail"><b>Objet</b><span>'+html(objet)+'</span></div><div class="corps"><p>'+html(texte)+'</p></div></div>'
-    +'<p><button type="button" class="btn plein" data-copie>📋 Copier mon texte</button> <span class="note" data-copie-dit role="status"></span></p><p class="note">L’objet, lui, se tape à la main dans Outlook.</p>';
   const CINQ = ['L’objet dit de quoi parle le mail.','La salutation est seule sur sa ligne, avec une virgule.','Le message est en phrases complètes : majuscule et point.','Une formule de fin termine le mail.','La signature donne le prénom, le nom et la classe.'];
   const NOTE_MODELE = '<p class="note">Garde les cinq parties et leur ordre. Change le contenu : ton mail parle de toi.</p>';
   const MODELE_PROF = '<h2>📌 Le modèle</h2>'+modele('Bonjour Monsieur,')+NOTE_MODELE;
   const MODELE_CAMARADE = '<h2>📌 Le modèle</h2>'+modele('Bonjour Noé,','Quelle est ta saison préférée ?')+NOTE_MODELE;
-  const POINTS = '<h2>📌 Les cinq points</h2><ol class="cinq-points">'+CINQ.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
-  function apercu(d, i){
-    if(i===1) return MODELE_PROF;
-    if(i===2) return d.mail1 ? monMail(d.objet1, d.mail1) : MODELE_PROF;   // reprise sur un autre poste : le brouillon n'y est pas
-    if(i===3) return MODELE_CAMARADE;
-    if(i===4) return d.mail2 ? monMail(d.objet2, d.mail2) : MODELE_CAMARADE;
-    return i===5 || i===6 ? POINTS : '';
-  }
+  const apercu = (d, i) => i===1 ? MODELE_PROF : i===3 ? MODELE_CAMARADE : '';
+  /* Ce qu'il faut reporter dans Outlook, posé SOUS le geste qui s'en sert (Vincent, 21/12/2026 : pas trois ou quatre
+     consignes superposées, ni le mail tout en bas de la page). Le texte vient du brouillon, par les rappels du moteur. */
+  const aCopier = (cle, etape, bouton) => '<div class="a-copier"><p data-rappel="'+cle+'">Ce que tu as écrit à l’étape '+etape+' s’affiche ici.</p>'
+    +(bouton ? '<button type="button" class="btn plein" data-copie>📋 Copier mon texte</button> <span class="note" data-copie-dit role="status"></span>' : '')+'</div>';
   if(typeof document!=='undefined') document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-copie]'); if(!b) return;
-    const p = b.closest('#apercu-direct').querySelector('.corps p'), dit = b.parentNode.querySelector('[data-copie-dit]');
+    const p = b.parentNode.querySelector('[data-rappel]'), dit = b.parentNode.querySelector('[data-copie-dit]');
+    if(!p.classList.contains('rappele')){ dit.textContent = 'Écris d’abord ton mail, à l’étape précédente.'; return; }
     const choisit = () => { const s = getSelection(), r = document.createRange(); r.selectNodeContents(p); s.removeAllRanges(); s.addRange(r); dit.textContent = 'Texte sélectionné : Ctrl + C.'; };
     if(navigator.clipboard) navigator.clipboard.writeText(p.textContent).then(()=>{ dit.textContent = '✓ Copié. Dans Outlook : Ctrl + V.'; }, choisit); else choisit();
   });
-  return { criteres, mailRate, RATE, correspondant, apercu, CINQ };
+  return { criteres, mailRate, RATE, correspondant, apercu, aCopier, CINQ };
 })();
 const PARTAGE = { apercu:M1R.apercu };
 
 const OUVRIR = 'Ouvre Outlook : clique sur la grille <b>⋮⋮⋮</b>, en haut à droite de cette page ▸ rangée Microsoft 365 ▸ <b>Outlook</b>.';
 const NOUVEAU = 'Onglet <b>Accueil</b> ▸ bouton bleu <b>Nouveau message</b> (touche N).';
-const COLLER = 'Clique dans la <b>grande zone</b> sous l’objet, puis colle ton texte : <b>Ctrl + V</b> (ou clic droit ▸ Coller).';
+const objet = (n, etape) => ({ geste:'Dans <b>Ajouter un objet</b>, tape ton <b>objet</b> :', sous:M1R.aCopier('objet'+n, etape) });
+const coller = (n, etape) => ({ geste:'<b>Copie</b> ton texte, puis colle-le dans la grande zone d’Outlook : <b>Ctrl + V</b> (ou clic droit ▸ Coller).', sous:M1R.aCopier('mail'+n, etape, true) });
 const VERIFIER = 'À gauche, clique sur <b>Éléments envoyés</b> : ton mail doit être en haut de la liste.';
 const PAS_PARTI = 'Mon mail n’est pas dans Éléments envoyés : regarde dans Brouillons, à gauche. Ouvre-le, puis clique sur Envoyer.';
-const GRILLE_MAIL = '<aside class="repere cote"><h3>📌 Ce que ton professeur regarde : un point par partie, sur 5</h3><table class="grille-cote">'
+const GRILLE_MAIL = '<table class="grille-cote">'
   +[['Objet','un titre court, qui dit de quoi parle ton mail'],['Salutation','« Bonjour Monsieur, » ou « Bonjour Madame, », seule sur sa ligne'],['Message','ta situation et ta demande, en phrases complètes'],['Formule de fin','une formule polie, avant ta signature'],['Signature','ton prénom, ton nom et ta classe']]
-    .map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td><td>/1</td></tr>').join('')+'</table></aside>';
+    .map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td><td>/1</td></tr>').join('')+'</table>';
 const champNom = { cle:'nom', nom:'Ton prénom et ton nom', aide:'Ils servent à vérifier ta signature.', max:80 };
 /* Un brouillon contrôlé dans la page : l'objet et le mail entier, les cinq points cochés pendant la frappe. */
 const brouillon = (n, qui, question, aideObjet) => ({ serveur:true, type:'redaction', commun:true, colle:true, etiquette:'Ton mail',
@@ -185,15 +181,15 @@ const BLOCS = [
   coince:['Je ne sais pas quoi écrire : « J’aimerais avoir un chat, car… ». Finis la phrase avec ton idée.','Un point reste ○ : clique sur « Vérifier mon mail », la correction te dit quoi changer.','Monsieur ou Madame ? Ton professeur est un homme : Monsieur. Une femme : Madame.'],
   q:brouillon(1, 'prof', false, 'Quelques mots, comme le titre d’un livre.')},
 
- {partie:'1 — J’écris à mon professeur', titre:'L’envoyer pour de vrai', min:7, ensembles:[[1,2],[3,4,5],[6,7]],
+ {partie:'1 — J’écris à mon professeur', titre:'Envoyer mon mail pour de vrai', min:7,
   veux:'Mon mail arrive vraiment chez mon professeur.',
   gestes:[OUVRIR, NOUVEAU,
    'Dans <b>À</b>, tape le <b>nom</b> de ton professeur ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.',
-   'Dans <b>Ajouter un objet</b>, écris ton <b>objet</b>.', COLLER,
+   objet(1, 2), coller(1, 2),
    '<b>Relis</b> ton mail, puis clique sur <b>Envoyer</b>.', VERIFIER],
   demos:{'2':['nouveau']},
   vois:'Dans Outlook, ton mail est en haut de Éléments envoyés.',
-  coince:['Je ne retrouve plus mon texte : il est dans le panneau « Ton mail, prêt à partir ». Clique sur 📋 Copier mon texte.','Outlook propose plusieurs lignes pour mon professeur : choisis celle qui finit par @arcampin.be, jamais une ligne marquée « Externe ».', PAS_PARTI],
+  coince:['Je ne retrouve plus mon texte : rouvre le geste « Copie ton texte » : il y est, avec le bouton 📋 Copier mon texte.','Outlook propose plusieurs lignes pour mon professeur : choisis celle qui finit par @arcampin.be, jamais une ligne marquée « Externe ».', PAS_PARTI],
   q:{serveur:true}},
 
  {partie:'2 — J’écris à un camarade', titre:'Écrire à un camarade', min:8,
@@ -203,33 +199,31 @@ const BLOCS = [
   coince:['Je ne sais pas comment poser ma question : commence par « Quel est ton… » et finis par « ? ».','Le prénom de mon camarade porte un accent : écris-le comme lui.','Un autre camarade a tiré ton nom : toi aussi, tu vas recevoir un mail.'],
   q:brouillon(2, 'camarade', true, 'Le sujet de ta question, en quelques mots.')},
 
- {partie:'2 — J’écris à un camarade', titre:'L’envoyer à ton camarade', min:5, ensembles:[[1,2],[3,4,5],[6,7]],
+ {partie:'2 — J’écris à un camarade', titre:'Envoyer mon mail à mon camarade', min:5,
   veux:'Mon camarade reçoit ma question.',
   gestes:[OUVRIR, NOUVEAU,
    'Dans <b>À</b>, écris l’<b>adresse</b> de ton camarade : <span class="corr-ici" data-rappel="corrAdresse">celle du bloc précédent</span> ▸ clique sur la ligne proposée.',
-   'Dans <b>Ajouter un objet</b>, écris ton <b>objet</b>.', COLLER,
+   objet(2, 4), coller(2, 4),
    '<b>Relis</b> ton mail, puis clique sur <b>Envoyer</b>.', VERIFIER],
   vois:'Dans Outlook, ton mail est en haut de Éléments envoyés.',
   coince:['Outlook ne propose pas mon camarade : vérifie l’adresse, lettre par lettre. Elle finit par @arcampin.be.', PAS_PARTI],
   q:{serveur:true}},
 
- {partie:'2 — J’écris à un camarade', titre:'Vérifier le mail que tu as reçu', min:7, ensembles:[[1,2],[3,4,5,6,7]],
+ {partie:'2 — J’écris à un camarade', titre:'Vérifier le mail que tu as reçu', min:7,
   veux:'Relire le mail d’un camarade avec les cinq points : un œil neuf voit mieux.',
   gestes:['Dans Outlook, à gauche, clique sur <b>Boîte de réception</b>.',
-   {geste:'Ouvre le mail de ton <b>camarade</b>. Pas là ? Regarde l’onglet <b>Autres</b>, au-dessus de la liste.', attention:'⚠️ Ici, tu lis seulement. Répondre, ce sera la leçon suivante.'},
-   'L’<b>objet</b> : dit-il de quoi parle le mail ?','La <b>salutation</b> : ton prénom, une virgule, puis une nouvelle ligne ?','Le <b>message</b> : une question complète, avec « ? » ?','La <b>formule de fin</b> : est-elle là ?','La <b>signature</b> : prénom, nom et classe ?'],
+   {geste:'Ouvre le mail de ton <b>camarade</b>, sans y répondre.', sous:'Pas là ? Regarde l’onglet <b>Autres</b>, au-dessus de la liste.'},
+   {geste:'Cherche les <b>cinq points</b> dans son mail :', sous:'<ol class="cinq-points">'+M1R.CINQ.map(t=>'<li>'+t+'</li>').join('')+'</ol>'}],
   vois:'Dans Outlook, le mail de ton camarade est ouvert, et tu sais quels points y sont.',
   coince:['Je n’ai rien reçu : ton camarade n’a peut-être pas fini. En attendant, vérifie ton propre mail, dans Éléments envoyés, avec les mêmes cinq points.','Il manque un point dans son mail : garde-le pour la mise en commun, sans dire son nom.'],
   q:{serveur:true}},
 
- {partie:'3 — J’écris seul', titre:'Écrire un mail, sans modèle', min:15, ensembles:[[1],[2,3],[4,5]],
+ {partie:'3 — J’écris seul', titre:'Écrire un mail, sans modèle', min:15,
   veux:'Montrer que je sais écrire un mail correct, directement dans Outlook.',
   gestes:[{geste:'Choisis <b>une situation</b> :', sous:'<ul class="situations"><li><b>Absent</b> : tu étais malade hier. Demande ce que tu dois rattraper.</li><li><b>Feuille perdue</b> : tu ne retrouves plus ta feuille de révision. Demande une nouvelle feuille.</li><li><b>Pas compris</b> : un exercice du cours te bloque. Demande une explication.</li></ul>'},
    'Dans Outlook, ouvre un <b>nouveau message</b> pour ton professeur.',
-   'Écris ton <b>mail</b> en entier : l’objet, puis les quatre parties du texte.',
-   '<b>Relis</b> ton mail avec les cinq points, et corrige-le.',
-   '<b>Envoie</b>-le, puis vérifie qu’il est dans <b>Éléments envoyés</b>.'],
-  extra:GRILLE_MAIL,
+   {geste:'Écris ton <b>mail</b> en entier, puis relis-le. Ton professeur compte <b>un point par partie</b>, sur 5 :', sous:GRILLE_MAIL},
+   'Clique sur <b>Envoyer</b>.', VERIFIER],
   vois:'Dans Outlook, ton mail est en haut de Éléments envoyés. Ton professeur va le lire.',
   coince:['Je ne sais plus comment ouvrir un nouveau message ou choisir mon professeur : reviens au bloc 3 avec les pastilles, en haut, puis reviens ici.','Je ne sais pas par où commencer : la salutation d’abord, puis « Je… » et ta situation.', PAS_PARTI],
   q:{serveur:true}}
@@ -272,17 +266,5 @@ const FIN = {
   citation:{texte:'Ce que l’on conçoit bien s’énonce clairement,\nEt les mots pour le dire arrivent aisément.', auteur:'Nicolas Boileau', source:'L’Art poétique, chant I (1674)', lien:'Un bon mail aussi : je sais ce que je veux dire, puis je l’écris simplement.'},
   plus:'Si ton professeur te le propose, deviens aidant : va voir un camarade qui a sonné la cloche 🔔. Tu expliques avec des mots, tu ne touches pas sa souris.'
 };
-
-/* Le but de chaque vue, en titre (blocs à plusieurs vues). Clé = « bloc.rang » de la PREMIÈRE case de la vue. */
-const BUTS = {
-  '3.1':'Ouvre un nouveau message', '3.3':'Remplis ton mail, de haut en bas', '3.6':'Envoie, puis vérifie qu’il est parti',
-  '5.1':'Ouvre un nouveau message', '5.3':'Remplis ton mail, de haut en bas', '5.6':'Envoie, puis vérifie qu’il est parti',
-  '6.1':'Ouvre le mail reçu', '6.3':'Vérifie les cinq points',
-  '7.1':'Choisis ta situation', '7.2':'Écris ton mail, seul', '7.4':'Relis, puis envoie'
-};
-Object.keys(BUTS).forEach(cle => {
-  const [bloc, rang] = cle.split('.').map(Number), G = BLOCS[bloc-1].gestes, g = G[rang-1];
-  G[rang-1] = Object.assign(typeof g==='string' ? { geste:g } : g, { but:BUTS[cle] });
-});
 
 if(typeof module!=='undefined') module.exports = { M1R, BLOCS, FIN, GRILLE, COURS, PARTAGE };
