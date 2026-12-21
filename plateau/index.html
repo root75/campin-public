@@ -26,6 +26,9 @@ professeur et le serveur corrige.</p>
 <a class="b" href="?vue=eleve&amp;jeu=paires">Essayer les paires</a>
 <a class="b" href="?vue=eleve&amp;jeu=trois">Essayer les trois pareils</a>
 <a class="b" href="?vue=eleve&amp;dc=1">Essayer un défi de clan</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;arene=1">Essayer l'arène ⚔️</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;jeu=laby">Essayer le labyrinthe 🌀</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;enquete">Essayer l'enquête 🔎</a>
 <a class="b vide" href="?zero">Remettre l'essai à zéro</a></p>
 <p>Trois étapes à découvrir : la crique aux lanternes, la forêt des lucioles et le refuge des étoiles. Chaque manche ouvre un nouveau décor.</p>
 <p>Chaque clic sur « Jouer une partie » ouvre une nouvelle partie de vingt défis en trois manches : c'est ce qui se passe d'une séance
@@ -47,7 +50,7 @@ professeur et le serveur corrige.</p>
     return;
   }
   const charge = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; document.body.appendChild(s); });
-  charge('../pas-a-pas/plateau.js?v=laby-20261221').then(() => charge('essai.js?v=laby-20261221'));
+  charge('../pas-a-pas/plateau.js?v=arene-20261221').then(() => charge('essai.js?v=arene-20261221'));
 })();
 </script>
 </body>

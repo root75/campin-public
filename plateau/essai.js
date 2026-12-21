@@ -125,7 +125,7 @@
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
       reste: DEFIS_PARTIE - S.n, jeu: jeuVu(), enquete: enqueteVu(), idees: true, manche: { n: Math.min(3, 1 + Math.floor(S.n / 7)), total: 3, attente: false, pause: false }, clan: clans(),
       clanEtat: S.clan >= 0 ? { manche: Math.min(3, 1 + Math.floor(S.n / 7)), total: S.n >= 14 ? 6 : 7, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n === 20 ? 6 : S.n % 7, c: place(S.bonnes, P, S.x), h: 0 },
-        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, role: roleVu(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
+        { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, role: roleVu(), dcPrevu: arPrevu(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
       // L'aide privée, en essai : quelques secondes après « Demander à mon clan », un camarade t'envoie un indice, pour toi seul.
       ile: ileVue(), aides: S.q && S.qk === S.n && Date.now() - S.q > 4000 ? [{ i: 1, p: S.autres[0].p, n: S.autres[0].prenom, x: "Ça commence par « " + String((defi(S.n + 1, mise(S.n + 1) || 1)[2] || ["?"])[0]).charAt(0).toUpperCase() + " » 😉", m: S.merci ? 1 : 0 }] : undefined };
   }
@@ -155,9 +155,27 @@
       clans: CLANS.map((x, c) => ({ i: x[0], n: x[1], coul: x[2], d: c === S.clan && S.ve >= 0 ? EMBLEMES[S.ve] : EMBLEMES[[1, 0, 3, 4][c]],
         votes: EMBLEMES.map((_, k) => c === S.clan && k === S.ve ? 1 : 0), membres: membres[c], bonnes: [5, 3, 4, 2][c] + (S.clan === c ? S.g : 0), victoires: S.dcw && S.dcw[c] || 0, objectifs: c === 1 ? 1 : 0 })) };
   }
+  /* ⚔️ L'arène (21/12/2026) : &arene=1 l'annonce 10 s après le clan ; ton clan contre le suivant, les deux autres entre eux.
+     Comme au serveur : une heure de début, une heure de fin, le résultat seulement à la fin. */
+  function arPrevu(){
+    if(vue.has("arene") && !S.arVue && S.clan >= 0){ S.arVue = 1; S.arP = Date.now() + 10000; ecris(S); }
+    if(S.arP && Date.now() >= S.arP){ const t = S.arP, a = S.clan, b = (S.clan + 1) % 4, autres = [0, 1, 2, 3].filter(c => c !== a && c !== b);
+      S.arP = 0; S.dc = { n: (S.dc ? S.dc.n : 0) + 1, fin: t + 60000, p: "🧑‍🏫", rep: false, ok: false, ar: 1, duels: [[a, b], autres] }; ecris(S); }
+    return S.arP ? { reste: Math.max(0, S.arP - Date.now()), p: "🧑‍🏫", ar: 1 } : null;
+  }
   function dcVu(moi){
     if(!S.dc) return null;
     const r = { n: S.dc.n, genre: DC[0], q: DC[1], reste: Math.max(0, S.dc.fin - Date.now()), p: S.dc.p };
+    if(S.dc.ar){ r.ar = 1; r.total = 60000; r.duels = S.dc.duels; r.res = S.dc.res || null;
+      r.rep = (S.dc.rep ? [S.clan] : []).concat(Date.now() > S.dc.fin - 40000 ? [S.dc.duels[0][1], S.dc.duels[1][0]] : []);
+      if(moi){ r.contre = S.dc.duels[0][1]; r.dansArene = true; } }
+    if(Date.now() >= S.dc.fin && !S.dc.g && S.dc.ar){
+      // Le duel : si ton clan a trouvé, il a été le plus rapide ; l'autre duel, le premier des deux.
+      const w = S.dc.ok ? S.clan : S.dc.duels[0][1]; S.dc.res = [{ c: S.dc.duels[0], g: w }, { c: S.dc.duels[1], g: S.dc.duels[1][0] }];
+      S.dc.g = [w, S.dc.duels[1][0]]; S.dcw = S.dcw || {}; S.dc.g.forEach(c => { S.dcw[c] = (S.dcw[c] || 0) + 1; conquiert(c); });
+      if(w === S.clan){ S.x += 1; S.evts.unshift({ p: S.perso, type: "clanok", t: Date.now() }); }
+      ecris(S); r.res = S.dc.res;
+    }
     if(Date.now() >= S.dc.fin && !S.dc.g){
       S.dc.g = S.dc.ok && S.clan >= 0 ? [S.clan] : [0]; S.dcw = S.dcw || {}; S.dc.g.forEach(c => { S.dcw[c] = (S.dcw[c] || 0) + 1; });
       if(S.dc.g.includes(S.clan)){ S.x += 1; S.evts.unshift({ p: S.perso, type: "clanok", t: Date.now() }); }
@@ -170,7 +188,7 @@
       r.props = [{ i: "a", p: S.autres[1].p, n: S.autres[1].prenom, x: "La clé", v: 1 + (S.dc.pa ? 1 : 0), moi: S.dc.pa ? 1 : 0, mien: 0 }]
         .concat(S.dc.prop ? [{ i: "b", p: S.perso, n: "Moi", x: S.dc.prop, v: S.dc.pb ? 1 : 0, moi: S.dc.pb ? 1 : 0, mien: 1 }] : []);
     }
-    if(S.dc.g){ r.gagnants = S.dc.g; r.vu = DC[2][0]; if(moi){ r.moi = S.dc.rep ? !!S.dc.ok : null; if(S.dc.rep) r.notre = S.dc.rep; } }
+    if(S.dc.g){ r.gagnants = S.dc.g; if(S.dc.ar) r.res = S.dc.res; r.vu = DC[2][0]; if(moi){ r.moi = S.dc.rep ? !!S.dc.ok : null; if(S.dc.rep) r.notre = S.dc.rep; } }
     return r;
   }
   // La conquête (comme Code.gs, en plus simple) : la première zone libre, sinon la première d'un autre clan.
@@ -185,6 +203,7 @@
     plateauPerso: (c, p) => { if(S.autres.some(a => a.p === p)) throw new Error("Ce personnage vient d'être pris. Choisis-en un autre."); S.perso = p; ecris(S); return etat(); },
     plateauMise: (c, id, k, m) => { if(k === S.n + 1 && k >= MISE_DES && S.mk !== k){ S.mk = k; S.m = [1, 2, 3].includes(m) ? m : 1; ecris(S); } return etat(); },
     plateauReponse: (c, id, k, rep) => {
+      if(S.dc && S.dc.ar && !S.dc.g && Date.now() < S.dc.fin + 5000) return { deja: true, etat: etat() };   // ⚔️ pendant l'arène, les défis attendent
       if(k !== S.n + 1 || S.n >= DEFIS_PARTIE) return { deja: true, etat: etat() };
       const m = mise(k) || 1, d = defi(k, m), juste = d[2].indexOf(norm(rep)) >= 0, avant = place(S.bonnes, portes(), S.x), bonus = juste && !S.pr && k >= MISE_DES ? m - 1 : 0;
       let plus2 = 0, effet = null, des = null, acc = "", tresor = false; S.n++;
@@ -235,7 +254,7 @@
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
         terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, pasOuvert: vue.has("pret") && !S.ouvert, tresor: S.tresor || null, clan: Object.assign(clans(), { mien: -1 }), manche: { n: vue.has("pause") || S.finM ? 1 : 2, total: 3, finis: 8, pause: vue.has("pause") || S.finM ? 15000 : 0, prof: !!S.finM, suivante: true, but: 20, passage: { passes: 1, total: 4, clans: true } }, equipes: equipesVu(), sansClan: vue.has("clans") && !S.go ? [{ p: "🦋", n: "Zoé" }, { p: "🐞", n: "Hugo" }].filter(m => !(S.dep || {})[m.p]) : [],
-        attendGo: vue.has("clans") && !S.go, dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
+        attendGo: vue.has("clans") && !S.go, dcPrevu: arPrevu(), dc: dcVu(false), dcRepondus: S.dc && !S.dc.g ? 7 + (S.dc.rep ? 1 : 0) : 0,
         bilan: { justes: 23 + (S.justes || 0), essais: 31 + (S.essais || 0), ouvertes: P.porte ? PORTES.filter(p => p.c < P.porte.c).length : PORTES.length,
           belle: { genre: DEFIS[0][0], q: DEFIS[0][1], r: "le soleil", persos: ["🦖"], prenoms: ["Maya"], justes: 1, essais: 9 },
           medailles: [{ t: "aide", i: "🙋", n: "a aidé son clan dans le chat", prenom: "Noah" }, { t: "prot", i: "🛡️", n: "a protégé un camarade", prenom: "Inès" }, { t: "jeu", i: "🕹️", n: "a réussi un mini-jeu", prenom: "Sami" }] },
