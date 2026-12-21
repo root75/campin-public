@@ -109,13 +109,19 @@
     return r;
   }
   function roleFait(v){ const mc = Math.min(3, 1 + Math.floor(S.n / 7)); S.rf = S.rf || {}; S.rf[S.partie + ":" + mc] = v; ecris(S); return etat(); }
+  /* La case 🔎 Enquête (21/12/2026) : une vraie page de Vikidia ; ?enquete l'ouvre dès le départ. L'essai automatique
+     (?mise6) n'a pas ces cases : son parcours reste le même. */
+  const ENQ = { page: "Tour Eiffel", url: "https://fr.vikidia.org/wiki/Tour_Eiffel", q: "Quelle est la hauteur de la tour Eiffel, antennes comprises, en mètres ?", r: ["330", "330m", "330metres"], gain: 3 };
+  if(MISE_DES !== 6){ SPECIALES[18] = SPECIALES[38] = SPECIALES[56] = "enquete"; }
+  const enqueteVu = () => { if(vue.has("enquete") && !S.enqVue){ S.enqVue = 1; S.enq = { t: Date.now() }; ecris(S); }
+    if(!S.enq || !S.perso) return null; const reste = 300000 - (Date.now() - S.enq.t); return reste > 0 ? { page: ENQ.page, url: ENQ.url, q: ENQ.q, reste, gain: ENQ.gain } : null; };
   function etat(){
     const P = portes();
     return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || vue.get("moment") || "aide") : "", chut: !pauseAide() && (S.chut || vue.has("chut") || (S.chutA && Date.now() - S.chutA < 10000)) ? 1 : 0, averti: S.wn || 0, calme: Math.max(0, (S.wt || 0) - Date.now()), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, idees: true, manche: { n: Math.min(3, 1 + Math.floor(S.n / 7)), total: 3, attente: false, pause: false }, clan: clans(),
+      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, enquete: enqueteVu(), idees: true, manche: { n: Math.min(3, 1 + Math.floor(S.n / 7)), total: 3, attente: false, pause: false }, clan: clans(),
       clanEtat: S.clan >= 0 ? { manche: Math.min(3, 1 + Math.floor(S.n / 7)), total: S.n >= 14 ? 6 : 7, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n === 20 ? 6 : S.n % 7, c: place(S.bonnes, P, S.x), h: 0 },
         { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, role: roleVu(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
       // L'aide privée, en essai : quelques secondes après « Demander à mon clan », un camarade t'envoie un indice, pour toi seul.
@@ -196,6 +202,7 @@
           else if(sorte === "etoile"){ S.dbl = 1; effet = { type: sorte }; }
           else if(sorte === "prison"){ S.pr = 1; effet = { type: sorte }; }
           else if(sorte === "jeu"){ S.jeu = jeuNeuf(ici, ici % 2 ? "course" : "grille"); effet = { type: sorte, jeu: S.jeu.t }; }
+          else if(sorte === "enquete"){ S.enq = { t: Date.now() }; effet = { type: sorte }; }
           else if(sorte === "clan") effet = { type: sorte, lance: lanceDc(S.perso) };
         }
         if(effet) S.evts.unshift({ p: S.perso, type: effet.type, t: Date.now() });
@@ -245,6 +252,12 @@
     plateauGo: () => { S.finM = 0; S.go = 1; ecris(S); return {}; },
     plateauClanDeplacer: (c, p, k) => { S.dep = Object.assign({}, S.dep, { [p]: Number(k) }); ecris(S); return { ok: true }; },
     plateauSkin: (c, sk) => { S.sw = sk; ecris(S); return etat(); },
+    plateauEnquete: (c, id, rep) => {
+      if(!enqueteVu()) return { deja: true, etat: etat() };
+      const avant = place(S.bonnes, portes(), S.x), juste = ENQ.r.indexOf(norm(rep)) >= 0;
+      S.enq = null; if(juste){ S.x += 3; S.evts.unshift({ p: S.perso, type: "enqok", t: Date.now() }); } ecris(S);
+      const e = etat(); return { juste, attendu: "330 mètres", page: ENQ.page, avance: e.case - avant, etat: e };
+    },
     plateauJeu: (c, id, res) => {
       if(!S.jeu) return { deja: true, etat: etat() };
       const avant = place(S.bonnes, portes(), S.x), g = S.jeu.t === "grille", attendu = g ? GRILLE.map(m => m[1]) : [];
