@@ -138,21 +138,21 @@
       },
       {
         "type": "saisie",
-        "q": "Sur quel bouton as-tu cliqué pour faire partir ton mail ? Recopie son nom.",
+        "q": "Dans quel dossier, à gauche, Outlook range-t-il les mails suspects, comme les publicités ? Recopie son nom.",
         "regle": {
-          "motif": "^(le bouton |bouton )?envoyer[.!]?$"
+          "motif": "indesirable"
         },
-        "faux": "C’est le bouton bleu, en haut de ton message.",
-        "aide": "Ouvre un nouveau message pour le revoir, sans rien envoyer."
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : son nom dit que personne ne veut de ces mails.",
+        "aide": "Regarde la liste des dossiers, à gauche."
       },
       {
         "type": "saisie",
-        "q": "Sur quel bouton bleu as-tu cliqué pour commencer un mail ? Recopie son nom.",
+        "q": "Dans quel dossier, à gauche, vont les vieux mails que tu veux garder, sans encombrer ta boîte ? Recopie son nom.",
         "regle": {
-          "motif": "nouveau (message|mail|courrier)"
+          "motif": "archive"
         },
-        "faux": "C’est le gros bouton bleu, en haut à gauche d’Outlook, dans l’onglet Accueil.",
-        "aide": "Regarde en haut à gauche d’Outlook, dans l’onglet Accueil."
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : c’est celui des mails rangés, mais pas jetés.",
+        "aide": "Regarde la liste des dossiers, à gauche."
       },
       {
         "type": "saisie",
@@ -232,116 +232,68 @@
       },
       {
         "type": "saisie",
-        "q": "Quel raccourci clavier colle ton texte dans Outlook ? Écris les deux touches.",
+        "q": "Quel signe termine la question que tu as envoyée à ton camarade ? Écris-le.",
         "regle": {
-          "motif": "^(les touches )?(ctrl|control) ?(\\+|et|puis|-)? ?v$"
+          "motif": "^(un |le |par un )?(\\?|point d'interrogation)$"
         },
-        "faux": "Ce sont deux touches à appuyer ensemble. Elles sont écrites dans le geste où tu colles ton texte.",
-        "aide": "Relis la consigne où tu colles ton texte."
+        "faux": "Relis ta question dans ton mail : regarde le tout dernier signe de la phrase.",
+        "aide": "Ouvre ton mail parti et regarde la fin de ta question."
       }
     ],
     [
       {
-        "type": "qcm",
-        "q": "Un élève a reçu ce mail. Quelle partie manque ?\n\nObjet : (rien)\nBonjour Noé,\nQuel est ton sport préféré ?\nBonne journée,\nLina Dupont, 1Z",
-        "c": [
-          "L’objet",
-          "La salutation",
-          "La signature",
-          "Rien : tout y est"
-        ],
-        "p": [
-          "",
-          "La salutation est là : « Bonjour Noé, ».",
-          "La signature est là : c’est la dernière ligne.",
-          "Compte les parties : il n’y en a que quatre."
-        ],
-        "juste": "Bien vu : l’objet manque."
+        "type": "saisie",
+        "q": "Quel est l’objet du mail que tu as reçu ? Recopie-le. Il n’y en a pas ? Écris : il manque.",
+        "regle": {
+          "motif": "^(?!(je|j'|oui|non|rien|objet|bonjour)\\b).{3,}"
+        },
+        "faux": "Recopie le titre exact du mail reçu, ou écris : il manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde tout en haut."
       },
       {
-        "type": "qcm",
-        "q": "Un élève a reçu ce mail. Quelle partie manque ?\n\nObjet : Ton sport préféré\nQuel est ton sport préféré ?\nBonne journée,\nLina Dupont, 1Z",
-        "c": [
-          "La salutation",
-          "L’objet",
-          "La formule de fin",
-          "Rien : tout y est"
-        ],
-        "p": [
-          "",
-          "L’objet est là : c’est la première ligne.",
-          "La formule de fin est là : « Bonne journée, ».",
-          "Compte les parties : il n’y en a que quatre."
-        ],
-        "juste": "Bien vu : la salutation manque."
+        "type": "saisie",
+        "q": "Quelle est la salutation du mail que tu as reçu ? Recopie-la. Il n’y en a pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "^(bonjour|bonsoir|salut|coucou|hello|cher|chere)\\b|manque"
+        },
+        "faux": "Recopie les premiers mots du mail reçu, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde sa première ligne."
       },
       {
-        "type": "qcm",
-        "q": "Un élève a reçu ce mail. Quelle partie manque ?\n\nObjet : Ton sport préféré\nBonjour Noé,\nQuel est ton sport préféré ?\nBonne journée,",
-        "c": [
-          "La signature",
-          "La salutation",
-          "La formule de fin",
-          "Rien : tout y est"
-        ],
-        "p": [
-          "",
-          "La salutation est là : « Bonjour Noé, ».",
-          "La formule de fin est là : « Bonne journée, ».",
-          "Compte les parties : il n’y en a que quatre."
-        ],
-        "juste": "Bien vu : la signature manque."
+        "type": "saisie",
+        "q": "Quelle question te pose le mail que tu as reçu ? Recopie-la. Il n’y en a pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "\\?|^(quel|est-ce|as-tu|aimes|tu |c'est quoi).{6,}|manque"
+        },
+        "faux": "Recopie toute la phrase, jusqu’à son dernier signe, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde au milieu de son texte."
       },
       {
-        "type": "qcm",
-        "q": "Un élève a reçu ce mail. Quelle partie manque ?\n\nObjet : Ton sport préféré\nBonjour Noé,\nQuel est ton sport préféré ?\nLina Dupont, 1Z",
-        "c": [
-          "La formule de fin",
-          "La signature",
-          "L’objet",
-          "Rien : tout y est"
-        ],
-        "p": [
-          "",
-          "La signature est là : c’est la dernière ligne.",
-          "L’objet est là : c’est la première ligne.",
-          "Compte les parties : il n’y en a que quatre."
-        ],
-        "juste": "Bien vu : la formule de fin manque."
+        "type": "saisie",
+        "q": "Quelle est la formule de fin du mail que tu as reçu ? Recopie-la. Il n’y en a pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "^(bonne|bon|belle|a |cordialement|merci|bien a|salutations|au revoir|bisous|amicalement).*|manque"
+        },
+        "faux": "Recopie la ligne juste avant la signature, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde l’avant-dernière ligne."
       },
       {
-        "type": "qcm",
-        "q": "Un élève a reçu ce mail. Quelle partie manque ?\n\nObjet : Ton sport préféré\nBonjour Noé,\nBonne journée,\nLina Dupont, 1Z",
-        "c": [
-          "Le message",
-          "La salutation",
-          "La formule de fin",
-          "Rien : tout y est"
-        ],
-        "p": [
-          "",
-          "La salutation est là : « Bonjour Noé, ».",
-          "La formule de fin est là : « Bonne journée, ».",
-          "Compte les parties : il n’y en a que quatre."
-        ],
-        "juste": "Bien vu : le message manque."
+        "type": "saisie",
+        "q": "Quelle classe est écrite dans la signature du mail que tu as reçu ? Recopie-la. Elle n’y est pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "^(en |la )?[1-7] ?[a-z]{1,4}$|manque"
+        },
+        "faux": "Recopie seulement la classe, un chiffre et une lettre, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde la toute dernière ligne."
       },
       {
-        "type": "qcm",
-        "q": "Un élève a reçu ce mail. Quelle partie manque ?\n\nObjet : Ton sport préféré\nBonjour Noé,\nQuel est ton sport préféré ?\nBonne journée,\nLina Dupont, 1Z",
-        "c": [
-          "Rien : tout y est",
-          "L’objet",
-          "La formule de fin",
-          "La signature"
-        ],
-        "p": [
-          "",
-          "L’objet est là : c’est la première ligne.",
-          "La formule de fin est là : « Bonne journée, ».",
-          "La signature est là : c’est la dernière ligne."
-        ],
-        "juste": "Bien vu : les cinq parties y sont."
+        "type": "saisie",
+        "q": "Combien de parties y a-t-il dans le mail que tu as reçu, sur les cinq ? Écris le chiffre.",
+        "regle": {
+          "motif": "^[0-5]( ?(sur|/) ?(5|cinq))?$"
+        },
+        "faux": "Compte les parties montrées par les flèches, une par une, et écris un seul chiffre.",
+        "aide": "Compte les flèches qui ont leur partie dans le mail reçu."
       }
     ],
     [

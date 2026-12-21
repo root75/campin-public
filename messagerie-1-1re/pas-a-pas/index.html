@@ -74,18 +74,14 @@ addEventListener("error", e => {
 .corr-nom .rappele{font-size:1.5rem;font-weight:800;animation:rate-repare .6s ease-out}.corr-adresse .rappele{font-family:ui-monospace,Consolas,monospace;font-size:1.1rem;font-weight:700;overflow-wrap:anywhere}
 .correspondant .rappele{background:none;padding:0;border:0}
 .email .rappele{background:none;padding:0;margin:0;border:0;border-radius:0;font-weight:inherit;color:inherit}
-/* Propre à cette version : le modèle en cinq parties, une couleur par partie (celles du visuel « Du message au mail »). */
-.modele-mail{list-style:none;margin:0;padding:0;display:grid;gap:6px}.modele-mail li{display:grid;gap:2px;border-left:5px solid var(--part);background:var(--papier);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
-.modele-mail b{font-size:.85rem;color:var(--doux)}.modele-mail .m1{--part:#c27c0e}.modele-mail .m2{--part:#337568}.modele-mail .m3{--part:#7a6fd0}.modele-mail .m4,.modele-mail .m5{--part:#c0608a}
-.cinq-points{margin:0;padding-left:1.4rem;display:grid;gap:8px}.situations{margin:8px 0 0;padding-left:1.2rem;display:grid;gap:6px}
-/* Une étape = un écran (Vincent, 21/12/2026) : le titre, une consigne, une image, un bouton ; la question vient après le bouton.
+.situations{margin:8px 0 0;padding-left:1.2rem;display:grid;gap:6px}
+/* Une étape = un écran (Vincent, 21/12/2026) : le titre, une consigne, une image ; la question est juste dessous, sans case ni bouton « c'est fait ».
    Une seule progression : les pastilles. */
 .deux:has(> #apercu-direct[hidden]){grid-template-columns:minmax(0,50rem);justify-content:center}
 @media(max-width:999px){#apercu-direct{order:-1}}
 .au-travail .bulle,.au-travail .entete .mascotte,.page>.actions,#bloc .preuve:empty{display:none}
 #bloc>.sablier{float:right;border:0;padding:4px 0;font-size:.85rem;font-weight:400;color:var(--doux)}
-#bloc>p.but{background:none;border:0;padding:0;margin:0 0 12px;font-size:1.15rem}#bloc:has(.fini)>p.but{display:none}
-.fini{margin:18px 0 0!important}
+#bloc>p.but{background:none;border:0;padding:0;margin:0 0 12px;font-size:1.15rem}#bloc:has(.mail-rate,.outlook,.situations)>p.but{display:none}
 .outlook{position:relative;overflow:hidden;background:#fff;color:#242424;border:1px solid var(--trait);border-radius:12px;min-height:350px;padding-top:170px;font-family:"Segoe UI",Arial,sans-serif;font-size:1rem}
 .outlook>img{position:absolute;left:0;top:0;width:930px;max-width:none;height:176px}
 .outlook>div:not(.o-corps){position:absolute;display:flex;align-items:center;gap:10px;height:36px;right:8px;white-space:nowrap}
@@ -97,6 +93,13 @@ addEventListener("error", e => {
 .o-corps .o-fleche{margin-left:0;margin-top:6px}.o-corps .o-fleche::before{right:auto;left:18px;top:auto;bottom:100%;transform:none;border:8px solid transparent;border-bottom-color:#c2261b;border-top:0}
 @media(max-width:560px){.o-fleche{font-size:.75rem;padding:2px 6px}.outlook>div:not(.o-corps){gap:4px}}
 .corr-ici{overflow-wrap:anywhere}#bloc .preuve .question{white-space:pre-line}
+/* Un mail entier dans la fenêtre : une ligne, une flèche. */
+.outlook .o-corps>p{margin:0;line-height:1.9}.outlook .o-corps>p>span:first-child:not(:empty){margin-right:10px}.outlook .o-corps>p .o-fleche{margin:0 0 0 10px}
+.outlook .o-corps>p .o-fleche::before{right:100%;left:auto;top:50%;bottom:auto;transform:translateY(-50%);border:8px solid transparent;border-right-color:#c2261b;border-left:0}
+.o-modele,.o-recu{min-height:0}
+.o-recu{padding-top:48px}.o-recu>img{top:-124px}.outlook.o-recu>.o-objet{top:5px}
+#bloc .redaction .criteres{display:flex;flex-wrap:wrap;gap:4px 18px}#bloc .redaction{gap:10px}
+.repere.correspondant{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.repere.correspondant p{margin:0}
 </style>
 </head>
 <body>
@@ -165,7 +168,7 @@ addEventListener("error", e => {
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=une-image-20261117"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=nuage-20261117"></script>
 <script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/demos.js?v=20261221"></script>
-<script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/fiche.js?v=moi-20261118-1re-20261221c"></script>
+<script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/fiche.js?v=moi-20261118-1re-20261221e"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
 <script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
