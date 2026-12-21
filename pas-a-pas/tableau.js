@@ -443,6 +443,11 @@ function dessine(d){
     else if(e.fini) etat.append(txt("span","pastille fini","✓ fini"));
     else if(e.erreursIci>=3) etat.append(txt("span","pastille bute","bute"));
     else if(estSilencieux(e,d)) etat.append(txt("span","pastille silence","⏳ "+ilya(d.maintenant-e.depuisBloc).replace("il y a ","")+" sur ce bloc, sans sonner"));
+    // « Je demande de l'aide » (21/12/2026) : la demande, qui aide, et chaque indice écrit, pour que le professeur les voie passer.
+    (((e._d||d).entraide||{}).demandes||[]).filter(x=>x.email===e.email).forEach(x=>{
+      etat.append(txt("span","pastille silence","🙋 demande à "+(x.classe ? "la classe" : "son groupe")+" · bloc "+x.b+(x.aidant ? " · "+x.aidant+" aide" : "")));
+      x.indices.forEach(i=>etat.append(txt("span","mot-eleve","💡 "+i.n+" : « "+i.x+" »")));
+    });
     const der = td("num", derniereAction(e.derniere, !!choisie().fin || e.fini, d.maintenant));
     der.title=e.derniere?new Date(e.derniere).toLocaleString("fr-BE"):"Aucune action";
     if(!e.fini && d.maintenant - e.derniere > INACTIF) der.classList.add("inactif");
@@ -513,6 +518,9 @@ function ouEstLaClasse(d, el, n){
   const z = $("ou-classe");
   if(z){
     z.replaceChildren();
+    // Ceux dont un indice a permis à un camarade de trouver : nommés ici, sur la vue que le professeur projette.
+    const merci = {}; new Set([d].concat(el.map(e=>e._d||d))).forEach(x=>Object.entries((x.entraide||{}).merci||{}).forEach(([p,k])=>{ merci[p] = (merci[p]||0)+k; }));
+    if(Object.keys(merci).length) z.append(txt("p","merci-entraide","🤝 Ont aidé un camarade à trouver : "+Object.keys(merci).sort((a,b)=>a.localeCompare(b,"fr")).join(", ")));
     const prenom = prenoms(el), rang = e => estCoince(e,d) ? 0 : estInactif(e,d) ? 2 : 1;
     const ligne = (tete, qui) => {
       const r = txt("div","bl ou"), w = txt("div","qui");
