@@ -177,7 +177,13 @@
     const r = { n: S.dc.n, genre: DC[0], q: DC[1], reste: Math.max(0, S.dc.fin - Date.now()), p: S.dc.p };
     if(S.dc.ar){ r.ar = 1; r.total = 60000; r.duels = S.dc.duels; r.res = S.dc.res || null;
       r.rep = (S.dc.rep ? [S.clan] : []).concat(Date.now() > S.dc.fin - 40000 ? [S.dc.duels[0][1], S.dc.duels[1][0]] : []);
-      if(moi){ r.contre = S.dc.duels[0][1]; r.dansArene = true; } }
+      if(moi){ r.contre = S.dc.duels[0][1]; r.dansArene = true; }
+      // 🪂 Sans réponse après 12 s, un clan de l'autre duel t'envoie un indice ; et toi, ta réponse partie, tu peux aider le clan encore bloqué.
+      const [al, bl] = S.dc.duels[1]; S.dc.pas = S.dc.pas || [];
+      if(!S.dc.rep && !S.dc.g && Date.now() > S.dc.fin - 48000 && !S.dc.pas.length){ S.dc.pas.push({ de: al, a: S.clan, t: Date.now() + 6500, x: "On le dit tout bas, à une seule personne." }); ecris(S); }
+      r.paras = S.dc.pas.map(x => ({ de: x.de, a: x.a, dans: Math.max(0, x.t - Date.now()) })); r.allies = S.dc.g ? S.dc.pas.filter(x => x.a !== S.clan || S.dc.ok).map(x => x.de) : [];
+      if(moi){ const x = S.dc.pas.find(q => q.a === S.clan); if(x) r.para = { x: x.x, de: x.de, p: S.autres[0].p, n: S.autres[0].prenom, dans: Math.max(0, x.t - Date.now()) };
+        r.paraVers = S.dc.rep && !S.dc.g && !S.dc.pas.some(q => q.de === S.clan) && S.dc.fin - Date.now() > 9500 ? [bl] : []; } }
     if(Date.now() >= S.dc.fin && !S.dc.g && S.dc.ar){
       // Le duel : si ton clan a trouvé, il a été le plus rapide ; l'autre duel, le premier des deux.
       const w = S.dc.ok ? S.clan : S.dc.duels[0][1]; S.dc.res = [{ c: S.dc.duels[0], g: w }, { c: S.dc.duels[1], g: S.dc.duels[1][0] }];
@@ -313,6 +319,7 @@
     plateauAideMerci: () => { S.merci = 1; ecris(S); return { ok: true }; },
     plateauEnigmeMontrer: () => { S.enMo = 1; ecris(S); return { ok: true, etat: etat() }; },
     plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const porte = portes().limite, ok = !!S.arrivee && norm(v) === (porte === 20 ? "banane" : "pomme"); if(ok){ S.franchi = porte; S.arrivee = 0; S.enMo = 0; conquiert(S.clan); } ecris(S); return { ok, porte, etat: etat() }; },
+    plateauParachute: (c, id, n, vers, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(norm(t).includes("secret")) throw new Error("Ton indice donne la réponse : aide sans la dire."); S.dc.pas.push({ de: S.clan, a: vers, t: Date.now() + 6500, x: String(t) }); ecris(S); } return etat(); },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
     arreterPlateau: () => true

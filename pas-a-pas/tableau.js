@@ -1614,7 +1614,7 @@ let plateauOutil = null;
 function chargePlateau(){
   if(window.Plateau) return Promise.resolve();
   return plateauOutil || (plateauOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
-    x.src = SITE_JEUX + "pas-a-pas/plateau.js?v=ile-20261221"; x.onload = oui; x.onerror = ()=>{ plateauOutil = null; non(new Error("Le plateau ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
+    x.src = SITE_JEUX + "pas-a-pas/plateau.js?v=etapes-20261221"; x.onload = oui; x.onerror = ()=>{ plateauOutil = null; non(new Error("Le plateau ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
 }
 function chargeQuiz(){
   if(window.Quiz) return Promise.resolve();
