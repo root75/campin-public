@@ -14,7 +14,7 @@ F.BLOCS.forEach((B,i)=>{assert.ok(B.q&&B.q.serveur,'bloc '+(i+1)+' corrigé par 
 const parties=[...new Set(F.BLOCS.map(B=>B.partie))];assert.equal(parties.length,3);
 parties.forEach(p=>assert.ok(F.BLOCS.filter(B=>B.partie===p).reduce((t,B)=>t+B.min,0)<=25,p+' : 25 min au plus'));
 // Un vrai envoi dans chaque partie.
-parties.forEach(p=>assert.ok(F.BLOCS.some(B=>B.partie===p&&/Envoyer|envoyé/.test(JSON.stringify(B.fais||''))),p+' : un mail part'));
+parties.forEach(p=>assert.ok(F.BLOCS.some(B=>B.partie===p&&/Envoyer|envoyé|mon mail est parti/.test(JSON.stringify(B.fais||''))),p+' : un mail part'));
 // Ni Cc, ni « Répondre à tous », ni vocabulaire de l'adresse, ni fichier à joindre.
 const lu=(src.slice(src.indexOf('const BLOCS = ['))+brut+demos).replace(/_lisezmoi[^\n]*/,'');
 for(const mot of [/\bCc\b/,/Répondre à tous/,/partie locale/,/domaine/,/Joindre/,/OneDrive/])assert.ok(!mot.test(lu),'version 1re : '+mot+' ne doit pas apparaître');
