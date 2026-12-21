@@ -75,13 +75,22 @@
   // clan ; les autres clans ont déjà quelques blocs, pour voir le bilan.
   function ileG(cl){
     S.iles = S.iles || {};
-    if(!S.iles[cl]){ const g = Array(100).fill("");
-      if(cl !== S.clan) [[44, "bAAbAA"], [45, "pAApAApAA"], [54, "hAA"], [55, "bAAfAA"], [35, "sAA"]].slice(0, 2 + cl).forEach(([i, t]) => { g[i] = t; });
+    if(!S.iles[cl]){ const g = Array(256).fill("");
+      if(cl !== S.clan) [[119, "bAAbAA"], [120, "pAApAA"], [135, "hAA"], [136, "bAAfAA"], [104, "sAA"]].slice(0, 2 + cl).forEach(([i, t]) => { g[i] = t; });
+      // &ile : mon île est déjà bien avancée (66 blocs, un bloc du phare manque) et j'ai 40 blocs à poser : encore 4, elle s'agrandit.
+      else if(vue.has("ile")){ S.ib = 40; const met = (x, y, t) => { g[x * 16 + y] = t.split("").map(l => l + "AA").join(""); };
+        met(6, 5, "ppp"); met(6, 6, "pppp"); met(7, 5, "pppp"); met(7, 6, "pppp");
+        for(let k = 0; k < 12; k++) met(5 + (k % 6), 8 + Math.floor(k / 6), "hf"); for(let k = 0; k < 4; k++) met(9, 4 + k, "pr"); for(let k = 0; k < 6; k++) met(5 + k, 10, "s");
+        met(10, 6, "bbv"); met(10, 7, "bbv"); met(10, 5, "hhl"); met(8, 7, "hl"); met(8, 6, "h"); met(8, 5, "h"); }
       S.iles[cl] = g; }
     return S.iles[cl];
   }
   const ilePoses = g => g.reduce((n, c) => n + Math.floor(c.length / 3), 0);
-  const ileVue = () => S.clan >= 0 ? { cl: S.clan, g: ileG(S.clan), n: ilePoses(ileG(S.clan)), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3 } : undefined;
+  // L'île grandit et les chantiers suivent la manche, comme au serveur ; &ile=grand : une île déjà bien avancée, et des blocs.
+  const COTES = [[70, 16], [30, 12], [0, 8]];
+  const ileDessin = cl => { const g = ileG(cl), n = ilePoses(g); S.im = S.im || {}; S.im[cl] = Math.max(S.im[cl] || 0, n);
+    return { cl, g, n, t: COTES.find(c => S.im[cl] >= c[0])[1], mc: Math.min(3, 1 + Math.floor(S.n / 7)) }; };
+  const ileVue = () => S.clan >= 0 ? { ...ileDessin(S.clan), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3 } : undefined;
   // « &aide=1 » : une pause d'aide en cours (comme Code.gs, plateauPauseAide).
   function pauseAide(){ if(vue.has("aide") && !S.paVu){ S.paVu = 1; S.pa = Date.now() + 180000; } return Math.max(0, (S.pa || 0) - Date.now()); }
   // Les clans au tableau (16/12/2026) : « &clans=1 » = la formation, avant « lancer la partie » ; le prof déplace un élève.
@@ -168,7 +177,13 @@
     const r = { n: S.dc.n, genre: DC[0], q: DC[1], reste: Math.max(0, S.dc.fin - Date.now()), p: S.dc.p };
     if(S.dc.ar){ r.ar = 1; r.total = 60000; r.duels = S.dc.duels; r.res = S.dc.res || null;
       r.rep = (S.dc.rep ? [S.clan] : []).concat(Date.now() > S.dc.fin - 40000 ? [S.dc.duels[0][1], S.dc.duels[1][0]] : []);
-      if(moi){ r.contre = S.dc.duels[0][1]; r.dansArene = true; } }
+      if(moi){ r.contre = S.dc.duels[0][1]; r.dansArene = true; }
+      // 🪂 Sans réponse après 12 s, un clan de l'autre duel t'envoie un indice ; et toi, ta réponse partie, tu peux aider le clan encore bloqué.
+      const [al, bl] = S.dc.duels[1]; S.dc.pas = S.dc.pas || [];
+      if(!S.dc.rep && !S.dc.g && Date.now() > S.dc.fin - 48000 && !S.dc.pas.length){ S.dc.pas.push({ de: al, a: S.clan, t: Date.now() + 6500, x: "On le dit tout bas, à une seule personne." }); ecris(S); }
+      r.paras = S.dc.pas.map(x => ({ de: x.de, a: x.a, dans: Math.max(0, x.t - Date.now()) })); r.allies = S.dc.g ? S.dc.pas.filter(x => x.a !== S.clan || S.dc.ok).map(x => x.de) : [];
+      if(moi){ const x = S.dc.pas.find(q => q.a === S.clan); if(x) r.para = { x: x.x, de: x.de, p: S.autres[0].p, n: S.autres[0].prenom, dans: Math.max(0, x.t - Date.now()) };
+        r.paraVers = S.dc.rep && !S.dc.g && !S.dc.pas.some(q => q.de === S.clan) && S.dc.fin - Date.now() > 9500 ? [bl] : []; } }
     if(Date.now() >= S.dc.fin && !S.dc.g && S.dc.ar){
       // Le duel : si ton clan a trouvé, il a été le plus rapide ; l'autre duel, le premier des deux.
       const w = S.dc.ok ? S.clan : S.dc.duels[0][1]; S.dc.res = [{ c: S.dc.duels[0], g: w }, { c: S.dc.duels[1], g: S.dc.duels[1][0] }];
@@ -238,18 +253,21 @@
       const e = etat(); return { juste, blocs: juste ? 3 : 0, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, plus2, bonus, mise: m, effet, acc, tresor, etat: e };
     },
     plateauIle: (c, id, x, y, l) => {
-      const I = window.Iles, g = ileG(S.clan), i = x * 10 + y, col = g[i], ib = S.ib === undefined ? 3 : S.ib;
+      const I = window.Iles, g = ileG(S.clan), i = x * 16 + y, col = g[i], ib = S.ib === undefined ? 3 : S.ib;
+      const v = ileVue(), ici = I.ileDe(S.clan, g, v.t);
       let pourquoi = "";
-      if(l === "-"){ if(col.length >= 3 && col.slice(-2) === "mo"){ g[i] = col.slice(0, -3); S.ib = ib + 1; } else pourquoi = "pas-a-toi"; }
+      if(l === "-" && I.chantiers(ici, v.mc).some(c => c.fini && c.ch.cases.some(q => q[0] === x && q[1] === y))) pourquoi = "chantier";
+      else if(l === "-"){ if(col.length >= 3 && col.slice(-2) === "mo"){ g[i] = col.slice(0, -3); S.ib = ib + 1; } else pourquoi = "pas-a-toi"; }
       else if(!ib) pourquoi = "vide";
-      else if(!I.ileNeuve(S.clan + 3)[x][y].length) pourquoi = "eau";
+      else if(!ici[x][y].length) pourquoi = "eau";
       else if(col.length / 3 + 1 >= I.HMAX) pourquoi = "haut";
+      else if(I.seul(ici, x, y)) pourquoi = "seul";
       else if(!I.posables(ilePoses(g)).some(b => b.l === l)) pourquoi = "cache";
       else { g[i] = col + l + "mo"; S.ib = ib - 1; }
       ecris(S); return { ok: !pourquoi, pourquoi, ile: ileVue() };
     },
     plateauClasse: () => { const P = portes();
-      return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || "aide") : "", chut: !pauseAide() && S.chut ? 1 : 0, iles: [0, 1, 2, 3].map(cl => ({ cl, g: ileG(cl), n: ilePoses(ileG(cl)) })), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
+      return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || "aide") : "", chut: !pauseAide() && S.chut ? 1 : 0, iles: [0, 1, 2, 3].map(ileDessin), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
         presents: S.autres.length + (S.perso ? 1 : 0), carte: "tire", tire: "Léa", speciales: SPECIALES,
         evts: (S.evts || []).concat([{ p: S.autres[2].p, type: "fusee", t: 2 }, { p: S.autres[5].p, type: "prison", t: 1 }]).slice(0, 8),
         pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "feu", "pixel", "arc", "neon", "glace", "bulle"][k % 8] })).concat(S.perso ? [{ p: S.perso, c: place(S.bonnes, P, S.x), k: S.clan, a: (S.acc || []).slice(-1)[0] || "" }] : []),
@@ -301,6 +319,7 @@
     plateauAideMerci: () => { S.merci = 1; ecris(S); return { ok: true }; },
     plateauEnigmeMontrer: () => { S.enMo = 1; ecris(S); return { ok: true, etat: etat() }; },
     plateauPorteEnigme: (c, id, v) => { if(Date.now() < (S.eq || 0) + 10000) throw new Error("Attends quelques secondes : discutez dans le clan !"); S.eq = Date.now(); const porte = portes().limite, ok = !!S.arrivee && norm(v) === (porte === 20 ? "banane" : "pomme"); if(ok){ S.franchi = porte; S.arrivee = 0; S.enMo = 0; conquiert(S.clan); } ecris(S); return { ok, porte, etat: etat() }; },
+    plateauParachute: (c, id, n, vers, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(norm(t).includes("secret")) throw new Error("Ton indice donne la réponse : aide sans la dire."); S.dc.pas.push({ de: S.clan, a: vers, t: Date.now() + 6500, x: String(t) }); ecris(S); } return etat(); },
     plateauDcProposer: (c, id, n, t) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(S.dc.prop) throw new Error("Tu as déjà fait ta proposition."); S.dc.prop = String(t).slice(0, 60); ecris(S); } return etat(); },
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
     arreterPlateau: () => true
@@ -310,7 +329,7 @@
 
   if(vue.get("vue") === "eleve"){
     // Une nouvelle partie à chaque ouverture : on garde le personnage et ses accessoires.
-    Object.assign(S, { franchi: 0, arrivee: 0, eq: 0, enMo: 0, terr: null, finM: 0, chat: [], bonnes: 0, x: 0, pr: 0, dbl: 0, v: [], ib: 0, iles: {}, evts: [] });
+    Object.assign(S, { franchi: 0, arrivee: 0, eq: 0, enMo: 0, terr: null, finM: 0, chat: [], bonnes: 0, x: 0, pr: 0, dbl: 0, v: [], ib: 0, iles: {}, im: {}, evts: [] });
     S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.jeu = vue.get("jeu") ? jeuNeuf(16, vue.get("jeu")) : null; S.idee = ""; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; });
     S.debut = Date.now(); S.chutA = 0; S.clan = -1; S.ve = -1; S.dc = null; S.dcw = {}; if(vue.get("dc")) lanceDc("🐼"); if(vue.has("porte")){ S.clan = 1; S.ve = 2; S.debut = Date.now() - clanMs() - 1000; S.bonnes = 20; S.x = 0; S.enOk = false; S.eq = 0; } ecris(S);
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();

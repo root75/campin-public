@@ -379,6 +379,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - poste - defi de clan.png') });
     await essai.waitForFunction(() => /Lune gagne/.test((document.querySelector('#sq-pl .pl-dc') || {}).textContent || ''), null, { timeout: 40000 });
     await essai.waitForFunction(() => [...document.querySelectorAll('#sq-pl .pl-dc')].some(x => /Ton clan avance d'une case/.test(x.textContent)));
+    // Une étape à la fois (Vincent, 21/12/2026) : le résultat seul, puis « on reprend », puis le défi ; rien ne reste au-dessus.
+    assert.equal(await essai.evaluate(() => document.querySelectorAll('#sq-pl .pl-dc').length), 1, 'le résultat seulement dans la grande carte');
+    assert.ok(await essai.evaluate(() => document.querySelector('#sq-pl .pl-corps').closest('[inert]')), 'le jeu dort sous la carte');
+    await essai.waitForFunction(() => /On reprend le jeu/.test((document.querySelector('#sq-pl .pl-dc-grand') || {}).textContent || ''), null, { timeout: 12000 });
+    await essai.waitForFunction(() => !document.querySelector('#sq-pl .pl-dc-grand, #sq-pl .pl-dc') && !document.querySelector('#sq-pl [inert]'), null, { timeout: 9000 });
     await essai.waitForSelector('#sq-pl .pl-defi.pl-action');
     // L'objectif commun du clan, sous le plateau : que tout le clan finisse la manche.
     // Pendant les défis, le clan est caché (17/12/2026 : « il n'y a que ça à l'écran ») ; le résultat du défi de clan se referme seul après 7 s.
@@ -432,7 +437,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau');
     await essai.waitForSelector('#pl-ensemble .pl-clan');
     assert.match(await essai.locator('#pl-ensemble .pl-clan').textContent(), /Les clans.*Soleil.*Lune.*🏅/s);
-    assert.match(await essai.locator('#pl-ensemble .pl-dc').textContent(), /Lune gagne.*La réponse : secret/s);
+    // Une étape à la fois (Vincent, 21/12/2026) : un résultat passé ne traîne plus à côté du plateau.
+    assert.equal(await essai.locator('#pl-ensemble .pl-dc').count(), 0, 'plus de vieux résultat au tableau');
     if (captures) await essai.screenshot({ path: path.join(captures, 'Plateau - tableau - clans.png') });
     // Le verrou : une partie préparée attend « 📣 Ouvrir sur les postes ».
     await essai.goto('https://root75.github.io/campin-public/plateau/index.html?vue=tableau&pret=1');

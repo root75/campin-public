@@ -91,7 +91,7 @@
   }
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=cles-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=grande-20261221"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -412,9 +412,18 @@
   /* Une annonce à la fois (Vincent, 15/12/2026 : « beaucoup d'animations qui s'enchaînent les unes au-dessus des
      autres ; une animation à la fois, avec un timer maximum ») : elles font la file, 2,6 s chacune, trois au plus
      en attente (les plus anciennes tombent). */
+  /* Une étape à la fois (Vincent, 21/12/2026 : « quand on fait un duel, il n'y a que le duel à l'écran ; on finit le duel et
+     après, on reprend tranquillement ») : tant que la carte du duel ou du défi de clan est là, rien ne passe par-dessus. */
+  const enDuel = dans => !!(dans && dans.querySelector && dans.querySelector(".pl-dc-grand"));
+  /* Une annonce attend aussi qu'une fenêtre ouverte (rôle, mini-jeu, aide, atelier, île) soit fermée et que l'élève ait
+     répondu à son défi : jamais une nouvelle par-dessus ce qu'il est en train de faire. */
+  const occupe = dans => enDuel(dans) || !!(dans && dans.querySelector && (dans.querySelector(".pl-mini, .pl-aide-boite, .pl-atelier, .pl-ile-fen") ||
+    [...dans.querySelectorAll(".pl-que-defi .pl-defi input, .pl-que-defi .pl-defi .pl-choix button")].some(x => x.offsetParent && !x.disabled)));
   const fileAnnonces = []; let annonceEnCours = false, desEnCours = false;
   function annonceSuivante(){
     if(desEnCours && fileAnnonces.length){ annonceEnCours = true; return setTimeout(annonceSuivante, 300); }   // le dé d'abord
+    while(fileAnnonces.length && Date.now() - fileAnnonces[0].t > 60000) fileAnnonces.shift();   // une vieille nouvelle n'en est plus une
+    if(fileAnnonces.length && fileAnnonces[0].dans.isConnected && occupe(fileAnnonces[0].dans)){ annonceEnCours = true; return setTimeout(annonceSuivante, 300); }
     const x = fileAnnonces.shift(); if(!x){ annonceEnCours = false; return; }
     annonceEnCours = true;
     if(!x.dans.isConnected) return annonceSuivante();
@@ -427,7 +436,7 @@
     if(fileAnnonces.some(x => x.texte === texte)) return;
     prio = prio === undefined ? 1 : prio;
     if(prio === 0 && (annonceEnCours || fileAnnonces.length)) return;
-    fileAnnonces.push({ dans, texte, super_, prio }); fileAnnonces.sort((a, b) => b.prio - a.prio);
+    fileAnnonces.push({ dans, texte, super_, prio, t: Date.now() }); fileAnnonces.sort((a, b) => b.prio - a.prio);
     while(fileAnnonces.length > 3) fileAnnonces.pop();
     if(!annonceEnCours) annonceSuivante();
   }
@@ -1062,6 +1071,9 @@
 .pl-cg-perso{font-size:1.8rem}.pl-cg-aide p{margin:8px 0}
 .pl-attente-go{border-color:#2e7d3a;background:#eef9ec}.pl-go{font-size:1.3rem;padding:10px 18px}
 :fullscreen .pl-fond{position:fixed;inset:0;overflow:auto}
+.pl-para{border:3px dashed #7a3cf0;border-radius:16px;background:#f5efff;padding:10px 14px;margin:10px 0;text-align:center;font-size:1.05em}.pl-para p{font-size:1.25em;font-weight:700;margin:4px 0}.pl-para-pose{border-style:solid;animation:pl-para-tombe .9s ease-out}.pl-para-t{font-weight:700;margin:10px 0 4px}.pl-para-f{flex-wrap:wrap}.pl-para-f input{flex:1 1 14rem}.pl-para-tab{margin:6px 0 0;font-weight:700;font-size:1.1em}.pl-para-chute{animation:pl-para-tombe 1.2s ease-out}
+@keyframes pl-para-tombe{from{transform:translateY(-120px) rotate(-6deg);opacity:0}60%{transform:translateY(0) rotate(4deg);opacity:1}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.pl-para-pose,.pl-para-chute{animation:none}}
 .pl-arcade{border-color:#e3a922;background:#fff8e1}.pl-arcade-l{display:flex;flex-wrap:wrap;gap:.4rem}
 .pl-carte-jeu{font-size:2rem;aspect-ratio:1;border:3px solid #7b4fc4;border-radius:12px;background:#efe7ff;cursor:pointer;transition:transform .25s}
 .pl-carte-jeu.pl-retournee{background:#fff;transform:rotateY(180deg) scaleX(-1)}
@@ -1098,7 +1110,7 @@
 .pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
 .pl-point h2{margin:0 0 12px}
 .pl-ile-btn{margin-left:auto}.pl-ile-podium{display:block;width:min(11rem,100%);margin:0 auto}.pl-ile-podium .il-vig{border:0;padding:0;background:none}.pl-ile-podium .il-vig figcaption{display:none}.pl-ile-plein{background:#fff3c4;border-color:#e8b400;animation:pl-ile-pouls 1.6s ease-in-out infinite}@keyframes pl-ile-pouls{50%{transform:scale(1.06)}}
-.pl-ile-fen{position:fixed;inset:3vh 3vw;z-index:2950;background:#f4fbff;border:5px solid #1f8fc4;border-radius:22px;padding:16px 20px;overflow:auto;box-shadow:0 14px 50px #0007}.pl-ile-fermer{float:right;margin:0 0 8px 8px}
+.pl-ile-fen{position:fixed;inset:3vh 3vw;z-index:2950;background:#f4fbff;border:5px solid #1f8fc4;border-radius:22px;padding:16px 20px;overflow:auto;box-shadow:0 14px 50px #0007}.pl-ile-fermer{position:absolute;top:14px;right:20px;z-index:1}.pl-ile-fen .il-ed > div + div{padding-top:46px}
 .pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
 .pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
 .pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-aide-recue{background:#fff6d6;border:2px solid #e8b400;border-radius:12px;padding:8px 10px;margin:6px 0}.pl-aide-recue .pl-b{margin-left:6px}.pl-muet{margin-left:6px;border:0;background:none;cursor:pointer;opacity:.5}.pl-muet:hover{opacity:1}.pl-point-poste{position:fixed;inset:4vh 4vw;z-index:2900;overflow:auto;box-shadow:0 10px 40px #0008}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
@@ -1142,7 +1154,9 @@
 .pl-chat{border:3px solid #2e7d3a;border-radius:14px;padding:8px 10px;background:#f2fbf0}.pl-chat h3{margin:0 0 4px}.pl-chat-l{max-height:220px;overflow:auto;display:grid;gap:4px;margin-bottom:6px}.pl-chat-m{background:#fff;border-radius:10px;padding:4px 8px}.pl-chat-m.pl-moi{background:#dff3dc}.pl-chat-f{display:flex;gap:6px}.pl-chat-f input{flex:1;font:inherit;padding:6px}.pl-demande{margin-left:6px}
 .pl-dc-barres{display:grid;gap:8px;margin:10px 0}.pl-dc-barre{background:#eee3d0;border-radius:10px;overflow:hidden;position:relative;height:42px}.pl-dc-barre span{position:absolute;left:10px;top:8px;font-weight:800;z-index:1}.pl-dc-plein{height:100%;transition:width 1.6s ease-out;opacity:.75}
 .pl-dc-bandeau{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2900;background:#c9661a;color:#fff;font-weight:900;font-size:clamp(1.1rem,2.6vw,1.8rem);padding:8px 18px;border-radius:14px;box-shadow:0 6px 20px #0006;animation:pl-glisse .6s ease-out}
-.pl-dc-grand{position:fixed;inset:0;background:#2a1a0ee6;display:flex;align-items:center;justify-content:center;padding:12px}
+.pl-repr{text-align:center}.pl-repr h2{font-size:clamp(1.8rem,4vw,2.8rem);margin:.3em 0}.pl-repr-t{font-size:1.4rem;font-weight:800;margin:0}.pl-repr-n{font-size:3rem;font-weight:900;color:#c9661a;margin:.1em 0 0}
+body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen,.pl-toasts,.pl-annonce,.pl-aide-boite){visibility:hidden}
+.pl-dc-grand{position:fixed;inset:0;background:#2a1a0e;overflow:auto;display:flex;align-items:center;justify-content:center;padding:12px}
 .pl-dc-boite{background:#fff7ec;border:6px solid #c9661a;border-radius:22px;padding:18px 22px;max-width:min(820px,96vw);width:100%;font-size:1.25rem;box-shadow:0 14px 50px #000a}
 .pl-dc-boite .pl-dc{border:0;background:none;padding:0}.pl-dc-boite .pl-q{font-size:1.6rem;font-weight:800}.pl-dc-boite input{font-size:1.4rem;padding:8px}.pl-dc-boite button{font-size:1.3rem}
 .pl-dc-chrono{float:right;font-weight:900;font-size:1.4rem;margin:0;color:#c9661a}
@@ -1151,7 +1165,7 @@
 .pl-dc-pouce{min-width:4.2em}.pl-dc-choisir{background:#c9661a;color:#fff;border:0;border-radius:10px;padding:4px 10px}
 .pl-dc-f{display:flex;gap:8px;margin:8px 0}.pl-dc-f input{flex:1}.pl-dc-cap{border-top:2px dashed #c9661a;padding-top:10px}
 .pl-dc-parti{font-size:1.4rem;font-weight:800}.pl-dc-sol{font-size:1.5rem;font-weight:900}
-.pl-dc-titre{text-align:center;font-weight:900;font-size:clamp(1.8rem,5vw,3.2rem);margin:0;color:#c9661a;animation:pl-dc-roule 1.2s ease-out}.pl-dc-titre.pl-calme{font-size:1.6rem;animation:none}
+.pl-dc-titre{text-align:center;font-weight:900;font-size:clamp(1.8rem,5vw,3.2rem);margin:0;color:#c9661a;animation:pl-dc-roule 1.2s ease-out}.pl-dc-titre.pl-calme{border:0;background:none;font-size:1.6rem;animation:none}
 .pl-dc-entree{display:flex;justify-content:center;gap:18px;margin:10px 0}.pl-dc-entree>*{animation:pl-dc-drapeau .8s ease-out both}
 @keyframes pl-dc-roule{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(3deg);opacity:1}100%{transform:none}}
 @keyframes pl-dc-drapeau{0%{transform:translateY(-120px);opacity:0}100%{transform:none;opacity:1}}
@@ -1574,6 +1588,8 @@
     /* Les petits mots entre joueurs (Vincent, 13/12/2026 : « un petit message qui part à un camarade ») : un clic sur
        le personnage d'un camarade, puis un mot tout fait. Ceux que je reçois glissent en bas de l'écran, signés d'un
        personnage. Jamais de texte libre. */
+    // Un petit mot reçu pendant un duel attend la fin du duel pour s'afficher.
+    const gardes = [], toast = (t, ms) => { if(enDuel(fond)){ gardes.push([t, ms]); return; } toasts.append(t); setTimeout(() => t.remove(), ms); };
     const toasts = el("div", "pl-toasts"); toasts.setAttribute("aria-live", "polite"); fond.append(toasts);
     const zoneMots = el("div"); let motsVus = 0, dernier = null, ideeEnvoyee = false;
     /* Le chat de clan (Vincent, 15/12/2026 : « un chat par clan », « ils doivent pouvoir demander aux autres les questions ») :
@@ -1679,6 +1695,14 @@
        le clan vote d'un 👍, le capitaine 🧭 envoie la seule réponse du clan. Sans envoi, la proposition la plus votée part. */
     let saisieDc = { n: 0, v: "" }, saisieCap = { n: 0, v: "" };
     const tempsDc = ms => { const s = Math.max(0, Math.ceil((ms || 0) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    /* Un refus pendant un duel (« déjà parti », « ton indice donne la réponse ») se dit dans la carte, qui se remet à jour ;
+       il ne remplace jamais tout l'écran par une panne (Vincent, 21/12/2026 : la classe simulée, deux élèves cliquent ensemble). */
+    function refusDc(err){
+      if(!vivant()) return; const b = fond.querySelector(".pl-dc-grand .pl-dc-boite"); if(!b) return;
+      b.querySelectorAll(".pl-dc-refus").forEach(x => x.remove());
+      const m = el("p", "pl-erreur pl-dc-refus", String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Bientôt disponible.")); m.setAttribute("role", "alert");
+      b.append(m); setTimeout(() => m.remove(), 6000); setTimeout(relisPlateau, 400);
+    }
     function propsDc(e){
       const dc = e.dc, l = el("div", "pl-dc-props");
       const props = (dc.props || []).slice().sort((x, y) => y.v - x.v);
@@ -1687,7 +1711,7 @@
         const r = el("div", "pl-dc-prop" + (x.moi ? " pl-vote" : "")), b = el("button", "pl-dc-pouce", "👍 " + x.v);
         b.type = "button"; b.disabled = !!dc.repondu; b.title = x.moi ? "Retirer mon 👍" : "Je vote pour";
         b.addEventListener("click", () => { b.disabled = true;
-          appel("plateauDcPouce", o.cours, e.id, dc.n, x.i).then(r2 => { if(vivant()) montre(r2); }, err => { b.disabled = false; panne(err); }); });
+          appel("plateauDcPouce", o.cours, e.id, dc.n, x.i).then(r2 => { if(vivant()) montre(r2); }, err => { b.disabled = false; refusDc(err); }); });
         r.append(b, el("span", "pl-dc-px", x.x), el("span", "pl-dc-pqui", x.p + " " + (x.n || "")));
         if(dc.capitaine && !dc.repondu){ const c = el("button", "pl-dc-choisir", "🧭 Envoyer"); c.type = "button";
           c.addEventListener("click", () => envoyerDc(e, x.x, c)); r.append(c); }
@@ -1697,12 +1721,44 @@
     }
     function envoyerDc(e, v, bouton){
       if(bouton) bouton.disabled = true;
-      appel("plateauDefiClan", o.cours, e.id, e.dc.n, v).then(r => { if(vivant()) montre(r); }, err => { if(bouton) bouton.disabled = false; panne(err); });
+      appel("plateauDefiClan", o.cours, e.id, e.dc.n, v).then(r => { if(vivant()) montre(r); }, err => { if(bouton) bouton.disabled = false; refusDc(err); });
+    }
+    /* 🪂 Le parachute (Vincent, 21/12/2026) : un indice envoyé par un clan qui a déjà répondu. Le serveur donne le temps de
+       chute (dans) : il se pose au même moment chez tout le clan aidé. saisiePara garde ce qui est tapé. */
+    let saisiePara = { n: 0, v: "" }, paraT = 0;
+    function paraDc(e){
+      const dc = e.dc, z = el("div", "pl-para-zone"); if(!dc || !dc.ar || dc.gagnants) return z;
+      if(dc.para){
+        // La chute se joue une seule fois, sur la carte qui est à l'écran (elle peut avoir été redessinée entre-temps).
+        const pose = c => { c.textContent = ""; c.style.borderStyle = "solid"; c.append(el("b", null, "🪂 Un indice de " + nomClan(e, dc.para.de)), el("p", null, "« " + dc.para.x + " »"), el("span", "pl-petit", dc.para.p + " " + (dc.para.n || ""))); };
+        const c = el("div", "pl-para"); clearTimeout(paraT);
+        if(dc.para.dans > 0){ c.append(el("b", null, "🪂 Un parachute arrive de " + nomClan(e, dc.para.de) + "…"));
+          paraT = setTimeout(() => { const la = fond.querySelector(".pl-dc-grand .pl-para"); if(!la) return; pose(la); la.classList.add("pl-para-pose"); la.parentNode.dataset.k = la.parentNode.dataset.k.replace(/^1/, "2"); }, dc.para.dans); }
+        else pose(c);
+        z.append(c);
+      }
+      const parti = (dc.paras || []).find(x => x.de === (e.clan ? e.clan.mien : -1));
+      if(parti) z.append(el("p", "pl-dc-parti", "🪂 Votre parachute est parti vers " + nomClan(e, parti.a) + ". S'ils trouvent : 3 blocs pour chacun de vous !"));
+      else if((dc.paraVers || []).length){
+        const f = el("form", "pl-dc-f pl-para-f"), champ = el("input"), choix = [];
+        champ.type = "text"; champ.maxLength = 100; champ.autocomplete = "off"; champ.placeholder = "Un indice, sans dire la réponse"; champ.setAttribute("aria-label", "Ton indice pour un clan bloqué");
+        if(saisiePara.n === dc.n) champ.value = saisiePara.v;
+        champ.addEventListener("input", () => { saisiePara = { n: dc.n, v: champ.value }; });
+        const envoie = c => { const v = champ.value.trim(); if(!v){ champ.focus(); return; } choix.concat(champ).forEach(b => { b.disabled = true; });
+          appel("plateauParachute", o.cours, e.id, dc.n, c, v).then(r => { saisiePara = { n: 0, v: "" }; if(vivant()) montre(r); }, err => { choix.concat(champ).forEach(b => { b.disabled = false; }); refusDc(err); }); };
+        dc.paraVers.forEach(c => { const b = el("button", null, "🪂 " + nomClan(e, c)); b.type = "button"; b.addEventListener("click", () => envoie(c)); choix.push(b); });
+        f.addEventListener("submit", ev => { ev.preventDefault(); if(dc.paraVers.length === 1) envoie(dc.paraVers[0]); });
+        f.append(champ, ...choix);
+        z.append(el("p", "pl-para-t", "🪂 Vous avez répondu : envoyez un indice à un clan bloqué. Un seul pour tout le clan."), f);
+      }
+      z.dataset.k = [dc.para ? (dc.para.dans > 0 ? 1 : 2) : 0, parti ? 1 : 0, (dc.paraVers || []).join()].join(":");
+      return z;
     }
     function carteDc(e){
       const dc = e.dc; if(!dc) return null;
       const c = el("div", "pl-dc");
       if(dc.ar && dc.gagnants){
+        clearTimeout(paraT);
         // Le résultat de l'arène : le même au même moment sur tous les postes (le serveur l'a calculé à l'heure de fin).
         const mien = e.clan ? e.clan.mien : -1, du = (dc.res || []).find(x => x.c.indexOf(mien) >= 0);
         const gagne = du && du.g === mien, adv = du ? du.c.find(x => x !== mien) : undefined;
@@ -1711,6 +1767,7 @@
           ...(dc.notre ? [el("p", null, "Votre réponse : « " + dc.notre + " »")] : []),
           ...(gagne ? [el("p", "pl-retour pl-ok", "🏅 Chacun avance d'une case" + (adv !== undefined ? " et ton clan prend une zone à " + nomClan(e, adv) : " et ton clan prend une zone") + " !")]
             : du ? [el("p", "pl-petit", "Personne n'est éliminé : revanche à la prochaine arène !")] : []),
+          ...((dc.allies || []).indexOf(mien) >= 0 ? [el("p", "pl-retour pl-ok", "🪂 Le clan que vous avez aidé a trouvé : 3 blocs pour chacun de vous !")] : []),
           ...arenesRes(e, dc));
         return c;
       }
@@ -1726,10 +1783,10 @@
         ...((dc.rep || []).length ? [el("p", "pl-petit", "📨 Déjà répondu : " + dc.rep.map(x => nomClan(e, x)).join(", "))] : []));
       c.append(...(dc.ar ? [] : [el("h3", null, "⚔️ Défi de clan en cours")]), el("p", "pl-dc-chrono", "⏱ " + tempsDc(dc.reste)), el("span", "pl-genre", dc.genre), el("p", "pl-q", dc.q), ...[figure(dc.img)].filter(Boolean));
       if(dc.repondu){
-        c.append(el("p", "pl-dc-parti", "📨 " + (dc.reponse ? "« " + dc.reponse.x + " »" + (dc.reponse.par ? " · 🧭 " + dc.reponse.par : "") : "")), propsDc(e));
+        c.append(el("p", "pl-dc-parti", "📨 " + (dc.reponse ? "« " + dc.reponse.x + " »" + (dc.reponse.par ? " · 🧭 " + dc.reponse.par : "") : "")), paraDc(e), propsDc(e));
         return c;
       }
-      c.append(propsDc(e));
+      c.append(paraDc(e), propsDc(e));
       const mienDeja = (dc.props || []).some(x => x.mien);
       if(!mienDeja){
         const f = el("form", "pl-dc-f"), champ = el("input"), ok = el("button", null, "💭 Proposer");
@@ -1740,7 +1797,7 @@
         f.addEventListener("submit", ev => {
           ev.preventDefault(); const v = champ.value.trim(); if(!v || ok.disabled) return;
           ok.disabled = champ.disabled = true;
-          appel("plateauDcProposer", o.cours, e.id, dc.n, v).then(r => { saisieDc = { n: 0, v: "" }; if(vivant()) montre(r); }, err => { ok.disabled = champ.disabled = false; panne(err); });
+          appel("plateauDcProposer", o.cours, e.id, dc.n, v).then(r => { saisieDc = { n: 0, v: "" }; if(vivant()) montre(r); }, err => { ok.disabled = champ.disabled = false; refusDc(err); });
         });
         c.append(f);
       }
@@ -1758,6 +1815,7 @@
     /* Pendant le défi, la liste des propositions et le chrono se mettent à jour sans toucher à ce qu'on tape. */
     function rafraichitDc(z, e){
       const vieux = z.querySelector(".pl-dc-props"); if(vieux) vieux.replaceWith(propsDc(e));
+      const vz = z.querySelector(".pl-para-zone"); if(vz && e.dc && !e.dc.gagnants){ const actif = vz.contains(document.activeElement), nz = paraDc(e); if(nz.dataset.k !== vz.dataset.k){ vz.replaceWith(nz); if(actif){ const i = nz.querySelector("input"); if(i) i.focus(); } } }
       const ch = z.querySelector(".pl-dc-chrono"); if(ch && e.dc) ch.textContent = "⏱ " + tempsDc(e.dc.reste);
       if(e.dc && !e.dc.gagnants) z.dataset.fin = Date.now() + (e.dc.reste || 0);
     }
@@ -1933,7 +1991,7 @@
     let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
       (e.recus || []).filter(m => m.t > motsVus && (e.mots || [])[m.k]).forEach(m => {
-        const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toasts.append(t); setTimeout(() => t.remove(), 7000);
+        const t = el("div", "pl-toast", "💌 " + m.de + (m.prenom ? " " + m.prenom : "") + " t'envoie : " + e.mots[m.k]); toast(t, 7000);
       });
       (e.recus || []).forEach(m => { motsVus = Math.max(motsVus, m.t); });
     }
@@ -2099,6 +2157,17 @@
       if(z && z.parentNode !== g) g.prepend(z);
       g.classList.toggle("pl-gauche-dc", !!z); corps.classList.toggle("pl-dc-actif", !!z);
     }
+    /* Le jeu dort sous la carte du duel : sans « inert », le clavier partait encore dans le défi caché derrière. */
+    function duelSeul(){ const la = enDuel(fond); if(corps.inert === la) return; corps.inert = la;
+      if(la){ if(corps.contains(document.activeElement)) document.activeElement.blur(); }
+      else { gardes.splice(0).forEach(([t, ms]) => toast(t, ms)); const c = corps.querySelector(".pl-que-defi .pl-defi input"); if(c && c.offsetParent && focusLibre()) c.focus(); } }
+    function reprise(z, b, ar){
+      const n = el("p", "pl-repr-n"); let s = 5;
+      b.replaceChildren(el("p", "pl-repr-t", ar ? "⚔️ Le duel est fini." : "⚔️ Le défi de clan est fini."), el("h2", null, "🎲 On reprend le jeu de plateau"),
+        el("p", null, "Chacun retrouve son défi, tranquillement. Bloqué ? Demande à ton clan."), n);
+      b.classList.add("pl-repr");
+      const tic = () => { if(!z.isConnected) return; if(s <= 0){ z.remove(); placeDc(); duelSeul(); return; } n.textContent = String(s--); setTimeout(tic, 1000); }; tic();
+    }
     function dcGrand(e){
       try {
         clearInterval(bandeauT); if(bandeauDc) { bandeauDc.remove(); bandeauDc = null; }
@@ -2112,11 +2181,12 @@
         const vieux = fond.querySelector(".pl-dc-grand"), dc = e.dc;
         // D'abord son clan et son drapeau : le défi de clan ne passe pas par-dessus ce choix.
         const pret_ = e.clan && e.clan.mien >= 0 && !e.clan.choisir && !(e.clan.vote && e.clan.monVote < 0);
-        if(!dc || !pret_){ if(vieux) vieux.remove(); return; }
+        if(vieux && vieux.dataset.res && (!dc || dc.gagnants)) return;   // le résultat puis « on reprend » vont au bout, puis s'effacent
+        if(!dc || !pret_){ if(vieux) vieux.remove(); duelSeul(); return; }
         // La réponse du clan est partie (Vincent, 16/12/2026 : « on doit attendre presque 2 minutes où il se passe rien ») :
         // la carte se referme, le jeu reprend ; un bandeau compte jusqu'au résultat, qui s'ouvre en grand.
         if(dc.repondu && !dc.gagnants && !dc.ar){   // l'arène, elle, reste à l'écran jusqu'au résultat : tout le monde la regarde
-          if(vieux) vieux.remove(); clearInterval(bandeauT); if(bandeauDc) bandeauDc.remove();
+          if(vieux) vieux.remove(); duelSeul(); clearInterval(bandeauT); if(bandeauDc) bandeauDc.remove();
           const fin = Date.now() + (dc.reste || 0), rep = dc.reponse ? "« " + dc.reponse.x + " »" : "";
           bandeauDc = el("div", "pl-dc-bandeau"); fond.append(bandeauDc);
           const tic = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); bandeauDc.textContent = "📨 Réponse du clan envoyée " + rep + " · résultat dans " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + ". Continue à jouer !"; };
@@ -2126,7 +2196,8 @@
         const cle = e.id + ":" + dc.n, etape = cle + (dc.gagnants ? "g" : dc.repondu ? "r" : "q" + mienDeja + (dc.capitaine ? "c" : ""));
         if(vieux && vieux.dataset.k === etape){ rafraichitDc(vieux, e); return; }   // déjà à l'écran : on ne le redessine pas (la saisie reste)
         if(vieux) vieux.remove();
-        if(dc.gagnants){ if(dcFinVu === cle) return; dcFinVu = cle; }
+        // Page ouverte (ou rechargée) après la fin : ce résultat est passé, on ne le remontre pas.
+        if(dc.gagnants){ const passe = dcFinVu === cle || dcAvant === undefined; dcFinVu = cle; if(passe){ duelSeul(); return; } }
         const z = el("div", "pl-dc-grand" + (dc.ar ? " pl-ar" : "")), b = el("div", "pl-dc-boite"); z.setAttribute("role", "dialog"); z.style.zIndex = "2950"; z.dataset.k = etape;
         if(dcAnimVu !== cle && !dc.gagnants){
           dcAnimVu = cle;
@@ -2134,13 +2205,14 @@
           (e.clan && e.clan.clans || []).filter(x => x.membres).forEach((x, i) => { const d = drapeau(x, "pl-grand"); d.style.animationDelay = (i * .25) + "s"; entree.append(d); });
           b.append(el("p", "pl-dc-titre", dc.ar ? "⚔️ L'ARÈNE ⚔️" : "⚔️ DÉFI DE CLAN ⚔️"), entree);
         }
-        b.append(carteDc(e)); z.append(b); fond.append(z); if(!dc.gagnants) z.dataset.fin = Date.now() + (dc.reste || 0);
+        b.append(carteDc(e)); z.append(b); fond.append(z); duelSeul(); if(!dc.gagnants) z.dataset.fin = Date.now() + (dc.reste || 0);
         // Après l'entrée en grand, le défi se pose à la place du plateau : le bloc du clan et son chat restent visibles
         // juste en dessous, pour réfléchir ensemble (Vincent, 15/12/2026).
         const poser = () => { if(!z.isConnected) return; z.classList.add("pl-dc-dans"); z.style.zIndex = ""; placeDc(); };
         // Vincent (15/12 soir) : le défi reste au milieu de l'écran, sans se déplacer ensuite.
         void poser;
-        if(dc.gagnants) setTimeout(() => { z.remove(); placeDc(); }, dc.ar ? 10000 : 7000);
+        // Le résultat, puis « c'est fini, on reprend », puis le jeu : trois temps, jamais deux choses ensemble.
+        if(dc.gagnants){ z.dataset.res = "1"; setTimeout(() => { if(z.isConnected) reprise(z, b, !!dc.ar); }, dc.ar ? 10000 : 7000); }
       } catch(x){ try { console.error("plateau dcGrand", x); } catch(_){} }
     }
     // L'île du clan, en grand par-dessus le plateau ; elle reste ouverte aux relectures et se met à jour.
@@ -2166,7 +2238,7 @@
       const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
       note.textContent = e.perso + " Tu es à la case " + e.case + " sur " + e.cases + "." + ((e.acc || []).length ? "  🎒 Ton sac : " + (e.acc || []).length + " accessoire" + ((e.acc || []).length > 1 ? "s" : "") : "") + "  Monde de la semaine : " + MONDE.nom;
-      if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toasts.append(t); setTimeout(() => t.remove(), 8000); } }
+      if(e.tresor && !tresorVu){ tresorVu = true; if(!(retour && retour.tresor)){ const t = el("div", "pl-toast", "💎 " + e.tresor.prenom + " a trouvé le trésor caché de la case " + e.tresor.c + " : tu reçois 💎 !"); toast(t, 8000); } }
       const grille = el("div", "pl-corps"), cote = el("div", "pl-cote");
       let clanBas = null;
       dernier = e; recus(e); cote.append(zoneMots); btnAtelier.hidden = false; btnJoueurs.hidden = !(e.pions || []).length;
@@ -2187,14 +2259,7 @@
       // Le défi de clan, un vrai moment (Vincent, 15/12/2026 : « tous s'arrêtent », « un minuteur dans 5 min ») : annoncé par
       // un bandeau à rebours, puis en grand par-dessus tout le plateau ; le résultat aussi, quelques secondes.
       dcGrand(e);
-      const dcSig = e.dc ? e.dc.n + (e.dc.gagnants ? "g" : "") : "";
-      if(dcAvant !== undefined && dcSig !== dcAvant && e.dc){
-        const g = gagnantsDc(e, e.dc);
-        if(e.dc.ar){ if(!e.dc.gagnants) annonce(fond, "⚔️ L'arène ! " + duelTexte(e, e.dc), true); }
-        else if(e.dc.gagnants) annonce(fond, g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Défi de clan : personne n'a trouvé…", true);
-        else annonce(fond, "⚔️ Défi de clan ! Réponds pour ton clan", true);
-      }
-      dcAvant = dcSig;
+      dcAvant = e.dc ? e.dc.n + (e.dc.gagnants ? "g" : "") : "";
       // Les manches : le point des clans au tableau, puis la manche suivante pour tous.
       const mSig = e.manche ? e.manche.n + (e.manche.pause ? "p" : "") : "";
       if(mAvant !== undefined && mSig !== mAvant && e.manche){ if(e.manche.pause) annonce(fond, "📣 Point des clans au tableau !", true); else annonce(fond, "✨ " + CHAPITRES[Math.max(0, Math.min(2, e.manche.n - 1))].nom, true); }
@@ -2221,7 +2286,7 @@
       /* Passe « simplicité » (Vincent, 15/12/2026 : « pas compliqué, surprenant, que tout le monde puisse participer ») :
          une seule chose à faire à la fois, en grand (le clan, puis le défi de clan, puis le mini-jeu, puis le défi) ;
          le reste (scores des clans, porte, carte du jour, boîte à idées) se range dans « Plus d'infos », fermé. */
-      const plus = [], cClan = carteClan(e), cDc = carteDc(e);
+      const plus = [], cClan = carteClan(e);
       const clanAction = !!(e.clan && (e.clan.choisir || (e.clan.vote && e.clan.monVote < 0)));
       let action = clanAction ? cClan : null;   // le défi de clan se joue en grand, par-dessus (dcGrand)
       // Le clan dans un seul bloc, sous le plateau (Vincent, 15/12/2026 : « la partie clan devrait être dans l'espace vide
@@ -2240,7 +2305,7 @@
         ap.append(el("h3", null, "📝 Une minute : ce que j'ai appris"), el("p", null, "Tes défis sont joués. Écris une phrase sur une chose que tu as apprise pendant le jeu."), t, ok, msg);
         action = ap;
       }
-      if(cDc && e.dc && e.dc.gagnants) cote.append(cDc);
+      // Le résultat d'un duel ou d'un défi de clan ne vit que dans sa grande carte (Vincent, 21/12/2026) : il s'efface avec elle.
       if(e.clanEtat && e.clanEtat.membres && e.clan && e.clan.mien >= 0 && !e.clan.choisir){
         try {
           clanBas = clanGrand(e, aider, boutonRole(e));   // en grand, sous le plateau (Vincent, 15/12/2026 : « voir le clan en grand en bas du plateau »)
@@ -2305,7 +2370,7 @@
       guidesVu = e.guides || 0;
       if(pcl && !pcl.enigme && pcl.arrive && (pcl.manquent || []).length) cote.append(el("p", "pl-etat pl-aide", "🤝 Ton clan attend " + pcl.manquent.map(x => x.p + " " + x.n + " (case " + x.c + ")").join(", ")
         + ". Va les aider ! Et chacune de tes bonnes réponses pousse le plus en retard d'une case."));
-      if(e.idees && !bulleVue && e.defi && !e.defi.bonus && e.defi.k === 4){ bulleVue = true; const t = el("div", "pl-toast pl-bulle", "🐞 Tu as vu un bug ou tu as une idée ? Le bouton « Une idée, un bug, une faille » est en bas : tu es testeur du jeu !"); toasts.append(t); setTimeout(() => t.remove(), 9000); }
+      if(e.idees && !bulleVue && e.defi && !e.defi.bonus && e.defi.k === 4){ bulleVue = true; const t = el("div", "pl-toast pl-bulle", "🐞 Tu as vu un bug ou tu as une idée ? Le bouton « Une idée, un bug, une faille » est en bas : tu es testeur du jeu !"); toast(t, 9000); }
       // La reprise après une pause (Vincent, 15/12/2026) : annoncée une fois par reprise.
       if(e.repris){ const k = "pl-repris:" + e.id + ":" + e.repris; let vu = false; try { vu = sessionStorage.getItem(k) === "1"; sessionStorage.setItem(k, "1"); } catch (x) {} if(!vu) annonce(fond, "▶️ On reprend la partie là où elle en était !", true); }
       if(e.pousse && pousseVu !== null && e.pousse.t > pousseVu) annonce(fond, "💪 Ton clan t'a poussé d'une case !", true);
@@ -2802,6 +2867,7 @@
   /* Les quatre rôles, expliqués à toute la classe au début du jeu (Vincent, 16/12/2026 : « il faut leur expliquer à quoi
      ils servent, clairement ») ; qui a quoi ne se dit jamais au tableau. */
   const ROLES_TXT = [["🛡️", "Protecteur", "tu choisis un camarade de ton clan : s'il se trompe, il a un second essai."],
+    ["🪂", "Parachute", "dans l'arène, ton clan a répondu ? Il envoie un indice à un clan bloqué. S'il trouve : 3 blocs pour chacun de vous."],
     ["🔍", "Éclaireur", "devant la porte, tu dévoiles au clan l'indice d'un camarade qui n'est pas encore arrivé."],
     ["💪", "Encourageur", "ton petit mot donne +1 case à la prochaine bonne réponse d'un camarade."],
     ["🧭", "Capitaine", "tu choisis le sujet du défi de clan et tu envoies la réponse du clan."]];
@@ -3037,18 +3103,19 @@
       // Les clans et le défi de clan (Vincent, 15/12/2026) : les noms des clans, jamais ceux des élèves.
       if(e.dc){
         const sig = e.dc.n + (e.dc.gagnants ? "g" : ""), g = gagnantsDc(e, e.dc), dc = el("div", "pl-dc");
-        if(etat.dcSig !== undefined && etat.dcSig !== sig && e.dc.ar) annonce(z, e.dc.gagnants ? "🏟️ L'arène est finie !" : "🏟️ L'arène ! " + (e.dc.duels || []).map(x => x.map(c => nomClan(e, c)).join(" contre ")).join(" · "), true, 3);
-        else if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true, 3);
+        if(etat.dcSig === undefined && e.dc.gagnants) etat.dcFin = sig;   // tableau rouvert après la fin : ce résultat est passé
         etat.dcSig = sig;
-        if(e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " ! Chacun de ses membres avance d'une case." : "personne n'a trouvé.")), el("p", null, "« " + e.dc.q + " » La réponse : " + e.dc.vu + "."));
-        else dc.append(el("h3", null, "⚔️ Défi de clan !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean),
+        // Fini : le résultat ne vit que dans la grande carte, qui s'efface (Vincent, 21/12/2026).
+        if(!e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean),
           el("p", null, "⏱ " + tempsDcT(e.dc.reste) + " · 📨 " + (e.dcRepondus || 0) + " clan" + ((e.dcRepondus || 0) > 1 ? "s ont" : " a") + " répondu"));
-        cote.append(dc);
+        if(!e.dc.gagnants) cote.append(dc);
         // En grand, par-dessus le plateau : la question pendant le chrono, puis les barres des clans (7 s).
         if(!e.dc.gagnants || etat.dcFin !== sig){
           const vg = z.querySelector(".pl-dc-grand"); if(vg) vg.remove();
           if(e.dc.gagnants) etat.dcFin = sig;
           const gz = el("div", "pl-dc-grand" + (e.dc.ar ? " pl-ar" : "")), gb = el("div", "pl-dc-boite"); gz.style.zIndex = "2850";
+          const reprend = ms => setTimeout(() => { if(!gz.isConnected) return; gb.classList.add("pl-repr");
+            gb.replaceChildren(el("p", "pl-repr-t", e.dc.ar ? "⚔️ Les duels sont finis." : "⚔️ Le défi de clan est fini."), el("h2", null, "🎲 On reprend le jeu de plateau")); setTimeout(() => gz.remove(), 5000); }, ms);
           gb.append(el("p", "pl-dc-titre" + (etat.dcVu === e.dc.n ? " pl-calme" : ""), e.dc.ar ? "🏟️ L'ARÈNE ⚔️" : "⚔️ DÉFI DE CLAN ⚔️")); etat.dcVu = e.dc.n;
           if(e.dc.ar){
             // Les duels en grand : les drapeaux face à face, 📨 quand un clan a envoyé sa réponse, 🏆 au gagnant à l'heure de fin.
@@ -3058,8 +3125,10 @@
                 if(x.coul) d.style.borderColor = x.coul; if(i) l.append(el("b", "pl-ar-vs", "⚔️")); l.append(d); });
               if(du.length === 1) l.append(el("b", "pl-ar-vs", "⚔️"), el("span", "pl-ar-clan", "🏟️ l'arène"));
               duels.append(l); });
+            // 🪂 Qui aide qui, jamais l'indice : les adversaires regardent aussi le tableau.
+            (e.dc.paras || []).forEach(x => { const l = el("p", "pl-para-tab" + (x.dans > 0 ? " pl-para-chute" : ""), "🪂 " + nomClan(e, x.de) + " aide " + nomClan(e, x.a) + ((e.dc.allies || []).includes(x.de) ? " : trouvé ! 🧱" : "")); duels.append(l); });
             if(!e.dc.gagnants) gb.append(duels, el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean), el("p", "pl-ar-chrono", "⏱ " + tempsDcT(e.dc.reste)));
-            else { gb.append(duels, el("p", "pl-q", "« " + e.dc.q + " »"), el("p", null, "La réponse : " + e.dc.vu), el("p", "pl-petit", "Le clan gagnant avance d'une case et prend une zone. Personne n'est éliminé.")); setTimeout(() => gz.remove(), 10000); }
+            else { gb.append(duels, el("p", "pl-q", "« " + e.dc.q + " »"), el("p", null, "La réponse : " + e.dc.vu), el("p", "pl-petit", "Le clan gagnant avance d'une case et prend une zone. Personne n'est éliminé.")); reprend(10000); }
             gz.append(gb); z.append(gz);
             if(!e.dc.gagnants){ const ch = gb.querySelector(".pl-ar-chrono"), fin = Date.now() + (e.dc.reste || 0); clearInterval(etat.arTic);
               etat.arTic = setInterval(() => { if(!ch.isConnected) return clearInterval(etat.arTic); ch.textContent = "⏱ " + tempsDcT(fin - Date.now()); }, 500); }
@@ -3073,7 +3142,7 @@
               setTimeout(() => { f.style.width = Math.round(100 * (sc.n ? sc.ok / sc.n : 0)) + "%"; }, 300);
               l.append(el("span", null, x.i + " " + x.n + " · " + sc.ok + "/" + sc.n + ((e.dc.gagnants || []).includes(c) ? " 🏅" : "")), f); bars.append(l); });
             gb.append(bars, el("h3", null, g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " : une case de plus pour chacun !" : "Personne n'a trouvé, ce sera pour la prochaine !"));
-            setTimeout(() => gz.remove(), 9000);
+            reprend(9000);
           }
           if(!e.dc.ar){ gz.append(gb); z.append(gz); }
         }
