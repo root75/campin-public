@@ -198,6 +198,11 @@
      clan. Le serveur décide de tout (clan du jour, placement automatique après une minute, gagnants) ; ici, le dessin. */
   const nomClan = (e, c) => { const x = ((e.clan || {}).clans || [])[c]; return x ? x.i + " " + x.n : ""; };
   const gagnantsDc = (e, dc) => (dc.gagnants || []).map(c => nomClan(e, c)).filter(String);
+  /* ⚔️ L'arène (21/12/2026) : les duels de clans, dits en mots, et leurs résultats. */
+  const duelTexte = (e, dc) => { const mien = e.clan ? e.clan.mien : -1, du = (dc.duels || []).find(x => x.indexOf(mien) >= 0);
+    if(!du) return "L'arène : " + (dc.duels || []).map(x => x.map(c => nomClan(e, c)).join(" contre ")).join(" · ");
+    const adv = du.find(x => x !== mien); return nomClan(e, mien) + " contre " + (adv !== undefined ? nomClan(e, adv) : "l'arène"); };
+  const arenesRes = (e, dc) => (dc.res || []).map(x => el("p", "pl-ar-res", x.c.map(c => (c === x.g ? "🏆 " : "") + nomClan(e, c)).join(" ⚔️ ")));
   /* Les costumes du personnage : des couleurs et des effets dessinés par nous, autour de l'émoji. */
   const SKINS = { or: { n: "Doré" }, feu: { n: "Flammes" }, glace: { n: "Glace" }, arc: { n: "Arc-en-ciel" }, nuit: { n: "Nuit étoilée" },
     foret: { n: "Forêt" }, pixel: { n: "Pixel" }, neon: { n: "Néon" }, lave: { n: "Lave" }, bulle: { n: "Bulle" } };
@@ -1201,7 +1206,7 @@
 .pl-chut .pl-mini-boite{text-align:center;animation:pl-glisse .5s ease-out}.pl-chut-g{font-size:5rem;margin:0}.pl-chut h2{font-size:2.2rem;margin:.2em 0}.pl-chut p{font-size:1.3rem}.pl-averti .pl-mini-boite{border:5px solid #d9822b}
 .pl-calme{border:3px solid #7d8bb5;background:#f2f4fb}.pl-calme-t{font-size:2rem;font-weight:800;text-align:center}.pl-moment{font-size:1.2rem}.pl-moment .pl-go{font-size:1.3rem;padding:12px 18px}
 .pl-pion-menu{position:fixed;z-index:4000;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 8px 24px #0004}
-.pl-joueurs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;max-height:60vh;overflow:auto;margin:8px 0 12px}.pl-joueur{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d8d2c2;border-radius:12px;padding:8px;background:#fff}.pl-joueur-moi{border-color:#e3a922;background:#fff8d6}.pl-joueur-perso{font-size:3rem;line-height:1}.pl-joueur-perso svg{width:4rem;height:4rem}.pl-joueur-n{font-weight:700;text-align:center}.pl-joueur-clan{position:absolute;top:6px;right:6px}.pl-tu-aides{border-color:#1f8fc4!important;background:#eef6ff}.pl-tu-aides-t{font-size:1.5rem;margin:6px 0}.pl-que-defi > .pl-cote:has(.pl-retour.pl-dans) > .pl-retour:not(.pl-dans){display:none}.pl-pool.pl-pool-plat{border:0;background:none;padding:0;margin:4px 0 0}.pl-tu-aides .pl-besoin p{width:auto}.pl-pool-plat .pl-pool-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;padding:6px 10px}.pl-pool-plat .pl-pool-q .pl-aide-q{flex:1 1 14rem;margin:0}.pl-pool-plat .pl-pool-qui{white-space:nowrap}.pl-tu-aides .pl-besoin{display:block;margin:0;border:0;padding:0;background:none;box-shadow:none}.pl-tu-aides .pl-pret:disabled{display:none}.pl-pool-plat .pl-pool-q{flex-wrap:nowrap}.pl-pool-plat .pl-pool-qui{flex:0 0 auto}.pl-pool-plat .pl-pool-q .pl-aide-q{min-width:0}.pl-pool-plat .pl-pool-q .pl-b{flex:0 0 auto}.pl-chat-petit .pl-chat-f{display:flex;gap:6px}.pl-chat-petit .pl-chat-f input{min-width:0;flex:1}.pl-tu-aides .pl-etat{font-size:.95rem;margin:6px 0}@media (min-width:1000px){.pl-corps.pl-que-defi > .pl-cote{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:0 16px;align-items:start;width:min(100%,72rem)}.pl-que-defi > .pl-cote > *{grid-column:1}.pl-que-defi > .pl-cote > .pl-chat-petit{grid-column:2;grid-row:1 / span 8}}.pl-chat-petit .pl-chat-l{max-height:7.5em}.pl-laby{display:grid;grid-template-columns:repeat(9,2.6rem);grid-template-rows:repeat(9,2.6rem);margin:8px auto;width:max-content;background:#fffdf3;border:3px solid #26344a}.pl-lc{border:0 solid #26344a;display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer}.pl-lc-pas{background:#ffe9a8}.pl-lc-moi{background:#bfe6ff}.pl-laby-non{animation:pl-laby-non .25s}@keyframes pl-laby-non{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.pl-laby-f{display:flex;justify-content:center;gap:8px}.pl-laby-f .pl-b{font-size:1.4rem;padding:4px 14px}.pl-enquete{border:4px solid #2f7d5b;border-radius:16px;background:#eefaf3;padding:10px 14px}.pl-enquete h3{margin:0 0 4px;font-size:1.5rem}.pl-enq-lien{display:inline-block;margin:6px 0;text-decoration:none;background:#2f7d5b!important;color:#fff!important}.pl-enq-f{display:flex;gap:8px}.pl-enq-f input{flex:1;min-width:0;font-size:1.1rem;padding:6px 8px}.pl-enq-chrono{font-weight:700;margin:6px 0 0}.pl-fig{display:flex;justify-content:center;margin:6px 0}.pl-fig svg{width:min(13rem,60%);height:auto;max-height:9rem}.pl-fig-drapeau img{max-width:min(13rem,70%);max-height:7rem;border:1px solid #bbb;border-radius:4px;box-shadow:0 1px 4px #0003}.pl-fig-petit{margin:0;flex:0 0 auto}.pl-fig-petit svg,.pl-fig-petit img{max-height:4.5rem!important;width:auto!important}.pl-chut-b{background:#6b4bb8!important;color:#fff!important;font-size:1.15em}.pl-chut-carte{text-align:center;border:5px solid #6b4bb8!important;background:#f3efff}.pl-chut-carte .pl-chut-g{font-size:6rem;margin:0;line-height:1.1}.pl-chut-carte h2{font-size:2rem;margin:6px 0}.pl-consigne{font-size:1.1rem;font-weight:700;background:#fff8d6;border:3px solid #e0b400;border-radius:12px;padding:6px 10px;margin:0 0 8px}.pl-pool{border:3px solid #1f8fc4;border-radius:14px;padding:8px 10px;background:#eef6ff;margin-top:10px}.pl-pool h3{margin:0 0 6px}.pl-pool-clan{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.9rem;margin-bottom:6px}.pl-pool-h{font-weight:700;color:#b04a00}.pl-pool-q{background:#fff;border:2px solid #9cc8e6;border-radius:10px;padding:6px 8px;margin:6px 0}.pl-pool-q .pl-aide-q{font-size:1.15rem;margin:4px 0}.pl-pool-qui{margin:0;font-weight:700}.pl-pool-moi{font-weight:700;color:#1f6b2a;margin:4px 0}.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
+.pl-joueurs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;max-height:60vh;overflow:auto;margin:8px 0 12px}.pl-joueur{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d8d2c2;border-radius:12px;padding:8px;background:#fff}.pl-joueur-moi{border-color:#e3a922;background:#fff8d6}.pl-joueur-perso{font-size:3rem;line-height:1}.pl-joueur-perso svg{width:4rem;height:4rem}.pl-joueur-n{font-weight:700;text-align:center}.pl-joueur-clan{position:absolute;top:6px;right:6px}.pl-tu-aides{border-color:#1f8fc4!important;background:#eef6ff}.pl-tu-aides-t{font-size:1.5rem;margin:6px 0}.pl-que-defi > .pl-cote:has(.pl-retour.pl-dans) > .pl-retour:not(.pl-dans){display:none}.pl-pool.pl-pool-plat{border:0;background:none;padding:0;margin:4px 0 0}.pl-tu-aides .pl-besoin p{width:auto}.pl-pool-plat .pl-pool-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;padding:6px 10px}.pl-pool-plat .pl-pool-q .pl-aide-q{flex:1 1 14rem;margin:0}.pl-pool-plat .pl-pool-qui{white-space:nowrap}.pl-tu-aides .pl-besoin{display:block;margin:0;border:0;padding:0;background:none;box-shadow:none}.pl-tu-aides .pl-pret:disabled{display:none}.pl-pool-plat .pl-pool-q{flex-wrap:nowrap}.pl-pool-plat .pl-pool-qui{flex:0 0 auto}.pl-pool-plat .pl-pool-q .pl-aide-q{min-width:0}.pl-pool-plat .pl-pool-q .pl-b{flex:0 0 auto}.pl-chat-petit .pl-chat-f{display:flex;gap:6px}.pl-chat-petit .pl-chat-f input{min-width:0;flex:1}.pl-tu-aides .pl-etat{font-size:.95rem;margin:6px 0}@media (min-width:1000px){.pl-corps.pl-que-defi > .pl-cote{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:0 16px;align-items:start;width:min(100%,72rem)}.pl-que-defi > .pl-cote > *{grid-column:1}.pl-que-defi > .pl-cote > .pl-chat-petit{grid-column:2;grid-row:1 / span 8}}.pl-chat-petit .pl-chat-l{max-height:7.5em}.pl-laby{display:grid;grid-template-columns:repeat(9,2.6rem);grid-template-rows:repeat(9,2.6rem);margin:8px auto;width:max-content;background:#fffdf3;border:3px solid #26344a}.pl-lc{border:0 solid #26344a;display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer}.pl-lc-pas{background:#ffe9a8}.pl-lc-moi{background:#bfe6ff}.pl-laby-non{animation:pl-laby-non .25s}@keyframes pl-laby-non{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.pl-laby-f{display:flex;justify-content:center;gap:8px}.pl-laby-f .pl-b{font-size:1.4rem;padding:4px 14px}.pl-ar-bandeau{font-size:1.6rem!important;font-weight:800;background:#7a1f1f!important;color:#fff!important}.pl-ar .pl-dc-boite{border-color:#b8321f!important;background:linear-gradient(#fff6e8,#ffe3cf)}.pl-ar .pl-dc-titre{color:#b8321f;letter-spacing:.08em}.pl-ar-regle{font-weight:700;margin:4px 0}.pl-ar-res{font-size:1.2rem;font-weight:700;margin:4px 0}.pl-ar-duels{display:flex;flex-direction:column;gap:10px;margin:10px 0}.pl-ar-duel{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}.pl-ar-clan{font-size:1.7rem;font-weight:800;border:4px solid #888;border-radius:14px;padding:6px 14px;background:#fff}.pl-ar-gagne{background:#fff3b0;transform:scale(1.08)}.pl-ar-vs{font-size:2rem}.pl-ar-chrono{font-size:2.4rem;font-weight:800;margin:6px 0}.pl-ar-b{background:#b8321f!important;color:#fff!important}.pl-enquete{border:4px solid #2f7d5b;border-radius:16px;background:#eefaf3;padding:10px 14px}.pl-enquete h3{margin:0 0 4px;font-size:1.5rem}.pl-enq-lien{display:inline-block;margin:6px 0;text-decoration:none;background:#2f7d5b!important;color:#fff!important}.pl-enq-f{display:flex;gap:8px}.pl-enq-f input{flex:1;min-width:0;font-size:1.1rem;padding:6px 8px}.pl-enq-chrono{font-weight:700;margin:6px 0 0}.pl-fig{display:flex;justify-content:center;margin:6px 0}.pl-fig svg{width:min(13rem,60%);height:auto;max-height:9rem}.pl-fig-drapeau img{max-width:min(13rem,70%);max-height:7rem;border:1px solid #bbb;border-radius:4px;box-shadow:0 1px 4px #0003}.pl-fig-petit{margin:0;flex:0 0 auto}.pl-fig-petit svg,.pl-fig-petit img{max-height:4.5rem!important;width:auto!important}.pl-chut-b{background:#6b4bb8!important;color:#fff!important;font-size:1.15em}.pl-chut-carte{text-align:center;border:5px solid #6b4bb8!important;background:#f3efff}.pl-chut-carte .pl-chut-g{font-size:6rem;margin:0;line-height:1.1}.pl-chut-carte h2{font-size:2rem;margin:6px 0}.pl-consigne{font-size:1.1rem;font-weight:700;background:#fff8d6;border:3px solid #e0b400;border-radius:12px;padding:6px 10px;margin:0 0 8px}.pl-pool{border:3px solid #1f8fc4;border-radius:14px;padding:8px 10px;background:#eef6ff;margin-top:10px}.pl-pool h3{margin:0 0 6px}.pl-pool-clan{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.9rem;margin-bottom:6px}.pl-pool-h{font-weight:700;color:#b04a00}.pl-pool-q{background:#fff;border:2px solid #9cc8e6;border-radius:10px;padding:6px 8px;margin:6px 0}.pl-pool-q .pl-aide-q{font-size:1.15rem;margin:4px 0}.pl-pool-qui{margin:0;font-weight:700}.pl-pool-moi{font-weight:700;color:#1f6b2a;margin:4px 0}.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
 .pl-fait-img{display:block;width:96px;height:96px;margin:6px auto;animation:pl-rep-in .6s ease-out}
 .pl-pret:disabled{animation:none !important;background:#c9d1cb !important;border-color:#c9d1cb !important;box-shadow:none !important;color:#3d4a42 !important;cursor:wait;font-size:1.2rem}   /* il attend : calme (Vincent, 16/12/2026) */
 .pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
@@ -1697,6 +1702,18 @@
     function carteDc(e){
       const dc = e.dc; if(!dc) return null;
       const c = el("div", "pl-dc");
+      if(dc.ar && dc.gagnants){
+        // Le résultat de l'arène : le même au même moment sur tous les postes (le serveur l'a calculé à l'heure de fin).
+        const mien = e.clan ? e.clan.mien : -1, du = (dc.res || []).find(x => x.c.indexOf(mien) >= 0);
+        const gagne = du && du.g === mien, adv = du ? du.c.find(x => x !== mien) : undefined;
+        c.append(el("h3", null, !du ? "⚔️ L'arène est finie" : gagne ? "🏆 Ton clan gagne le duel !" : du.g >= 0 ? "⚔️ " + nomClan(e, du.g) + " gagne ce duel" : "⚔️ Personne n'a trouvé dans ce duel"),
+          el("p", "pl-dc-sol", "✅ " + dc.vu),
+          ...(dc.notre ? [el("p", null, "Votre réponse : « " + dc.notre + " »")] : []),
+          ...(gagne ? [el("p", "pl-retour pl-ok", "🏅 Chacun avance d'une case" + (adv !== undefined ? " et ton clan prend une zone à " + nomClan(e, adv) : " et ton clan prend une zone") + " !")]
+            : du ? [el("p", "pl-petit", "Personne n'est éliminé : revanche à la prochaine arène !")] : []),
+          ...arenesRes(e, dc));
+        return c;
+      }
       if(dc.gagnants){
         const g = gagnantsDc(e, dc), mien = (dc.gagnants || []).indexOf(e.clan ? e.clan.mien : -1) >= 0;
         c.append(el("h3", null, "⚔️ " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent !" : " gagne !") : "Personne n'a trouvé")),
@@ -1705,7 +1722,9 @@
           ...(mien ? [el("p", "pl-retour pl-ok", "🏅 Ton clan avance d'une case !")] : []));
         return c;
       }
-      c.append(el("h3", null, "⚔️ Défi de clan en cours"), el("p", "pl-dc-chrono", "⏱ " + tempsDc(dc.reste)), el("span", "pl-genre", dc.genre), el("p", "pl-q", dc.q), ...[figure(dc.img)].filter(Boolean));
+      if(dc.ar) c.append(el("h3", null, "⚔️ " + duelTexte(e, dc)), el("p", "pl-ar-regle", "Le clan qui trouve le premier gagne le duel. Proposez, votez 👍, le capitaine 🧭 envoie !"),
+        ...((dc.rep || []).length ? [el("p", "pl-petit", "📨 Déjà répondu : " + dc.rep.map(x => nomClan(e, x)).join(", "))] : []));
+      c.append(...(dc.ar ? [] : [el("h3", null, "⚔️ Défi de clan en cours")]), el("p", "pl-dc-chrono", "⏱ " + tempsDc(dc.reste)), el("span", "pl-genre", dc.genre), el("p", "pl-q", dc.q), ...[figure(dc.img)].filter(Boolean));
       if(dc.repondu){
         c.append(el("p", "pl-dc-parti", "📨 " + (dc.reponse ? "« " + dc.reponse.x + " »" + (dc.reponse.par ? " · 🧭 " + dc.reponse.par : "") : "")), propsDc(e));
         return c;
@@ -2085,7 +2104,9 @@
         clearInterval(bandeauT); if(bandeauDc) { bandeauDc.remove(); bandeauDc = null; }
         if(e.dcPrevu){
           const fin = Date.now() + (e.dcPrevu.reste || 0); bandeauDc = el("div", "pl-dc-bandeau"); fond.append(bandeauDc);
-          const tic = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); bandeauDc.textContent = "⚔️ Défi de clan dans " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " : prépare-toi avec ton clan !"; };
+          if(e.dcPrevu.ar) bandeauDc.classList.add("pl-ar-bandeau");
+          const tic = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); bandeauDc.textContent = e.dcPrevu.ar ? (s <= 5 ? "⚔️ " + (s || "L'ARÈNE !") : "⚔️ L'arène ouvre dans " + s + " s : regroupe-toi avec ton clan !")
+            : "⚔️ Défi de clan dans " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " : prépare-toi avec ton clan !"; };
           tic(); bandeauT = setInterval(tic, 1000);
         }
         const vieux = fond.querySelector(".pl-dc-grand"), dc = e.dc;
@@ -2094,7 +2115,7 @@
         if(!dc || !pret_){ if(vieux) vieux.remove(); return; }
         // La réponse du clan est partie (Vincent, 16/12/2026 : « on doit attendre presque 2 minutes où il se passe rien ») :
         // la carte se referme, le jeu reprend ; un bandeau compte jusqu'au résultat, qui s'ouvre en grand.
-        if(dc.repondu && !dc.gagnants){
+        if(dc.repondu && !dc.gagnants && !dc.ar){   // l'arène, elle, reste à l'écran jusqu'au résultat : tout le monde la regarde
           if(vieux) vieux.remove(); clearInterval(bandeauT); if(bandeauDc) bandeauDc.remove();
           const fin = Date.now() + (dc.reste || 0), rep = dc.reponse ? "« " + dc.reponse.x + " »" : "";
           bandeauDc = el("div", "pl-dc-bandeau"); fond.append(bandeauDc);
@@ -2106,12 +2127,12 @@
         if(vieux && vieux.dataset.k === etape){ rafraichitDc(vieux, e); return; }   // déjà à l'écran : on ne le redessine pas (la saisie reste)
         if(vieux) vieux.remove();
         if(dc.gagnants){ if(dcFinVu === cle) return; dcFinVu = cle; }
-        const z = el("div", "pl-dc-grand"), b = el("div", "pl-dc-boite"); z.setAttribute("role", "dialog"); z.style.zIndex = "2950"; z.dataset.k = etape;
+        const z = el("div", "pl-dc-grand" + (dc.ar ? " pl-ar" : "")), b = el("div", "pl-dc-boite"); z.setAttribute("role", "dialog"); z.style.zIndex = "2950"; z.dataset.k = etape;
         if(dcAnimVu !== cle && !dc.gagnants){
           dcAnimVu = cle;
           const entree = el("div", "pl-dc-entree");
           (e.clan && e.clan.clans || []).filter(x => x.membres).forEach((x, i) => { const d = drapeau(x, "pl-grand"); d.style.animationDelay = (i * .25) + "s"; entree.append(d); });
-          b.append(el("p", "pl-dc-titre", "⚔️ DÉFI DE CLAN ⚔️"), entree);
+          b.append(el("p", "pl-dc-titre", dc.ar ? "⚔️ L'ARÈNE ⚔️" : "⚔️ DÉFI DE CLAN ⚔️"), entree);
         }
         b.append(carteDc(e)); z.append(b); fond.append(z); if(!dc.gagnants) z.dataset.fin = Date.now() + (dc.reste || 0);
         // Après l'entrée en grand, le défi se pose à la place du plateau : le bloc du clan et son chat restent visibles
@@ -2119,7 +2140,7 @@
         const poser = () => { if(!z.isConnected) return; z.classList.add("pl-dc-dans"); z.style.zIndex = ""; placeDc(); };
         // Vincent (15/12 soir) : le défi reste au milieu de l'écran, sans se déplacer ensuite.
         void poser;
-        if(dc.gagnants) setTimeout(() => { z.remove(); placeDc(); }, 7000);
+        if(dc.gagnants) setTimeout(() => { z.remove(); placeDc(); }, dc.ar ? 10000 : 7000);
       } catch(x){ try { console.error("plateau dcGrand", x); } catch(_){} }
     }
     // L'île du clan, en grand par-dessus le plateau ; elle reste ouverte aux relectures et se met à jour.
@@ -2158,15 +2179,19 @@
         }, () => {});
       };
       if(e.clan && (e.clan.choisir || e.clan.vote)) minuteurs.push(setTimeout(relisTout, (e.clan.reste || 0) + 1500));
-      if(e.dc && !e.dc.gagnants) minuteurs.push(setTimeout(relisTout, (e.dc.reste || 0) + 2500));
-      if(e.dcPrevu) minuteurs.push(setTimeout(relisTout, (e.dcPrevu.reste || 0) + 1500));
+      // L'arène est synchronisée (Vincent, 21/12/2026) : le serveur donne une heure de début et une heure de fin ; chaque poste
+      // se relit lui-même à ces heures-là, au lieu d'attendre sa relecture habituelle (20 s).
+      if(e.dc && !e.dc.gagnants) minuteurs.push(setTimeout(relisTout, (e.dc.reste || 0) + (e.dc.ar ? 1200 : 2500)));
+      if(e.dcPrevu) minuteurs.push(setTimeout(relisTout, (e.dcPrevu.reste || 0) + (e.dcPrevu.ar ? 300 : 1500)));
+      if(e.dc && e.dc.ar && e.dc.gagnants && e.dc.reste === 0) minuteurs.push(setTimeout(relisTout, 11000));   // après le résultat, le jeu reprend
       // Le défi de clan, un vrai moment (Vincent, 15/12/2026 : « tous s'arrêtent », « un minuteur dans 5 min ») : annoncé par
       // un bandeau à rebours, puis en grand par-dessus tout le plateau ; le résultat aussi, quelques secondes.
       dcGrand(e);
       const dcSig = e.dc ? e.dc.n + (e.dc.gagnants ? "g" : "") : "";
       if(dcAvant !== undefined && dcSig !== dcAvant && e.dc){
         const g = gagnantsDc(e, e.dc);
-        if(e.dc.gagnants) annonce(fond, g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Défi de clan : personne n'a trouvé…", true);
+        if(e.dc.ar){ if(!e.dc.gagnants) annonce(fond, "⚔️ L'arène ! " + duelTexte(e, e.dc), true); }
+        else if(e.dc.gagnants) annonce(fond, g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Défi de clan : personne n'a trouvé…", true);
         else annonce(fond, "⚔️ Défi de clan ! Réponds pour ton clan", true);
       }
       dcAvant = dcSig;
@@ -2996,15 +3021,24 @@
         const cd = el("div", "pl-carte pl-dc-lance"), lance = (m, b) => { b.disabled = true; o.serveur("plateauDefiClanDans", o.classes, m).then(() => lit(), err => { b.disabled = false; o.erreur(err); }); };
         const b5 = el("button", "pl-b", "⏱️ Dans 5 min"), b0 = el("button", "pl-b", "⚔️ Maintenant"); b5.type = b0.type = "button";
         b5.addEventListener("click", () => lance(5, b5)); b0.addEventListener("click", () => lance(0, b0));
-        if(e.dcPrevu){ const s = Math.ceil((e.dcPrevu.reste || 0) / 1000); cd.append(el("h3", null, "⚔️ Défi de clan dans " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")), el("p", "pl-petit", e.dcPrevu.p ? "Annoncé par " + e.dcPrevu.p : ""), b0); cote.append(cd); }
-        else if(!(e.dc && !e.dc.gagnants)){ cd.append(el("h3", null, "⚔️ Lancer un défi de clan"), b5, document.createTextNode(" "), b0); cote.append(cd); }
+        // ⚔️ L'arène (Vincent, 21/12/2026 : « go arène », « que les moments soient synchro ») : dans 30 s, à la même heure partout.
+        const ba = el("button", "pl-b pl-ar-b", "🏟️ L'arène (dans 30 s)"); ba.type = "button"; ba.title = "Les clans s'affrontent deux à deux sur la même question, 60 secondes. Tous les postes basculent ensemble.";
+        ba.addEventListener("click", () => { ba.disabled = true; o.serveur("plateauArene", o.classes).then(() => lit(), err => { ba.disabled = false; o.erreur(err); }); });
+        if(e.dcPrevu && e.dcPrevu.ar){ const s = Math.ceil((e.dcPrevu.reste || 0) / 1000); cd.append(el("h3", null, "🏟️ L'arène dans " + s + " s"), el("p", "pl-petit", "Tous les postes basculent ensemble.")); cote.append(cd); }
+        else if(e.dcPrevu){ const s = Math.ceil((e.dcPrevu.reste || 0) / 1000); cd.append(el("h3", null, "⚔️ Défi de clan dans " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")), el("p", "pl-petit", e.dcPrevu.p ? "Annoncé par " + e.dcPrevu.p : ""), b0); cote.append(cd); }
+        else if(!(e.dc && !e.dc.gagnants)){ cd.append(el("h3", null, "⚔️ Lancer un défi de clan"), b5, document.createTextNode(" "), b0, el("h3", null, "🏟️ Clan contre clan"), ba); cote.append(cd); }
+        // L'heure de l'arène vient du serveur : le tableau se relit à l'heure de début et à l'heure de fin.
+        clearTimeout(etat.arT); clearTimeout(etat.arT2);
+        if(e.dcPrevu && e.dcPrevu.ar) etat.arT = setTimeout(() => { if(ouvert === etat) lit(); }, (e.dcPrevu.reste || 0) + 300);
+        if(e.dc && e.dc.ar && !e.dc.gagnants) etat.arT2 = setTimeout(() => { if(ouvert === etat) lit(); }, (e.dc.reste || 0) + 1200);
       }
       if(e.carte === "tire") cote.append(el("div", "pl-carte", e.tire ? "🎲 Tiré au sort : " + e.tire + ". Sa bonne réponse compte double !" : "🎲 Un élève va être tiré au sort…"));
       else if(e.carte === "voisin") cote.append(el("div", "pl-carte", "🤝 Case entraide : on peut demander à son voisin. Il explique, il ne touche ni la souris ni le clavier."));
       // Les clans et le défi de clan (Vincent, 15/12/2026) : les noms des clans, jamais ceux des élèves.
       if(e.dc){
         const sig = e.dc.n + (e.dc.gagnants ? "g" : ""), g = gagnantsDc(e, e.dc), dc = el("div", "pl-dc");
-        if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true, 3);
+        if(etat.dcSig !== undefined && etat.dcSig !== sig && e.dc.ar) annonce(z, e.dc.gagnants ? "🏟️ L'arène est finie !" : "🏟️ L'arène ! " + (e.dc.duels || []).map(x => x.map(c => nomClan(e, c)).join(" contre ")).join(" · "), true, 3);
+        else if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true, 3);
         etat.dcSig = sig;
         if(e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " ! Chacun de ses membres avance d'une case." : "personne n'a trouvé.")), el("p", null, "« " + e.dc.q + " » La réponse : " + e.dc.vu + "."));
         else dc.append(el("h3", null, "⚔️ Défi de clan !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean),
@@ -3014,9 +3048,23 @@
         if(!e.dc.gagnants || etat.dcFin !== sig){
           const vg = z.querySelector(".pl-dc-grand"); if(vg) vg.remove();
           if(e.dc.gagnants) etat.dcFin = sig;
-          const gz = el("div", "pl-dc-grand"), gb = el("div", "pl-dc-boite"); gz.style.zIndex = "2850";
-          gb.append(el("p", "pl-dc-titre" + (etat.dcVu === e.dc.n ? " pl-calme" : ""), "⚔️ DÉFI DE CLAN ⚔️")); etat.dcVu = e.dc.n;
-          if(!e.dc.gagnants) gb.append(el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean), el("p", null, "⏱ " + tempsDcT(e.dc.reste) + " · 📨 " + (e.dcRepondus || 0) + " clan" + ((e.dcRepondus || 0) > 1 ? "s ont" : " a") + " répondu"));
+          const gz = el("div", "pl-dc-grand" + (e.dc.ar ? " pl-ar" : "")), gb = el("div", "pl-dc-boite"); gz.style.zIndex = "2850";
+          gb.append(el("p", "pl-dc-titre" + (etat.dcVu === e.dc.n ? " pl-calme" : ""), e.dc.ar ? "🏟️ L'ARÈNE ⚔️" : "⚔️ DÉFI DE CLAN ⚔️")); etat.dcVu = e.dc.n;
+          if(e.dc.ar){
+            // Les duels en grand : les drapeaux face à face, 📨 quand un clan a envoyé sa réponse, 🏆 au gagnant à l'heure de fin.
+            const clans = (e.clan && e.clan.clans) || [], duels = el("div", "pl-ar-duels");
+            (e.dc.duels || []).forEach((du, k) => { const res = (e.dc.res || [])[k], l = el("div", "pl-ar-duel");
+              du.forEach((c, i) => { const x = clans[c] || {}, d = el("span", "pl-ar-clan" + (res && res.g === c ? " pl-ar-gagne" : ""), (res && res.g === c ? "🏆 " : "") + (x.i || "") + " " + (x.n || "") + (!res && (e.dc.rep || []).includes(c) ? " 📨" : ""));
+                if(x.coul) d.style.borderColor = x.coul; if(i) l.append(el("b", "pl-ar-vs", "⚔️")); l.append(d); });
+              if(du.length === 1) l.append(el("b", "pl-ar-vs", "⚔️"), el("span", "pl-ar-clan", "🏟️ l'arène"));
+              duels.append(l); });
+            if(!e.dc.gagnants) gb.append(duels, el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean), el("p", "pl-ar-chrono", "⏱ " + tempsDcT(e.dc.reste)));
+            else { gb.append(duels, el("p", "pl-q", "« " + e.dc.q + " »"), el("p", null, "La réponse : " + e.dc.vu), el("p", "pl-petit", "Le clan gagnant avance d'une case et prend une zone. Personne n'est éliminé.")); setTimeout(() => gz.remove(), 10000); }
+            gz.append(gb); z.append(gz);
+            if(!e.dc.gagnants){ const ch = gb.querySelector(".pl-ar-chrono"), fin = Date.now() + (e.dc.reste || 0); clearInterval(etat.arTic);
+              etat.arTic = setInterval(() => { if(!ch.isConnected) return clearInterval(etat.arTic); ch.textContent = "⏱ " + tempsDcT(fin - Date.now()); }, 500); }
+          }
+          else if(!e.dc.gagnants) gb.append(el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean), el("p", null, "⏱ " + tempsDcT(e.dc.reste) + " · 📨 " + (e.dcRepondus || 0) + " clan" + ((e.dcRepondus || 0) > 1 ? "s ont" : " a") + " répondu"));
           else {
             gb.append(el("p", "pl-q", "« " + e.dc.q + " »"), ...[figure(e.dc.img)].filter(Boolean), el("p", null, "La réponse : " + e.dc.vu));
             const bars = el("div", "pl-dc-barres");
@@ -3027,7 +3075,7 @@
             gb.append(bars, el("h3", null, g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " : une case de plus pour chacun !" : "Personne n'a trouvé, ce sera pour la prochaine !"));
             setTimeout(() => gz.remove(), 9000);
           }
-          gz.append(gb); z.append(gz);
+          if(!e.dc.ar){ gz.append(gb); z.append(gz); }
         }
       } else { etat.dcSig = ""; const vg = z.querySelector(".pl-dc-grand"); if(vg) vg.remove(); }
       // Les chats des clans, lus par le professeur (Vincent, 15/12/2026) : un mot interdit apparaît en rouge, l'élève ne l'a pas envoyé.
