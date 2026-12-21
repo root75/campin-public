@@ -1418,6 +1418,20 @@ function sceneBloc(S){
   return { zone, joue };
 }
 
+/* « Je demande de l'aide » (Vincent, 21/12/2026) : au choix du cours, « "entraide": true » en tête de son preuves.json.
+   entraide.js n'est chargé que là, en suivi, et seulement si le serveur connaît la fonction. */
+let zoneEntraide = null;
+const entraidePossible = () => { try { return !!(SUIVI && !APERCU && preuvesData && preuvesData.entraide===true && typeof google.script.run.entraideGroupe==="function"); } catch(e){ return false; } };
+function chargeEntraide(){
+  if(!entraidePossible() || document.getElementById("script-entraide")) return;
+  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=20261221";
+  s.onload = () => {
+    if(!window.Entraide) return;
+    Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, appel:(f,...args)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...args)) });
+    if(zoneEntraide && zoneEntraide.z.isConnected) Entraide.zone(zoneEntraide.z, zoneEntraide.bloc);
+  };
+  document.head.append(s);
+}
 /* La question de preuve. Faux : on explique, on compte, et on recommence. */
 function preuve(pr, B, apres){
   const Q = B.q;
@@ -1429,7 +1443,11 @@ function preuve(pr, B, apres){
   const zone = el("div");
   // Scène de bloc (B.scene) : un petit décor qui réagit à juste / faux. Pas sur l'exercice préparatoire d'un bloc mixte.
   const scene = B.scene && !apres ? sceneBloc(B.scene) : null;
-  pr.append(zone, ...(scene ? [scene.zone] : []), retour);
+  /* « Je demande de l'aide » (entraide.js) : sa place sous la correction, vide pour les autres cours. */
+  const placeEntraide = entraidePossible() && !apres && !["mixte","redaction"].includes(Q.type) ? el("div","ent-zone") : null, blocEntraide = ici+1;
+  if(placeEntraide) placeEntraide.hidden = true;
+  pr.append(zone, ...(scene ? [scene.zone] : []), retour, ...(placeEntraide ? [placeEntraide] : []));
+  if(placeEntraide){ zoneEntraide = { z:placeEntraide, bloc:blocEntraide }; if(window.Entraide) Entraide.zone(placeEntraide, blocEntraide); }
   let essais = 0, derniereErreur = null, termine = false;
 
   const reussi = (reponse) => {
@@ -1437,6 +1455,7 @@ function preuve(pr, B, apres){
     retour.className="retour juste"; retour.replaceChildren(txt("strong",null,Q.type==="rapport" ? "Étape déclarée faite." : Q.type==="enquete" ? (SUIVI && !APERCU ? "Réponse enregistrée." : "Réponse saisie pour cet essai.") : !apres && B._bravo ? "✅ "+B._bravo : "Oui, c'est ça."));
     if(Q.juste) retour.append(txt("p",null,Q.juste));
     retour.hidden=false;
+    if(placeEntraide && window.Entraide) Entraide.reussi();
     if(scene) scene.joue("juste");
     if(apres){
       envoie({etape:ici+1,type:"ouvert",reponse:"activité:"+v(reponse)});
@@ -1476,6 +1495,7 @@ function preuve(pr, B, apres){
     if(essais>=2){ retour.append(txt("p",null,"Ouvre « Ça coince ? » juste en dessous.")); document.getElementById("coince").open = true; }
     if(essais>=3) retour.append(txt("p",null,"Toujours bloqué : demande à ton voisin, puis clique sur « J'attends de l'aide »."));
     retour.hidden=false;
+    if(placeEntraide){ placeEntraide._essaye = true; if(window.Entraide) Entraide.erreur(placeEntraide, blocEntraide); }
   };
 
   if(Q.type==="mixte"){
@@ -2078,7 +2098,7 @@ if(APERCU){
       if(s && s.reponses && !APERCU){ const r = reponsesGardees(); Object.entries(s.reponses).forEach(([b,v])=>{ r[b] = Object.assign({}, v, r[b]||{}); });
         try{ localStorage.setItem(cleReponses(), JSON.stringify(r)); }catch(e){} }
       if(s && s.atteint){ etat.atteint = s.atteint; etat.fini = s.atteint >= BLOCS.length; ici = Math.min(s.atteint, BLOCS.length); } }
-    const demarre = () => { affiche(); envoie({ etape:Math.min(ici,BLOCS.length-1)+1, type:"ouvert" }); restaureAide(); };
+    const demarre = () => { affiche(); envoie({ etape:Math.min(ici,BLOCS.length-1)+1, type:"ouvert" }); restaureAide(); chargeEntraide(); };
     if(typeof PREUVES==="undefined") demarre(); else pretPreuves.then(variantesServeur).then(demarre);
   }).withFailureHandler(()=>{
     if(essai < 2){ qui.textContent = "Connexion au suivi du professeur…"; setTimeout(()=>chargeEtat(essai+1), [2000,5000][essai]); return; }

@@ -576,6 +576,7 @@
       quizClasse(m && m.qz);
       suite(m && m.suite);
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
+      if(window.Entraide) Entraide.recoit(m && m.ent);   // un camarade demande de l'aide (entraide.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);
       if(o.plafond) o.plafond(m && m.plafond);   // la classe s'arrête après un bloc
       if(!m || m.type === "fin" || m.type === "atelier"){
