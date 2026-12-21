@@ -446,6 +446,7 @@ function dessine(d){
     // « Je demande de l'aide » (21/12/2026) : la demande, qui aide, et chaque indice écrit, pour que le professeur les voie passer.
     (((e._d||d).entraide||{}).demandes||[]).filter(x=>x.email===e.email).forEach(x=>{
       etat.append(txt("span","pastille silence","🙋 demande à "+(x.classe ? "la classe" : "son groupe")+" · bloc "+x.b+(x.aidant ? " · "+x.aidant+" aide" : "")));
+      if(x.m) etat.append(txt("span","mot-eleve","« "+x.m+" »"));
       x.indices.forEach(i=>etat.append(txt("span","mot-eleve","💡 "+i.n+" : « "+i.x+" »")));
     });
     const der = td("num", derniereAction(e.derniere, !!choisie().fin || e.fini, d.maintenant));

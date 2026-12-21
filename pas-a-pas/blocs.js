@@ -1418,17 +1418,23 @@ function sceneBloc(S){
   return { zone, joue };
 }
 
-/* « Je demande de l'aide » (Vincent, 21/12/2026) : au choix du cours, « "entraide": true » en tête de son preuves.json.
-   entraide.js n'est chargé que là, en suivi, et seulement si le serveur connaît la fonction. */
-let zoneEntraide = null;
+/* L'aide du groupe passe par la cloche (Vincent, 21/12/2026) : au choix du cours, « "entraide": true » en tête de son
+   preuves.json. entraide.js n'est chargé que là, en suivi, et seulement si le serveur connaît la fonction. */
 const entraidePossible = () => { try { return !!(SUIVI && !APERCU && preuvesData && preuvesData.entraide===true && typeof google.script.run.entraideGroupe==="function"); } catch(e){ return false; } };
+/* Le bloc à l'écran, et si sa question de preuve attend une réponse : c'est elle que l'aidant verra, sa réponse protégée. */
+function ouJeBute(){
+  if(ici>=BLOCS.length) return null;
+  const f = document.querySelector("#bloc .preuve"), Q = BLOCS[ici].q || {};
+  return { bloc:ici+1, question: !!(Q.serveur && f && f.getClientRects().length && !f.querySelector(".retour.juste") && !f.closest(".gestes-en-cours") && !["mixte","redaction"].includes(Q.type)) };
+}
 function chargeEntraide(){
   if(!entraidePossible() || document.getElementById("script-entraide")) return;
-  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=reduire-20261221";
+  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=cloche-20261221";
   s.onload = () => {
     if(!window.Entraide) return;
-    Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, appel:(f,...args)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...args)) });
-    if(zoneEntraide && zoneEntraide.z.isConnected) Entraide.zone(zoneEntraide.z, zoneEntraide.bloc);
+    Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, ou:ouJeBute, titre:b=>(BLOCS[b-1]||{}).titre||"", profSait:()=>enAide,
+      sonne:(bloc,mot)=>{ if(!enAide && !etatEnvoi) basculeAide({ bloc, mot }); }, eteint:()=>{ if(enAide && !attendAccord) basculeAide(); },
+      appel:(f,...args)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...args)) });
   };
   document.head.append(s);
 }
@@ -1443,11 +1449,7 @@ function preuve(pr, B, apres){
   const zone = el("div");
   // Scène de bloc (B.scene) : un petit décor qui réagit à juste / faux. Pas sur l'exercice préparatoire d'un bloc mixte.
   const scene = B.scene && !apres ? sceneBloc(B.scene) : null;
-  /* « Je demande de l'aide » (entraide.js) : sa place sous la correction, vide pour les autres cours. */
-  const placeEntraide = entraidePossible() && !apres && !["mixte","redaction"].includes(Q.type) ? el("div","ent-zone") : null, blocEntraide = ici+1;
-  if(placeEntraide) placeEntraide.hidden = true;
-  pr.append(zone, ...(scene ? [scene.zone] : []), retour, ...(placeEntraide ? [placeEntraide] : []));
-  if(placeEntraide){ zoneEntraide = { z:placeEntraide, bloc:blocEntraide }; if(window.Entraide) Entraide.zone(placeEntraide, blocEntraide); }
+  pr.append(zone, ...(scene ? [scene.zone] : []), retour);
   let essais = 0, derniereErreur = null, termine = false;
 
   const reussi = (reponse) => {
@@ -1455,7 +1457,7 @@ function preuve(pr, B, apres){
     retour.className="retour juste"; retour.replaceChildren(txt("strong",null,Q.type==="rapport" ? "Étape déclarée faite." : Q.type==="enquete" ? (SUIVI && !APERCU ? "Réponse enregistrée." : "Réponse saisie pour cet essai.") : !apres && B._bravo ? "✅ "+B._bravo : "Oui, c'est ça."));
     if(Q.juste) retour.append(txt("p",null,Q.juste));
     retour.hidden=false;
-    if(placeEntraide && window.Entraide) Entraide.reussi();
+    if(!apres && window.Entraide) Entraide.reussi(ici+1);
     if(scene) scene.joue("juste");
     if(apres){
       envoie({etape:ici+1,type:"ouvert",reponse:"activité:"+v(reponse)});
@@ -1493,9 +1495,8 @@ function preuve(pr, B, apres){
     retour.className="retour faux"; retour.replaceChildren(txt("strong",null,"Pas encore."), expl);
     if(scene) scene.joue("faux");
     if(essais>=2){ retour.append(txt("p",null,"Ouvre « Ça coince ? » juste en dessous.")); document.getElementById("coince").open = true; }
-    if(essais>=3) retour.append(txt("p",null,"Toujours bloqué : demande à ton voisin, puis clique sur « J'attends de l'aide »."));
+    if(essais>=3) retour.append(txt("p",null,window.Entraide && Entraide.ouverte() ? "Toujours bloqué : sonne la cloche 🔔, ton groupe peut t’aider." : "Toujours bloqué : demande à ton voisin, puis clique sur « J'attends de l'aide »."));
     retour.hidden=false;
-    if(placeEntraide){ placeEntraide._essaye = true; if(window.Entraide) Entraide.erreur(placeEntraide, blocEntraide); }
   };
 
   if(Q.type==="mixte"){
@@ -1977,8 +1978,9 @@ function fenetreCoince(){
   if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open",""); }
 }
 const fermeCoince = () => { const d = document.getElementById("coince-fenetre"); if(d && d.open) d.close(); };
-function basculeAide(){
-  const ancre = document.getElementById("aide"), etape = Math.min(ici,BLOCS.length-1)+1, commun = typeof Cloche!=="undefined";
+/* appel = { bloc, mot } : la cloche sonnée par entraide.js, quand le groupe n'a pas suffi ; ce que l'élève a écrit la suit. */
+function basculeAide(appel){
+  const ancre = document.getElementById("aide"), etape = appel ? appel.bloc : Math.min(ici,BLOCS.length-1)+1, commun = typeof Cloche!=="undefined";
   if(commun) Cloche.ferme(ancre);
   if(etatEnvoi){
     // L’élève a réussi son bloc pendant l'envoi. Attendre la confirmation avant de retirer l'appel.
@@ -2028,6 +2030,7 @@ function basculeAide(){
     allumeAide(true);
     document.getElementById("aide-texte").textContent="✓ Demande envoyée · bloc "+etape+". Continue ce que tu peux. Inutile de sonner à nouveau.";
     if(annulerApresEnvoi) basculeAide();
+    else if(appel){ try { google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{}).motAide(COURS, etape, appel.mot); } catch(e){} }
     else if(ici+1===etape) fenetreCoince();
   })
     .withFailureHandler(err=>refus(/sonneries/.test(String(err && err.message || ""))))
@@ -2038,12 +2041,12 @@ const AIDE_REPOS = MISSIONS ? document.getElementById("aide-texte").textContent 
 function libelleAide(mot){
   const b = document.getElementById("aide-btn");
   b.setAttribute("aria-pressed",String(enAide));
-  if(enAide) mot=attendAccord?"Annuler ma demande d’accord":"Je n’ai plus besoin d’aide";
+  if(enAide) mot=attendAccord?"Annuler ma demande d’accord":window.Entraide && Entraide.demande()?"Ma demande":"Je n’ai plus besoin d’aide";   // « Ma demande » : le clic rouvre le panneau d'entraide.js
   if(!MISSIONS){ b.textContent = mot; return; }
   b.replaceChildren("🔔", txt("span","mot",mot)); b.setAttribute("aria-label",mot); b.title = enAide ? mot : AIDE_REPOS;
 }
 document.getElementById("aide-texte").setAttribute("role","status");
-document.getElementById("aide-btn").addEventListener("click", basculeAide);
+document.getElementById("aide-btn").addEventListener("click", ()=>{ if(!etatEnvoi && !attendAccord && window.Entraide && Entraide.cloche()) return; basculeAide(); });
 document.getElementById("memo-btn").addEventListener("click",()=>document.getElementById("memo").showModal());
 
 /* Démarrage. Avec le suivi : on reprend où le serveur s'est arrêté (autre poste, onglet fermé). */
@@ -2132,6 +2135,7 @@ if(SUIVI && !APERCU){
       enAide=false; blocAide=0; motCloche(r);
       document.getElementById("aide").classList.remove("active");
       libelleAide("J’attends de l’aide");
+      if(window.Entraide) Entraide.profPasse();
       document.getElementById("aide-texte").textContent="Demande traitée. Tu peux sonner à nouveau si besoin.";
       // Fermée par le professeur pendant une demande d'accord : c'est l'accord. Un serveur d'avant le 20/11/2026 ne dit pas « accord ».
       if(attendAccord){ if(accordPour(r, attendAccord)) accordRecu(attendAccord); else { attendAccord = null; redessine(); } }

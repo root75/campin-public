@@ -236,17 +236,21 @@ facultatifs, jamais affichés à l'élève : `q.solution` (le programme modèle 
 fait passer) et `q.pourProf` (la réponse d'une saisie corrigée par une fonction `ok`). Contrôle : `tests/reponses-prof.cjs`.
 Vérifier dans le test que la réponse d'une version ne valide pas les deux autres.
 
-## « Je demande de l'aide » : le groupe, puis la classe (21/12/2026)
+## « Je demande de l'aide » : la cloche, le groupe, puis la classe (21/12/2026)
 
 `"entraide": true` en tête du `preuves.json` d'un cours, et rien dans la fiche. Coupé partout ailleurs, dans l'aperçu,
 hors séance et pour un cours dont l'identifiant finit par `-eval`.
 
 - À l'ouverture de la séquence, l'élève choisit son groupe (2 minutes, 4 places) ; le site range ensuite les autres.
-- Après une **première réponse fausse** (jamais pour une `redaction` ni une question `mixte`), le bouton apparaît sous la correction. Son groupe voit la demande, toute la
-  classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
-- L'indice qui contient la réponse est refusé (« Explique sans donner le mot »), comme les mots interdits du chat.
+- **La cloche est l'entrée, à n'importe quel bloc** : un clic demande « Qu'est-ce qui ne va pas ? ». La phrase part au
+  groupe, et à toute la classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
+- Le professeur est sonné, avec la phrase, si personne n'a pris la demande après 3 minutes, ou si l'élève aidé clique
+  « Ça ne suffit pas ». Cette sonnerie compte dans les trois par heure ; les demandes au groupe, non.
+- Demande faite devant la question de preuve : l'aidant voit la question, et le message qui contient la réponse est
+  refusé (« Explique sans donner le mot »). Pendant les gestes, une `redaction` ou une question `mixte` : rien à protéger.
   Le serveur reconnaît la réponse dans `c[0]`, `mots`, `regle.egal/exact/contient/motif`, à une faute près. Pour un autre
   mot à bannir : `"interdits": ["enveloppe"]` dans la question. Un `ok` dans la page n'est pas couvert.
+- Hors séance ou dans un cours sans `entraide`, la cloche sonne directement le professeur, comme partout.
 - Le tableau montre la demande et chaque indice sur la ligne de l'élève, et nomme ceux qui ont aidé à trouver.
   Tout est gardé dans l'onglet « Entraide », refus compris.
 
