@@ -91,7 +91,7 @@
   }
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=cles-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=grande-20261221"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -1098,7 +1098,7 @@
 .pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
 .pl-point h2{margin:0 0 12px}
 .pl-ile-btn{margin-left:auto}.pl-ile-podium{display:block;width:min(11rem,100%);margin:0 auto}.pl-ile-podium .il-vig{border:0;padding:0;background:none}.pl-ile-podium .il-vig figcaption{display:none}.pl-ile-plein{background:#fff3c4;border-color:#e8b400;animation:pl-ile-pouls 1.6s ease-in-out infinite}@keyframes pl-ile-pouls{50%{transform:scale(1.06)}}
-.pl-ile-fen{position:fixed;inset:3vh 3vw;z-index:2950;background:#f4fbff;border:5px solid #1f8fc4;border-radius:22px;padding:16px 20px;overflow:auto;box-shadow:0 14px 50px #0007}.pl-ile-fermer{float:right;margin:0 0 8px 8px}
+.pl-ile-fen{position:fixed;inset:3vh 3vw;z-index:2950;background:#f4fbff;border:5px solid #1f8fc4;border-radius:22px;padding:16px 20px;overflow:auto;box-shadow:0 14px 50px #0007}.pl-ile-fermer{position:absolute;top:14px;right:20px;z-index:1}.pl-ile-fen .il-ed > div + div{padding-top:46px}
 .pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
 .pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
 .pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-aide-recue{background:#fff6d6;border:2px solid #e8b400;border-radius:12px;padding:8px 10px;margin:6px 0}.pl-aide-recue .pl-b{margin-left:6px}.pl-muet{margin-left:6px;border:0;background:none;cursor:pointer;opacity:.5}.pl-muet:hover{opacity:1}.pl-point-poste{position:fixed;inset:4vh 4vw;z-index:2900;overflow:auto;box-shadow:0 10px 40px #0008}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}

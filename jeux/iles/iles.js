@@ -5,7 +5,19 @@
    Cet essai tourne seul dans le navigateur : trois camarades imaginaires construisent avec toi, rien n'est envoyé.
    La logique (Iles.*) est séparée du dessin pour être testée par node (tests/iles.cjs). */
 (function () {
-  const N = 10, HMAX = 8;
+  const N = 16, HMAX = 8;
+  /* L'île en grand (Vincent, 21/12/2026 : « qu'elle devienne grande, pas juste des colonnes »). Mêmes règles que Code.gs :
+     TAILLES = [blocs posés, côté, rayon] ; une case ne dépasse pas de plus de PENTE étages sa 2e plus haute voisine ;
+     un chantier commun par manche, des cases [x, y, étages à poser] à remplir avec n'importe quels blocs. */
+  const TAILLES = [[70, 16, 6.9], [30, 12, 5.1], [0, 8, 3.55]], PENTE = 2;
+  const CHANTIERS = [
+    { id: 'phare', i: '🗼', nom: 'le phare', but: 'le phare s\'allume', couches: ['pierre', 'brique', 'neige', 'lanterne'],
+      cases: [[6, 5, 4], [6, 6, 4], [7, 5, 4], [7, 6, 4]] },
+    { id: 'maison', i: '🏠', nom: 'la maison du clan', but: 'la cheminée fume', couches: ['bois', 'lanterne', 'brique'],
+      cases: [[8, 8, 3], [8, 9, 3], [8, 10, 3], [9, 8, 3], [9, 9, 3], [9, 10, 3]] },
+    { id: 'chateau', i: '🏰', nom: 'le château', but: 'ses tours brillent', couches: ['pierre', 'pierre', 'pierre', 'cristal'],
+      cases: [[5, 8, 4], [5, 9, 4], [6, 8, 3], [6, 9, 3], [7, 8, 4], [7, 9, 4]] }
+  ];
   // Les blocs : couleur du dessus, puis ils se découvrent au fil des blocs posés par le clan.
   const BLOCS = [
     { id: 'herbe', l: 'h', nom: 'Herbe', c: '#6cc24a', des: 0 },
@@ -48,16 +60,34 @@
   ];
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-  // Une île : une grille N×N de piles de blocs { t, o } (t = type, o = 'base' | 'moi' | prénom). Une forme d'île par graine.
-  function ileNeuve(graine) {
+  // Une île : une grille de piles de blocs { t, o } (t = type, o = 'base' | 'moi' | prénom). Une forme d'île par graine.
+  // t = le côté de l'île (8, 12 ou 16), au centre de la grille : la terre gagne sur la mer, jamais l'inverse.
+  // t = 10 : l'ancienne île de 10 × 10, tant qu'un serveur d'avant le 21/12/2026 répond.
+  function ileNeuve(graine, t) {
     let g = graine * 9301 + 49297; const hasard = () => (g = (g * 9301 + 49297) % 233280) / 233280;
-    const cols = [];
-    for (let x = 0; x < N; x++) { cols.push([]); for (let y = 0; y < N; y++) {
-      const d = Math.hypot(x - 4.5, y - 4.5) + (hasard() - 0.5) * 1.1;
-      cols[x].push(d < 4.2 ? [{ t: d > 3.3 ? 'sable' : 'herbe', o: 'base' }] : []);
+    const cote = t === 10 ? 10 : N, m = (cote - 1) / 2, r = t === 10 ? 4.2 : (TAILLES.find(x => x[1] === t) || TAILLES[2])[2], cols = [];
+    for (let x = 0; x < cote; x++) { cols.push([]); for (let y = 0; y < cote; y++) {
+      const d = Math.hypot(x - m, y - m) + (hasard() - 0.5) * 1.1;
+      cols[x].push(d < r ? [{ t: d > r - 0.9 ? 'sable' : 'herbe', o: 'base' }] : []);
     } }
     return cols;
   }
+  const cote = n => TAILLES.find(x => n >= x[0])[1];
+  // L'île grandit : la terre nouvelle apparaît, les blocs posés restent.
+  function agrandit(ile, graine, t) { ileNeuve(graine, t).forEach((c, x) => c.forEach((p, y) => { if (p.length && !ile[x][y].length) ile[x][y] = p; })); return ile; }
+  const haute = (ile, x, y) => ile[x] && ile[x][y] ? ile[x][y].length : 0;
+  // Un étage de plus dépasserait trop les voisins : il faut d'abord élargir (pas de colonnes).
+  function seul(ile, x, y) {
+    if (ile.length !== N) return false;
+    const v = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(d => haute(ile, x + d[0], y + d[1])).sort((a, b) => b - a);
+    return haute(ile, x, y) + 1 > v[1] + PENTE;
+  }
+  // Les chantiers ouverts jusqu'à la manche mc : { ch, poses, total, fini }.
+  const chantiers = (ile, mc) => ile.length !== N ? [] : CHANTIERS.slice(0, mc || 0).map(ch => {
+    const total = ch.cases.reduce((n, c) => n + c[2], 0), faits = ch.cases.reduce((n, c) => n + Math.max(0, Math.min(c[2], haute(ile, c[0], c[1]) - 1)), 0);
+    return { ch, poses: faits, total, fini: faits >= total }; });
+  // Le chantier à montrer : celui de la manche, sinon un ancien pas encore fini.
+  const enCours = l => l.slice().reverse().find(x => !x.fini) || null;
   const terre = (ile, x, y) => ile[x] && ile[x][y] && ile[x][y].length > 0;
   const posables = (blocsPoses) => BLOCS.filter(b => b.des <= blocsPoses);
   function poses(ile) { let n = 0; for (const c of ile) for (const p of c) for (const b of p) if (b.o !== 'base') n++; return n; }
@@ -65,6 +95,7 @@
   function poser(ile, x, y, t, o) {
     if (!terre(ile, x, y)) return { ok: false, pourquoi: 'eau' };
     if (ile[x][y].length >= HMAX) return { ok: false, pourquoi: 'haut' };
+    if (seul(ile, x, y)) return { ok: false, pourquoi: 'seul' };
     if (!posables(poses(ile)).some(b => b.id === t)) return { ok: false, pourquoi: 'cache' };
     ile[x][y].push({ t, o }); return { ok: true };
   }
@@ -78,9 +109,9 @@
   const objectif = n => OBJECTIFS.find(o => o > n) || (Math.floor(n / 50) + 1) * 50;
   const BL = Object.fromEntries(BLOCS.map(b => [b.id, b])), PAR_LETTRE = Object.fromEntries(BLOCS.map(b => [b.l, b]));
   /* L'île d'un clan telle que le serveur la garde (Code.gs, plIleVu_) : le sol vient de la graine du clan (cl + 3), puis
-     chaque case porte ses blocs posés, 3 caractères chacun (la lettre du bloc, le code de l'élève). */
-  function ileDe(cl, g) {
-    const ile = ileNeuve(cl + 3);
+     chaque case porte ses blocs posés, 3 caractères chacun (la lettre du bloc, le code de l'élève). t = côté de l'île. */
+  function ileDe(cl, g, t) {
+    const vieille = (g || []).length === 100, ile = ileNeuve(cl + 3, vieille ? 10 : t), N = ile.length;
     (g || []).forEach((col, i) => { const x = Math.floor(i / N), y = i % N; if (!ile[x] || !ile[x][y] || !ile[x][y].length) return;
       for (let k = 0; k + 3 <= String(col).length; k += 3) { const b = PAR_LETTRE[col[k]]; if (b) ile[x][y].push({ t: b.id, o: col.slice(k + 1, k + 3) }); } });
     return ile;
@@ -90,37 +121,69 @@
     const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     return 'rgb(' + [r, g, b].map(v => Math.round(v * f)).join(',') + ')';
   }
-  // Le dessin isométrique. rot = 0..3 (quart de tour), e = échelle.
-  function dessine(cv, ile, rot, e, survol, fixe) {
+  // Le dessin isométrique. rot = 0..3 (quart de tour), e = échelle. plus = { t: côté montré, mc: manche (chantiers), ms: horloge
+  // de l'animation } ; sans plus, toute la grille.
+  function dessine(cv, ile, rot, e, survol, fixe, plus) {
+    plus = plus || {};
+    const cote = ile.length, T = Math.min(cote, plus.t || cote), off = (cote - T) / 2, liste = chantiers(ile, plus.mc), cours = enCours(liste);
+    const gab = {}, fait = {};
+    if (cours && !fixe) cours.ch.cases.forEach(c => { gab[c[0] + ',' + c[1]] = c[2] + 1; });
+    liste.filter(x => x.fini).forEach(x => x.ch.cases.forEach(c => { fait[c[0] + ',' + c[1]] = x.ch.couches; if (x.ch.id === 'chateau' && c[2] === 3) fait[c[0] + ',' + c[1]] = ['pierre', 'pierre', 'brique']; }));
     const TW = 44 * e, TH = 22 * e, BH = 20 * e, dpr = window.devicePixelRatio || 1;
     // La place au-dessus de l'île suit la plus haute pile (+1 pour voir où l'on pose) : pas de grand vide au départ.
     let hm = 1; for (const col of ile) for (const p of col) hm = Math.max(hm, p.length);
+    for (const k in gab) hm = Math.max(hm, gab[k] - 1);
     const haut = fixe ? (fixe === true ? HMAX : fixe) : Math.min(HMAX, Math.max(3, hm + 1)),   // au tableau : même taille pour les quatre îles
-      W = N * TW + 20 * e, H = N * TH + haut * BH + 24 * e;
+      W = T * TW + 20 * e, H = T * TH + haut * BH + 24 * e;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.aspectRatio = W + ' / ' + H; }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const ox = W / 2, oy = haut * BH + 6 * e, zones = [];
-    const tourne = (x, y) => [[x, y], [N - 1 - y, x], [N - 1 - x, N - 1 - y], [y, N - 1 - x]][rot];
+    const tourne = (x, y) => [[x, y], [T - 1 - y, x], [T - 1 - x, T - 1 - y], [y, T - 1 - x]][rot];
     const ordre = [];
-    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) { const [i, j] = tourne(x, y); ordre.push([i + j, i, j, x, y]); }
+    for (let x = 0; x < T; x++) for (let y = 0; y < T; y++) { const [i, j] = tourne(x, y); ordre.push([i + j, i, j, x + off, y + off]); }
     ordre.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const t0 = Date.now() / 900;
+    const t0 = (plus.ms || Date.now()) / 900;
     for (const [, i, j, x, y] of ordre) {
-      const sx = ox + (i - j) * TW / 2, base = oy + (i + j) * TH / 2, pile = ile[x][y];
+      const sx = ox + (i - j) * TW / 2, base = oy + (i + j) * TH / 2, pile = ile[x][y], k = x + ',' + y;
       if (!pile.length) {   // l'eau, qui ondule un peu
         c.fillStyle = (i + j + Math.round(t0)) % 3 ? '#7cc7e8' : '#8fd2ee';
         losange(c, sx, base + BH * 0.6, TW, TH); c.fill(); continue;
       }
-      pile.forEach((b, z) => cube(c, sx, base - z * BH, TW, TH, BH, BL[b.t] || BLOCS[0], z === pile.length - 1));
-      const top = base - (pile.length - 1) * BH;
-      zones.push({ x, y, pts: [[sx, top], [sx + TW / 2, top + TH / 2], [sx + TW / 2, top + TH / 2 + BH], [sx, top + TH + BH], [sx - TW / 2, top + TH / 2 + BH], [sx - TW / 2, top + TH / 2]] });
+      pile.forEach((b, z) => cube(c, sx, base - z * BH, TW, TH, BH, BL[z > 0 && fait[k] && fait[k][z - 1] || b.t] || BLOCS[0], z === pile.length - 1));
+      // Le gabarit du chantier : ce qui manque, en transparent.
+      const sommet = Math.max(pile.length, gab[k] || 0);
+      for (let z = pile.length; z < sommet; z++) fantome(c, sx, base - z * BH, TW, TH, BH);
+      const top = base - (pile.length - 1) * BH, topZ = base - (sommet - 1) * BH;
+      zones.push({ x, y, pts: [[sx, topZ], [sx + TW / 2, topZ + TH / 2], [sx + TW / 2, top + TH / 2 + BH], [sx, top + TH + BH], [sx - TW / 2, top + TH / 2 + BH], [sx - TW / 2, topZ + TH / 2]] });
       if (survol && survol[0] === x && survol[1] === y) {
-        const hauteur = pile.length >= HMAX;
-        c.save(); c.lineWidth = 3 * e; c.strokeStyle = hauteur ? '#d9512c' : '#1f2a33'; c.setLineDash([5 * e, 4 * e]);
+        const refus = survol[2] !== 'retirer' && (pile.length >= HMAX || seul(ile, x, y));
+        c.save(); c.lineWidth = 3 * e; c.strokeStyle = refus ? '#d9512c' : '#1f2a33'; c.setLineDash([5 * e, 4 * e]);
         losange(c, sx, top - (survol[2] === 'retirer' ? 0 : BH), TW, TH); c.stroke(); c.restore();
       }
     }
+    liste.filter(x => x.fini).forEach(x => anime(c, x.ch, t0, e, (cx, cy, z) => { const [i, j] = tourne(cx - off, cy - off); return [ox + (i - j) * TW / 2, oy + (i + j) * TH / 2 + TH / 2 - (z - 1) * BH]; }));
     return zones;
+  }
+  // Un bloc qui manque au chantier : transparent, bord en pointillé.
+  function fantome(c, sx, sy, TW, TH, BH) {
+    c.save(); c.fillStyle = 'rgba(255,255,255,.30)'; c.strokeStyle = 'rgba(122,60,240,.75)'; c.lineWidth = 1.2; c.setLineDash([4, 3]);
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + TW / 2, sy + TH / 2); c.lineTo(sx + TW / 2, sy + TH / 2 + BH); c.lineTo(sx, sy + TH + BH); c.lineTo(sx - TW / 2, sy + TH / 2 + BH); c.lineTo(sx - TW / 2, sy + TH / 2); c.closePath();
+    c.fill(); c.stroke(); c.restore();
+  }
+  // Un chantier fini vit : le phare balaie la mer, la cheminée fume, les tours brillent. pt(x, y, étage) → point du dessin.
+  function anime(c, ch, t, e, pt) {
+    c.save();
+    if (ch.id === 'phare') {
+      const [x, y] = pt(6.5, 5.5, 5.3), a = t * 0.9;
+      for (const s of [0, Math.PI]) { const g = c.createRadialGradient(x, y, 0, x, y, 190 * e); g.addColorStop(0, 'rgba(255,226,110,.75)'); g.addColorStop(1, 'rgba(255,226,110,0)'); c.fillStyle = g;
+        c.beginPath(); c.moveTo(x, y); for (const d of [-0.2, 0.2]) c.lineTo(x + Math.cos(a + s + d) * 190 * e, y + Math.sin(a + s + d) * 95 * e); c.closePath(); c.fill(); }
+      c.fillStyle = 'rgba(255,240,170,.8)'; c.beginPath(); c.arc(x, y, 9 * e, 0, 7); c.fill();
+    } else if (ch.id === 'maison') {
+      const [x, y] = pt(8, 9, 4);
+      for (let k = 0; k < 4; k++) { const f = (t * 0.35 + k / 4) % 1; c.fillStyle = 'rgba(120,130,140,' + (0.5 * (1 - f)).toFixed(2) + ')'; c.beginPath(); c.arc(x + Math.sin((f + k) * 5) * 6 * e, y - f * 60 * e, (4 + f * 9) * e, 0, 7); c.fill(); }
+    } else ch.cases.filter(q => q[2] === 4).forEach((q, k) => { const [x, y] = pt(q[0], q[1], 5), f = (Math.sin(t * 2 + k * 1.7) + 1) / 2, l = (5 + 9 * f) * e;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.4 + 0.6 * f).toFixed(2) + ')'; c.lineWidth = 2 * e; c.beginPath(); c.moveTo(x - l, y - 8 * e); c.lineTo(x + l, y - 8 * e); c.moveTo(x, y - 8 * e - l); c.lineTo(x, y - 8 * e + l); c.stroke(); });
+    c.restore();
   }
   function losange(c, sx, sy, TW, TH) { c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + TW / 2, sy + TH / 2); c.lineTo(sx, sy + TH); c.lineTo(sx - TW / 2, sy + TH / 2); c.closePath(); }
   function cube(c, sx, sy, TW, TH, BH, b, haut) {
@@ -141,13 +204,15 @@
   const vise = (zones, p) => { for (let i = zones.length - 1; i >= 0; i--) if (dedans(p, zones[i].pts)) return zones[i]; return null; };
   function point(cv, ev) { const r = cv.getBoundingClientRect(), W = cv.width / (window.devicePixelRatio || 1); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * W / r.width]; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const POURQUOI = { eau: 'Pas sur l\'eau !', haut: 'Trop haut : ' + HMAX + ' blocs au maximum.', vide: '🧱 Plus de blocs : réussis un défi pour en gagner.', cache: 'Ce bloc n\'est pas encore découvert.', 'pas-a-toi': 'Tu ne peux retirer que tes blocs, celui du dessus.' };
+  const POURQUOI = { eau: 'Pas sur l\'eau !', haut: 'Trop haut : ' + HMAX + ' blocs au maximum.', vide: '🧱 Plus de blocs : réussis un défi pour en gagner.', cache: 'Ce bloc n\'est pas encore découvert.', 'pas-a-toi': 'Tu ne peux retirer que tes blocs, celui du dessus.',
+    seul: 'Trop haut tout seul : monte d\'abord les cases d\'à côté.', chantier: 'Ce chantier est fini : on n\'y touche plus.' };
   function style() {
     if (document.getElementById('il-style')) return;
     const st = document.createElement('style'); st.id = 'il-style';
     st.textContent = '.il-ed{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:14px;align-items:start}@media(max-width:800px){.il-ed{grid-template-columns:1fr}}'
       + '.il-ed canvas{width:100%;height:auto;display:block;cursor:pointer}.il-ed h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}'
       + '.il-jauge{height:12px;border-radius:6px;background:#e9eef2;overflow:hidden;margin:4px 0 2px}.il-jauge i{display:block;height:100%;border-radius:6px;transition:width .6s}'
+      + '.il-chan{font-weight:600;padding:8px 10px;border-radius:10px;background:#efe7ff;margin-bottom:8px}.il-chan.il-fini{background:#dff5df}'
       + '.il-res{font-size:1.1rem;font-weight:700;padding:8px 10px;border-radius:10px;background:#f2f4f6;margin-bottom:8px}.il-res.il-plein{background:#fff3c4}'
       + '.il-pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}.il-bloc{font:inherit;font-size:.9rem;display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:10px;border:2px solid #d6dde3;background:#fff;cursor:pointer;text-align:left;color:#1f2a33}'
       + '.il-bloc i{width:20px;height:20px;border-radius:5px;border:2px solid rgba(0,0,0,.15);flex:none}.il-bloc.il-choisi{border-color:#1f2a33;box-shadow:inset 0 0 0 1px #1f2a33;background:#f6f8fa}.il-bloc:disabled{cursor:default;color:#9aa4ad}'
@@ -160,23 +225,37 @@
      { ok, pourquoi, ile } }. Rend { maj(ile) } : ile = { cl, g, n, ib, moi } du serveur. */
   function editeur(boite, opts) {
     style();
-    let ile = null, rot = 0, survol = null, mode = 'poser', choix = 'h', zones = [], occupe = false, decouverts = -1;
+    let ile = null, rot = 0, survol = null, mode = 'poser', choix = 'h', zones = [], occupe = false, decouverts = -1, cote0 = 0, finis = -1, bat = 0;
     const ed = document.createElement('div'); ed.className = 'il-ed';
     ed.innerHTML = '<div><h3><span class="il-titre"></span><button type="button" class="il-tourne" title="Faire tourner l\'île">↻ Tourner</button></h3>'
       + '<div class="il-jauge"><i></i></div><div class="il-obj"></div><canvas aria-label="L\'île du clan"></canvas><p class="il-msg"></p></div>'
-      + '<div><div class="il-res"></div><div class="il-pal"></div></div>';
+      + '<div><div class="il-chan" hidden></div><div class="il-res"></div><div class="il-pal"></div></div>';
     boite.appendChild(ed);
     const q = s => ed.querySelector(s), cv = q('canvas');
     const dire = t => { q('.il-msg').textContent = t; };
+    const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Le dessin seul ; un chantier fini le relance cinq fois par seconde, tant que l'éditeur est à l'écran.
+    function peint(cols, t, nf) {
+      zones = dessine(cv, cols, rot, t > 12 ? 0.9 : 1, survol && [survol[0], survol[1], mode], 0, { t, mc: ile.mc });
+      cv.style.maxWidth = 'calc(68vh * ' + (cv.width / cv.height).toFixed(3) + ')'; cv.style.margin = '0 auto';
+      clearTimeout(bat); if (nf && !calme) bat = setTimeout(() => { if (ed.isConnected) peint(cols, t, nf); }, 200);
+    }
     function rendu() {
       if (!ile) return;
-      const cols = ileDe(ile.cl, ile.g), n = ile.n, obj = objectif(n), dispo = posables(n);
+      const cols = ileDe(ile.cl, ile.g, ile.t), n = ile.n, dispo = posables(n), t = ile.t || cols.length, liste = chantiers(cols, ile.mc), cours = enCours(liste), nf = liste.filter(x => x.fini).length;
+      const suite = ile.t ? TAILLES.slice().reverse().find(x => x[1] > t) : null, obj = suite ? suite[0] : objectif(n);
       if (decouverts >= 0 && dispo.length > decouverts) dire('✨ Nouveau bloc découvert : ' + dispo.slice(decouverts).map(b => b.nom).join(', ') + ' !');
       decouverts = dispo.length;
-      zones = dessine(cv, cols, rot, 1, survol && [survol[0], survol[1], mode]);
+      if (cote0 && t > cote0) dire('🌊 La mer recule : votre île grandit !');
+      cote0 = t;
+      if (finis >= 0 && nf > finis) { const f = liste.filter(x => x.fini).pop().ch; dire(f.i + ' Fini ! Regardez : ' + f.but + '.'); }
+      finis = nf;
+      const ch = q('.il-chan'), aff = cours || liste[liste.length - 1]; ch.hidden = !aff; ch.className = 'il-chan' + (cours ? '' : ' il-fini');
+      if (aff) ch.textContent = cours ? '🏗️ Chantier : ' + aff.ch.nom + ' ' + aff.ch.i + ' · ' + aff.poses + ' / ' + aff.total + '. Remplissez les blocs transparents, avec ce que vous voulez.' : '✅ ' + aff.ch.i + ' Chantier fini : ' + aff.ch.but + ' !';
+      peint(cols, t, nf);
       q('.il-titre').textContent = (opts.clan ? opts.clan.i + ' ' : '') + 'L\'île du clan' + (opts.clan ? ' ' + opts.clan.n : '');
       q('.il-jauge i').style.width = Math.min(100, Math.round(n / obj * 100)) + '%'; q('.il-jauge i').style.background = (opts.clan && opts.clan.coul) || '#5b4fc4';
-      q('.il-obj').textContent = '🎯 ' + n + ' / ' + obj + ' blocs pour le clan';
+      q('.il-obj').textContent = '🎯 ' + n + ' / ' + obj + (suite ? ' blocs pour agrandir l\'île' : ' blocs pour le clan');
       const r = q('.il-res'); r.className = 'il-res' + (ile.ib ? ' il-plein' : '');
       r.textContent = ile.ib ? '🧱 ' + ile.ib + ' bloc' + (ile.ib > 1 ? 's' : '') + ' à poser' : '🧱 Réussis un défi : +' + (ile.par || 3) + ' blocs';
       q('.il-pal').innerHTML = BLOCS.map(b => { const ok = dispo.includes(b);
@@ -206,25 +285,25 @@
     style();
     const l = document.createElement('div'); l.className = 'il-vigs';
     // La même hauteur de ciel pour toutes les îles : celle de la plus haute construction, plus un étage.
-    let hm = 1; (tous || iles || []).forEach(x => ileDe(x.cl, x.g).forEach(c => c.forEach(p => { hm = Math.max(hm, p.length); })));
-    const haut = Math.min(HMAX, Math.max(3, hm + 1));
+    let hm = 1; (tous || iles || []).forEach(x => ileDe(x.cl, x.g, x.t).forEach(c => c.forEach(p => { hm = Math.max(hm, p.length); })));
+    const haut = Math.min(HMAX, Math.max(3, hm + 1)), mer = Math.max(0, ...(tous || iles || []).map(x => x.t || 0));   // la même mer aussi : on voit laquelle a grandi
     (iles || []).forEach(x => { const c = (clans || [])[x.cl] || CLANS[x.cl] && { i: CLANS[x.cl][0], n: CLANS[x.cl][1], coul: CLANS[x.cl][2] } || {};
       const f = document.createElement('figure'); f.className = 'il-vig'; f.style.borderColor = c.coul || '#5b6873';
       f.innerHTML = '<figcaption><span>' + esc((c.i || '') + ' ' + (c.n || '')) + '</span><b>🧱 ' + x.n + '</b></figcaption><canvas></canvas>';
-      l.appendChild(f); dessine(f.querySelector('canvas'), ileDe(x.cl, x.g), 0, 0.8, null, haut); });
+      l.appendChild(f); dessine(f.querySelector('canvas'), ileDe(x.cl, x.g, x.t), 0, 0.8, null, haut, { t: mer, mc: x.mc }); });
     return l;
   }
-  window.Iles = { N, HMAX, BLOCS, CLANS, DEFIS, PAR_DEFI, ileNeuve, ileDe, poser, retirer, poses, posables, juste, objectif, norm, dessine, vise, point, editeur, vignettes };
+  window.Iles = { N, HMAX, BLOCS, CLANS, DEFIS, PAR_DEFI, TAILLES, CHANTIERS, cote, agrandit, seul, chantiers, enCours, ileNeuve, ileDe, poser, retirer, poses, posables, juste, objectif, norm, dessine, vise, point, editeur, vignettes };
   if (typeof document === 'undefined' || !document.getElementById('jeu')) return;
 
   /* ———————————————————————————— L'essai dans le navigateur ———————————————————————————— */
-  const CLE = 'iles-essai', q = new URLSearchParams(location.search);
+  const CLE = 'iles-essai-16', q = new URLSearchParams(location.search);
   if (q.has('zero')) { try { localStorage.removeItem(CLE); } catch (e) {} history.replaceState(null, '', location.pathname + (q.get('vue') ? '?vue=' + q.get('vue') : '')); }
   const CAMARADES = [['Léa', '🦊'], ['Noah', '🐼'], ['Inès', '🦉'], ['Sami', '🐢'], ['Maya', '🦋'], ['Hugo', '🐸'], ['Lina', '🐝'], ['Adam', '🦁'], ['Zoé', '🐬'], ['Tom', '🦔'], ['Nina', '🐧'], ['Yanis', '🦖']];
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) { return null; } };
   const ecris = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} };
   let S = lis();
-  if (!S || !Array.isArray(S.iles)) S = { clan: -1, iles: CLANS.map((_, k) => ileNeuve(k + 3)), reserve: 0, k: 0, choix: 'herbe', decouverts: [4, 4, 4, 4], paliers: [0, 0, 0, 0] };
+  if (!S || !Array.isArray(S.iles)) S = { clan: -1, iles: CLANS.map((_, k) => ileNeuve(k + 3, 8)), tailles: [8, 8, 8, 8], reserve: 0, k: 0, choix: 'herbe', decouverts: [4, 4, 4, 4], paliers: [0, 0, 0, 0] };
   const tableau = q.get('vue') === 'tableau';
   const $ = id => document.getElementById(id);
 
@@ -242,6 +321,7 @@
   // Ce qui se découvre : un bloc nouveau, un palier de l'objectif commun.
   function surprises(k) {
     const n = poses(S.iles[k]), mien = k === S.clan;
+    if (cote(n) > S.tailles[k]) { S.tailles[k] = cote(n); agrandit(S.iles[k], k + 3, cote(n)); if (mien || tableau) annonce('🌊 La mer recule : l\'île du clan ' + CLANS[k][0] + ' grandit !', true); }
     const avant = S.decouverts[k] || 0, maintenant = posables(n).length;
     if (maintenant > avant) { S.decouverts[k] = maintenant;
       if (mien || tableau) for (const b of posables(n).slice(avant)) annonce('✨ ' + (tableau ? 'Le clan ' + CLANS[k][0] + ' découvre' : 'Nouveau bloc découvert') + ' : ' + b.nom + ' !', true); }
@@ -272,10 +352,12 @@
 
   /* —————— Vue élève —————— */
   let rot = 0, survol = null, mode = 'poser', zones = [];
+  const manche = k => S.tailles[k] / 4 - 1;   // dans l'essai, un chantier de plus à chaque fois que l'île grandit
   function rendu() { if (tableau) return renduTableau(); if (S.clan < 0) return; renduEleve(); }
   function renduEleve() {
     const ile = S.iles[S.clan], n = poses(ile), obj = objectif(n), cl = CLANS[S.clan];
-    zones = dessine($('ile'), ile, rot, 1, survol && [survol[0], survol[1], mode]);
+    zones = dessine($('ile'), ile, rot, 1, survol && [survol[0], survol[1], mode], 0, { t: S.tailles[S.clan], mc: manche(S.clan) });
+    const cc = enCours(chantiers(ile, manche(S.clan))); $('chantier').textContent = cc ? '🏗️ Chantier : ' + cc.ch.nom + ' ' + cc.ch.i + ' · ' + cc.poses + ' / ' + cc.total + '. Remplis les blocs transparents, avec ce que tu veux.' : '✅ Chantier fini !';
     $('titre-clan').innerHTML = cl[0] + ' L\'île du clan ' + esc(cl[1]);
     $('jauge').style.width = Math.min(100, Math.round(n / obj * 100)) + '%'; $('jauge').style.background = cl[2];
     $('jauge-txt').textContent = '🎯 ' + n + ' / ' + obj + ' blocs pour le clan';
@@ -294,9 +376,10 @@
   function clic(ev) {
     const z = vise(zones, pointIle(ev)); if (!z) return;
     const ile = S.iles[S.clan];
-    if (mode === 'retirer') { const r = retirer(ile, z.x, z.y, 'moi'); if (r.ok) S.reserve++; else annonce('Tu ne peux retirer que tes blocs, celui du dessus.'); }
+    if (mode === 'retirer' && chantiers(ile, manche(S.clan)).some(c => c.fini && c.ch.cases.some(q => q[0] === z.x && q[1] === z.y))) annonce(POURQUOI.chantier);
+    else if (mode === 'retirer') { const r = retirer(ile, z.x, z.y, 'moi'); if (r.ok) S.reserve++; else annonce('Tu ne peux retirer que tes blocs, celui du dessus.'); }
     else if (!S.reserve) annonce('🧱 Réussis un défi pour gagner des blocs.');
-    else { const r = poser(ile, z.x, z.y, S.choix, 'moi'); if (r.ok) { S.reserve--; surprises(S.clan); } else if (r.pourquoi === 'haut') annonce('Trop haut ! ' + HMAX + ' blocs au maximum.'); }
+    else { const r = poser(ile, z.x, z.y, S.choix, 'moi'); if (r.ok) { S.reserve--; surprises(S.clan); } else if (r.pourquoi === 'haut') annonce(POURQUOI.haut); else annonce(POURQUOI[r.pourquoi] || ''); }
     ecris(); rendu();
   }
   function repond(ev) {
@@ -320,7 +403,7 @@
     $('tab-total').textContent = '🏝️ La classe a posé ' + t + ' blocs';
     S.iles.forEach((ile, k) => {
       const n = poses(ile), obj = objectif(n);
-      dessine($('t' + k), ile, rot, 0.8, null, true);
+      dessine($('t' + k), ile, rot, 0.8, null, true, { t: Math.max(...S.tailles), mc: manche(k) });
       $('n' + k).textContent = n + ' / ' + obj; $('g' + k).style.width = Math.min(100, Math.round(n / obj * 100)) + '%';
     });
   }

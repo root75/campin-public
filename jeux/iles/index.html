@@ -78,6 +78,7 @@ aside{display:flex;flex-direction:column;gap:14px}
     <div class="jauge"><i id="jauge"></i></div>
     <div id="jauge-txt"></div>
     <canvas id="ile" aria-label="L'île du clan, vue en 3D"></canvas>
+    <p class="aide" id="chantier"></p>
     <p class="aide">Clique sur une case de l'île pour y poser le bloc choisi. Les blocs s'empilent.</p>
   </div>
   <aside>
@@ -103,7 +104,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 <div id="fete"></div>
 <script>
 if(!Garde.ouvert()){ Garde.ferme('🏝️ L\'île du clan'); }
-else { const s = document.createElement('script'); s.src = 'iles.js?v=essai-20261216'; document.body.appendChild(s); }
+else { const s = document.createElement('script'); s.src = 'iles.js?v=grande-20261221'; document.body.appendChild(s); }
 </script>
 </body>
 </html>
