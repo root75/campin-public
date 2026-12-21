@@ -12,7 +12,7 @@
   const dcMs = () => window.PL_DC_MS || 240000, clanMs = () => window.PL_CLAN_MS || 120000;
   // Les mini-jeux, comme Code.gs : la grille est corrigée ici ; « ?vue=eleve&jeu=course » (ou grille) en donne un tout de suite.
   const GRILLE = [["Animal qui miaule", "chat"], ["Il éclaire la nuit dans le ciel", "lune"], ["Elle sert à ouvrir une porte", "cle"]];
-  const jeuNeuf = (c, t) => t === "grille" ? { c, t, mots: GRILLE.map(m => ({ indice: m[0], n: m[1].length, premiere: m[1][0].toUpperCase() })) } : { c, t: ["paires", "trois"].includes(t) ? t : "course", ms: t === "paires" ? 8000 : 15000 };
+  const jeuNeuf = (c, t) => t === "grille" ? { c, t, mots: GRILLE.map(m => ({ indice: m[0], n: m[1].length, premiere: m[1][0].toUpperCase() })) } : { c, t: ["paires", "trois", "laby"].includes(t) ? t : "course", ms: t === "paires" ? 8000 : t === "laby" ? 10000 : 15000 };
   const PERSOS = ["🦊","🐼","🦉","🐙","🦖","🐝","🐢","🦄","🐧","🦁","🐸","🦋","🐬","🦔","🦜","🐞","🦀","🦩","🐳","🦥","🦦","🐨","🐯","🐺"];
   const PRENOMS = ["Léa","Noah","Sami","Inès","Tom","Lina","Hugo","Maya","Adam","Zoé","Nina"];
   const DEFIS = [
@@ -115,13 +115,15 @@
   if(MISE_DES !== 6){ SPECIALES[18] = SPECIALES[38] = SPECIALES[56] = "enquete"; }
   const enqueteVu = () => { if(vue.has("enquete") && !S.enqVue){ S.enqVue = 1; S.enq = { t: Date.now() }; ecris(S); }
     if(!S.enq || !S.perso) return null; const reste = 300000 - (Date.now() - S.enq.t); return reste > 0 ? { page: ENQ.page, url: ENQ.url, q: ENQ.q, reste, gain: ENQ.gain } : null; };
+  // ?jeu=laby (ou course, grille, paires, trois) : ce mini-jeu attend dès le départ, pour l'essayer (21/12/2026).
+  const jeuVu = () => { if(vue.get("jeu") && !S.jeuVue && S.perso){ S.jeuVue = 1; S.jeu = jeuNeuf(0, vue.get("jeu")); ecris(S); } return S.jeu || null; };
   function etat(){
     const P = portes();
     return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || vue.get("moment") || "aide") : "", chut: !pauseAide() && (S.chut || vue.has("chut") || (S.chutA && Date.now() - S.chutA < 10000)) ? 1 : 0, averti: S.wn || 0, calme: Math.max(0, (S.wt || 0) - Date.now()), id: "essai-" + S.partie, terr: S.terr || { 0: 1, 1: 2 }, tdern: S.tdern || null, zone: 5, av: S.av || "", avc: S.avc || [], perso: S.perso, persos: PERSOS, pris: S.autres.map(a => a.p), cases: CASES, portes: PORTES.map(p => p.c),
       case: place(S.bonnes, P, S.x), bonnes: S.bonnes, cles: P.cles, porte: P.porte, carte: S.partie % 4 === 2 ? "voisin" : "normal", double: false,
       speciales: SPECIALES, prison: !!S.pr, etoile: !!S.dbl, mots: MOTS, recus: S.recus || [], acc: S.acc || [], skins: S.skins || [], skin: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "", tresor: S.tresor || null,
       pions: S.autres.map((a, k) => ({ p: a.p, c: place(a.b, P), n: a.prenom, k: k % 4, a: k % 3 === 0 ? ACC[k % ACC.length] : "", s: ["", "or", "", "pixel", "", "neon"][k % 6], v: ["", "34102213", "", "07130451", "", "52234700"][k % 6] })).concat(S.perso ? [{ p: S.perso, v: S.av || "", c: place(S.bonnes, P, S.x), n: "", k: S.clan, a: (S.acc || []).slice(-1)[0] || "", s: S.sw === "-" ? "" : S.sw || (S.skins || []).slice(-1)[0] || "" }] : []),
-      reste: DEFIS_PARTIE - S.n, jeu: S.jeu || null, enquete: enqueteVu(), idees: true, manche: { n: Math.min(3, 1 + Math.floor(S.n / 7)), total: 3, attente: false, pause: false }, clan: clans(),
+      reste: DEFIS_PARTIE - S.n, jeu: jeuVu(), enquete: enqueteVu(), idees: true, manche: { n: Math.min(3, 1 + Math.floor(S.n / 7)), total: 3, attente: false, pause: false }, clan: clans(),
       clanEtat: S.clan >= 0 ? { manche: Math.min(3, 1 + Math.floor(S.n / 7)), total: S.n >= 14 ? 6 : 7, membres: [{ p: S.perso, v: S.av || "", n: "", moi: 1, fait: S.n === 20 ? 6 : S.n % 7, c: place(S.bonnes, P, S.x), h: 0 },
         { p: S.autres[0].p, n: S.autres[0].prenom, moi: 0, fait: 5, c: 4, h: 0 }, { p: S.autres[1].p, v: "34102213", n: S.autres[1].prenom, moi: 0, fait: 2, c: 2, h: 1 }] } : null, role: roleVu(), dc: dcVu(true), defi: S.perso && S.n < DEFIS_PARTIE ? defiVu(S.n + 1) : null, porteClan: porteEnigme(P),
       // L'aide privée, en essai : quelques secondes après « Demander à mon clan », un camarade t'envoie un indice, pour toi seul.
