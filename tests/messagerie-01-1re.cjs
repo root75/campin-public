@@ -50,6 +50,11 @@ proofs.blocs.forEach((l,i)=>{
     else if(v.type==='trous'){assert.equal(v.texte.split('___').length-1,v.mots.length,ou);assert.equal(new Set(v.mots.concat(v.pieges)).size,v.mots.length+v.pieges.length);assert.equal(v.phrase,l[0].phrase);assert.ok(v.juste&&v.aide);}
     else assert.ok(v.faux&&v.aide,ou);});
 });
+// « Je demande de l'aide » (entraide) n'a de sens que si ni l'erreur ni l'aide ne donnent la réponse.
+assert.equal(proofs.entraide,true);
+proofs.blocs.forEach((l,i)=>{if(i===1||i===3)return;l.forEach((v,k)=>{const dit=norm((v.faux||'')+' '+(v.aide||'')+' '+(v.type==='qcm'?v.p.join(' '):''));
+  const rep=v.type==='trous'?v.mots:v.type==='qcm'?[v.c[0]]:[];rep.forEach(m=>assert.ok(!dit.includes(norm(m)),'la réponse est dite, '+(i+1)+'.'+(k+1)+' : '+m));
+  if(v.type==='saisie')for(const m of ['envoyes','brouillon','bouton envoyer','nouveau message','reception','supprimes','arobase','enter','ctrl + v','arcampin'])if(regle(v.regle,m))assert.ok(!dit.includes(m),'la réponse est dite, '+(i+1)+'.'+(k+1));});});
 const BONS={
   3:[['Éléments envoyés','elements envoyes','dans Éléments envoyés'],['Brouillons','brouillon'],['Envoyer','le bouton Envoyer','envoyer.'],['Nouveau message','nouveau message'],['Boîte de réception','boite de reception'],['Éléments supprimés','elements supprimes']],
   5:[['À','a','la ligne À','dans À','À :'],['Objet','ajouter un objet'],['arcampin.be','@arcampin.be','Arcampin.be'],['@','arobase','le signe @','l’arobase'],['Enter','la touche Enter','entrée'],['Ctrl + V','ctrl+v','Ctrl V','ctrl et v']]};

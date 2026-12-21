@@ -1,5 +1,6 @@
 {
   "_lisezmoi": "Messagerie 01, version 1re (allégée). Une liste par bloc. SIX versions du même type par bloc (le serveur en tire une par élève : deux voisins n’ont presque jamais la même), sauf les blocs 2 et 4 : les brouillons, contrôlés dans la page, une seule règle ici. Ne pas changer le nombre de versions pendant qu’une classe est dessus : le tirage changerait.",
+  "entraide": true,
   "blocs": [
     [
       {
@@ -83,7 +84,7 @@
           "",
           "L’objet est tout en haut, avant la salutation.",
           "La signature est la dernière ligne.",
-          "La formule de fin vient après le message."
+          "La formule de fin vient plus bas, juste avant la signature."
         ],
         "juste": "D’abord on salue, puis on écrit son message."
       },
@@ -235,7 +236,7 @@
         "regle": {
           "motif": "^(les touches )?(ctrl|control) ?(\\+|et|puis|-)? ?v$"
         },
-        "faux": "C’est la touche Ctrl, avec une lettre en bas du clavier. La consigne de cette étape la donne.",
+        "faux": "Ce sont deux touches à appuyer ensemble. Elles sont écrites dans le geste où tu colles ton texte.",
         "aide": "Relis la consigne où tu colles ton texte."
       }
     ],
@@ -269,7 +270,7 @@
         "p": [
           "",
           "L’objet est là : c’est la première ligne.",
-          "La formule de fin est là, juste avant la signature.",
+          "La formule de fin est là : « Bonne journée, ».",
           "Compte les parties : il n’y en a que quatre."
         ],
         "juste": "Bien vu : la salutation manque."
@@ -286,7 +287,7 @@
         "p": [
           "",
           "La salutation est là : « Bonjour Noé, ».",
-          "La formule de fin est là, juste avant la signature.",
+          "La formule de fin est là : « Bonne journée, ».",
           "Compte les parties : il n’y en a que quatre."
         ],
         "juste": "Bien vu : la signature manque."
@@ -320,7 +321,7 @@
         "p": [
           "",
           "La salutation est là : « Bonjour Noé, ».",
-          "La formule de fin est là, juste avant la signature.",
+          "La formule de fin est là : « Bonne journée, ».",
           "Compte les parties : il n’y en a que quatre."
         ],
         "juste": "Bien vu : le message manque."
@@ -337,7 +338,7 @@
         "p": [
           "",
           "L’objet est là : c’est la première ligne.",
-          "La formule de fin est là, juste avant la signature.",
+          "La formule de fin est là : « Bonne journée, ».",
           "La signature est là : c’est la dernière ligne."
         ],
         "juste": "Bien vu : les cinq parties y sont."
@@ -360,7 +361,7 @@
         "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
         "juste": "Tu connais l’ordre d’un mail correct.",
         "faux": "",
-        "aide": "Lis toute la phrase à voix basse avant de choisir un mot."
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
       },
       {
         "type": "trous",
@@ -378,7 +379,7 @@
         "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
         "juste": "Tu connais la forme d’un mail correct.",
         "faux": "",
-        "aide": "Lis toute la phrase à voix basse avant de choisir un mot."
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
       },
       {
         "type": "trous",
@@ -396,7 +397,7 @@
         "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
         "juste": "Tu connais la fin d’un mail correct.",
         "faux": "",
-        "aide": "Lis toute la phrase à voix basse avant de choisir un mot."
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
       },
       {
         "type": "trous",
@@ -414,7 +415,7 @@
         "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
         "juste": "Tu sais choisir un bon objet.",
         "faux": "",
-        "aide": "Lis toute la phrase à voix basse avant de choisir un mot."
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
       },
       {
         "type": "trous",
@@ -432,7 +433,7 @@
         "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
         "juste": "Tu sais soigner un mail avant de l’envoyer.",
         "faux": "",
-        "aide": "Lis toute la phrase à voix basse avant de choisir un mot."
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
       },
       {
         "type": "trous",
@@ -450,7 +451,7 @@
         "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
         "juste": "Tu sais saluer la bonne personne.",
         "faux": "",
-        "aide": "Lis toute la phrase à voix basse avant de choisir un mot."
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
       }
     ]
   ]
