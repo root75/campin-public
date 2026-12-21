@@ -13,7 +13,7 @@
   const bouton = (t, cls, f) => { const b = el("button", "btn " + cls, t); b.type = "button"; b.addEventListener("click", () => f(b)); return b; };
   const propre = e => String(e && e.message || e || "Le suivi ne répond pas : réessaie dans un instant.").replace(/^(Exception|Error|ScriptError): /, "");
   const RELIT = 8000, CHOIX = 15000, PERSONNE = 240000;
-  let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, zone = null, zoneBloc = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "";
+  let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, zone = null, zoneBloc = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "", reduit = {};
   const cles = {};   // ce que chaque partie affiche : on ne redessine pas ce que l'élève est en train de lire ou d'écrire
 
   function style(){
@@ -22,6 +22,7 @@
 body.en-sequence .ent-dock{display:none}
 .ent-carte{width:100%;box-sizing:border-box;max-height:calc(100vh - 90px);overflow:auto;background:var(--carte,#fff);color:var(--encre,#1f2a33);border:3px solid var(--encre-bouton,#1d5a73);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px #0003;display:grid;gap:8px}
 .ent-carte p,.ent-zone p{margin:0}.ent-titre{font-weight:800}
+.ent-tete{display:flex;gap:8px;align-items:start;justify-content:space-between}.ent-reduire{padding:2px 10px;font-size:.85rem;white-space:nowrap}.ent-rouvre{background:var(--carte,#fff);box-shadow:0 3px 10px #0003}
 .ent-pied{display:flex;flex-wrap:wrap;gap:8px}
 .ent-pastille{margin:4px 0 0}.ent-pastille:empty{display:none}
 body:has(.ent-carte){padding-bottom:22rem}
@@ -44,7 +45,7 @@ body:has(.ent-carte){padding-bottom:22rem}
     if(r.actif === false){ actif = false; moi = aide = null; demandes = []; dessine(); return; }
     const avant = aide && aide.i;
     moi = r.moi || null; aide = r.aide || null;
-    if((aide && aide.i) !== avant){ brouillon = ""; dit = ""; }
+    if((aide && aide.i) !== avant){ brouillon = ""; dit = ""; reduit.aide = false; }
     dessine(); rythme();
   }
   /* Une action de l'élève : le bouton se bloque, le refus du serveur s'affiche tel quel. */
@@ -57,6 +58,10 @@ body:has(.ent-carte){padding-bottom:22rem}
     if(veille && !minuterie) minuterie = setInterval(() => { if(!document.hidden) o.appel("entraideLire", o.cours).then(prend, () => {}); }, RELIT);
     if(!veille && minuterie){ clearInterval(minuterie); minuterie = 0; }
   }
+
+  /* « Réduire » (Vincent, 21/12/2026) : la fenêtre s'abaisse en un petit bouton, ce qui est écrit reste. */
+  const titre = (nom, t) => { const l = el("div", "ent-tete"), b = bouton("▾ Réduire", "vide ent-reduire", () => { reduit[nom] = true; dessine(); dock.querySelector(".ent-" + nom + " .ent-rouvre").focus(); }); l.append(el("p", "ent-titre", t), b); return l; };
+  const rouvre = (nom, t) => { const b = bouton(t + " ▴", "vide ent-rouvre", () => { reduit[nom] = false; dessine(); const x = dock.querySelector(".ent-" + nom + " :is(textarea,.ent-reduire)"); if(x) x.focus(); }); b.setAttribute("aria-expanded", "false"); return b; };
 
   /* ----- Mon groupe ----- */
   function recoitGroupe(r){
@@ -78,9 +83,10 @@ body:has(.ent-carte){padding-bottom:22rem}
       return null;
     }
     mot.textContent = "";
+    if(reduit.groupe) return rouvre("groupe", groupe.mien >= 0 ? "👥 Groupe " + (groupe.mien + 1) : "👥 Choisis ton groupe");
     const c = el("section", "ent-carte"), l = el("div", "ent-groupes");
     c.setAttribute("aria-label", "Mon groupe");
-    c.append(el("p", "ent-titre", groupe.mien >= 0 ? "👥 Tu es dans le groupe " + (groupe.mien + 1) : "👥 Choisis ton groupe"),
+    c.append(titre("groupe", groupe.mien >= 0 ? "👥 Tu es dans le groupe " + (groupe.mien + 1) : "👥 Choisis ton groupe"),
       el("p", "note", "Deux minutes pour choisir. On s’aide par écrit, chacun reste à sa place."));
     groupe.groupes.forEach((g, k) => {
       const b = el("button", null, "Groupe " + (k + 1) + " · " + (g.length ? g.join(", ") : "vide")); b.type = "button";
@@ -109,7 +115,8 @@ body:has(.ent-carte){padding-bottom:22rem}
       c.append(el("p", "ent-titre", "🎉 " + aide.p + " a trouvé grâce à toi !"), bouton("Je reprends mon travail", "plein", b => agis(b, "entraideLaisser", aide.i)));
       return c;
     }
-    c.append(el("p", "ent-titre", "🤝 Tu aides " + aide.p + " · bloc " + aide.b), el("p", "ent-question", Q.q || ""));
+    if(reduit.aide) return rouvre("aide", "🤝 Tu aides " + aide.p);
+    c.append(titre("aide", "🤝 Tu aides " + aide.p + " · bloc " + aide.b), el("p", "ent-question", Q.q || ""));
     if(Q.texte) c.append(el("p", "note", Q.texte));
     if(Q.c){ const u = el("ul"); Q.c.forEach(x => u.append(el("li", null, x))); c.append(u); }
     aide.indices.forEach(x => c.append(el("p", "ent-indice", "💡 " + x)));
@@ -147,9 +154,9 @@ body:has(.ent-carte){padding-bottom:22rem}
     if(!dock) return;
     const place = (nom, cle, fait) => { if(cles[nom] === cle) return; cles[nom] = cle; const z = dock.querySelector("." + nom), n = actif ? fait() : null; z.replaceChildren(...(n ? [n] : [])); z.hidden = !n; };
     const d = demandes.find(x => !ignores[x.i] && o.atteint() >= x.b);
-    place("ent-aide", JSON.stringify([actif, aide && [aide.i, aide.trouve, aide.indices.length], !aide && !moi && d]), carteAide);
+    place("ent-aide", JSON.stringify([actif, aide && [aide.i, aide.trouve, aide.indices.length], !!reduit.aide, !aide && !moi && d]), carteAide);
     if(!actif) mot.textContent = "";
-    place("ent-groupe", JSON.stringify([actif, groupe && [groupe.mien, groupe.groupes, groupe.refus, groupe.reste > 0 && Date.now() < finChoix], !!aide]), () => aide ? null : carteGroupe());
+    place("ent-groupe", JSON.stringify([actif, groupe && [groupe.mien, groupe.groupes, groupe.refus, groupe.reste > 0 && Date.now() < finChoix], !!reduit.groupe, !!aide]), () => aide ? null : carteGroupe());
     dessineZone();
   }
 

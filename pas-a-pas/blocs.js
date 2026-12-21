@@ -1424,7 +1424,7 @@ let zoneEntraide = null;
 const entraidePossible = () => { try { return !!(SUIVI && !APERCU && preuvesData && preuvesData.entraide===true && typeof google.script.run.entraideGroupe==="function"); } catch(e){ return false; } };
 function chargeEntraide(){
   if(!entraidePossible() || document.getElementById("script-entraide")) return;
-  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=20261221";
+  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=reduire-20261221";
   s.onload = () => {
     if(!window.Entraide) return;
     Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, appel:(f,...args)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...args)) });
