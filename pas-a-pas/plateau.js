@@ -23,6 +23,72 @@
      les pose sur l'île de son clan (🏝️ dans la bande du clan) ; au bilan, un écran montre les îles. Le dessin est dans
      jeux/iles/iles.js (window.Iles), chargé seulement quand il sert, à côté de ce fichier. */
   const ICI = (document.currentScript && document.currentScript.src) || "https://root75.github.io/campin-public/pas-a-pas/plateau.js";
+  /* Les défis à images (Vincent, 21/12/2026) : le serveur donne une clé, le site dessine. « drapeau:<id> » = l'image du jeu
+     des drapeaux (Wikimedia Commons, licences dans jeux/drapeaux/pays.json) ; le reste est dessiné ici, en SVG, rien de recopié. */
+  function figure(cle){
+    cle = String(cle || ""); if(!cle) return null;
+    const p = cle.split(":"), t = p[0], n = p.slice(1).map(x => +x || 0), boite = el("div", "pl-fig");
+    if(t === "drapeau"){
+      const id = p[1].replace(/[^a-z0-9-]/g, ""), im = el("img"); im.alt = "Un drapeau"; im.loading = "eager";
+      im.src = new URL("../jeux/drapeaux/img/" + id + ".png", ICI).href; boite.classList.add("pl-fig-drapeau"); boite.append(im); return boite;
+    }
+    const T = "#26344a", F = "#ffd166", G = "#7d8a9c", s = [];
+    const r1 = x => Math.round(x * 10) / 10, pt = (cx, cy, r, a) => [r1(cx + r * Math.cos(a)), r1(cy + r * Math.sin(a))];
+    const grille = (x0, y0, w, h, c) => { for(let i = 0; i <= w; i++) s.push(`<line x1="${x0 + i * c}" y1="${y0}" x2="${x0 + i * c}" y2="${y0 + h * c}" stroke="${G}" stroke-width="1.2" stroke-opacity=".7"/>`);
+      for(let j = 0; j <= h; j++) s.push(`<line x1="${x0}" y1="${y0 + j * c}" x2="${x0 + w * c}" y2="${y0 + j * c}" stroke="${G}" stroke-width="1.2" stroke-opacity=".7"/>`); };
+    let vb = "0 0 200 160";
+    if(t === "poly"){
+      const k = Math.max(3, Math.min(12, n[0])), pts = [];
+      for(let i = 0; i < k; i++) pts.push(pt(100, 82, 66, -Math.PI / 2 + (k % 2 ? 0 : Math.PI / k) + i * 2 * Math.PI / k).join(","));
+      s.push(`<polygon points="${pts.join(" ")}" fill="${F}" stroke="${T}" stroke-width="4" stroke-linejoin="round"/>`);
+    } else if(t === "horloge"){
+      const h = n[0] % 12, m = n[1] % 60; vb = "0 0 200 200";
+      s.push(`<circle cx="100" cy="100" r="88" fill="#fff" stroke="${T}" stroke-width="5"/>`);
+      for(let i = 0; i < 60; i++){ const a = i * Math.PI / 30, l = i % 5 ? 4 : 10, [x1, y1] = pt(100, 100, 84, a), [x2, y2] = pt(100, 100, 84 - l, a);
+        s.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${T}" stroke-width="${i % 5 ? 1.5 : 3}"/>`); }
+      for(let i = 1; i <= 12; i++){ const [x, y] = pt(100, 106, 62, -Math.PI / 2 + i * Math.PI / 6); s.push(`<text x="${x}" y="${y}" font-size="17" font-weight="700" text-anchor="middle" fill="${T}">${i}</text>`); }
+      const ah = -Math.PI / 2 + (h + m / 60) * Math.PI / 6, am = -Math.PI / 2 + m * Math.PI / 30, [hx, hy] = pt(100, 100, 44, ah), [mx, my] = pt(100, 100, 70, am);
+      s.push(`<line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="${T}" stroke-width="8" stroke-linecap="round"/>`,
+        `<line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>`, `<circle cx="100" cy="100" r="6" fill="${T}"/>`);
+    } else if(t === "frac"){
+      const a = n[0], b = Math.max(1, Math.min(16, n[1])); vb = "0 0 200 200";
+      for(let i = 0; i < b; i++){ const [x1, y1] = pt(100, 100, 85, -Math.PI / 2 + i * 2 * Math.PI / b), [x2, y2] = pt(100, 100, 85, -Math.PI / 2 + (i + 1) * 2 * Math.PI / b);
+        s.push(b === 1 ? `<circle cx="100" cy="100" r="85" fill="${i < a ? F : "#fff"}" stroke="${T}" stroke-width="3"/>`
+          : `<path d="M100 100L${x1} ${y1}A85 85 0 0 1 ${x2} ${y2}Z" fill="${i < a ? F : "#fff"}" stroke="${T}" stroke-width="3" stroke-linejoin="round"/>`); }
+    } else if(t === "rect" || t === "tri" || t === "L"){
+      const w = Math.min(10, n[0]), h = Math.min(8, n[1]), c = Math.min(34, Math.floor(180 / Math.max(w, h + 1))), x0 = 10, y0 = 10;
+      vb = `0 0 ${w * c + 20} ${h * c + 20}`;
+      if(t === "rect") s.push(`<rect x="${x0}" y="${y0}" width="${w * c}" height="${h * c}" fill="${F}" fill-opacity=".55" stroke="${T}" stroke-width="4"/>`);
+      else if(t === "tri") s.push(`<polygon points="${x0},${y0 + h * c} ${x0 + w * c},${y0 + h * c} ${x0 + Math.round(w / 3) * c},${y0}" fill="${F}" fill-opacity=".55" stroke="${T}" stroke-width="4" stroke-linejoin="round"/>`);
+      else { const cw = Math.min(w, n[2]), ch = Math.min(h, n[3]);   // un L : le rectangle w×h moins le coin haut droit cw×ch
+        s.push(`<polygon points="${x0},${y0} ${x0 + (w - cw) * c},${y0} ${x0 + (w - cw) * c},${y0 + ch * c} ${x0 + w * c},${y0 + ch * c} ${x0 + w * c},${y0 + h * c} ${x0},${y0 + h * c}" fill="${F}" fill-opacity=".55" stroke="${T}" stroke-width="4" stroke-linejoin="round"/>`); }
+      grille(x0, y0, w, h, c);   // les carreaux par-dessus, pour les compter
+    } else if(t === "angle"){
+      const d = Math.max(5, Math.min(175, n[0])), a = -d * Math.PI / 180, [x, y] = pt(70, 130, 110, a), [ax, ay] = pt(70, 130, 34, a);
+      vb = "0 0 200 150";
+      s.push(`<line x1="70" y1="130" x2="190" y2="130" stroke="${T}" stroke-width="5" stroke-linecap="round"/>`, `<line x1="70" y1="130" x2="${x}" y2="${y}" stroke="${T}" stroke-width="5" stroke-linecap="round"/>`,
+        d === 90 ? `<path d="M70 108H92V130" fill="none" stroke="#c0392b" stroke-width="3"/>` : `<path d="M104 130A34 34 0 0 0 ${ax} ${ay}" fill="none" stroke="#c0392b" stroke-width="3"/>`);
+      if(x < 0) vb = `${Math.floor(x) - 6} 0 ${200 - Math.floor(x) + 6} 150`;
+    } else if(t === "angles"){
+      const A = n[0] * Math.PI / 180, B = n[1] * Math.PI / 180, L = 170, xa = 15, ya = 140;   // le troisième sommet par les deux angles de la base
+      const hgt = L * Math.tan(A) * Math.tan(B) / (Math.tan(A) + Math.tan(B)), xc = r1(xa + hgt / Math.tan(A)), yc = r1(ya - hgt);
+      vb = `0 ${Math.min(0, Math.floor(yc) - 25)} 200 ${165 - Math.min(0, Math.floor(yc) - 25)}`;
+      s.push(`<polygon points="${xa},${ya} ${xa + L},${ya} ${xc},${yc}" fill="${F}" fill-opacity=".55" stroke="${T}" stroke-width="4" stroke-linejoin="round"/>`,
+        `<text x="${xa + 30}" y="${ya - 8}" font-size="15" font-weight="700" fill="${T}">${n[0]}°</text>`,
+        `<text x="${xa + L - 30}" y="${ya - 8}" font-size="15" font-weight="700" text-anchor="end" fill="${T}">${n[1]}°</text>`,
+        `<text x="${xc}" y="${yc + 30}" font-size="20" font-weight="800" text-anchor="middle" fill="#c0392b">?</text>`);
+    } else if(t === "pyth"){
+      const a = n[0], b = n[1], c = Math.floor(120 / Math.max(a, b)), xa = 62, ya = 140, xb = xa + b * c, yc = ya - a * c;
+      vb = "0 0 200 160";
+      s.push(`<polygon points="${xa},${ya} ${xb},${ya} ${xa},${yc}" fill="${F}" fill-opacity=".55" stroke="${T}" stroke-width="4" stroke-linejoin="round"/>`,
+        `<path d="M${xa} ${ya - 16}H${xa + 16}V${ya}" fill="none" stroke="${T}" stroke-width="2"/>`,
+        `<text x="${xa - 8}" y="${(ya + yc) / 2 + 5}" font-size="16" font-weight="700" text-anchor="end" fill="${T}">${a} cm</text>`,
+        `<text x="${(xa + xb) / 2}" y="${ya + 18}" font-size="16" font-weight="700" text-anchor="middle" fill="${T}">${b} cm</text>`,
+        `<text x="${(xb + xa) / 2 + 14}" y="${(ya + yc) / 2 - 4}" font-size="20" font-weight="800" fill="#c0392b">?</text>`);
+    } else return null;
+    boite.innerHTML = `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Une figure">${s.join("")}</svg>`;
+    return boite;
+  }
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
     const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=cles-20261216"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
@@ -1105,7 +1171,7 @@
 .pl-chut .pl-mini-boite{text-align:center;animation:pl-glisse .5s ease-out}.pl-chut-g{font-size:5rem;margin:0}.pl-chut h2{font-size:2.2rem;margin:.2em 0}.pl-chut p{font-size:1.3rem}.pl-averti .pl-mini-boite{border:5px solid #d9822b}
 .pl-calme{border:3px solid #7d8bb5;background:#f2f4fb}.pl-calme-t{font-size:2rem;font-weight:800;text-align:center}.pl-moment{font-size:1.2rem}.pl-moment .pl-go{font-size:1.3rem;padding:12px 18px}
 .pl-pion-menu{position:fixed;z-index:4000;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 8px 24px #0004}
-.pl-joueurs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;max-height:60vh;overflow:auto;margin:8px 0 12px}.pl-joueur{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d8d2c2;border-radius:12px;padding:8px;background:#fff}.pl-joueur-moi{border-color:#e3a922;background:#fff8d6}.pl-joueur-perso{font-size:3rem;line-height:1}.pl-joueur-perso svg{width:4rem;height:4rem}.pl-joueur-n{font-weight:700;text-align:center}.pl-joueur-clan{position:absolute;top:6px;right:6px}.pl-tu-aides{border-color:#1f8fc4!important;background:#eef6ff}.pl-tu-aides-t{font-size:1.5rem;margin:6px 0}.pl-que-defi > .pl-cote:has(.pl-retour.pl-dans) > .pl-retour:not(.pl-dans){display:none}.pl-pool.pl-pool-plat{border:0;background:none;padding:0;margin:4px 0 0}.pl-tu-aides .pl-besoin p{width:auto}.pl-pool-plat .pl-pool-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;padding:6px 10px}.pl-pool-plat .pl-pool-q .pl-aide-q{flex:1 1 14rem;margin:0}.pl-pool-plat .pl-pool-qui{white-space:nowrap}.pl-tu-aides .pl-besoin{display:block;margin:0;border:0;padding:0;background:none;box-shadow:none}.pl-tu-aides .pl-pret:disabled{display:none}.pl-pool-plat .pl-pool-q{flex-wrap:nowrap}.pl-pool-plat .pl-pool-qui{flex:0 0 auto}.pl-pool-plat .pl-pool-q .pl-aide-q{min-width:0}.pl-pool-plat .pl-pool-q .pl-b{flex:0 0 auto}.pl-chat-petit .pl-chat-f{display:flex;gap:6px}.pl-chat-petit .pl-chat-f input{min-width:0;flex:1}.pl-tu-aides .pl-etat{font-size:.95rem;margin:6px 0}@media (min-width:1000px){.pl-corps.pl-que-defi > .pl-cote{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:0 16px;align-items:start;width:min(100%,72rem)}.pl-que-defi > .pl-cote > *{grid-column:1}.pl-que-defi > .pl-cote > .pl-chat-petit{grid-column:2;grid-row:1 / span 8}}.pl-chat-petit .pl-chat-l{max-height:7.5em}.pl-chut-b{background:#6b4bb8!important;color:#fff!important;font-size:1.15em}.pl-chut-carte{text-align:center;border:5px solid #6b4bb8!important;background:#f3efff}.pl-chut-carte .pl-chut-g{font-size:6rem;margin:0;line-height:1.1}.pl-chut-carte h2{font-size:2rem;margin:6px 0}.pl-consigne{font-size:1.1rem;font-weight:700;background:#fff8d6;border:3px solid #e0b400;border-radius:12px;padding:6px 10px;margin:0 0 8px}.pl-pool{border:3px solid #1f8fc4;border-radius:14px;padding:8px 10px;background:#eef6ff;margin-top:10px}.pl-pool h3{margin:0 0 6px}.pl-pool-clan{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.9rem;margin-bottom:6px}.pl-pool-h{font-weight:700;color:#b04a00}.pl-pool-q{background:#fff;border:2px solid #9cc8e6;border-radius:10px;padding:6px 8px;margin:6px 0}.pl-pool-q .pl-aide-q{font-size:1.15rem;margin:4px 0}.pl-pool-qui{margin:0;font-weight:700}.pl-pool-moi{font-weight:700;color:#1f6b2a;margin:4px 0}.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
+.pl-joueurs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;max-height:60vh;overflow:auto;margin:8px 0 12px}.pl-joueur{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #d8d2c2;border-radius:12px;padding:8px;background:#fff}.pl-joueur-moi{border-color:#e3a922;background:#fff8d6}.pl-joueur-perso{font-size:3rem;line-height:1}.pl-joueur-perso svg{width:4rem;height:4rem}.pl-joueur-n{font-weight:700;text-align:center}.pl-joueur-clan{position:absolute;top:6px;right:6px}.pl-tu-aides{border-color:#1f8fc4!important;background:#eef6ff}.pl-tu-aides-t{font-size:1.5rem;margin:6px 0}.pl-que-defi > .pl-cote:has(.pl-retour.pl-dans) > .pl-retour:not(.pl-dans){display:none}.pl-pool.pl-pool-plat{border:0;background:none;padding:0;margin:4px 0 0}.pl-tu-aides .pl-besoin p{width:auto}.pl-pool-plat .pl-pool-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;padding:6px 10px}.pl-pool-plat .pl-pool-q .pl-aide-q{flex:1 1 14rem;margin:0}.pl-pool-plat .pl-pool-qui{white-space:nowrap}.pl-tu-aides .pl-besoin{display:block;margin:0;border:0;padding:0;background:none;box-shadow:none}.pl-tu-aides .pl-pret:disabled{display:none}.pl-pool-plat .pl-pool-q{flex-wrap:nowrap}.pl-pool-plat .pl-pool-qui{flex:0 0 auto}.pl-pool-plat .pl-pool-q .pl-aide-q{min-width:0}.pl-pool-plat .pl-pool-q .pl-b{flex:0 0 auto}.pl-chat-petit .pl-chat-f{display:flex;gap:6px}.pl-chat-petit .pl-chat-f input{min-width:0;flex:1}.pl-tu-aides .pl-etat{font-size:.95rem;margin:6px 0}@media (min-width:1000px){.pl-corps.pl-que-defi > .pl-cote{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:0 16px;align-items:start;width:min(100%,72rem)}.pl-que-defi > .pl-cote > *{grid-column:1}.pl-que-defi > .pl-cote > .pl-chat-petit{grid-column:2;grid-row:1 / span 8}}.pl-chat-petit .pl-chat-l{max-height:7.5em}.pl-fig{display:flex;justify-content:center;margin:6px 0}.pl-fig svg{width:min(13rem,60%);height:auto;max-height:9rem}.pl-fig-drapeau img{max-width:min(13rem,70%);max-height:7rem;border:1px solid #bbb;border-radius:4px;box-shadow:0 1px 4px #0003}.pl-fig-petit{margin:0;flex:0 0 auto}.pl-fig-petit svg,.pl-fig-petit img{max-height:4.5rem!important;width:auto!important}.pl-chut-b{background:#6b4bb8!important;color:#fff!important;font-size:1.15em}.pl-chut-carte{text-align:center;border:5px solid #6b4bb8!important;background:#f3efff}.pl-chut-carte .pl-chut-g{font-size:6rem;margin:0;line-height:1.1}.pl-chut-carte h2{font-size:2rem;margin:6px 0}.pl-consigne{font-size:1.1rem;font-weight:700;background:#fff8d6;border:3px solid #e0b400;border-radius:12px;padding:6px 10px;margin:0 0 8px}.pl-pool{border:3px solid #1f8fc4;border-radius:14px;padding:8px 10px;background:#eef6ff;margin-top:10px}.pl-pool h3{margin:0 0 6px}.pl-pool-clan{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.9rem;margin-bottom:6px}.pl-pool-h{font-weight:700;color:#b04a00}.pl-pool-q{background:#fff;border:2px solid #9cc8e6;border-radius:10px;padding:6px 8px;margin:6px 0}.pl-pool-q .pl-aide-q{font-size:1.15rem;margin:4px 0}.pl-pool-qui{margin:0;font-weight:700}.pl-pool-moi{font-weight:700;color:#1f6b2a;margin:4px 0}.pl-role-badge{margin:6px 0;border:2px solid #c9d8ee;border-radius:12px;background:#f4f8ff;padding:4px 10px}.pl-role-badge summary{cursor:pointer;font-weight:800}.pl-role-badge p{margin:6px 0}.pl-role-badge .pl-role{border:0;background:none;padding:0;margin:0}
 .pl-fait-img{display:block;width:96px;height:96px;margin:6px auto;animation:pl-rep-in .6s ease-out}
 .pl-pret:disabled{animation:none !important;background:#c9d1cb !important;border-color:#c9d1cb !important;box-shadow:none !important;color:#3d4a42 !important;cursor:wait;font-size:1.2rem}   /* il attend : calme (Vincent, 16/12/2026) */
 .pl-pret{display:block;width:100%;font-size:1.6rem;padding:16px 22px;margin-top:10px;border-radius:16px;background:#2e7d3a !important;border-color:#2e7d3a !important;color:#fff !important;box-shadow:0 6px 0 #1d5426;animation:pl-pulse 1.4s ease-in-out infinite}
@@ -1609,7 +1675,7 @@
           ...(mien ? [el("p", "pl-retour pl-ok", "🏅 Ton clan avance d'une case !")] : []));
         return c;
       }
-      c.append(el("h3", null, "⚔️ Défi de clan en cours"), el("p", "pl-dc-chrono", "⏱ " + tempsDc(dc.reste)), el("span", "pl-genre", dc.genre), el("p", "pl-q", dc.q));
+      c.append(el("h3", null, "⚔️ Défi de clan en cours"), el("p", "pl-dc-chrono", "⏱ " + tempsDc(dc.reste)), el("span", "pl-genre", dc.genre), el("p", "pl-q", dc.q), ...[figure(dc.img)].filter(Boolean));
       if(dc.repondu){
         c.append(el("p", "pl-dc-parti", "📨 " + (dc.reponse ? "« " + dc.reponse.x + " »" + (dc.reponse.par ? " · 🧭 " + dc.reponse.par : "") : "")), propsDc(e));
         return c;
@@ -1848,7 +1914,7 @@
         const c = el("div", "pl-pool-q"), qui = el("p", "pl-pool-qui"), q = el("p", "pl-aide-q", "…"), b = el("button", "pl-b pl-besoin-b", "💡 Aider " + (m.n || m.p));
         qui.append(persoDe(m.p, m.v), document.createTextNode(" " + (m.n || "") + (m.c !== undefined ? " · case " + m.c : "")));
         b.type = "button"; b.addEventListener("click", () => aider(m)); c.append(qui, q, b); z.append(c);
-        const pose = r => { q.textContent = r && r.q ? "« " + r.q + " »" : "Sa question arrive…"; }, vu = poolVu[m.p];
+        const pose = r => { q.textContent = r && r.q ? "« " + r.q + " »" : "Sa question arrive…"; c.querySelectorAll(".pl-fig").forEach(x => x.remove()); const fg = r && figure(r.img); if(fg){ fg.classList.add("pl-fig-petit"); q.after(fg); } }, vu = poolVu[m.p];
         if(vu && vu.id === e.id && Date.now() - vu.t < 45000) pose(vu.r);
         else appel("plateauAideVoir", o.cours, e.id, m.p).then(r => { poolVu[m.p] = { id: e.id, t: Date.now(), r }; if(q.isConnected) pose(r); }, () => { q.textContent = ""; });
       });
@@ -1875,7 +1941,7 @@
         if(!b.isConnected) return;
         if(!r || r.ferme){ corpsA.replaceChildren(el("p", null, "La partie est finie.")); return; }
         const parts = [];
-        if(r.q) parts.push(el("p", "pl-aide-genre", (r.aide ? "🙋 " + (m.n || "") + " demande de l'aide · " : "") + (r.genre || "")), el("p", "pl-aide-q", "« " + r.q + " »"));
+        if(r.q) parts.push(el("p", "pl-aide-genre", (r.aide ? "🙋 " + (m.n || "") + " demande de l'aide · " : "") + (r.genre || "")), el("p", "pl-aide-q", "« " + r.q + " »"), ...[figure(r.img)].filter(Boolean));
         else parts.push(el("p", null, (m.n || "Ton camarade") + " n'a pas de question en cours : encourage-le !"));
         if(r.q){
           const f = el("form", "pl-aide-f"), t = el("input"), ok = el("button", "pl-b", "💡 Envoyer à " + (m.n || "lui") + " seulement"), msg = el("p", "pl-petit");
@@ -2326,7 +2392,7 @@
         if(e.manche && e.manche.attente) cote.append(el("p", "pl-etat", "⏸️ Ta manche " + e.manche.n + " est finie ! Le point des clans arrive au tableau. En attendant, des défis bonus pour ton clan."));
         d.append(el("span", "pl-genre", e.defi.genre), el("span", null, e.case >= e.cases && !e.defi.bonus ? "  🏰 Pour ton clan · défi " + e.defi.k + " sur " + e.defi.total + " · un point pour ton clan" : e.defi.bonus ? "  ⭐ Défi bonus " + e.defi.bonus + " · un point pour ton clan" : "  Défi " + e.defi.k + " sur " + e.defi.total + (e.manche ? " · manche " + e.manche.n + " sur " + e.manche.total : "") + " · un seul essai"),
           ...(e.defi.mise && (e.defi.mises || []).length > 1 ? [el("span", "pl-mise", "· ta mise : " + MISES[Math.min(e.defi.mises.indexOf(e.defi.mise), 2)].t)] : []),
-          el("p", "pl-q", e.defi.q), f);
+          el("p", "pl-q", e.defi.q), ...[figure(e.defi.img)].filter(Boolean), f);
         action = d;
         setTimeout(() => { if(focusLibre()) champ.focus(); }, 0);
       } else if(!action && e.attendGo){
@@ -2597,7 +2663,7 @@
         if(bb){
           const neuf_ = bb.persos !== undefined || bb.cache;   // un serveur d'avant le 16/12 : l'ancien écran
           const montre = neuf_ && bb.r && (!prof || prof.revele);
-          belle.append(el("h3", null, "🏆 La plus belle énigme" + (bb.genre ? " · " + bb.genre : "")), el("p", "pl-q" + (montre ? "" : " pl-belle-grand"), "« " + bb.q + " »"));
+          belle.append(el("h3", null, "🏆 La plus belle énigme" + (bb.genre ? " · " + bb.genre : "")), el("p", "pl-q" + (montre ? "" : " pl-belle-grand"), "« " + bb.q + " »"), ...[figure(bb.img)].filter(Boolean));
           if(!neuf_) belle.append(el("p", null, bb.prenoms.join(", ") + (bb.prenoms.length > 1 ? " l'ont trouvée" : " l'a trouvée") + " (" + bb.justes + " sur " + bb.essais + ")."));
           else {
             // Les héros dès la question (Vincent, 16/12/2026 : « au lieu que je fasse révéler la réponse, on demande plutôt à
@@ -2886,7 +2952,7 @@
         if(etat.dcSig !== undefined && etat.dcSig !== sig) annonce(z, e.dc.gagnants ? (g.length ? "🏅 " + g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " le défi de clan !" : "⚔️ Personne n'a trouvé le défi de clan…") : "⚔️ Défi de clan ! Tout le monde répond sur son poste", true, 3);
         etat.dcSig = sig;
         if(e.dc.gagnants) dc.append(el("h3", null, "⚔️ Défi de clan : " + (g.length ? g.join(" et ") + (g.length > 1 ? " gagnent" : " gagne") + " ! Chacun de ses membres avance d'une case." : "personne n'a trouvé.")), el("p", null, "« " + e.dc.q + " » La réponse : " + e.dc.vu + "."));
-        else dc.append(el("h3", null, "⚔️ Défi de clan !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q),
+        else dc.append(el("h3", null, "⚔️ Défi de clan !"), el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean),
           el("p", null, "⏱ " + tempsDcT(e.dc.reste) + " · 📨 " + (e.dcRepondus || 0) + " clan" + ((e.dcRepondus || 0) > 1 ? "s ont" : " a") + " répondu"));
         cote.append(dc);
         // En grand, par-dessus le plateau : la question pendant le chrono, puis les barres des clans (7 s).
@@ -2895,9 +2961,9 @@
           if(e.dc.gagnants) etat.dcFin = sig;
           const gz = el("div", "pl-dc-grand"), gb = el("div", "pl-dc-boite"); gz.style.zIndex = "2850";
           gb.append(el("p", "pl-dc-titre" + (etat.dcVu === e.dc.n ? " pl-calme" : ""), "⚔️ DÉFI DE CLAN ⚔️")); etat.dcVu = e.dc.n;
-          if(!e.dc.gagnants) gb.append(el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), el("p", null, "⏱ " + tempsDcT(e.dc.reste) + " · 📨 " + (e.dcRepondus || 0) + " clan" + ((e.dcRepondus || 0) > 1 ? "s ont" : " a") + " répondu"));
+          if(!e.dc.gagnants) gb.append(el("span", "pl-genre", e.dc.genre), el("p", "pl-q", e.dc.q), ...[figure(e.dc.img)].filter(Boolean), el("p", null, "⏱ " + tempsDcT(e.dc.reste) + " · 📨 " + (e.dcRepondus || 0) + " clan" + ((e.dcRepondus || 0) > 1 ? "s ont" : " a") + " répondu"));
           else {
-            gb.append(el("p", "pl-q", "« " + e.dc.q + " »"), el("p", null, "La réponse : " + e.dc.vu));
+            gb.append(el("p", "pl-q", "« " + e.dc.q + " »"), ...[figure(e.dc.img)].filter(Boolean), el("p", null, "La réponse : " + e.dc.vu));
             const bars = el("div", "pl-dc-barres");
             (e.clan && e.clan.clans || []).forEach((x, c) => { const sc = (e.dc.sc || [])[c]; if(!x.membres || !sc) return;
               const l = el("div", "pl-dc-barre"), f = el("div", "pl-dc-plein"); f.style.background = x.coul || "#5b6873"; f.style.width = "0%";

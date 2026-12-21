@@ -19,11 +19,11 @@
     ["Énigme", "Je suis jaune le jour et je disparais la nuit, tout en haut du ciel. Qui suis-je ?", ["soleil", "le soleil"]],
     ["Suite", "Quel nombre vient ensuite ? 10, 20, 30, 40, …", ["50"]],
     ["Calcul malin", "Combien font 7 + 7 + 7 ?", ["21"]],
-    ["Culture", "Combien de jours y a-t-il dans une semaine ?", ["7", "sept"]],
+    ["Drapeaux", "À quel pays appartient ce drapeau ?", ["belgique", "la belgique"], "drapeau:belgique"],
     ["Mots", "Remets les lettres en ordre pour trouver un fruit : M O M E P", ["pomme"]],
     ["Énigme", "J'ai quatre pieds et un dossier, mais je ne marche pas. Qui suis-je ?", ["chaise", "une chaise"]],
     ["Suite", "Quelle lettre vient ensuite ? A, B, C, D, …", ["e"]],
-    ["Calcul malin", "Combien de doigts ont deux mains ?", ["10", "dix"]],
+    ["Figures", "Quelle heure indique l'horloge ?", ["3h", "3 h", "3 heures", "trois heures", "15h"], "horloge:3:0"],
     ["Culture", "De quelle couleur est l'herbe ?", ["vert", "verte"]],
     ["Mots", "Remets les lettres en ordre pour trouver un animal : N O I L", ["lion"]],
     ["Énigme", "Je tombe sans jamais me faire mal, surtout en hiver. Qui suis-je ?", ["neige", "la neige", "pluie", "la pluie"]],
@@ -134,7 +134,7 @@
           { p: S.autres[1].p, n: S.autres[1].prenom, moi: 0, la: 0, c: 6, t: [], vu: 0 }], attente: Math.max(0, (S.eq || 0) + 10000 - Date.now()), secours: vue.has("secours") || temps >= 240000 ? (seconde ? "P · 5 lettres" : "B · 6 lettres") : undefined } };
   }
   function defiVu(k){
-    const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1] };
+    const m = mise(k), d = defi(k, m), r = { k, total: DEFIS_PARTIE, genre: k >= MISE_DES && !m ? defi(k, 2)[0] : d[0], q: d[1], img: d[3] || "" };
     if(k >= MISE_DES){ r.mises = [1, 2, 3]; r.mise = m; r.choisir = !m; }
     return r;
   }
