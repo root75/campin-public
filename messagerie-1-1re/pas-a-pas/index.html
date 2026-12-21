@@ -78,20 +78,24 @@ addEventListener("error", e => {
 .modele-mail{list-style:none;margin:0;padding:0;display:grid;gap:6px}.modele-mail li{display:grid;gap:2px;border-left:5px solid var(--part);background:var(--papier);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
 .modele-mail b{font-size:.85rem;color:var(--doux)}.modele-mail .m1{--part:#c27c0e}.modele-mail .m2{--part:#337568}.modele-mail .m3{--part:#7a6fd0}.modele-mail .m4,.modele-mail .m5{--part:#c0608a}
 .cinq-points{margin:0;padding-left:1.4rem;display:grid;gap:8px}.situations{margin:8px 0 0;padding-left:1.2rem;display:grid;gap:6px}
-/* Une seule consigne à l'écran à la fois (Vincent, 21/12/2026) : ni cadre du but, ni cadre d'avancement, ni question grisée
-   d'avance. L'étape montre son titre, le geste à faire, et la question seulement quand les gestes sont faits. */
-.deux:has(> #apercu-direct[hidden]){grid-template-columns:minmax(0,46rem);justify-content:center}
+/* Une étape = un écran (Vincent, 21/12/2026) : le titre, une consigne, une image, un bouton ; la question vient après le bouton.
+   Une seule progression : les pastilles. */
+.deux:has(> #apercu-direct[hidden]){grid-template-columns:minmax(0,50rem);justify-content:center}
 @media(max-width:999px){#apercu-direct{order:-1}}
-.au-travail .bulle,.au-travail .entete .mascotte{display:none}
-#bloc:has(ol.etapes)>p.but{display:none}#bloc>p.but{background:none;border:0;padding:0;font-size:1.15rem}
-#bloc .rythme-gestes{border:0;padding:0;background:none}#bloc .rythme-statut{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.ecran-leger #bloc.gestes-en-cours .preuve.apres-gestes,#bloc .preuve:empty{display:none}
-/* Des gestes faits, seul le dernier reste visible, replié : un clic le rouvre, et le précédent réapparaît. La question arrivée,
-   elle est seule sous le dernier geste. */
-#bloc ol.etapes>li.geste-replie:has(+ li.geste-replie){display:none}
-#bloc:not(.gestes-en-cours):has(.preuve :is(input,button)) ol.etapes>li:not(:last-child){display:none}
-#bloc .cinq-points li,#bloc .situations li{margin:0;padding:0;min-height:0}#bloc>.sablier{width:fit-content}
-.a-copier{margin-top:8px}.a-copier p,.a-copier .rappele{display:block;margin:0 0 10px;padding:12px 14px;background:var(--m-bleu-fond);border:0;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;color:var(--encre)}
+.au-travail .bulle,.au-travail .entete .mascotte,.page>.actions,#bloc .preuve:empty{display:none}
+#bloc>.sablier{float:right;border:0;padding:4px 0;font-size:.85rem;font-weight:400;color:var(--doux)}
+#bloc>p.but{background:none;border:0;padding:0;margin:0 0 12px;font-size:1.15rem}#bloc:has(.fini)>p.but{display:none}
+.fini{margin:18px 0 0!important}
+.outlook{position:relative;overflow:hidden;background:#fff;color:#242424;border:1px solid var(--trait);border-radius:12px;min-height:350px;padding-top:170px;font-family:"Segoe UI",Arial,sans-serif;font-size:1rem}
+.outlook>img{position:absolute;left:0;top:0;width:930px;max-width:none;height:176px}
+.outlook>div:not(.o-corps){position:absolute;display:flex;align-items:center;gap:10px;height:36px;right:8px;white-space:nowrap}
+.outlook>.o-envoyer{left:124px;top:4px}.outlook>.o-a{left:80px;top:44px}.outlook>.o-objet{left:14px;top:128px;background:#fefefe;height:32px!important}
+.outlook [data-rappel],.outlook .rappele{background:none;border:0;padding:0;margin:0;font-weight:400;color:#242424;overflow:hidden;text-overflow:ellipsis}
+.o-corps{padding:14px 12px;display:grid;gap:10px;justify-items:start}.o-corps p{white-space:pre-wrap;overflow-wrap:anywhere}.o-corps [data-copie-dit]{font-weight:700;color:#1c7c4a}
+.o-fleche{position:relative;flex:none;display:inline-block;margin-left:10px;padding:2px 10px;background:#c2261b;color:#fff;border-radius:6px;font:700 .9rem/1.5 "Atkinson Hyperlegible",Arial,sans-serif}
+.o-fleche::before{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);border:8px solid transparent;border-right-color:#c2261b;border-left:0}
+.o-corps .o-fleche{margin-left:0;margin-top:6px}.o-corps .o-fleche::before{right:auto;left:18px;top:auto;bottom:100%;transform:none;border:8px solid transparent;border-bottom-color:#c2261b;border-top:0}
+@media(max-width:560px){.o-fleche{font-size:.75rem;padding:2px 6px}.outlook>div:not(.o-corps){gap:4px}}
 .corr-ici{overflow-wrap:anywhere}#bloc .preuve .question{white-space:pre-line}
 </style>
 </head>
@@ -161,7 +165,7 @@ addEventListener("error", e => {
 <script src="https://root75.github.io/campin-public/pas-a-pas/demo-lecteur.js?v=une-image-20261117"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/demos-communs.js?v=nuage-20261117"></script>
 <script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/demos.js?v=20261221"></script>
-<script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/fiche.js?v=moi-20261118-1re-20261221b"></script>
+<script src="https://root75.github.io/campin-public/messagerie-1-1re/pas-a-pas/fiche.js?v=moi-20261118-1re-20261221c"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
 <script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
 <script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>

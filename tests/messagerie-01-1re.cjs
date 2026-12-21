@@ -9,21 +9,25 @@ const N=6;
 
 assert.equal(F.COURS,'messagerie-1-1re');assert.equal(F.BLOCS.length,7);assert.equal(proofs.blocs.length,7);
 F.BLOCS.forEach((B,i)=>{assert.ok(B.q&&B.q.serveur,'bloc '+(i+1)+' corrigé par le serveur');for(const k of ['partie','titre','min','veux'])assert.ok(B[k],k+' '+(i+1));
-  assert.ok(B.coince.length,'coince '+(i+1));assert.ok(!B.gestes||B.gestes.length<=7,'7 cases au plus, bloc '+(i+1));});
+  assert.ok(B.coince.length,'coince '+(i+1));});
 // Trois séances, et chacune tient largement dans une période : la version complète débordait.
 const parties=[...new Set(F.BLOCS.map(B=>B.partie))];assert.equal(parties.length,3);
 parties.forEach(p=>assert.ok(F.BLOCS.filter(B=>B.partie===p).reduce((t,B)=>t+B.min,0)<=25,p+' : 25 min au plus'));
 // Un vrai envoi dans chaque partie.
-parties.forEach(p=>assert.ok(F.BLOCS.some(B=>B.partie===p&&/Envoyer|envoie/.test(JSON.stringify(B.gestes||[]))),p+' : un mail part'));
+parties.forEach(p=>assert.ok(F.BLOCS.some(B=>B.partie===p&&/Envoyer|envoyé/.test(JSON.stringify(B.fais||''))),p+' : un mail part'));
 // Ni Cc, ni « Répondre à tous », ni vocabulaire de l'adresse, ni fichier à joindre.
 const lu=(src.slice(src.indexOf('const BLOCS = ['))+brut+demos).replace(/_lisezmoi[^\n]*/,'');
 for(const mot of [/\bCc\b/,/Répondre à tous/,/partie locale/,/domaine/,/Joindre/,/OneDrive/])assert.ok(!mot.test(lu),'version 1re : '+mot+' ne doit pas apparaître');
 assert.ok(!/\b[1-6][A-F]\b(?!:)/.test(lu),'pas de nom de classe');assert.ok(!/Louviaux|Michiels/.test(src+demos+brut),'pas de nom de professeur');
 assert.ok(!/photos?(?![a-zé])|smartphone|l[èe]ve la main|montre à ton voisin/i.test(src+brut+page),'ni photo, ni main levée');
-// Une seule consigne à l'écran à la fois (Vincent, 21/12/2026) : un geste par vue, et le modèle seulement quand on écrit.
-F.BLOCS.forEach((B,i)=>{assert.ok(!B.ensembles&&!B.extra&&!B.avant,'une consigne à la fois, bloc '+(i+1));
-  assert.equal(!!F.PARTAGE.apercu({},i),[1,3].includes(i),'modèle à côté du brouillon seulement, bloc '+(i+1));});
-for(const [i,n] of [[2,1],[4,2]])for(const c of ['objet','mail'])assert.ok(JSON.stringify(F.BLOCS[i].gestes).includes('data-rappel=\\"'+c+n),'bloc '+(i+1)+' : '+c+' sous son geste');
+// Une étape = un écran (Vincent, 21/12/2026) : pas de gestes à cocher un par un ; une capture d'Outlook avec ses flèches ; un
+// bouton, puis la question. Le modèle seulement quand on écrit.
+F.BLOCS.forEach((B,i)=>{assert.ok(!B.gestes&&!B.ensembles&&!B.extra&&!B.avant,'une seule vue, bloc '+(i+1));
+  assert.equal(!!F.PARTAGE.apercu({},i),[1,3].includes(i),'modèle à côté du brouillon seulement, bloc '+(i+1));
+  if([2,4,5,6].includes(i)){assert.equal((B.fais.match(/data-fini/g)||[]).length,1,'un bouton, bloc '+(i+1));assert.equal(B.exerciceAvantPreuve,'.fini');}});
+assert.ok(fs.existsSync(base+'outlook-nouveau-message.webp'));
+for(const [i,n] of [[2,1],[4,2]]){const f=F.BLOCS[i].fais;assert.equal((f.match(/class="o-fleche"/g)||[]).length,4,'quatre flèches');
+  for(const c of ['objet','mail'])assert.ok(f.includes('data-rappel="'+c+n+'"'),'bloc '+(i+1)+' : '+c+' dans la fenêtre');}
 
 // Les cinq points du brouillon : chaque faute fréquente des copies est relevée, et elle seule.
 const ko=(t,o={})=>F.M1R.criteres(t,'Lina Dupont','1Z',{objet:'Un chat',qui:'prof',question:false,...o}).map((c,k)=>c.err?k:-1).filter(k=>k>=0);
