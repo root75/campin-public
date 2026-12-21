@@ -242,7 +242,7 @@ Vérifier dans le test que la réponse d'une version ne valide pas les deux autr
 hors séance et pour un cours dont l'identifiant finit par `-eval`.
 
 - À l'ouverture de la séquence, l'élève choisit son groupe (2 minutes, 4 places) ; le site range ensuite les autres.
-- Après une **première réponse fausse**, le bouton apparaît sous la correction. Son groupe voit la demande, toute la
+- Après une **première réponse fausse** (jamais pour une `redaction` ni une question `mixte`), le bouton apparaît sous la correction. Son groupe voit la demande, toute la
   classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
 - L'indice qui contient la réponse est refusé (« Explique sans donner le mot »), comme les mots interdits du chat.
   Le serveur reconnaît la réponse dans `c[0]`, `mots`, `regle.egal/exact/contient/motif`, à une faute près. Pour un autre

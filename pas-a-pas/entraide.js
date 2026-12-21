@@ -29,7 +29,7 @@ body:has(.ent-carte){padding-bottom:22rem}
 .ent-groupes button{font:inherit;text-align:left;padding:7px 10px;border-radius:10px;border:2px solid var(--trait,#d5dce2);background:var(--papier,#f3f5f7);color:inherit;cursor:pointer}
 .ent-groupes button[aria-pressed=true]{border-color:var(--encre-bouton,#1d5a73);font-weight:700}
 .ent-groupes button:disabled:not([aria-pressed=true]){opacity:.55;cursor:default}
-.ent-question{padding:8px 10px;border-radius:10px;background:var(--papier,#f3f5f7);font-weight:700;overflow-wrap:anywhere}
+.ent-question{padding:8px 10px;border-radius:10px;background:var(--papier,#f3f5f7);font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
 .ent-carte textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:2px solid var(--doux,#5b6873);background:var(--carte,#fff);color:inherit}
 .ent-refus{font-weight:700;color:var(--rouge,#b23a2e)}
 .ent-zone{margin-top:12px;display:grid;gap:8px;justify-items:start}.ent-zone[hidden]{display:none}

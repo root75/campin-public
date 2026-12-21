@@ -1444,7 +1444,7 @@ function preuve(pr, B, apres){
   // Scène de bloc (B.scene) : un petit décor qui réagit à juste / faux. Pas sur l'exercice préparatoire d'un bloc mixte.
   const scene = B.scene && !apres ? sceneBloc(B.scene) : null;
   /* « Je demande de l'aide » (entraide.js) : sa place sous la correction, vide pour les autres cours. */
-  const placeEntraide = entraidePossible() && !apres && Q.type!=="mixte" ? el("div","ent-zone") : null, blocEntraide = ici+1;
+  const placeEntraide = entraidePossible() && !apres && !["mixte","redaction"].includes(Q.type) ? el("div","ent-zone") : null, blocEntraide = ici+1;
   if(placeEntraide) placeEntraide.hidden = true;
   pr.append(zone, ...(scene ? [scene.zone] : []), retour, ...(placeEntraide ? [placeEntraide] : []));
   if(placeEntraide){ zoneEntraide = { z:placeEntraide, bloc:blocEntraide }; if(window.Entraide) Entraide.zone(placeEntraide, blocEntraide); }
