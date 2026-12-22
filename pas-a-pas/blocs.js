@@ -1429,10 +1429,10 @@ function ouJeBute(){
 }
 function chargeEntraide(){
   if(!entraidePossible() || document.getElementById("script-entraide")) return;
-  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=pause-20261222";
+  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=coup-20261222";
   s.onload = () => {
     if(!window.Entraide) return;
-    Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, ou:ouJeBute, titre:b=>(BLOCS[b-1]||{}).titre||"", profSait:()=>enAide,
+    Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, ou:ouJeBute, cherche:()=>ici<BLOCS.length && ici>=etat.atteint && !enPause(), minutes:b=>Number((BLOCS[b-1]||{}).min)||0, titre:b=>(BLOCS[b-1]||{}).titre||"", profSait:()=>enAide,
       sonne:(bloc,mot)=>{ if(!enAide && !etatEnvoi) basculeAide({ bloc, mot }); }, eteint:()=>{ if(enAide && !attendAccord) basculeAide(); },
       appel:(f,...args)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...args)) });
   };

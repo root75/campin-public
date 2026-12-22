@@ -246,6 +246,10 @@ hors séance et pour un cours dont l'identifiant finit par `-eval`.
   groupe, et à toute la classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
 - « ✏️ Modifier » corrige la phrase sans perdre sa place ni son aidant. La demande se lit aussi dans la carte du groupe,
   puis sous « Mon groupe ». Seul dans son groupe : la demande part tout de suite à la classe.
+- **« Tu veux un coup de main ? »** : proposé à l'élève qui dépasse le temps prévu du bloc (`min`, cinq minutes au moins), hors
+  étape ensemble. S'il dit oui, le serveur invite un seul camarade à la fois, d'abord ceux qui ont fini, dans son groupe puis
+  dans la classe, et le moins sollicité d'abord. Sans réponse en 60 s ou « Pas maintenant », au suivant ; plus personne, la demande
+  s'ouvre à tous. « Je cherche encore » : redemandé une fois, cinq minutes plus tard, et noté dans « Entraide » avec le temps passé.
 - **Reprendre la main** : ouvrir une étape ensemble du déroulé (tout sauf `atelier` et `fin`) met l'aide en pause. Les
   fenêtres se cachent, les demandes et leurs délais s'arrêtent, la cloche sonne le professeur. L'étape en autonomie suivante,
   ou l'arrêt du déroulé, fait tout repartir : demandes, aidants et textes commencés. Pas de bouton de plus.
