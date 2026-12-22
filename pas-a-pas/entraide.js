@@ -15,6 +15,8 @@
   const propre = e => String(e && e.message || e || "Le suivi ne répond pas : réessaie dans un instant.").replace(/^(Exception|Error|ScriptError): /, "");
   const RELIT = 8000, CHOIX = 15000, LONG = 160;
   let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, ouvert = false, panneau, phrase = "", ditMoi = "", correction = null, vus = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "", reduit = {}, monte = {};
+  /* Une étape ensemble est ouverte au tableau : l'aide attend. Rien n'est effacé ; la cloche sonne le professeur. */
+  const pause = () => document.body.classList.contains("en-sequence");
   const cles = {};   // ce que chaque partie affiche : on ne redessine pas ce que l'élève est en train de lire ou d'écrire
 
   function style(){
@@ -53,7 +55,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     if(moi){ phrase = ""; const n = moi.indices.length; if(moi.i === dAvant && n > vus) ouvert = true; vus = n; }   // un indice arrive : il s'ouvre
     else if(dAvant) ouvert = false;
     // Personne n'a pris la demande : la cloche sonne chez le professeur, une seule fois.
-    if(moi && !moi.prof && !moi.aidant && !moi.indices.length && moi.seul <= 0) appelleProf();
+    if(!pause() && moi && !moi.prof && !moi.aidant && !moi.indices.length && moi.seul <= 0) appelleProf();
     if((aide && aide.i) !== avant){ brouillon = ""; dit = ""; reduit.aide = false; }
     dessine(); rythme();
   }
@@ -67,7 +69,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     monte[moi.i] = true; moi.prof = true; o.sonne(moi.b, moi.m);
   }
   function rythme(){
-    const veille = actif && (moi || (aide && !aide.trouve));
+    const veille = actif && !pause() && (moi || (aide && !aide.trouve));
     if(veille && !minuterie) minuterie = setInterval(() => { if(!document.hidden) o.appel("entraideLire", o.cours).then(prend, () => {}); }, RELIT);
     if(!veille && minuterie){ clearInterval(minuterie); minuterie = 0; }
   }
@@ -199,7 +201,9 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     fait(); const n = id && document.getElementById(id); if(n){ n.focus(); n.setSelectionRange(p[0], p[1]); }
   }
   function dessinePanneau(){
-    const ancre = panneau.parentNode; ancre.classList.toggle("ent-ouvert", ouvert); ancre.classList.toggle("ent-attend", !!moi);
+    const ancre = panneau.parentNode, ouvre = ouvert && !pause();
+    if(ouvert && !ouvre){ ancre.classList.remove("ent-ouvert", "ent-attend"); panneau.hidden = true; panneau._cle = ""; return; }   // il se rouvrira tel quel
+    ancre.classList.toggle("ent-ouvert", ouvert); ancre.classList.toggle("ent-attend", !!moi && !pause());
     const l = moi ? null : ouvert && o.ou();
     if(!actif || (!moi && !l)) ouvert = false;
     const cle = JSON.stringify([ouvert, moi && [moi.i, moi.m, correction !== null, moi.classe, moi.aidant, moi.indices, moi.prof, o.profSait()], l && [l.bloc, l.question, avecGroupe()], ditMoi]);
@@ -225,14 +229,16 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
       // « Mon groupe » se lit sous « Connecté : … », jamais par-dessus le travail.
       mot = el("p", "note ent-pastille"); if(options.sous) options.sous.after(mot); else dock.append(mot);
       lisGroupe().then(suitChoix, () => {});
+      let avant = pause();
+      new MutationObserver(() => { const p = pause(); if(p === avant) return; avant = p; if(!actif) return; dessine(); rythme(); if(!p && (moi || aide)) o.appel("entraideLire", o.cours).then(prend, () => {}); }).observe(document.body, { attributes:true, attributeFilter:["class"] });
     },
     /* Les demandes que ce poste peut voir (moment()) : « d » seulement, le reste vient des appels de la page. */
     recoit(ent){ if(!actif) return; demandes = ent && ent.d || []; if(ent && (ent.moi && !moi || ent.aide && !aide)) o.appel("entraideLire", o.cours).then(prend, () => {}); dessine(); },
     ouverte: () => actif,
-    demande: () => !!moi,
+    demande: () => !!moi && !pause(),
     /* Un clic sur la cloche. false : la cloche ordinaire du professeur prend le relais (pas de séance, déjà allumée…). */
     cloche(){
-      if(!actif || (!moi && (o.profSait() || !o.ou()))) return false;
+      if(!actif || pause() || (!moi && (o.profSait() || !o.ou()))) return false;
       ouvert = !ouvert; dessine(); const t = ouvert && panneau.querySelector("textarea"); if(t) t.focus(); return true;
     },
     /* Le professeur a éteint la cloche : il est passé, la demande au groupe s'arrête aussi. */

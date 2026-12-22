@@ -246,6 +246,9 @@ hors séance et pour un cours dont l'identifiant finit par `-eval`.
   groupe, et à toute la classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
 - « ✏️ Modifier » corrige la phrase sans perdre sa place ni son aidant. La demande se lit aussi dans la carte du groupe,
   puis sous « Mon groupe ». Seul dans son groupe : la demande part tout de suite à la classe.
+- **Reprendre la main** : ouvrir une étape ensemble du déroulé (tout sauf `atelier` et `fin`) met l'aide en pause. Les
+  fenêtres se cachent, les demandes et leurs délais s'arrêtent, la cloche sonne le professeur. L'étape en autonomie suivante,
+  ou l'arrêt du déroulé, fait tout repartir : demandes, aidants et textes commencés. Pas de bouton de plus.
 - Le professeur est sonné, avec la phrase, si personne n'a pris la demande après 3 minutes, ou si l'élève aidé clique
   « Ça ne suffit pas ». Cette sonnerie compte dans les trois par heure ; les demandes au groupe, non.
 - Demande faite devant la question de preuve : l'aidant voit la question, et le message qui contient la réponse est
