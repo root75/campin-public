@@ -254,7 +254,7 @@ hors séance et pour un cours dont l'identifiant finit par `-eval`.
   peut lui proposer de venir ; l'aidant clique « J'y vais » s'il le veut, ou continue d'écrire. Deux élèves debout à la fois
   (`ENT_DEBOUT`), cinq minutes chacun, sans toucher la souris. Une étape ensemble les rappelle à leur place.
 - **Démo** : [`aide-demo/`](../aide-demo/), deux postes côte à côte avec ce module et un faux serveur, réservée au professeur
-  (`?prof=chouette` une fois). Une règle qui change dans `Code.gs` se change aussi dans `aide-demo/demo.js`. Essai : `tests/aide-demo.cjs`.
+  (`?prof=chouette` une fois). Une règle qui change dans `Code.gs` se change aussi dans `aide-demo/demo.js`. Essai : `outils/essai-aide-demo.cjs`.
 - **Reprendre la main** : ouvrir une étape ensemble du déroulé (tout sauf `atelier` et `fin`) met l'aide en pause. Les
   fenêtres se cachent, les demandes et leurs délais s'arrêtent, la cloche sonne le professeur. L'étape en autonomie suivante,
   ou l'arrêt du déroulé, fait tout repartir : demandes, aidants et textes commencés. Pas de bouton de plus.

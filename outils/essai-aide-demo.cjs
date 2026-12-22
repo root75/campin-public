@@ -1,4 +1,4 @@
-// La démo de l'aide entre élèves : le parcours complet, avec le vrai module des cours.  node tests/aide-demo.cjs [dossier de captures]
+// La démo de l'aide entre élèves : le parcours complet, avec le vrai module des cours.  node outils/essai-aide-demo.cjs [dossier de captures]
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), { chromium } = require('playwright');
 const racine = path.join(__dirname, '..'), base = 'http://demo.test/', captures = process.argv[2];
 (async () => {
