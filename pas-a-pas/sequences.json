@@ -535,6 +535,316 @@
    }
   ]
  },
+ "messagerie-1-1re": {
+  "titre": "Messagerie 01 — Un mail correct (1re)",
+  "objectif": "Un seul but : écrire un mail correct. Trois séances, et un vrai mail envoyé à chacune : au professeur, à un camarade, puis seul et sans modèle. Peu de collectif : l’essentiel se passe sur les postes.",
+  "ecransSurPostes": true,
+  "preparation": [
+   "Une séance = une partie de la fiche : étapes 1 à 3, puis 4 à 6, puis 7.",
+   "À la sonnerie, on s’arrête où on est : la séance suivante reprend à la même étape.",
+   "Après la séance 1 et la séance 3 : regarder dans Outlook qui n’a envoyé aucun mail, et commencer par eux la fois suivante."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Séance 1 : aujourd’hui",
+    "min": 2,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "5 min · Un message de téléphone devient un mail.",
+     "3 min · Le modèle : cinq parties.",
+     "25 min · Sur ton poste : tu répares un mail, puis tu écris à ton professeur. Pour de vrai.",
+     "Et après : tu écris à un camarade."
+    ],
+    "repere": "Dire le but en une phrase : à la fin de l’heure, chacun a envoyé un vrai mail."
+   },
+   {
+    "type": "mots",
+    "titre": "Du message au mail",
+    "min": 4,
+    "saisie": "texte",
+    "visuel": "sms",
+    "question": "Ce message part chez ton professeur, par e-mail. Que changes-tu ?",
+    "champs": [
+     "Je change"
+    ],
+    "lignes": [
+     "À un copain, sur ton téléphone : « slt c koi le devoir de math stp ??? »",
+     "Tu poses la même question à ton professeur, par e-mail."
+    ],
+    "methode": "Chacun écrit seul sur son poste, réponses comparées au tableau, puis le message se transforme en mail",
+    "correction": [
+     "Un objet : « Devoir de mathématiques ».",
+     "Une salutation : « Bonjour Monsieur, » ou « Bonjour Madame, ».",
+     "Une phrase complète, sans abréviation : « Quel est le devoir de mathématiques pour demain ? »",
+     "Une formule de fin et une signature : « Merci et bonne journée, » puis ton prénom, ton nom et ta classe."
+    ],
+    "repere": "Une idée par élève suffit : « dire bonjour », « pas d’abréviations », « signer »… Afficher les réponses, faire regrouper celles qui disent la même chose, puis Clore ▸ Corriger ensemble : au projecteur, le message du téléphone devient un mail, partie par partie. Faire nommer chaque partie qui apparaît. Le message à un copain n’est pas « mal écrit » : il est écrit pour un copain. Ce moment ne valide aucune étape de la fiche.",
+    "exemples": [
+     [
+      "dire bonjour",
+      9
+     ],
+     [
+      "pas d’abréviations",
+      6
+     ],
+     [
+      "mettre mon nom",
+      4
+     ],
+     [
+      "les fautes",
+      3
+     ],
+     [
+      "un seul point d’interrogation",
+      2
+     ],
+     [
+      "rien",
+      1
+     ]
+    ]
+   },
+   {
+    "type": "ecran",
+    "titre": "Le modèle : cinq parties",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "1 · Objet : Ma saison préférée",
+     "2 · Salutation : Bonjour Monsieur,",
+     "3 · Message : Ma saison préférée est l’été, car je peux nager dans la mer.",
+     "4 · Formule de fin : Bonne journée,",
+     "5 · Signature : Lina Dupont, 1Z"
+    ],
+    "repere": "Lire le mail d’une traite, puis faire nommer chaque partie. Le modèle reste affiché à droite sur chaque poste : personne ne le recopie."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi : écris à ton professeur",
+    "min": 25,
+    "methode": "Sur son poste, seul",
+    "lignes": [
+     "Étape 1 : répare le mail de Lina.",
+     "Étape 2 : écris ton mail, le modèle est à droite.",
+     "Étape 3 : envoie-le dans Outlook, puis vérifie Éléments envoyés."
+    ],
+    "blocs": [
+     1,
+     3
+    ],
+    "questions": [
+     "Où vois-tu que ton mail est bien parti ?"
+    ],
+    "repere": "Le passage difficile est l’étape 3 : passer de la fiche à Outlook. Passer d’abord chez ceux qui en sont là. Un mail n’est envoyé que s’il est dans Éléments envoyés."
+   },
+   {
+    "type": "ecran",
+    "titre": "Séance 2 : aujourd’hui",
+    "min": 2,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "5 min · On écrit ensemble le début et la fin.",
+     "20 min · Sur ton poste : tu écris à un camarade tiré au sort, puis tu vérifies le mail reçu.",
+     "5 min · Ce qui manquait le plus.",
+     "Et après : un mail, seul et sans modèle."
+    ],
+    "repere": "Ceux qui n’ont pas envoyé leur mail la fois passée le font d’abord : étape 3."
+   },
+   {
+    "type": "mots",
+    "titre": "On écrit ensemble : le début et la fin",
+    "min": 5,
+    "saisie": "texte",
+    "question": "Comment commences-tu et termines-tu ce mail ?",
+    "champs": [
+     "Salutation",
+     "Formule de fin",
+     "Signature"
+    ],
+    "lignes": [
+     "Tu écris à Léo Dubois, un camarade, pour lui demander l’heure de l’entraînement de foot."
+    ],
+    "methode": "Chacun écrit seul sur son poste, réponses comparées au tableau, puis correction collective",
+    "correction": [
+     "Salutation : « Bonjour Léo, » — Bonjour, le prénom avec sa majuscule, une virgule.",
+     "Formule de fin : « Bonne journée, » ou « À bientôt, » — suivie d’une virgule.",
+     "Signature : ton prénom, ton nom et ta classe."
+    ],
+    "repere": "Les majuscules sont gardées au tableau : « bonjour léo, » et « Bonjour Léo, » restent deux réponses. Faire trouver « Bonjour, » sans prénom, la virgule oubliée, la minuscule, la signature sans nom ou sans classe. Les signatures affichent les prénoms et noms des élèves.",
+    "exemples": [
+     [
+      "Salutation : Bonjour Léo,",
+      9
+     ],
+     [
+      "Salutation : Bonjour,",
+      4
+     ],
+     [
+      "Salutation : bonjour léo,",
+      3
+     ],
+     [
+      "Salutation : Bonjour Léo",
+      2
+     ],
+     [
+      "Formule de fin : Bonne journée,",
+      10
+     ],
+     [
+      "Formule de fin : À bientôt,",
+      5
+     ],
+     [
+      "Formule de fin : bonne journée",
+      2
+     ],
+     [
+      "Signature : Lina Dupont, 1Z",
+      1
+     ],
+     [
+      "Signature : Inès",
+      1
+     ]
+    ]
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi : écris à un camarade",
+    "min": 20,
+    "methode": "Sur son poste, seul, puis correction croisée",
+    "lignes": [
+     "Étape 4 : écris ta question au camarade tiré au sort.",
+     "Étape 5 : envoie-la dans Outlook.",
+     "Étape 6 : vérifie le mail que tu as reçu, avec les cinq points."
+    ],
+    "blocs": [
+     4,
+     6
+    ],
+    "questions": [
+     "Qui n’a encore rien reçu ?"
+    ],
+    "repere": "Le tirage se fait entre les élèves qui ont ouvert la fiche : attendre que presque tous soient là. Un élève sans mail reçu vérifie le sien, dans Éléments envoyés."
+   },
+   {
+    "type": "mots",
+    "titre": "Ce qui manquait le plus",
+    "min": 4,
+    "methode": "Individuel, sur le poste : une seule réponse, puis le nuage commenté ensemble",
+    "question": "Dans le mail que tu as reçu, quelle partie manquait ou était à revoir ?",
+    "max": 1,
+    "exemples": [
+     [
+      "la signature",
+      7
+     ],
+     [
+      "l’objet",
+      6
+     ],
+     [
+      "la virgule",
+      4
+     ],
+     [
+      "rien",
+      4
+     ],
+     [
+      "la formule de fin",
+      2
+     ]
+    ],
+    "repere": "On parle des parties, jamais de celui qui a écrit. La partie la plus citée se corrige ensemble au tableau, en une phrase."
+   },
+   {
+    "type": "ecran",
+    "titre": "Séance 3 : aujourd’hui",
+    "min": 2,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "4 min · Les cinq parties, de mémoire.",
+     "15 min · Tu écris un mail à ton professeur, seul et sans modèle.",
+     "10 min · Ton bilan et le mot croisé.",
+     "Et après : lire une pièce jointe et répondre, puis démasquer un imposteur."
+    ],
+    "repere": "Annoncer que ce mail sera lu avec les cinq points, un point par partie. C’est un entraînement."
+   },
+   {
+    "type": "mots",
+    "titre": "Les cinq parties, de mémoire",
+    "min": 4,
+    "methode": "Individuel, sur le poste, sans regarder la fiche",
+    "question": "Quelles sont les cinq parties d’un mail correct ?",
+    "max": 5,
+    "exemples": [
+     [
+      "objet",
+      19
+     ],
+     [
+      "signature",
+      17
+     ],
+     [
+      "salutation",
+      12
+     ],
+     [
+      "bonjour",
+      8
+     ],
+     [
+      "message",
+      13
+     ],
+     [
+      "formule de fin",
+      9
+     ],
+     [
+      "adresse",
+      3
+     ]
+    ],
+    "repere": "Les plus gros mots disent ce que la classe a retenu. Une partie absente du nuage : la demander à la classe. « Bonjour » compte pour la salutation. L’adresse est nécessaire, mais elle ne fait pas partie du texte à écrire."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi : seul et sans modèle",
+    "min": 15,
+    "methode": "Sur son poste, seul",
+    "lignes": [
+     "Choisis une situation : absent, feuille perdue ou pas compris.",
+     "Écris ton mail directement dans Outlook.",
+     "Relis-le avec les cinq points, puis envoie-le."
+    ],
+    "blocs": [
+     7,
+     7
+    ],
+    "repere": "Les cinq points restent affichés, le modèle non. Aider avec une question (« Que dit ton objet ? »), sans dicter."
+   },
+   {
+    "type": "fin",
+    "titre": "Ton bilan",
+    "min": 10,
+    "methode": "Chacun pour soi",
+    "lignes": [
+     "Situe-toi sur les quatre critères, en bas de ta fiche.",
+     "Puis le mot croisé s’ouvre tout seul.",
+     "Avant de partir : ferme Outlook et déconnecte-toi."
+    ]
+   }
+  ],
+  "classe": "messagerie-scene"
+ },
  "messagerie-2-1re": {
   "titre": "Messagerie 02 — Ouvrir sans risque, répondre, transférer (1re)",
   "objectif": "Poser la règle de la pièce jointe (qui l’envoie, quel fichier) avant le travail dans Outlook. Collectif court, environ 10 min. Version sans fichier à modifier : la pièce jointe se lit dans l’aperçu, la réponse s’écrit dans le mail, et la pièce jointe repart au transfert.",

@@ -1,0 +1,410 @@
+{
+  "_lisezmoi": "Messagerie 01, version 1re (allégée). Une liste par bloc. SIX versions du même type par bloc (le serveur en tire une par élève : deux voisins n’ont presque jamais la même), sauf les blocs 2 et 4 : les brouillons, contrôlés dans la page, une seule règle ici. Ne pas changer le nombre de versions pendant qu’une classe est dessus : le tirage changerait.",
+  "entraide": true,
+  "blocs": [
+    [
+      {
+        "type": "qcm",
+        "q": "À quoi sert l’objet d’un mail ?",
+        "c": [
+          "À dire de quoi parle le mail",
+          "À saluer la personne",
+          "À dire qui écrit",
+          "À terminer poliment"
+        ],
+        "p": [
+          "",
+          "Ça, c’est la salutation.",
+          "Ça, c’est la signature.",
+          "Ça, c’est la formule de fin."
+        ],
+        "juste": "L’objet est le titre du mail."
+      },
+      {
+        "type": "qcm",
+        "q": "À quoi sert la signature d’un mail ?",
+        "c": [
+          "À dire qui écrit",
+          "À dire de quoi parle le mail",
+          "À saluer la personne",
+          "À terminer poliment"
+        ],
+        "p": [
+          "",
+          "Ça, c’est l’objet.",
+          "Ça, c’est la salutation.",
+          "Ça, c’est la formule de fin."
+        ],
+        "juste": "La signature dit qui écrit : prénom, nom et classe."
+      },
+      {
+        "type": "qcm",
+        "q": "À quoi sert la salutation d’un mail ?",
+        "c": [
+          "À saluer la personne",
+          "À dire de quoi parle le mail",
+          "À dire qui écrit",
+          "À terminer poliment"
+        ],
+        "p": [
+          "",
+          "Ça, c’est l’objet.",
+          "Ça, c’est la signature.",
+          "Ça, c’est la formule de fin."
+        ],
+        "juste": "La salutation ouvre le mail : « Bonjour Monsieur, »."
+      },
+      {
+        "type": "qcm",
+        "q": "À quoi sert la formule de fin d’un mail ?",
+        "c": [
+          "À terminer poliment",
+          "À dire de quoi parle le mail",
+          "À saluer la personne",
+          "À dire qui écrit"
+        ],
+        "p": [
+          "",
+          "Ça, c’est l’objet.",
+          "Ça, c’est la salutation.",
+          "Ça, c’est la signature."
+        ],
+        "juste": "La formule de fin termine le mail poliment : « Bonne journée, »."
+      },
+      {
+        "type": "qcm",
+        "q": "Dans un mail, qu’est-ce qui vient juste après la salutation ?",
+        "c": [
+          "Le message",
+          "L’objet",
+          "La signature",
+          "La formule de fin"
+        ],
+        "p": [
+          "",
+          "L’objet est tout en haut, avant la salutation.",
+          "La signature est la dernière ligne.",
+          "La formule de fin vient plus bas, juste avant la signature."
+        ],
+        "juste": "D’abord on salue, puis on écrit son message."
+      },
+      {
+        "type": "qcm",
+        "q": "Lina avait signé « moi ». Pourquoi fallait-il réparer cette ligne ?",
+        "c": [
+          "Le professeur ne savait pas qui écrivait",
+          "Le mail n’avait pas de titre",
+          "Le mail ne disait pas bonjour",
+          "La phrase était trop longue"
+        ],
+        "p": [
+          "",
+          "Le titre, c’est l’objet, tout en haut.",
+          "Dire bonjour, c’est la salutation.",
+          "« moi », c’est un seul mot."
+        ],
+        "juste": "« moi » peut être n’importe qui : on signe avec son prénom, son nom et sa classe."
+      }
+    ],
+    [
+      {
+        "type": "saisie",
+        "q": "Ton mail, prêt à envoyer.",
+        "regle": {
+          "motif": "^bonjour (monsieur|madame),"
+        },
+        "faux": "Ton mail commence par « Bonjour Monsieur, » ou « Bonjour Madame, ».",
+        "aide": ""
+      }
+    ],
+    [
+      {
+        "type": "saisie",
+        "q": "Dans quel dossier, à gauche, retrouves-tu ton mail maintenant qu’il est parti ? Recopie son nom.",
+        "regle": {
+          "motif": "elements? ?envoyes?"
+        },
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : ton mail est dans celui des messages partis.",
+        "aide": "Regarde la liste des dossiers, à gauche."
+      },
+      {
+        "type": "saisie",
+        "q": "Un mail commencé mais pas envoyé reste dans un dossier, à gauche. Lequel ? Recopie son nom.",
+        "regle": {
+          "motif": "brouillon"
+        },
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : c’est celui des mails pas encore finis.",
+        "aide": "Regarde la liste des dossiers, à gauche."
+      },
+      {
+        "type": "saisie",
+        "q": "Dans quel dossier, à gauche, Outlook range-t-il les mails suspects, comme les publicités ? Recopie son nom.",
+        "regle": {
+          "motif": "indesirable"
+        },
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : son nom dit que personne ne veut de ces mails.",
+        "aide": "Regarde la liste des dossiers, à gauche."
+      },
+      {
+        "type": "saisie",
+        "q": "Dans quel dossier, à gauche, vont les vieux mails que tu veux garder, sans encombrer ta boîte ? Recopie son nom.",
+        "regle": {
+          "motif": "archive"
+        },
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : c’est celui des mails rangés, mais pas jetés.",
+        "aide": "Regarde la liste des dossiers, à gauche."
+      },
+      {
+        "type": "saisie",
+        "q": "Dans quel dossier, à gauche, arrivent les mails que les autres t’envoient ? Recopie son nom.",
+        "regle": {
+          "motif": "boite de reception"
+        },
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : c’est celui des mails que tu reçois.",
+        "aide": "Regarde la liste des dossiers, à gauche."
+      },
+      {
+        "type": "saisie",
+        "q": "Dans quel dossier, à gauche, va un mail que tu supprimes ? Recopie son nom.",
+        "regle": {
+          "motif": "elements? ?supprimes?|corbeille"
+        },
+        "faux": "Regarde la liste des dossiers, à gauche d’Outlook : c’est celui des mails jetés.",
+        "aide": "Regarde la liste des dossiers, à gauche, sans rien supprimer."
+      }
+    ],
+    [
+      {
+        "type": "saisie",
+        "q": "Ton mail, prêt à envoyer.",
+        "regle": {
+          "motif": "^(bonjour|salut|bonsoir) [a-z][^,]*,"
+        },
+        "faux": "Ton mail commence par « Bonjour », le prénom de ton camarade et une virgule.",
+        "aide": ""
+      }
+    ],
+    [
+      {
+        "type": "saisie",
+        "q": "Dans quelle ligne d’Outlook as-tu écrit l’adresse de ton camarade ?",
+        "regle": {
+          "motif": "^(dans |sur )?(la |le )?(ligne |champ )?a ?:?$"
+        },
+        "faux": "C’est la toute première ligne du message, au-dessus de l’objet : une seule lettre.",
+        "aide": "Une seule lettre, en haut du message."
+      },
+      {
+        "type": "saisie",
+        "q": "Comment s’appelle la ligne où tu as écrit le titre de ton mail ?",
+        "regle": {
+          "motif": "objet"
+        },
+        "faux": "C’est la ligne juste au-dessus de la grande zone de texte.",
+        "aide": "Son nom est écrit en gris dans la ligne vide : « Ajouter un … »."
+      },
+      {
+        "type": "saisie",
+        "q": "Par quoi finissent toutes les adresses de l’école ? Recopie ce qui vient après @.",
+        "regle": {
+          "motif": "^@? ?arcampinbe$"
+        },
+        "faux": "Regarde l’adresse de ton camarade : recopie tout ce qui vient après le signe @.",
+        "aide": "Regarde l’adresse de ton camarade, après le signe @."
+      },
+      {
+        "type": "saisie",
+        "q": "Dans une adresse mail, quel signe sépare le nom de la personne et le nom de l’école ? Écris-le.",
+        "regle": {
+          "motif": "^(le signe |l'|une? )?(@|arobase|arobas|at)$"
+        },
+        "faux": "Regarde l’adresse de ton camarade : un seul signe n’est ni une lettre, ni un point.",
+        "aide": "Regarde l’adresse de ton camarade, au milieu."
+      },
+      {
+        "type": "saisie",
+        "q": "Quelle touche du clavier te fait passer à la ligne après « Bonjour » et le prénom ? Écris son nom.",
+        "regle": {
+          "motif": "^(la )?(touche )?(enter|entree)( ↵)?$"
+        },
+        "faux": "C’est une grande touche, à droite des lettres, avec une flèche ↵.",
+        "aide": "Cherche la flèche ↵, à droite des lettres du clavier."
+      },
+      {
+        "type": "saisie",
+        "q": "Quel signe termine la question que tu as envoyée à ton camarade ? Écris-le.",
+        "regle": {
+          "motif": "^(un |le |par un )?(\\?|point d'interrogation)$"
+        },
+        "faux": "Relis ta question dans ton mail : regarde le tout dernier signe de la phrase.",
+        "aide": "Ouvre ton mail parti et regarde la fin de ta question."
+      }
+    ],
+    [
+      {
+        "type": "saisie",
+        "q": "Quel est l’objet du mail que tu as reçu ? Recopie-le. Il n’y en a pas ? Écris : il manque.",
+        "regle": {
+          "motif": "^(?!(je|j'|oui|non|rien|objet|bonjour)\\b).{3,}"
+        },
+        "faux": "Recopie le titre exact du mail reçu, ou écris : il manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde tout en haut."
+      },
+      {
+        "type": "saisie",
+        "q": "Quelle est la salutation du mail que tu as reçu ? Recopie-la. Il n’y en a pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "^(bonjour|bonsoir|salut|coucou|hello|cher|chere)\\b|manque"
+        },
+        "faux": "Recopie les premiers mots du mail reçu, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde sa première ligne."
+      },
+      {
+        "type": "saisie",
+        "q": "Quelle question te pose le mail que tu as reçu ? Recopie-la. Il n’y en a pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "\\?|^(quel|est-ce|as-tu|aimes|tu |c'est quoi).{6,}|manque"
+        },
+        "faux": "Recopie toute la phrase, jusqu’à son dernier signe, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde au milieu de son texte."
+      },
+      {
+        "type": "saisie",
+        "q": "Quelle est la formule de fin du mail que tu as reçu ? Recopie-la. Il n’y en a pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "^(bonne|bon|belle|a |cordialement|merci|bien a|salutations|au revoir|bisous|amicalement).*|manque"
+        },
+        "faux": "Recopie la ligne juste avant la signature, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde l’avant-dernière ligne."
+      },
+      {
+        "type": "saisie",
+        "q": "Quelle classe est écrite dans la signature du mail que tu as reçu ? Recopie-la. Elle n’y est pas ? Écris : elle manque.",
+        "regle": {
+          "motif": "^(en |la )?[1-7] ?[a-z]{1,4}$|manque"
+        },
+        "faux": "Recopie seulement la classe, un chiffre et une lettre, ou écris : elle manque.",
+        "aide": "Ouvre le mail de ton camarade dans Outlook et regarde la toute dernière ligne."
+      },
+      {
+        "type": "saisie",
+        "q": "Combien de parties y a-t-il dans le mail que tu as reçu, sur les cinq ? Écris le chiffre.",
+        "regle": {
+          "motif": "^[0-5]( ?(sur|/) ?(5|cinq))?$"
+        },
+        "faux": "Compte les parties montrées par les flèches, une par une, et écris un seul chiffre.",
+        "aide": "Compte les flèches qui ont leur partie dans le mail reçu."
+      }
+    ],
+    [
+      {
+        "type": "trous",
+        "q": "Complète la règle avec les mots de la banque.",
+        "texte": "L’___ dit de quoi parle le mail. Le texte commence par la ___ et finit par la ___.",
+        "mots": [
+          "objet",
+          "salutation",
+          "signature"
+        ],
+        "pieges": [
+          "adresse",
+          "question"
+        ],
+        "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
+        "juste": "Tu connais l’ordre d’un mail correct.",
+        "faux": "",
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
+      },
+      {
+        "type": "trous",
+        "q": "Complète la règle avec les mots de la banque.",
+        "texte": "Après « Bonjour Monsieur », je mets une ___, puis je passe à la ___. Mon message est en ___ complètes.",
+        "mots": [
+          "virgule",
+          "ligne",
+          "phrases"
+        ],
+        "pieges": [
+          "majuscule",
+          "abréviations"
+        ],
+        "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
+        "juste": "Tu connais la forme d’un mail correct.",
+        "faux": "",
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
+      },
+      {
+        "type": "trous",
+        "q": "Complète la règle avec les mots de la banque.",
+        "texte": "Avant de signer, j’écris une ___ de fin. Ma signature donne mon prénom, mon ___ et ma ___.",
+        "mots": [
+          "formule",
+          "nom",
+          "classe"
+        ],
+        "pieges": [
+          "question",
+          "adresse"
+        ],
+        "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
+        "juste": "Tu connais la fin d’un mail correct.",
+        "faux": "",
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
+      },
+      {
+        "type": "trous",
+        "q": "Complète la règle avec les mots de la banque.",
+        "texte": "Sans ___, mon lecteur ne sait pas de quoi parle mon mail. C’est un ___ court, pas une ___ entière.",
+        "mots": [
+          "objet",
+          "titre",
+          "phrase"
+        ],
+        "pieges": [
+          "signature",
+          "camarade"
+        ],
+        "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
+        "juste": "Tu sais choisir un bon objet.",
+        "faux": "",
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
+      },
+      {
+        "type": "trous",
+        "q": "Complète la règle avec les mots de la banque.",
+        "texte": "Je commence mon mail par ___. Je n’écris pas comme dans un ___. Avant d’envoyer, je me ___.",
+        "mots": [
+          "Bonjour",
+          "SMS",
+          "relis"
+        ],
+        "pieges": [
+          "Enter",
+          "objet"
+        ],
+        "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
+        "juste": "Tu sais soigner un mail avant de l’envoyer.",
+        "faux": "",
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
+      },
+      {
+        "type": "trous",
+        "q": "Complète la règle avec les mots de la banque.",
+        "texte": "À mon professeur, j’écris « Bonjour ___, ». À un camarade, j’écris son ___. Ces deux mots prennent une ___.",
+        "mots": [
+          "Monsieur",
+          "prénom",
+          "majuscule"
+        ],
+        "pieges": [
+          "objet",
+          "signature"
+        ],
+        "phrase": "pourquoi n’écris-tu pas à ton professeur comme à un copain ?",
+        "juste": "Tu sais saluer la bonne personne.",
+        "faux": "",
+        "aide": "Lis tout le texte à voix basse avant de choisir un mot."
+      }
+    ]
+  ]
+}

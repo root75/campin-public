@@ -19,6 +19,14 @@
       }
     },
     {
+      "id": "messagerie-1-1re",
+      "titre": "Messagerie 01 — Un mail correct (1re)",
+      "chemin": "messagerie-1-1re/pas-a-pas/",
+      "etapes": 7,
+      "preuves": "messagerie-1-1re/pas-a-pas/preuves.json",
+      "criteres": 4
+    },
+    {
       "id": "messagerie-2",
       "titre": "Messagerie 02 — Je réponds, je joins, je transfère",
       "chemin": "messagerie-2/pas-a-pas/",
