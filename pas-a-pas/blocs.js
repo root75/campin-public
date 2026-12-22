@@ -1798,6 +1798,9 @@ function fin(z){
   z.append(txt("h2",null,FIN.titre), txt("p",null,FIN.texte));
   if(typeof FIN.diplome==="function"){ try { const d = FIN.diplome({ email:emailMoteur, classe:classeMoteur, valeurs:lisPartage() }); if(d) z.append(d); } catch(e){} }   // au choix de la fiche : un élément de plus sous le titre
   if(typeof GRILLE!=="undefined") z.append(grilleMoi());
+  // L'avis avant les mots croisés : placé dessous, à quatre ou cinq écrans du haut, 4 élèves sur 52 l'ont rempli
+  // (Messagerie 03, décembre 2026), contre 37 sur 41 dans Python où il se voyait en arrivant.
+  z.append(bilan());
   // Déclaratif : comme la phrase de la fin, la grille attend que toutes les étapes soient terminées.
   const jeu = FIN.motsCroises && (!DECLARATIF || premierManque()>=BLOCS.length) && encartMotsCroises(); if(jeu) z.append(jeu);
   z.append(encartRevisions());
@@ -1816,7 +1819,7 @@ function fin(z){
     zero.addEventListener("click",()=>{ etat = { atteint:0, erreurs:0, cases:{}, moi:{} }; ecrit(etat); oublieProgrammes(); try{ localStorage.removeItem(cleCases()); }catch(e){} casesDe = null; ici=0; humeur(); affiche(); });
     nav.append(zero);
   }
-  z.append(bilan(), plus, nav);
+  z.append(plus, nav);
   if(!DECLARATIF && !etat.fini){ etat.fini = true; ecrit(etat); envoie({ etape:BLOCS.length, type:"fini" }); }
 }
 /* La grille d'auto-évaluation « Moi » (const GRILLE) : une lettre par critère, enregistrée comme une case.
