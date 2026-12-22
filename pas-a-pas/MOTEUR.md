@@ -387,7 +387,7 @@ Une étape terminée se fête : bravo et confettis.
 
 ## Ce que le moteur fait seul
 
-Humeur du jour au bloc 1 ; avis en fin de parcours, juste après la grille « Moi » et avant les mots croisés (22/12/2026 : placé dessous, presque personne ne le voyait) ; cloche 🔔 « J'attends de l'aide » (à la sonnerie, « Ça coince ? » du bloc s'ouvre dans une fenêtre que l'élève referme, cloche allumée (20/11/2026) ; relue du
+Humeur du jour au bloc 1 ; avis en fin de parcours (« C'était comment ? » : un clic, puis une phrase facultative), juste après la grille « Moi » et avant les mots croisés (22/12/2026 : placé dessous, presque personne ne le voyait) ; cloche 🔔 « J'attends de l'aide » (à la sonnerie, « Ça coince ? » du bloc s'ouvre dans une fenêtre que l'élève referme, cloche allumée (20/11/2026) ; relue du
 serveur après un rechargement, éteinte quand le professeur la traite ; **un clic sonne, sans question ni motif avant** (17/11/2026), **3 sonneries par heure au plus** (une sonnerie éteinte par l'élève dans la minute ne compte pas ; tant que la demande est en cours, la cloche bouge un peu toutes les 3 secondes) — code commun [`cloche.js`](cloche.js), à charger
 avant `blocs.js` comme dans `modele/index.html`) ; bandeau « bravo » ; reprise de
 l'avancement depuis le serveur ; aperçu professeur `#bloc=N` avec le choix de la version de la preuve ;
