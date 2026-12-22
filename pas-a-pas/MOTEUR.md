@@ -250,6 +250,11 @@ hors séance et pour un cours dont l'identifiant finit par `-eval`.
   étape ensemble. S'il dit oui, le serveur invite un seul camarade à la fois, d'abord ceux qui ont fini, dans son groupe puis
   dans la classe, et le moins sollicité d'abord. Sans réponse en 60 s ou « Pas maintenant », au suivant ; plus personne, la demande
   s'ouvre à tous. « Je cherche encore » : redemandé une fois, cinq minutes plus tard, et noté dans « Entraide » avec le temps passé.
+- **« 🚶 Viens me voir »** : on commence toujours par écrit, chacun à sa place. Quand le message de l'aidant n'a pas suffi, l'élève aidé
+  peut lui proposer de venir ; l'aidant clique « J'y vais » s'il le veut, ou continue d'écrire. Deux élèves debout à la fois
+  (`ENT_DEBOUT`), cinq minutes chacun, sans toucher la souris. Une étape ensemble les rappelle à leur place.
+- **Démo** : [`aide-demo/`](../aide-demo/), deux postes côte à côte avec ce module et un faux serveur, réservée au professeur
+  (`?prof=chouette` une fois). Une règle qui change dans `Code.gs` se change aussi dans `aide-demo/demo.js`. Essai : `tests/aide-demo.cjs`.
 - **Reprendre la main** : ouvrir une étape ensemble du déroulé (tout sauf `atelier` et `fin`) met l'aide en pause. Les
   fenêtres se cachent, les demandes et leurs délais s'arrêtent, la cloche sonne le professeur. L'étape en autonomie suivante,
   ou l'arrêt du déroulé, fait tout repartir : demandes, aidants et textes commencés. Pas de bouton de plus.
