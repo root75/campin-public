@@ -1914,28 +1914,42 @@ function humeur(changer){
   h.append(l, txt("p","note", SUIVI && !APERCU ? "Un clic, puis je commence. Mon professeur voit l'humeur de la classe." : "Un clic, puis je commence."));
 }
 
-/* Mon avis, à la fin : trois questions ouvertes, une ligne du journal chacune.
-   Même liste dans pas-a-pas/tableau.html. */
-const AVIS = [["plu","Ce qui m'a plu"],["progres","Ce qui m'a aidé à progresser"],["gene","Ce qui m'a gêné dans le cours en ligne"]];
+/* Mon avis, à la fin : un clic, puis une phrase facultative (Vincent, 22/12/2026 : avec trois cases à écrire,
+   101 réponses sur 261 étaient « rien », « tout » ou un point). Le clic part tout de suite.
+   Les noms du journal restent ceux d'avant, connus du serveur : avis-plu = le smiley, avis-progres = la phrase.
+   Même liste dans pas-a-pas/tableau.js. */
+const AVIS = [["🙂","Bien"],["😐","Moyen"],["🙁","Pas bien"]];
 function bilan(){
-  const f = el("form","encart bilan");
-  f.append(txt("h3",null,"💬 Mon avis sur ce cours"), txt("p","note","Quelques mots suffisent. Je peux laisser une case vide."));
-  const champs = AVIS.map(([k,t])=>{
-    const lab = el("label"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 200; ta.value = (etat.avis||{})[k] || "";
-    lab.append(txt("span",null,t), ta); f.append(lab); return ta;
+  const f = el("form","encart bilan"), suivi = SUIVI && !APERCU;
+  const a = etat.avis = Object.assign({}, etat.avis);
+  const merci = txt("p","note","");
+  merci.setAttribute("role","status");
+  const dit = ()=>{ merci.textContent = suivi ? "✅ Envoyé à ton professeur. Merci !" : "✅ Merci ! (Rien n'est envoyé : la fiche n'est pas suivie.)"; };
+  const l = el("div","smileys");
+  AVIS.forEach(([e,t])=>{
+    const v = e+" "+t, b = el("button", a.plu===v ? "choisi" : ""); b.type="button";
+    b.setAttribute("aria-pressed", String(a.plu===v));
+    b.append(txt("span","emoji",e), txt("span",null,t));
+    b.addEventListener("click",()=>{
+      if(a.plu!==v){ a.plu = v; ecrit(etat); envoie({ etape:BLOCS.length, type:"avis-plu", reponse:v }); }
+      [...l.children].forEach(x=>{ x.classList.toggle("choisi", x===b); x.setAttribute("aria-pressed", String(x===b)); });
+      dit();
+    });
+    l.append(b);
   });
-  const ok = txt("button","btn plein", etat.avis ? "Modifier mon avis" : "Envoyer mon avis"); ok.type="submit";
-  const merci = txt("p","note", etat.avis ? "✅ Avis envoyé. Merci !" : "");
-  const act = el("div","actions"); act.append(ok, merci); f.append(act);
+  const lab = el("label"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 200; ta.value = a.progres || "";
+  lab.append(txt("span",null,"Qu'est-ce qui t'a aidé ou bloqué ? (facultatif)"), ta);
+  const ok = txt("button","btn vide","Envoyer ma phrase"); ok.type="submit";
+  const act = el("div","actions"); act.append(ok, merci);
+  f.append(txt("h3",null,"💬 C'était comment ?"), txt("p","note", suivi ? "Un clic suffit. Ton professeur lit les réponses : réponds franchement, ce n'est pas coté." : "Un clic suffit."), l, lab, act);
   f.addEventListener("submit", e=>{
     e.preventDefault();
-    const a = {}; AVIS.forEach(([k],i)=>{ a[k] = champs[i].value.trim(); });
-    if(!Object.values(a).some(Boolean)){ merci.textContent = "J'écris au moins quelques mots dans une des cases."; return; }
-    etat.avis = a; ecrit(etat);
-    AVIS.forEach(([k])=>envoie({ etape:BLOCS.length, type:"avis-"+k, reponse:a[k] }));
-    ok.textContent = "Modifier mon avis";
-    merci.textContent = SUIVI && !APERCU ? "✅ Avis envoyé à mon professeur. Merci !" : "✅ Merci ! (Rien n'est envoyé : la fiche n'est pas suivie.)";
+    const t = ta.value.trim();
+    if(!t && !a.progres){ merci.textContent = "Écris d'abord quelques mots."; return; }
+    if(t!==a.progres){ a.progres = t; ecrit(etat); envoie({ etape:BLOCS.length, type:"avis-progres", reponse:t }); }
+    dit();
   });
+  if(AVIS.some(([e,t])=>a.plu===e+" "+t)) dit();
   return f;
 }
 

@@ -18,7 +18,7 @@ function majVoirCours(){
 }
 /* Mêmes listes que dans les fiches : l'humeur est enregistrée « emoji libellé ». */
 const HUMEURS = [["😄","Super"],["🙂","Bien"],["😐","Bof"],["🙁","Pas top"],["😣","Pas bien"]];
-const AVIS = [["plu","Ce qui m'a plu"],["progres","Ce qui m'a aidé à progresser"],["gene","Ce qui m'a gêné dans le cours en ligne"]];
+const AVIS = [["🙂","Bien"],["😐","Moyen"],["🙁","Pas bien"]];   // la fin de la fiche : un clic (avis-plu), puis une phrase (avis-progres)
 const RAFRAICHIR = 15000;
 const INACTIF = 8 * 60000;
 /* Coincé sans sonner : 10 min sur le même bloc, encore actif (pas inactif), sans cloche. */
@@ -617,15 +617,24 @@ function syntheses(d, el, n, ids){
     }
   }
   const za = $("avis"); za.replaceChildren();
-  AVIS.forEach(([k,t])=>{
-    const col = txt("div"); col.append(txt("h3",null,t));
-    const rep = el.filter(e=>e.avis && e.avis[k]);
-    if(!rep.length) col.append(txt("p","vide","Pas encore de réponse."));
-    else { const ul = txt("ul"); rep.forEach(e=>{ const li = txt("li",null,e.avis[k]+" "); li.append(txt("span","qui","— "+nom(e.email))); ul.append(li); }); col.append(ul); }
+  // Une colonne par smiley : qui l'a choisi, et sa phrase. Les réponses d'avant le 22/12/2026 (trois questions) à part.
+  const smiley = e => (AVIS.find(([m,t])=>e.avis && e.avis.plu===m+" "+t) || [])[0];
+  const colonne = (titre, rep, phrase)=>{
+    const col = txt("div"); col.append(txt("h3",null,titre));
+    if(!rep.length) col.append(txt("p","vide","Personne."));
+    else { const ul = txt("ul"); rep.forEach(e=>{ const p = phrase(e), li = txt("li",null,p ? p+" " : ""); li.append(txt("span","qui",(p ? "— " : "")+nom(e.email))); ul.append(li); }); col.append(ul); }
     za.append(col);
-  });
-  const nAvis = el.filter(e=>e.avis && AVIS.some(([k])=>e.avis[k])).length;
-  resume("resume-avis", nAvis ? nAvis+(nAvis>1?" élèves ont donné leur avis":" élève a donné son avis") : "pas encore d’avis");
+  };
+  const ontRepondu = el.filter(e=>e.avis && Object.values(e.avis).some(Boolean));
+  const parSmiley = AVIS.map(([m])=>ontRepondu.filter(e=>smiley(e)===m));
+  const autres = ontRepondu.filter(e=>!smiley(e));
+  if(!ontRepondu.length) za.append(txt("p","vide","Pas encore de réponse."));
+  else {
+    if(autres.length<ontRepondu.length) AVIS.forEach(([m,t],i)=>colonne(m+" "+t+" · "+parSmiley[i].length, parSmiley[i], e=>e.avis.progres));
+    if(autres.length) colonne("Sans smiley", autres, e=>["plu","progres","gene"].map(k=>e.avis[k]).filter(Boolean).join(" · "));
+  }
+  const nAvis = ontRepondu.length;
+  resume("resume-avis", nAvis ? nAvis+(nAvis>1?" élèves ont répondu":" élève a répondu")+AVIS.map(([m],i)=>parSmiley[i].length ? " · "+m+" "+parSmiley[i].length : "").join("") : "pas encore d’avis");
   phrasesLibres(el);
 }
 /* « Explique avec tes mots » : les phrases libres des blocs à trous, non jugées par la fiche, pour la
