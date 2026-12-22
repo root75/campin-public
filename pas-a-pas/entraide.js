@@ -8,6 +8,8 @@
    Les demandes arrivent avec moment() (sequence-eleve.js ▸ Entraide.recoit) : aucun appel de plus tant que rien ne se
    passe. Une relecture toutes les 8 s seulement pour celui qui attend et celui qui aide.
    Celui qui n'avance plus reçoit « Tu veux un coup de main ? » ; s'il dit oui, un camarade qui a fini est invité à l'aider.
+   D'abord par écrit, chacun à sa place. Si le message n'a pas suffi, « 🚶 Viens me voir » : l'aidant se lève s'il le veut, deux
+   élèves debout à la fois, et une étape ensemble les rappelle à leur place (Vincent, 22/12/2026).
    Le serveur décide de tout (Code.gs, « Je demande de l'aide ») ; rien n'est gardé sur le poste. Tout s'écrit en textContent. */
 (() => {
   if(window.Entraide) return;
@@ -15,7 +17,7 @@
   const bouton = (t, cls, f) => { const b = el("button", "btn " + cls, t); b.type = "button"; b.addEventListener("click", () => f(b)); return b; };
   const propre = e => String(e && e.message || e || "Le suivi ne répond pas : réessaie dans un instant.").replace(/^(Exception|Error|ScriptError): /, "");
   const RELIT = 8000, CHOIX = 15000, LONG = 160;
-  let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, ouvert = false, panneau, phrase = "", ditMoi = "", correction = null, vus = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "", reduit = {}, monte = {};
+  let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, ouvert = false, panneau, phrase = "", ditMoi = "", correction = null, vus = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "", ditAller = "", reduit = {}, monte = {};
   /* Une étape ensemble est ouverte au tableau : l'aide attend. Rien n'est effacé ; la cloche sonne le professeur. */
   const pause = () => document.body.classList.contains("en-sequence");
   /* « Tu veux un coup de main ? » (Vincent, 22/12/2026) : proposé, jamais imposé, à celui qui dépasse le temps prévu du
@@ -45,6 +47,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
 #aide.ent-ouvert #aide-texte,#aide.ent-ouvert .cloche-mot form,#aide.ent-ouvert .cloche-mot .cloche-note{display:none!important}
 #aide.ent-attend #aide-btn{background:var(--soleil,#f6c945)}
 .ent-indice{padding:8px 12px;border-left:5px solid var(--encre-bouton,#1d5a73);border-radius:8px;background:var(--papier,#f3f5f7);overflow-wrap:anywhere}
+.ent-viens{font-weight:700}.ent-regles{margin:0;padding-left:1.2rem;display:grid;gap:4px}
 @media print{.ent-dock,.ent-panneau{display:none}}`;
     document.head.append(s);
   }
@@ -53,7 +56,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
   function prend(r){
     if(!r) return;
     if(r.actif === false){ actif = false; moi = aide = null; demandes = []; dessine(); return; }
-    const avant = aide && aide.i;
+    const avant = aide && aide.i, vAvant = aide && aide.viens;
     const dAvant = moi && moi.i;
     moi = r.moi || null; aide = r.aide || null;
     if(!moi || moi.i !== dAvant) correction = null;
@@ -61,7 +64,8 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     else if(dAvant) ouvert = false;
     // Personne n'a pris la demande : la cloche sonne chez le professeur, une seule fois.
     if(!pause() && moi && !moi.prof && !moi.aidant && !moi.indices.length && moi.seul <= 0) appelleProf();
-    if((aide && aide.i) !== avant){ brouillon = ""; dit = ""; reduit.aide = false; }
+    if(aide && ((aide.viens && !vAvant) || aide.va)) reduit.aide = false;   // on le demande : la fenêtre se rouvre
+    if((aide && aide.i) !== avant){ brouillon = ""; dit = ditAller = ""; reduit.aide = false; }
     dessine(); rythme();
   }
   /* Une action de l'élève : le bouton se bloque, le refus du serveur s'affiche tel quel. */
@@ -108,7 +112,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     const c = el("section", "ent-carte"), l = el("div", "ent-groupes");
     c.setAttribute("aria-label", "Mon groupe");
     c.append(titre("groupe", groupe.mien >= 0 ? "👥 Tu es dans le groupe " + (groupe.mien + 1) : "👥 Choisis ton groupe"),
-      el("p", "note", "Deux minutes pour choisir. On s’aide par écrit, chacun reste à sa place."));
+      el("p", "note", "Deux minutes pour choisir. On s’aide d’abord par écrit, chacun à sa place."));
     if(moi) c.append(el("p", "ent-indice", maPhrase()), el("p", "note", quiVoit()));
     groupe.groupes.forEach((g, k) => {
       const b = el("button", null, "Groupe " + (k + 1) + " · " + (g.length ? g.join(", ") : "vide")); b.type = "button";
@@ -153,7 +157,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
       const d = demandes.find(x => !ignores[x.i] && o.atteint() >= x.b); if(moi) return null; if(!d) return offre ? carteOffre() : null;
       const c = el("section", "ent-carte"); c.setAttribute("role", "status");
       if(d.inv){
-        c.append(el("p", "ent-titre", (d.inv === 2 ? "🎉 Tu as fini, bravo ! " : "") + "Tu peux aider " + d.p + " au bloc\u00a0" + d.b + "\u00a0?"), el("p", "note", o.titre(d.b) + ". Tu l’as déjà réussi : explique-lui par écrit."));
+        c.append(el("p", "ent-titre", (d.inv === 2 ? "🎉 Tu as fini, bravo ! " : "") + "Tu peux aider " + d.p + " au bloc\u00a0" + d.b + "\u00a0?"), el("p", "note", o.titre(d.b) + ". Tu l’as déjà réussi : explique-lui par écrit, de ta place."));
         const pied = el("div", "ent-pied");
         pied.append(bouton("🤝 Oui, j’aide", "plein", b => agis(b, "entraidePrendre", d.i).then(ok => { if(!ok){ ignores[d.i] = true; dessine(); } })),
           bouton("Pas maintenant", "vide", () => { ignores[d.i] = true; dessine(); o.appel("entraideRefuser", o.cours, d.i).catch(() => {}); }));
@@ -172,12 +176,15 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
       return c;
     }
     if(reduit.aide) return rouvre("aide", "🤝 Tu aides " + aide.p);
+    if(aide.va) return surPlace(c, Q);
     c.append(titre("aide", "🤝 Tu aides " + aide.p + " · bloc " + aide.b), el("p", "note", o.titre(aide.b)), el("p", null, aide.p + " : « " + aide.m + " »"));
     if(Q.q) c.append(el("p", "ent-question", Q.q));
     if(Q.texte) c.append(el("p", "note", Q.texte));
     if(Q.c){ const u = el("ul"); Q.c.forEach(x => u.append(el("li", null, x))); c.append(u); }
     aide.indices.forEach(x => c.append(el("p", "ent-indice", "💡 " + x)));
-    const f = el("form", "ent-forme"), t = el("textarea"), go = el("button", "btn plein", aide.indices.length ? "Envoyer un autre message" : "Envoyer mon aide"), id = "ent-indice-" + aide.i, lab = el("label", null, Q.q ? "Explique sans donner le mot :" : "Explique-lui comment faire :");
+    if(aide.viens) c.append(el("p", "ent-viens", "🚶 " + aide.p + " n’y arrive pas encore et veut bien que tu viennes."),
+      bouton("🚶 J’y vais", "plein", b => bouge(b, true)), refusAller(), el("p", "note", "Tu préfères rester assis ? Écris-lui un autre message."));
+    const f = el("form", "ent-forme"), t = el("textarea"), go = el("button", "btn " + (aide.viens ? "vide" : "plein"), aide.indices.length ? "Envoyer un autre message" : "Envoyer mon aide"), id = "ent-indice-" + aide.i, lab = el("label", null, Q.q ? "Explique sans donner le mot :" : "Explique-lui comment faire :");
     lab.htmlFor = t.id = id; t.rows = 3; t.maxLength = 160; t.value = brouillon; t.placeholder = "Où regarder ? Sur quoi cliquer ?"; if(Q.q) t.placeholder = "À quoi ça sert ? Où regarder ?";
     t.addEventListener("input", () => { brouillon = t.value; });
     go.type = "submit";
@@ -185,6 +192,19 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
       o.appel("entraideIndice", o.cours, aide.i, x).then(r => { brouillon = ""; dit = ""; cles.aide = ""; prend(r); }, err => { dit = propre(err); go.disabled = false; refus.textContent = dit; refus.hidden = false; t.focus(); }); });
     const refus = el("p", "ent-refus", dit); refus.hidden = !dit; refus.setAttribute("role", "alert");
     f.append(lab, t, refus, go); c.append(f, bouton("Je passe la main", "vide", b => agis(b, "entraideLaisser", aide.i)));
+    return c;
+  }
+
+  /* Aller le voir : l'aidant est debout, sa fiche lui dit comment aider et quand revenir. */
+  const saitVenir = () => { try { return typeof google.script.run.entraideVenir === "function"; } catch(e){ return false; } };
+  const bouge = (b, part) => agis(b, "entraideAller", aide.i, part).then(() => { ditAller = dit; dit = ""; cles["ent-aide"] = ""; dessine(); });
+  const refusAller = () => { const x = el("p", "ent-refus", ditAller); x.hidden = !ditAller; x.setAttribute("role", "alert"); return x; };
+  function surPlace(c, Q){
+    const fini = aide.va === 2;
+    c.append(el("p", "ent-titre", fini ? "🪑 Reviens à ta place" : "🚶 Va voir " + aide.p + " · bloc " + aide.b));
+    if(fini) c.append(el("p", null, "Les cinq minutes sont passées. Tu peux encore lui écrire d’ici."));
+    else { const u = el("ul", "ent-regles"); ["Parle à voix basse.", "Ne touche ni sa souris ni son clavier : c’est " + aide.p + " qui fait.", Q.q ? "Explique sans donner le mot." : "Montre où regarder.", "Puis reviens à ta place : cinq minutes au plus."].forEach(x => u.append(el("li", null, x))); c.append(u); }
+    c.append(refusAller(), bouton("🪑 Je suis à ma place", "plein", b => bouge(b, false)));
     return c;
   }
 
@@ -223,7 +243,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     l.append(el("p", "ent-titre", "🙋 Ma demande · bloc " + moi.b), bouton("▴ Réduire", "vide ent-reduire", () => { ouvert = false; dessine(); }));
     c.append(l); if(correction !== null) corrige(c); else c.append(el("p", null, "« " + moi.m + " »"));
     moi.indices.forEach(x => c.append(el("p", "ent-indice", "💡 " + x.n + " : « " + x.x + " »")));
-    c.append(el("p", "note", moi.indices.length ? "À toi d’essayer." : moi.aidant ? "🤝 " + moi.aidant + " va t’aider : son message arrive ici."
+    c.append(el("p", "note", moi.va ? "🚶 " + moi.aidant + " vient te voir. Tu gardes la souris : " + moi.aidant + " explique, toi tu fais." : moi.viens && moi.aidant ? "🚶 " + moi.aidant + " est au courant. Reste à ta place et continue d’essayer." : moi.indices.length ? "À toi d’essayer." : moi.aidant ? "🤝 " + moi.aidant + " va t’aider : son message arrive ici."
       : prof ? "🔔 Le professeur est prévenu. Continue ce que tu peux." : quiVoit() + " Tu peux continuer à chercher."));
     if(prof && (moi.indices.length || moi.aidant)) c.append(el("p", "note", "🔔 Le professeur est prévenu aussi."));
     if(correction !== null) return;   // un seul geste à la fois
@@ -231,6 +251,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     const pied = el("div", "ent-pied");
     pied.append(bouton("✓ C’est bon, merci", "plein", b => { b.disabled = true; o.eteint(); o.appel("entraideAnnuler", o.cours).then(r => { ditMoi = ""; prend(r); }, e => { ditMoi = propre(e); panneau._cle = ""; dessine(); }); }));
     if(saitModifier()) pied.append(bouton("✏️ Modifier", "vide", () => { correction = moi.m; ditMoi = ""; dessine(); const t = panneau.querySelector("textarea"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }));
+    if(saitVenir() && moi.aidant && !moi.viens && moi.indices.some(x => x.n === moi.aidant)) pied.append(bouton("🚶 " + moi.aidant + " peut venir me voir", "vide", b => { b.disabled = true; o.appel("entraideVenir", o.cours).then(r => { ditMoi = ""; prend(r); }, e => { ditMoi = propre(e); panneau._cle = ""; dessine(); }); }));
     if(!prof && moi.indices.length) pied.append(bouton("🔔 Ça ne suffit pas : le professeur", "vide", () => { appelleProf(); dessine(); }));
     c.append(pied);
   }
@@ -245,7 +266,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     ancre.classList.toggle("ent-ouvert", ouvert); ancre.classList.toggle("ent-attend", !!moi && !pause());
     const l = moi ? null : ouvert && o.ou();
     if(!actif || (!moi && !l)) ouvert = false;
-    const cle = JSON.stringify([ouvert, moi && [moi.i, moi.m, correction !== null, moi.classe, moi.invite, moi.aidant, moi.indices, moi.prof, o.profSait()], l && [l.bloc, l.question, avecGroupe()], ditMoi]);
+    const cle = JSON.stringify([ouvert, moi && [moi.i, moi.m, correction !== null, moi.classe, moi.invite, moi.aidant, moi.viens, moi.va, moi.indices, moi.prof, o.profSait()], l && [l.bloc, l.question, avecGroupe()], ditMoi]);
     if(panneau._cle === cle) return; panneau._cle = cle;
     gardeFocus(panneau, () => { panneau.hidden = !ouvert; panneau.replaceChildren(); if(!ouvert) return; if(moi) maDemande(panneau); else formulaire(panneau); });
   }
@@ -254,7 +275,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     if(!dock) return;
     const place = (nom, cle, fait) => { if(cles[nom] === cle) return; cles[nom] = cle; const z = dock.querySelector("." + nom), n = actif ? fait() : null; gardeFocus(z, () => { z.replaceChildren(...(n ? [n] : [])); z.hidden = !n; }); };
     const d = demandes.find(x => !ignores[x.i] && o.atteint() >= x.b);
-    place("ent-aide", JSON.stringify([actif, aide && [aide.i, aide.m, aide.trouve, aide.indices.length], !!reduit.aide, !aide && !moi && (d || offre)]), carteAide);
+    place("ent-aide", JSON.stringify([actif, aide && [aide.i, aide.m, aide.trouve, aide.viens, aide.va, aide.indices.length], !!reduit.aide, !aide && !moi && (d || offre)]), carteAide);
     if(!actif) mot.textContent = "";
     place("ent-groupe", JSON.stringify([actif, groupe && [groupe.mien, groupe.groupes, groupe.refus, groupe.reste > 0 && Date.now() < finChoix], !!reduit.groupe, !!aide, moi && [moi.m, moi.classe, moi.invite]]), () => aide ? null : carteGroupe());
     dessinePanneau();

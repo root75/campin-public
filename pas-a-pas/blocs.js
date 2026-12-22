@@ -1429,7 +1429,7 @@ function ouJeBute(){
 }
 function chargeEntraide(){
   if(!entraidePossible() || document.getElementById("script-entraide")) return;
-  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=coup-20261222";
+  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=debout-20261222";
   s.onload = () => {
     if(!window.Entraide) return;
     Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, ou:ouJeBute, cherche:()=>ici<BLOCS.length && ici>=etat.atteint && !enPause(), minutes:b=>Number((BLOCS[b-1]||{}).min)||0, titre:b=>(BLOCS[b-1]||{}).titre||"", profSait:()=>enAide,
