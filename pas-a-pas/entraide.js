@@ -14,12 +14,12 @@
   const bouton = (t, cls, f) => { const b = el("button", "btn " + cls, t); b.type = "button"; b.addEventListener("click", () => f(b)); return b; };
   const propre = e => String(e && e.message || e || "Le suivi ne répond pas : réessaie dans un instant.").replace(/^(Exception|Error|ScriptError): /, "");
   const RELIT = 8000, CHOIX = 15000, LONG = 160;
-  let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, ouvert = false, panneau, phrase = "", ditMoi = "", vus = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "", reduit = {}, monte = {};
+  let o = null, actif = false, groupe = null, moi = null, aide = null, mot = null, demandes = [], ignores = {}, ouvert = false, panneau, phrase = "", ditMoi = "", correction = null, vus = 0, dock, minuterie = 0, finChoix = 0, brouillon = "", dit = "", reduit = {}, monte = {};
   const cles = {};   // ce que chaque partie affiche : on ne redessine pas ce que l'élève est en train de lire ou d'écrire
 
   function style(){
     const s = el("style");
-    s.textContent = `.ent-dock{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;z-index:18;display:grid;gap:8px;width:min(23rem,calc(100vw - 24px));justify-items:start}
+    s.textContent = `.ent-dock{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;z-index:18;display:grid;gap:8px;/* la marge à gauche du bloc (800 px), pour ne pas couvrir le travail */width:min(clamp(16rem,calc(50vw - 424px),23rem),calc(100vw - 24px));justify-items:start}
 body.en-sequence .ent-dock{display:none}
 .ent-carte{width:100%;box-sizing:border-box;max-height:calc(100vh - 90px);overflow:auto;background:var(--carte,#fff);color:var(--encre,#1f2a33);border:3px solid var(--encre-bouton,#1d5a73);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px #0003;display:grid;gap:8px}
 .ent-carte p{margin:0}.ent-titre{font-weight:800}
@@ -49,6 +49,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     const avant = aide && aide.i;
     const dAvant = moi && moi.i;
     moi = r.moi || null; aide = r.aide || null;
+    if(!moi || moi.i !== dAvant) correction = null;
     if(moi){ phrase = ""; const n = moi.indices.length; if(moi.i === dAvant && n > vus) ouvert = true; vus = n; }   // un indice arrive : il s'ouvre
     else if(dAvant) ouvert = false;
     // Personne n'a pris la demande : la cloche sonne chez le professeur, une seule fois.
@@ -76,6 +77,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
   const rouvre = (nom, t) => { const b = bouton(t + " ▴", "vide ent-rouvre", () => { reduit[nom] = false; dessine(); const x = dock.querySelector(".ent-" + nom + " :is(textarea,.ent-reduire)"); if(x) x.focus(); }); b.setAttribute("aria-expanded", "false"); return b; };
 
   /* ----- Mon groupe ----- */
+  const maPhrase = () => moi ? "🙋 Ma demande : « " + moi.m + " »" : "";
   function recoitGroupe(r){
     if(!r || !r.actif) return;
     actif = true; groupe = r; finChoix = Date.now() + r.reste;
@@ -91,7 +93,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     if(!groupe) return null;
     if(groupe.reste <= 0 || Date.now() >= finChoix){
       const autres = groupe.mien >= 0 ? groupe.groupes[groupe.mien].filter(p => p !== groupe.moi) : [];
-      mot.textContent = autres.length ? "👥 Mon groupe : " + autres.join(", ") + " et moi" : "";
+      mot.textContent = [autres.length ? "👥 Mon groupe : " + autres.join(", ") + " et moi" : "", maPhrase()].filter(Boolean).join(" · ");
       return null;
     }
     mot.textContent = "";
@@ -100,6 +102,7 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     c.setAttribute("aria-label", "Mon groupe");
     c.append(titre("groupe", groupe.mien >= 0 ? "👥 Tu es dans le groupe " + (groupe.mien + 1) : "👥 Choisis ton groupe"),
       el("p", "note", "Deux minutes pour choisir. On s’aide par écrit, chacun reste à sa place."));
+    if(moi) c.append(el("p", "ent-indice", maPhrase()), el("p", "note", quiVoit()));
     groupe.groupes.forEach((g, k) => {
       const b = el("button", null, "Groupe " + (k + 1) + " · " + (g.length ? g.join(", ") : "vide")); b.type = "button";
       b.setAttribute("aria-pressed", String(k === groupe.mien)); b.disabled = k === groupe.mien || g.length >= groupe.places;
@@ -160,37 +163,57 @@ body:has(.ent-dock .ent-carte){padding-bottom:22rem}
     if(ditMoi) c.append(bouton("🔔 J’appelle le professeur", "vide", b => envoie("", b, (x, ici) => { ditMoi = ""; ouvert = false; phrase = ""; dessine(); o.sonne(ici.bloc, x); })));
     c.append(bouton("Fermer", "vide", () => { ouvert = false; ditMoi = ""; dessine(); }));
   }
+  const quiVoit = () => moi.classe ? "La classe voit ta demande." : "Ton groupe voit ta demande.";
+  const saitModifier = () => { try { return typeof google.script.run.entraideModifier === "function"; } catch(e){ return false; } };
+  /* Corriger sa phrase (Vincent, 22/12/2026) : la demande garde sa place et son aidant. */
+  function corrige(c){
+    const f = el("form", "ent-forme"), t = el("textarea"), go = el("button", "btn plein", "Enregistrer"), lab = el("label", "ent-titre", "✏️ Je modifie ma demande"), pied = el("div", "ent-pied");
+    lab.htmlFor = t.id = "ent-correction"; t.rows = 2; t.maxLength = LONG; t.value = correction; go.type = "submit";
+    t.addEventListener("input", () => { correction = t.value; });
+    f.append(lab, t); if(ditMoi){ const x = el("p", "ent-refus", ditMoi); x.setAttribute("role", "alert"); f.append(x); }
+    pied.append(go, bouton("Annuler", "vide", () => { correction = null; ditMoi = ""; dessine(); }));
+    f.append(pied);
+    f.addEventListener("submit", e => { e.preventDefault(); const x = t.value.trim(); if(go.disabled) return; if(!x){ t.focus(); return; } go.disabled = true;
+      o.appel("entraideModifier", o.cours, x).then(r => { correction = null; ditMoi = ""; prend(r); }, err => { ditMoi = propre(err); panneau._cle = ""; dessine(); }); });
+    c.append(f);
+  }
   function maDemande(c){
     const l = el("div", "ent-tete"), prof = moi.prof || o.profSait();
     l.append(el("p", "ent-titre", "🙋 Ma demande · bloc " + moi.b), bouton("▴ Réduire", "vide ent-reduire", () => { ouvert = false; dessine(); }));
-    c.append(l, el("p", null, "« " + moi.m + " »"));
+    c.append(l); if(correction !== null) corrige(c); else c.append(el("p", null, "« " + moi.m + " »"));
     moi.indices.forEach(x => c.append(el("p", "ent-indice", "💡 " + x.n + " : « " + x.x + " »")));
     c.append(el("p", "note", moi.indices.length ? "À toi d’essayer." : moi.aidant ? "🤝 " + moi.aidant + " t’écrit une aide."
-      : prof ? "🔔 Le professeur est prévenu. Continue ce que tu peux." : (moi.classe ? "La classe voit ta demande." : "Ton groupe voit ta demande.") + " Tu peux continuer à chercher."));
+      : prof ? "🔔 Le professeur est prévenu. Continue ce que tu peux." : quiVoit() + " Tu peux continuer à chercher."));
     if(prof && (moi.indices.length || moi.aidant)) c.append(el("p", "note", "🔔 Le professeur est prévenu aussi."));
+    if(correction !== null) return;   // un seul geste à la fois
     if(ditMoi) c.append(el("p", "ent-refus", ditMoi));
     const pied = el("div", "ent-pied");
     pied.append(bouton("✓ C’est bon, merci", "plein", b => { b.disabled = true; o.eteint(); o.appel("entraideAnnuler", o.cours).then(r => { ditMoi = ""; prend(r); }, e => { ditMoi = propre(e); panneau._cle = ""; dessine(); }); }));
+    if(saitModifier()) pied.append(bouton("✏️ Modifier", "vide", () => { correction = moi.m; ditMoi = ""; dessine(); const t = panneau.querySelector("textarea"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }));
     if(!prof && moi.indices.length) pied.append(bouton("🔔 Ça ne suffit pas : le professeur", "vide", () => { appelleProf(); dessine(); }));
     c.append(pied);
+  }
+  /* Redessiner pendant que l'élève écrit : le curseur reste où il est. */
+  function gardeFocus(zone, fait){
+    const a = document.activeElement, id = a && a.tagName === "TEXTAREA" && zone.contains(a) ? a.id : "", p = id ? [a.selectionStart, a.selectionEnd] : null;
+    fait(); const n = id && document.getElementById(id); if(n){ n.focus(); n.setSelectionRange(p[0], p[1]); }
   }
   function dessinePanneau(){
     const ancre = panneau.parentNode; ancre.classList.toggle("ent-ouvert", ouvert); ancre.classList.toggle("ent-attend", !!moi);
     const l = moi ? null : ouvert && o.ou();
     if(!actif || (!moi && !l)) ouvert = false;
-    const cle = JSON.stringify([ouvert, moi && [moi.i, moi.classe, moi.aidant, moi.indices, moi.prof, o.profSait()], l && [l.bloc, l.question, avecGroupe()], ditMoi]);
+    const cle = JSON.stringify([ouvert, moi && [moi.i, moi.m, correction !== null, moi.classe, moi.aidant, moi.indices, moi.prof, o.profSait()], l && [l.bloc, l.question, avecGroupe()], ditMoi]);
     if(panneau._cle === cle) return; panneau._cle = cle;
-    panneau.hidden = !ouvert; panneau.replaceChildren(); if(!ouvert) return;
-    if(moi) maDemande(panneau); else formulaire(panneau);
+    gardeFocus(panneau, () => { panneau.hidden = !ouvert; panneau.replaceChildren(); if(!ouvert) return; if(moi) maDemande(panneau); else formulaire(panneau); });
   }
 
   function dessine(){
     if(!dock) return;
-    const place = (nom, cle, fait) => { if(cles[nom] === cle) return; cles[nom] = cle; const z = dock.querySelector("." + nom), n = actif ? fait() : null; z.replaceChildren(...(n ? [n] : [])); z.hidden = !n; };
+    const place = (nom, cle, fait) => { if(cles[nom] === cle) return; cles[nom] = cle; const z = dock.querySelector("." + nom), n = actif ? fait() : null; gardeFocus(z, () => { z.replaceChildren(...(n ? [n] : [])); z.hidden = !n; }); };
     const d = demandes.find(x => !ignores[x.i] && o.atteint() >= x.b);
-    place("ent-aide", JSON.stringify([actif, aide && [aide.i, aide.trouve, aide.indices.length], !!reduit.aide, !aide && !moi && d]), carteAide);
+    place("ent-aide", JSON.stringify([actif, aide && [aide.i, aide.m, aide.trouve, aide.indices.length], !!reduit.aide, !aide && !moi && d]), carteAide);
     if(!actif) mot.textContent = "";
-    place("ent-groupe", JSON.stringify([actif, groupe && [groupe.mien, groupe.groupes, groupe.refus, groupe.reste > 0 && Date.now() < finChoix], !!reduit.groupe, !!aide]), () => aide ? null : carteGroupe());
+    place("ent-groupe", JSON.stringify([actif, groupe && [groupe.mien, groupe.groupes, groupe.refus, groupe.reste > 0 && Date.now() < finChoix], !!reduit.groupe, !!aide, moi && [moi.m, moi.classe]]), () => aide ? null : carteGroupe());
     dessinePanneau();
   }
 

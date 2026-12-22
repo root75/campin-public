@@ -244,6 +244,8 @@ hors séance et pour un cours dont l'identifiant finit par `-eval`.
 - À l'ouverture de la séquence, l'élève choisit son groupe (2 minutes, 4 places) ; le site range ensuite les autres.
 - **La cloche est l'entrée, à n'importe quel bloc** : un clic demande « Qu'est-ce qui ne va pas ? ». La phrase part au
   groupe, et à toute la classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
+- « ✏️ Modifier » corrige la phrase sans perdre sa place ni son aidant. La demande se lit aussi dans la carte du groupe,
+  puis sous « Mon groupe ». Seul dans son groupe : la demande part tout de suite à la classe.
 - Le professeur est sonné, avec la phrase, si personne n'a pris la demande après 3 minutes, ou si l'élève aidé clique
   « Ça ne suffit pas ». Cette sonnerie compte dans les trois par heure ; les demandes au groupe, non.
 - Demande faite devant la question de preuve : l'aidant voit la question, et le message qui contient la réponse est
