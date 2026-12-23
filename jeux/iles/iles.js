@@ -116,25 +116,50 @@
       for (let k = 0; k + 3 <= String(col).length; k += 3) { const b = PAR_LETTRE[col[k]]; if (b) ile[x][y].push({ t: b.id, o: col.slice(k + 1, k + 3) }); } });
     return ile;
   }
+  /* Un coup joué sur le poste sans attendre le serveur (23/12/2026) : les règles de Code.gs (plIleCoup_), sur l'île reçue
+     { cl, g, n, t, mc, ib, moi }, qui est modifiée si le coup est permis. Rend '' ou la raison du refus. Le serveur a le dernier mot. */
+  function coup(vue, x, y, l) {
+    const g = vue.g, N = g.length === 100 ? 10 : 16, i = x * N + y, col = String(g[i] || ''), ici = ileDe(vue.cl, g, vue.t);
+    if (l === '-') {
+      if (chantiers(ici, vue.mc).some(c => c.fini && c.ch.cases.some(q => q[0] === x && q[1] === y))) return 'chantier';
+      if (col.length < 3 || col.slice(-2) !== vue.moi) return 'pas-a-toi';
+      g[i] = col.slice(0, -3); vue.ib = (vue.ib || 0) + 1; vue.n--; return '';
+    }
+    if (!(vue.ib > 0)) return 'vide';
+    if (!terre(ici, x, y)) return 'eau';
+    if (ici[x][y].length >= HMAX) return 'haut';
+    if (seul(ici, x, y)) return 'seul';
+    if (!posables(vue.n).some(b => b.l === l)) return 'cache';
+    g[i] = col + l + vue.moi; vue.ib--; vue.n++; return '';
+  }
   // Teintes : le dessus, puis les deux faces plus sombres.
   function teinte(hex, f) {
     const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     return 'rgb(' + [r, g, b].map(v => Math.round(v * f)).join(',') + ')';
   }
   // Le dessin isométrique. rot = 0..3 (quart de tour), e = échelle. plus = { t: côté montré, mc: manche (chantiers), ms: horloge
-  // de l'animation } ; sans plus, toute la grille.
+  // de l'animation, place: [largeur, hauteur] à remplir (e est alors calculé), nu: sans ce qui bouge } ; sans plus, toute la
+  // grille. Rend les zones cliquables, avec zones.dessus(c, survol, ms) : le contour visé et les chantiers qui vivent, à
+  // redessiner seuls par-dessus un fond gardé.
   function dessine(cv, ile, rot, e, survol, fixe, plus) {
     plus = plus || {};
     const cote = ile.length, T = Math.min(cote, plus.t || cote), off = (cote - T) / 2, liste = chantiers(ile, plus.mc), cours = enCours(liste);
     const gab = {}, fait = {};
     if (cours && !fixe) cours.ch.cases.forEach(c => { gab[c[0] + ',' + c[1]] = c[2] + 1; });
     liste.filter(x => x.fini).forEach(x => x.ch.cases.forEach(c => { fait[c[0] + ',' + c[1]] = x.ch.couches; if (x.ch.id === 'chateau' && c[2] === 3) fait[c[0] + ',' + c[1]] = ['pierre', 'pierre', 'brique']; }));
-    const TW = 44 * e, TH = 22 * e, BH = 20 * e, dpr = window.devicePixelRatio || 1;
+    const dpr = window.devicePixelRatio || 1;
     // La place au-dessus de l'île suit la plus haute pile (+1 pour voir où l'on pose) : pas de grand vide au départ.
     let hm = 1; for (const col of ile) for (const p of col) hm = Math.max(hm, p.length);
     for (const k in gab) hm = Math.max(hm, gab[k] - 1);
-    const haut = fixe ? (fixe === true ? HMAX : fixe) : Math.min(HMAX, Math.max(3, hm + 1)),   // au tableau : même taille pour les quatre îles
-      W = T * TW + 20 * e, H = T * TH + haut * BH + 24 * e;
+    let haut = fixe ? (fixe === true ? HMAX : fixe) : Math.min(HMAX, Math.max(3, hm + 1));   // au tableau : même taille pour les quatre îles
+    if (!fixe) {   // sur le poste : juste le ciel qu'il faut, dans les quatre sens, pour que l'île soit la plus grande possible
+      let besoin = 1;
+      for (let x = 0; x < T; x++) for (let y = 0; y < T; y++) { const a = x + off, b = y + off, h = Math.max(ile[a][b].length, gab[a + ',' + b] || 0); if (!h) continue;
+        besoin = Math.max(besoin, h + 1 - Math.min(x + y, 2 * T - 2 - x - y, T - 1 - y + x, T - 1 - x + y) * 0.55); }
+      haut = Math.min(haut, besoin);
+    }
+    if (plus.place) e = Math.max(0.5, Math.min(plus.place[0] / (T * 44 + 20), plus.place[1] / (T * 22 + haut * 20 + 24)));
+    const TW = 44 * e, TH = 22 * e, BH = 20 * e, W = T * TW + 20 * e, H = T * TH + haut * BH + 24 * e;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.aspectRatio = W + ' / ' + H; }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const ox = W / 2, oy = haut * BH + 6 * e, zones = [];
@@ -155,13 +180,16 @@
       for (let z = pile.length; z < sommet; z++) fantome(c, sx, base - z * BH, TW, TH, BH);
       const top = base - (pile.length - 1) * BH, topZ = base - (sommet - 1) * BH;
       zones.push({ x, y, pts: [[sx, topZ], [sx + TW / 2, topZ + TH / 2], [sx + TW / 2, top + TH / 2 + BH], [sx, top + TH + BH], [sx - TW / 2, top + TH / 2 + BH], [sx - TW / 2, topZ + TH / 2]] });
-      if (survol && survol[0] === x && survol[1] === y) {
-        const refus = survol[2] !== 'retirer' && (pile.length >= HMAX || seul(ile, x, y));
-        c.save(); c.lineWidth = 3 * e; c.strokeStyle = refus ? '#d9512c' : '#1f2a33'; c.setLineDash([5 * e, 4 * e]);
-        losange(c, sx, top - (survol[2] === 'retirer' ? 0 : BH), TW, TH); c.stroke(); c.restore();
-      }
+      zones[zones.length - 1].vise = [sx, top, pile.length >= HMAX || seul(ile, x, y)];
     }
-    liste.filter(x => x.fini).forEach(x => anime(c, x.ch, t0, e, (cx, cy, z) => { const [i, j] = tourne(cx - off, cy - off); return [ox + (i - j) * TW / 2, oy + (i + j) * TH / 2 + TH / 2 - (z - 1) * BH]; }));
+    zones.dessus = (c, survol, ms) => {
+      const z = survol && zones.find(z => z.x === survol[0] && z.y === survol[1]);
+      if (z) { const [sx, top, trop] = z.vise, oter = survol[2] === 'retirer';
+        c.save(); c.lineWidth = 3 * e; c.strokeStyle = trop && !oter ? '#d9512c' : '#1f2a33'; c.setLineDash([5 * e, 4 * e]);
+        losange(c, sx, top - (oter ? 0 : BH), TW, TH); c.stroke(); c.restore(); }
+      liste.filter(x => x.fini).forEach(x => anime(c, x.ch, (ms || Date.now()) / 900, e, (cx, cy, z) => { const [i, j] = tourne(cx - off, cy - off); return [ox + (i - j) * TW / 2, oy + (i + j) * TH / 2 + TH / 2 - (z - 1) * BH]; }));
+    };
+    if (!plus.nu) zones.dessus(c, survol, plus.ms);
     return zones;
   }
   // Un bloc qui manque au chantier : transparent, bord en pointillé.
@@ -210,7 +238,7 @@
     if (document.getElementById('il-style')) return;
     const st = document.createElement('style'); st.id = 'il-style';
     st.textContent = '.il-ed{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:14px;align-items:start}@media(max-width:800px){.il-ed{grid-template-columns:1fr}}'
-      + '.il-ed canvas{width:100%;height:auto;display:block;cursor:pointer}.il-ed h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}'
+      + '.il-ed canvas{max-width:100%;height:auto;display:block;margin:0 auto;cursor:pointer}.il-ed h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}'
       + '.il-jauge{height:12px;border-radius:6px;background:#e9eef2;overflow:hidden;margin:4px 0 2px}.il-jauge i{display:block;height:100%;border-radius:6px;transition:width .6s}'
       + '.il-chan{font-weight:600;padding:8px 10px;border-radius:10px;background:#efe7ff;margin-bottom:8px}.il-chan.il-fini{background:#dff5df}'
       + '.il-res{font-size:1.1rem;font-weight:700;padding:8px 10px;border-radius:10px;background:#f2f4f6;margin-bottom:8px}.il-res.il-plein{background:#fff3c4}'
@@ -221,11 +249,14 @@
       + '.il-vigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:12px}';
     document.head.appendChild(st);
   }
-  /* L'éditeur de l'île, sur le poste (plateau.js) : opts = { clan: { i, n, coul }, poser(x, y, lettre | '-') → Promise de
-     { ok, pourquoi, ile } }. Rend { maj(ile) } : ile = { cl, g, n, ib, moi } du serveur. */
+  /* L'éditeur de l'île, sur le poste (plateau.js) : opts = { clan: { i, n, coul }, poser(x, y, lettre | '-'), ou
+     poser([[x, y, lettre], …]) si ile.lot → Promise de { ok, pourquoi, ile } }. Rend { maj(ile) } : ile = { cl, g, n, ib, moi } du serveur. */
   function editeur(boite, opts) {
     style();
-    let ile = null, rot = 0, survol = null, mode = 'poser', choix = 'h', zones = [], occupe = false, decouverts = -1, cote0 = 0, finis = -1, bat = 0;
+    // recue : la dernière île du serveur ; ile : la même avec mes coups pas encore envoyés, montrés tout de suite.
+    let recue = null, ile = null, rot = 0, survol = null, mode = 'poser', choix = 'h', zones = [], decouverts = -1, cote0 = 0, finis = -1, bat = 0, pal0 = '';
+    let file = [], envoi = false, attente = 0, recuLe = 0;
+    const fond = document.createElement('canvas');
     const ed = document.createElement('div'); ed.className = 'il-ed';
     ed.innerHTML = '<div><h3><span class="il-titre"></span><button type="button" class="il-tourne" title="Faire tourner l\'île">↻ Tourner</button></h3>'
       + '<div class="il-jauge"><i></i></div><div class="il-obj"></div><canvas aria-label="L\'île du clan"></canvas><p class="il-msg"></p></div>'
@@ -234,11 +265,35 @@
     const q = s => ed.querySelector(s), cv = q('canvas');
     const dire = t => { q('.il-msg').textContent = t; };
     const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Le dessin seul ; un chantier fini le relance cinq fois par seconde, tant que l'éditeur est à l'écran.
+    /* Le fond (la mer, les blocs) est gardé à part et repeint seulement quand l'île change ; le contour sous la souris et les
+       chantiers qui vivent (cinq fois par seconde, tant que l'éditeur est à l'écran) se posent dessus. 23/12/2026 : sur un
+       poste lent, l'île entière se redessinait à chaque mouvement de souris. */
     function peint(cols, t, nf) {
-      zones = dessine(cv, cols, rot, t > 12 ? 0.9 : 1, survol && [survol[0], survol[1], mode], 0, { t, mc: ile.mc });
-      cv.style.maxWidth = 'calc(68vh * ' + (cv.width / cv.height).toFixed(3) + ')'; cv.style.margin = '0 auto';
-      clearTimeout(bat); if (nf && !calme) bat = setTimeout(() => { if (ed.isConnected) peint(cols, t, nf); }, 200);
+      const place = [cv.parentNode.clientWidth || 700, Math.max(260, window.innerHeight * 0.7)];
+      zones = dessine(fond, cols, rot, 1, null, 0, { t, mc: ile.mc, place, nu: true });
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== fond.width || cv.height !== fond.height) { cv.width = fond.width; cv.height = fond.height; cv.style.width = fond.width / dpr + 'px'; }
+      dessus(nf);
+    }
+    function dessus(nf) {
+      if (!zones.dessus) return;
+      const c = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(fond, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      zones.dessus(c, survol && [survol[0], survol[1], mode]);
+      clearTimeout(bat); if (nf && !calme) bat = setTimeout(() => { if (ed.isConnected) dessus(nf); }, 200);
+    }
+    /* Mes blocs partent par paquets (23/12/2026 : au moment île, toute la classe écrit en même temps). Je les vois tout de
+       suite ; ils partent ensemble 4 s après le premier, ou dès que ma réserve est vide, ou quand je ferme l'île. Un
+       serveur qui ne connaît pas les paquets (ile.lot absent) les reçoit un par un. */
+    const copie = v => Object.assign({}, v, { g: v.g.slice() });
+    function rejoue() { ile = copie(recue); file = file.filter(m => !coup(ile, m[0], m[1], m[2])); }
+    function envoie() {
+      clearTimeout(attente); attente = 0; if (envoi || !file.length) return;
+      const lot = file.splice(0, recue.lot ? 12 : 1), revient = () => { envoi = false; rejoue(); rendu(); if (file.length) envoie(); };
+      envoi = true;
+      (recue.lot ? opts.poser(lot) : opts.poser(lot[0][0], lot[0][1], lot[0][2])).then(r => { if (r && r.ferme) { file = []; envoi = false; return; }
+        if (r && r.ile) { recue = r.ile; recuLe = Date.now(); } revient(); if (r && !r.ok) dire(POURQUOI[r.pourquoi] || 'Pas possible ici.'); },
+        err => { file = []; revient(); dire(String(err && err.message || err).replace(/^Error:\s*/, '')); });
     }
     function rendu() {
       if (!ile) return;
@@ -258,6 +313,7 @@
       q('.il-obj').textContent = '🎯 ' + n + ' / ' + obj + (suite ? ' blocs pour agrandir l\'île' : ' blocs pour le clan');
       const r = q('.il-res'); r.className = 'il-res' + (ile.ib ? ' il-plein' : '');
       r.textContent = ile.ib ? '🧱 ' + ile.ib + ' bloc' + (ile.ib > 1 ? 's' : '') + ' à poser' : '🧱 Réussis un défi : +' + (ile.par || 3) + ' blocs';
+      const pal = choix + mode + dispo.length; if (pal === pal0) return; pal0 = pal;
       q('.il-pal').innerHTML = BLOCS.map(b => { const ok = dispo.includes(b);
         return '<button type="button" class="il-bloc' + (choix === b.l && mode === 'poser' ? ' il-choisi' : '') + '" ' + (ok ? 'data-l="' + b.l + '"' : 'disabled') + ' title="' + (ok ? esc(b.nom) : 'Se découvre à ' + b.des + ' blocs') + '">'
           + '<i style="background:' + (ok ? b.c : '#ddd') + '"></i>' + (ok ? esc(b.nom) : '❔') + '</button>'; }).join('')
@@ -269,15 +325,18 @@
       if (ev.target.closest('.il-tourne')) { rot = (rot + 1) % 4; rendu(); }
     });
     cv.addEventListener('click', ev => {
-      const z = vise(zones, point(cv, ev)); if (!z || occupe || !ile) return;
-      if (mode === 'poser' && !ile.ib) return dire(POURQUOI.vide);
-      occupe = true;
-      opts.poser(z.x, z.y, mode === 'retirer' ? '-' : choix).then(r => { occupe = false; if (r && r.ile) ile = r.ile; dire(r && r.ok ? '' : POURQUOI[r && r.pourquoi] || 'Pas possible ici.'); rendu(); },
-        err => { occupe = false; dire(String(err && err.message || err).replace(/^Error:\s*/, '')); });
+      const z = vise(zones, point(cv, ev)); if (!z || !ile) return;
+      const l = mode === 'retirer' ? '-' : choix, non = coup(ile, z.x, z.y, l);
+      if (non) return dire(POURQUOI[non] || 'Pas possible ici.');
+      file.push([z.x, z.y, l]); dire(''); rendu();
+      if (!recue.lot || !ile.ib || file.length >= 12) envoie(); else if (!attente) attente = setTimeout(envoie, opts.delai || 4000);
     });
-    cv.addEventListener('mousemove', ev => { const z = vise(zones, point(cv, ev)), s = z ? [z.x, z.y] : null; if (String(s) !== String(survol)) { survol = s; rendu(); } });
-    cv.addEventListener('mouseleave', () => { survol = null; rendu(); });
-    return { maj(x) { if (x && !occupe) { ile = x; rendu(); } }, ed };
+    cv.addEventListener('mousemove', ev => { const z = vise(zones, point(cv, ev)), s = z ? [z.x, z.y] : null; if (String(s) !== String(survol)) { survol = s; dessus(finis); } });
+    cv.addEventListener('mouseleave', () => { survol = null; dessus(finis); });
+    let large = 0; const taille = () => { if (!ed.isConnected) return window.removeEventListener('resize', taille); clearTimeout(large); large = setTimeout(rendu, 150); };
+    window.addEventListener('resize', taille);
+    return { maj(x) { if (x && !envoi && Date.now() - recuLe > 3000) {   // une relecture partie avant mon paquet ne défait rien
+      recue = x; rejoue(); rendu(); } }, envoie, ed };
   }
   /* Les îles des clans au tableau (plateau.js, bilan) : iles = [{ cl, g, n }], clans = [{ i, n, coul }]. Sans noms.
      tous : toutes les îles du bilan, pour donner à chacune la même hauteur de ciel. */
@@ -293,7 +352,7 @@
       l.appendChild(f); dessine(f.querySelector('canvas'), ileDe(x.cl, x.g, x.t), 0, 0.8, null, haut, { t: mer, mc: x.mc }); });
     return l;
   }
-  window.Iles = { N, HMAX, BLOCS, CLANS, DEFIS, PAR_DEFI, TAILLES, CHANTIERS, cote, agrandit, seul, chantiers, enCours, ileNeuve, ileDe, poser, retirer, poses, posables, juste, objectif, norm, dessine, vise, point, editeur, vignettes };
+  window.Iles = { N, HMAX, BLOCS, CLANS, DEFIS, PAR_DEFI, TAILLES, CHANTIERS, cote, agrandit, seul, chantiers, enCours, ileNeuve, ileDe, coup, poser, retirer, poses, posables, juste, objectif, norm, dessine, vise, point, editeur, vignettes };
   if (typeof document === 'undefined' || !document.getElementById('jeu')) return;
 
   /* ———————————————————————————— L'essai dans le navigateur ———————————————————————————— */
