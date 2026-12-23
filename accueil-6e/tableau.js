@@ -73,8 +73,10 @@
     srv.textContent = E.id ? E.joueurs.filter(j => j.la).length + ' enfants' : 'srv-campin répond';
     const v = E.id && E.phase === 'jeu' ? 'plateau' : 'texte'; if (v !== vue) { scene.replaceChildren(); vue = v; }
     if (v === 'plateau') {
-      plateau(scene, E.joueurs, { ouvertes: E.ouvertes, taille: 1.4, clic: joueur });
-      if (Date.now() > libre) nouvelle.textContent = E.besoin ? '🔒 ' + Math.min(E.cles, E.besoin) + ' 🗝️ sur ' + E.besoin + ' : chaque bonne réponse donne une clé.' : '🚪 Toutes les portes sont ouvertes : en route vers le château !';
+      plateau(scene, E.joueurs, { ouvertes: E.ouvertes, cles: E.cles, besoin: E.besoin, clic: joueur });
+      const sos = E.joueurs.filter(j => j.la && j.w === 3);
+      // Ni son clan ni les autres n'ont répondu après deux minutes : c'est au professeur de passer.
+      if (Date.now() > libre) nouvelle.textContent = sos.length ? '🙋 ' + sos.map(j => j.a + ' ' + j.p).join(', ') + (sos.length > 1 ? ' attendent' : ' attend') + ' un coup de main.' : E.besoin ? '🔒 ' + Math.min(E.cles, E.besoin) + ' 🗝️ sur ' + E.besoin + ' : chaque bonne réponse donne une clé.' : '🚪 Toutes les portes sont ouvertes : en route vers le château !';
       return;
     }
     nouvelle.textContent = '';

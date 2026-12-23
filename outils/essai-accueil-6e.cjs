@@ -42,11 +42,11 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
   let py = null; const PORT = 18444, CLE = 'essai';
   const lance = () => { py = spawn('python3', [service], { env: { ...process.env, ACCUEIL_PORT: PORT, ACCUEIL_ORIGINES: base, ACCUEIL_CLE_PROF: CLE }, stdio: ['ignore', 'ignore', 'inherit'] }); };
   const suite = '?prof=chouette&service=http://127.0.0.1:' + (service ? PORT : 1);
-  async function page(nom, f, taille) {
+  async function page(nom, f, taille, plus = '') {
     const c = await nav.newContext({ viewport: taille || { width: 1366, height: 768 } }), p = await c.newPage();
     p.on('pageerror', e => erreurs.push(nom + ' : ' + e.message));
     await p.addInitScript(cle => { window.A6_VITE = 1; try { localStorage.setItem('accueil-6e-cle', cle); } catch (e) {} }, CLE);
-    await p.goto(base + '/accueil-6e/' + f + suite); return p;
+    await p.goto(base + '/accueil-6e/' + f + suite + plus); return p;
   }
   // Les animations finies, et rien d'illisible à l'écran.
   const photo = async (p, n) => { assert.doesNotMatch(await p.evaluate(() => document.body.innerText), /\[object|undefined|NaN/, n); if (captures) { await attends(700); await p.screenshot({ path: path.join(captures, n + '.png') }); } };
@@ -57,11 +57,15 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
     if (!service) {
       const p = await page('seul', 'index.html'); await photo(p, 'presentation'); await p.click('text=Je joue !', { timeout: 20000 });
       await p.fill('input', '<b>'); await p.click('text=C\'est moi !'); assert.match(await p.textContent('.alerte'), /prénom/);
-      await p.fill('input', 'Léa'); await p.click('text=C\'est moi !'); await p.waitForSelector('.pl-pion.moi');
+      await p.fill('input', 'Léa'); await p.click('text=C\'est moi !'); await p.waitForSelector('.pl-pion.pl-moi');
       const vus = new Set();
       await jusqua(async () => { const d = await p.evaluate(() => document.querySelector('[data-defi]')?.dataset.defi); if (d && !vus.has(d)) { vus.add(d); await photo(p, 'defi-' + d); } await pas(p, 0.9); return (await etat(p)).c === 30 && await p.$('text=Ouvrir mon petit jeu'); }, 'arriver seul au château', 300000);
       assert.equal((await etat(p)).ouv, 2);
       await p.reload(); await p.click('text=Ouvrir mon petit jeu'); await p.waitForSelector('text=Ouvrir mon jeu');
+      // La démonstration (?demo) : aider un camarade imaginaire, puis demander à son clan.
+      const m = await page('demo', 'index.html', null, '&demo=1'); await entre(m, 'Léa'); await m.click('text=C\'est parti !');
+      await m.waitForSelector('.pl-aide-moi', { state: 'attached' }); await m.click('.aider'); await m.fill('input', 'Va lentement'); await m.click('text=Envoyer mon indice'); await m.waitForSelector('text=une clé de plus');
+      await m.click('.bas .fort:not(.aider)'); await m.click('text=Demander un indice'); await m.waitForSelector('.indice');
       console.log('Accueil 6e, sans serveur : ' + (await etat(p)).k + ' défis jusqu\'au château, types vus : ' + [...vus].join(', '));
     } else {
       lance(); await attends(800);
