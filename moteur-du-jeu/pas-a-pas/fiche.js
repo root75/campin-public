@@ -819,7 +819,7 @@ const FIN = {
   "source": "EWD 498, « How do we tell truths that might hurt? » (1975)",
   "lien": "Chaque mission ajoute une seule petite règle : c’est pour cela que ton moteur est fiable, et qu’un bug se trouve vite."
  },
- "plus": "Fini avant les autres ? Ajoute une case bleue qui fait rebondir très haut, seulement quand on tombe dessus.",
+ "plus": "Fini avant les autres ? Crée une variable « sauts » qui gagne 1 à chaque saut, et affiche-la sur la scène.",
  "revision": {
   "titre": "LogProg 05 — Le moteur du jeu — je révise ↗",
   "texte": "L’essentiel en 6 lignes, un quiz et 5 cartes, les mots croisés.",

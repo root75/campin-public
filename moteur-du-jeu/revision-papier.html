@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogProg 05 — Le moteur du jeu — Je retiens, je révise</title>
+<!-- Le résumé imprimable de LogProg 05 « Le moteur du jeu », pour toute la classe : « Je retiens » (l'essentiel du cours), mots croisés (la même
+     grille que mots-croises/?cours=moteur-du-jeu) et quiz avec corrigé. Tout est lu dans pas-a-pas/sequence.json : rien à
+     recopier ici quand le cours change. PDF tiré avec Chromium, pied « Page x / n » ajouté à l'impression. -->
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font: 11pt/1.4 Calibri, Carlito, Arial, sans-serif; color: #111; margin: 0; background: #fff; }
+  main { max-width: 182mm; margin: 0 auto; }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  .entete { display: flex; gap: 6mm; font-size: 10.5pt; margin-bottom: 3mm; }
+  .entete span { flex: 1; border-bottom: 1px dotted #555; padding-bottom: 1mm; }
+  h1 { font-size: 16pt; margin: 2mm 0 1mm; }
+  h2 { font-size: 12.5pt; margin: 3mm 0 1mm; }
+  .consigne { margin: 0 0 3mm; }
+  ul.retiens { padding-left: 5mm; } ul.retiens li { margin-bottom: 2mm; }
+  table { border-collapse: collapse; margin: 1mm 0 3mm; }
+  table.meca { font-size: 10pt; width: 100%; }
+  td, th { border: 1px solid #555; padding: 1.2mm 3mm; text-align: left; vertical-align: top; }
+  .pastille { display: inline-block; width: 5mm; height: 5mm; border: 1px solid #000; vertical-align: middle; margin-right: 2mm; }
+  .chaine { font-size: 10.5pt; }
+  .grille { display: grid; margin: 1mm auto 2mm; width: max-content; }
+  .grille div { width: 5.4mm; height: 5.4mm; position: relative; }
+  .grille .c { border: 1px solid #000; margin: -0.5px; background: #fff; }
+  .grille .c b { position: absolute; top: 0.2mm; left: 0.6mm; font-size: 6pt; font-weight: 700; }
+  .indices { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; font-size: 10.5pt; }
+  .indices p { margin: 0 0 .6mm; } .indices h2 { margin-top: 1mm; }
+  ol.quiz > li { margin-bottom: .6mm; font-size: 9.5pt; break-inside: avoid; }
+  ol.quiz ul { list-style: none; padding: 0; margin: 0.8mm 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6mm 6mm; }
+  ol.quiz ul li::before { content: "☐ "; }
+  .corrige { margin-top: 1mm; font-size: 8.5pt; color: #444; border-top: 1px solid #bbb; padding-top: 1.5mm; }
+</style>
+</head>
+<body>
+<main>
+<div class="page">
+  <div class="entete"><span>Nom :</span><span>Classe :</span><span>Date :</span></div>
+  <h1>LogProg 05 — Le moteur du jeu · Je retiens</h1>
+  <p class="consigne">À savoir par cœur.</p>
+  <ul class="retiens" id="essentiel"></ul>
+  <h2>Les six mécaniques : la question, puis le losange</h2>
+  <table class="meca">
+    <tr><th>Mécanique</th><th>La condition (le losange)</th><th>Si c’est vrai</th></tr>
+    <tr><td>1. Tomber</td><td>aucune : à chaque image</td><td>vitesse Y perd 1, puis y gagne vitesse Y</td></tr>
+    <tr><td>La limite</td><td>vitesse Y &lt; −9 ?</td><td>vitesse Y vaut −9</td></tr>
+    <tr><td>2. Se poser</td><td>noir touché ?</td><td>remonter de 1 <b>jusqu’à ce que non</b> noir touché, puis vitesse Y vaut 0</td></tr>
+    <tr><td>3. Sauter</td><td>posé, et flèche haut <b>ou</b> espace ?</td><td>vitesse Y vaut 13</td></tr>
+    <tr><td>La tête cognée</td><td>noir touché : vitesse Y &lt; 0 ?</td><td>vrai : il tombait, il se pose · <b>sinon</b> : il montait, il redescend</td></tr>
+    <tr><td>4. Marcher</td><td>droite ? · gauche ? · <b>non</b> droite <b>et non</b> gauche ?</td><td>vitesse X vaut 4 · −4 · 0, puis x gagne vitesse X</td></tr>
+    <tr><td>5. Les murs</td><td>noir touché ?</td><td>reculer de 1, du côté d’où l’on vient, jusqu’à sortir du mur</td></tr>
+    <tr><td>6. Perdre, gagner</td><td>rouge touché <b>ou</b> y &lt; −165 ? · vert touché ?</td><td>retour au départ · « Gagné ! » et stop tout</td></tr>
+  </table>
+  <h2>Une trace à savoir refaire</h2>
+  <table>
+    <tr><th>Image</th><td>départ</td><td>1</td><td>2</td><td>3</td><td>4</td><td>…</td><td>9</td><td>10</td><td>11</td></tr>
+    <tr><th>vitesse Y</th><td>0</td><td>−1</td><td>−2</td><td>−3</td><td>−4</td><td>…</td><td>−9</td><td>−9</td><td>−9</td></tr>
+  </table>
+  <p class="chaine">À l’image 10, vitesse Y passerait à −10 : c’est plus petit que −9, donc le « si » la ramène à <b>−9</b>.</p>
+  <h2>Vrai ou faux ?</h2>
+  <table>
+    <tr><th>A</th><th>B</th><th>A <b>et</b> B</th><th>A <b>ou</b> B</th><th><b>non</b> A</th></tr>
+    <tr><td>vrai</td><td>vrai</td><td>vrai</td><td>vrai</td><td>faux</td></tr>
+    <tr><td>vrai</td><td>faux</td><td>faux</td><td>vrai</td><td>faux</td></tr>
+    <tr><td>faux</td><td>vrai</td><td>faux</td><td>vrai</td><td>vrai</td></tr>
+    <tr><td>faux</td><td>faux</td><td>faux</td><td>faux</td><td>vrai</td></tr>
+  </table>
+</div>
+<div class="page">
+  <div class="entete"><span>Nom :</span><span>Classe :</span><span>Date :</span></div>
+  <h1>LogProg 05 — Le moteur du jeu · Je révise</h1>
+  <h2>Les mots croisés</h2>
+  <p class="consigne">Écris les mots <b>sans accent ni trait d’union</b>, une lettre par case. La même grille se joue en ligne, à la fin du cours.</p>
+  <div id="grille" class="grille"></div>
+  <div id="indices" class="indices"></div>
+  <h2>Le quiz — coche la bonne réponse</h2>
+  <p class="consigne">Une seule bonne réponse. Réponds seul, puis vérifie avec le corrigé en bas.</p>
+  <ol class="quiz" id="quiz"></ol>
+  <p class="corrige" id="corrige"></p>
+</div>
+</main>
+<script src="../mots-croises/grille.js"></script>
+<script>
+const ORDRES = [[1, 0, 3, 2], [2, 1, 0, 3], [0, 2, 1, 3], [3, 0, 2, 1], [1, 3, 0, 2], [2, 0, 3, 1]];   // fixe : la feuille ne change pas d'un tirage à l'autre
+Promise.all([fetch('pas-a-pas/sequence.json').then(r => r.json()), fetch('../mots-croises/grilles.json').then(r => r.json())]).then(([s, d]) => {
+  const ess = document.getElementById('essentiel');
+  s.essentiel.forEach(t => { const li = document.createElement('li'); li.innerHTML = t; ess.append(li); });
+  const L = 'abcd', quiz = document.getElementById('quiz'), corr = [];
+  s.quiz.forEach((q, i) => {
+    const li = document.createElement('li'); li.append(q.q);
+    const ul = document.createElement('ul');
+    ORDRES[i % ORDRES.length].filter(k => k < q.c.length).forEach((k, j) => { const r = document.createElement('li'); r.textContent = L[j] + ') ' + q.c[k]; ul.append(r); if (k === 0) corr.push((i + 1) + L[j]); });
+    li.append(ul); quiz.append(li);
+  });
+  document.getElementById('corrige').textContent = 'Corrigé : ' + corr.join(' · ') + '. Une erreur ? Relis la ligne du « Je retiens » qui en parle.';
+  const g = GrilleMotsCroises.construit(d.grilles['moteur-du-jeu'].mots, 'moteur-du-jeu');   // même graine que le jeu en ligne
+  const el = document.getElementById('grille');
+  el.style.gridTemplateColumns = `repeat(${g.largeur}, 5.4mm)`;
+  const cases = new Map();
+  g.mots.forEach(m => { for (let i = 0; i < m.mot.length; i++) { const x = m.sens === 'h' ? m.x + i : m.x, y = m.sens === 'h' ? m.y : m.y + i; cases.set(x + ',' + y, cases.get(x + ',' + y) || ''); }
+    cases.set(m.x + ',' + m.y, String(m.numero)); });
+  for (let y = 0; y < g.hauteur; y++) for (let x = 0; x < g.largeur; x++) {
+    const c = document.createElement('div'); const k = x + ',' + y;
+    if (cases.has(k)) { c.className = 'c'; if (cases.get(k)) { const b = document.createElement('b'); b.textContent = cases.get(k); c.append(b); } }
+    el.append(c);
+  }
+  const ind = document.getElementById('indices');
+  for (const [sens, titre] of [['h', 'Horizontalement →'], ['v', 'Verticalement ↓']]) {
+    const sec = document.createElement('section'); const h = document.createElement('h2'); h.textContent = titre; sec.append(h);
+    g.mots.filter(m => m.sens === sens).forEach(m => { const p = document.createElement('p'); p.innerHTML = '<b>' + m.numero + '.</b> '; p.append(m.indice + ' '); const i = document.createElement('i'); i.textContent = '(' + m.mot.length + ' lettres)'; p.append(i); sec.append(p); });
+    ind.append(sec);
+  }
+  document.body.dataset.pret = '1';
+});
+</script>
+</body>
+</html>

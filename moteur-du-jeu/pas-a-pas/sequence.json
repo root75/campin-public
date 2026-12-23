@@ -795,7 +795,7 @@
    "source": "EWD 498, « How do we tell truths that might hurt? » (1975)",
    "lien": "Chaque mission ajoute une seule petite règle : c’est pour cela que ton moteur est fiable, et qu’un bug se trouve vite."
   },
-  "plus": "Fini avant les autres ? Ajoute une case bleue qui fait rebondir très haut, seulement quand on tombe dessus."
+  "plus": "Fini avant les autres ? Crée une variable « sauts » qui gagne 1 à chaque saut, et affiche-la sur la scène."
  },
  "essentiel": [
   "Le jeu répète <strong>une image du jeu</strong> sans fin : chaque bloc dedans s’exécute à chaque image.",
