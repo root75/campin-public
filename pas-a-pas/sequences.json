@@ -2456,5 +2456,101 @@
     ]
    }
   ]
+ },
+ "html-1": {
+  "ecransSurPostes": true,
+  "titre": "HTML 01 — Les balises",
+  "objectif": "Premier contact avec le HTML : l’élève écrit le code dans la page du cours et voit aussitôt ce que le navigateur affiche. Une seule tâche à la fois : rien à ouvrir à côté, aucun fichier à créer. À la fin, chacun a écrit seul une page avec un grand titre, des sous-titres, des paragraphes et une liste.",
+  "competences": [
+   "Référentiel Informatique, 2e degré de transition, UAA 3 « Création d’un site Web ».",
+   "Appliquer : « En utilisant une version mise à jour du langage HTML, insérer : des titres hiérarchisés, des blocs de texte ».",
+   "Connaître : « Différencier les types de balises ».",
+   "Savoir-faire : « Utiliser les langages HTML et CSS »."
+  ],
+  "preparation": [
+   "Vérifier sur un poste élève les trois signes au clavier : < à gauche du W, > avec Shift, / avec Shift + la touche « : ».",
+   "Rien à installer, rien à distribuer, aucun devoir à préparer : tout se passe dans la page du cours.",
+   "À la sonnerie, on s’arrête où on est : la séance suivante reprend à la même étape, le code reste sur le poste.",
+   "Projection : uniquement Lancer la séquence. Ne jamais projeter le Journal ni un avis d’élève nominatif."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui — Ta première page web",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "5 min · Ce qui se cache sous une page web.",
+     "25 min · Sur ton poste : un titre, un paragraphe, des sous-titres.",
+     "20 min · Tu répares la page de Lina, puis tu ajoutes une liste.",
+     "15 min · Une page entière, seul et sans modèle.",
+     "Et après : des images et des liens, puis ta page devient un vrai fichier, pour présenter ton jeu."
+    ],
+    "repere": "Dire le but en une phrase : à la fin, chacun a écrit une page web de ses mains."
+   },
+   {
+    "type": "ecran",
+    "titre": "Sous la page, le code",
+    "min": 5,
+    "methode": "Le professeur montre, écrans des élèves éteints",
+    "lignes": [
+     "Une page web que tout le monde connaît, affichée au tableau.",
+     "Ctrl + U : le navigateur montre le texte qu’il a reçu.",
+     "Dans ce texte, des mots entre < et > : les balises."
+    ],
+    "repere": "Montrer sur le poste du professeur seulement. Faire repérer un <h1> et son </h1> dans le code, sans rien expliquer de plus : la suite se découvre sur les postes."
+   },
+   {
+    "type": "atelier",
+    "titre": "Je découvre les balises",
+    "min": 25,
+    "methode": "Individuel : la page constate, puis la question arrive",
+    "lignes": [
+     "Change le titre, écris un paragraphe, ajoute deux sous-titres."
+    ],
+    "blocs": [
+     1,
+     3
+    ],
+    "repere": "Regarder au tableau qui reste à l’étape 2 : c’est le plus souvent un signe introuvable au clavier."
+   },
+   {
+    "type": "atelier",
+    "titre": "Je corrige et je complète",
+    "min": 20,
+    "methode": "Individuel",
+    "lignes": [
+     "Trois erreurs à trouver dans la page de Lina.",
+     "Une liste de trois lignes."
+    ],
+    "blocs": [
+     4,
+     5
+    ]
+   },
+   {
+    "type": "atelier",
+    "titre": "Ma page, seul",
+    "min": 15,
+    "methode": "Preuve individuelle : le voisin explique, il ne touche pas le clavier",
+    "lignes": [
+     "Un sujet au choix, un code vide.",
+     "Un grand titre, deux sous-titres, deux paragraphes, une liste."
+    ],
+    "blocs": [
+     6,
+     6
+    ]
+   },
+   {
+    "type": "fin",
+    "titre": "Je me situe",
+    "min": 3,
+    "methode": "Auto-évaluation sur chaque poste",
+    "lignes": [
+     "Trois questions, une phrase à choisir pour chacune."
+    ]
+   }
+  ]
  }
 }

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- HTML 01 — Les balises (Labo 09, 3e) — page faite à partir de pas-a-pas/modele/index.html (moteur pas-a-pas/blocs.js, mode d'emploi pas-a-pas/MOTEUR.md). -->
+<script>
+/* Une erreur JavaScript s'affiche en haut de la page : sur un téléphone ou un poste d'élève, pas de console. */
+addEventListener("error", e => {
+  if(e.target && e.target.tagName === "LINK") return;   // une police qui manque n'empêche rien
+  if(e.target && e.target.tagName === "IMG"){   // une image qui ne vient pas : jusqu'à 4 essais espacés (2, 5, 10, 20 s), sans alarmer l'élève
+    const im = e.target, n = +(im.dataset.reessai || 0), attente = [2000, 5000, 10000, 20000][n];
+    if(attente){ im.dataset.reessai = n + 1; setTimeout(() => { im.src = im.src.replace(/[?&]r=\d+$/, "") + (im.src.replace(/[?&]r=\d+$/, "").includes("?") ? "&" : "?") + "r=" + Date.now(); }, attente); }
+    return;
+  }
+  const p = document.createElement("p");
+  p.style.cssText = "background:#f8e3e0;color:#b23a2e;border-left:5px solid #b23a2e;padding:8px 12px;margin:8px 0;font:14px/1.4 Arial,sans-serif";
+  p.textContent = "⚠ Erreur dans la page : " + (e.message || (e.target && e.target.src ? "chargement de " + e.target.src : "inconnue")) + (e.lineno ? " (ligne " + e.lineno + ")" : "");
+  if(e.lineno){   // les lignes telles que la page les a reçues : ce que le serveur a pu y changer
+    const pre = document.createElement("pre");
+    pre.style.cssText = "white-space:pre-wrap;word-break:break-all;margin:6px 0 0;font:12px/1.35 monospace";
+    pre.textContent = document.documentElement.outerHTML.split("\n").slice(Math.max(0, e.lineno-4), e.lineno+2)
+      .map((l,i) => (Math.max(0, e.lineno-4)+i+1) + "│" + l).join("\n");
+    p.append(pre);
+  }
+  (document.body || document.documentElement).prepend(p);
+}, true);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HTML 01 — Les balises — pas à pas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/fiche.css?v=rappels-20261112-recul-20261127-revoir-20261207d">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/assets/navigation.css">
+<link rel="stylesheet" href="https://root75.github.io/campin-public/pas-a-pas/python-missions.css?v=communs-20261112">
+<!-- Styles propres au cours, s'il en faut : ici, dans une balise style. -->
+<style>
+/* Propre à HTML 01 : l'atelier (le code à gauche, la page à droite). Le reste est commun.
+   Une étape = un écran (Vincent, 21/12/2026) : une consigne, l'atelier, puis directement la question ; ni case ni bouton « c'est fait ». */
+:root{--h-ok:#1c7c4a;--h-ok-fond:#eaf7ef;--h-code-fond:#1e2430;--h-code:#e8edf5;--h-page:#fff;--h-encre:#1d1d1f;--h-rouge:#b23a2e;--h-rouge-fond:#f8e3e0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--h-ok:#6fd0a0;--h-ok-fond:#183427;--h-rouge:#f08b7f;--h-rouge-fond:#3d2120}}
+:root[data-theme="dark"]{--h-ok:#6fd0a0;--h-ok-fond:#183427;--h-rouge:#f08b7f;--h-rouge-fond:#3d2120}
+@media(min-width:1000px){.page{max-width:72rem}}
+.au-travail .bulle,.au-travail .entete .mascotte,#bloc .preuve:empty{display:none}
+.situations{margin:8px 0 10px;padding-left:1.2rem;display:grid;gap:6px}
+@media(min-width:820px){.atelier.avec-but>.at-volet:first-child{grid-column:1 / -1}.atelier.avec-but .at-code{min-height:10rem}}
+.atelier.avec-but .at-rendu{min-height:0}.at-encore{justify-self:start}
+#bloc>p.but{background:none;border:0;padding:0;margin:0 0 12px;font-size:1.15rem}
+.faire>p{margin:0 0 10px}.faire code,#memo code{font-family:ui-monospace,Consolas,monospace;font-weight:700;white-space:nowrap}
+.atelier{display:grid;gap:12px;min-width:0}
+@media(min-width:820px){.atelier{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.atelier>.at-points,.atelier>.at-dit{grid-column:1 / -1}}
+.at-volet{display:grid;gap:4px;min-width:0}.at-volet>b{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--doux)}
+.at-code{box-sizing:border-box;width:100%;min-height:15rem;resize:vertical;border:1px solid var(--trait);border-radius:12px;padding:12px;background:var(--h-code-fond);color:var(--h-code);
+  font:1rem/1.6 ui-monospace,Consolas,monospace;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.at-code:focus-visible{outline:3px solid var(--encre-bouton);outline-offset:2px}
+.at-page{box-sizing:border-box;min-height:15rem;border:1px solid var(--trait);border-radius:12px;background:var(--h-page);color:var(--h-encre);padding:0;overflow:hidden}
+.at-barre{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#e9ecf1;color:#444;font:.8rem/1.4 Arial,sans-serif;border-bottom:1px solid #d5d9e0}
+.at-barre i{width:10px;height:10px;border-radius:50%;background:#c9ced6;flex:none}.at-barre span{flex:1;background:#fff;border-radius:10px;padding:2px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-rendu{padding:6px 16px 14px;overflow-wrap:anywhere;min-height:11rem}
+.at-points{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-weight:700}
+.at-points li::before{content:"○ ";color:var(--doux)}.at-points li.ok{color:var(--h-ok)}.at-points li.ok::before{content:"✔ ";color:var(--h-ok)}
+.at-dit{margin:0;padding:10px 14px;border-radius:12px;background:var(--papier);font-weight:700;min-height:1.5em}
+.at-dit.faute{background:var(--h-rouge-fond);color:var(--h-rouge)}.at-dit.bon{background:var(--h-ok-fond);color:var(--h-ok)}
+.atelier.reussi .at-page{border-color:var(--h-ok);box-shadow:0 0 0 2px var(--h-ok)}
+.at-but{margin:0 0 10px;border:1px dashed var(--trait);border-radius:12px;padding:8px 14px;background:var(--carte)}.at-but>b{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--doux)}
+.at-but pre{margin:6px 0 0;font:1rem/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#bloc .preuve .question{white-space:pre-line}
+</style>
+</head>
+<body>
+<nav class="campin-navigation" aria-label="Navigation du site">
+  <details class="campin-menu">
+    <summary>☰ Menu</summary>
+    <div class="campin-menu-liens">
+      <a href="https://root75.github.io/campin-public/portail/" target="_top">Mon portail</a>
+      <a href="https://root75.github.io/campin-public/cours/" target="_top">Mes cours</a>
+      <a href="https://root75.github.io/campin-public/portail/#revisions" target="_top">Mes révisions</a>
+      <a href="https://root75.github.io/campin-public/se-connecter/#rendre" target="_top">Rendre un devoir</a>
+      <a href="https://root75.github.io/campin-public/" target="_top">Accueil</a>
+    </div>
+  </details>
+</nav>
+
+<div class="page">
+  <header class="entete"><span class="mascotte" id="mascotte" aria-hidden="true" style="font-size:64px;line-height:1">🌐</span><div>
+    <div class="surtitre">Informatique &amp; labo · Labo 09 · HTML 01</div>
+    <h1>HTML 01 — Les balises</h1>
+    <p class="bulle" id="bulle">Une page web, c’est du texte rangé dans des balises. Tu écris, le navigateur affiche.</p>
+  </div></header>
+  <p class="qui" id="qui"></p>
+
+  <section class="humeur" id="humeur" hidden aria-label="Humeur du jour"></section>
+
+  <div class="progres" id="progres" aria-hidden="true"></div>
+
+  <main class="panneau" id="bloc" aria-live="polite"></main>
+
+  <details class="coince" id="coince">
+    <summary>Ça coince ?</summary>
+    <ul id="coince-liste"></ul>
+    <p class="protocole">Toujours bloqué ? Relis le bloc → demande au voisin (il explique, il ne touche pas ta souris) → sonne la cloche 🔔, en haut à droite, et continue ce qui reste possible.</p>
+  </details>
+
+  <section id="aide" aria-label="Demander de l’aide"><button id="aide-btn" type="button" aria-label="J'attends de l'aide" title="Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.">🔔<span class="mot">J'attends de l'aide</span></button><p id="aide-texte">Tu as relu « Ça coince ? » et demandé au voisin ? Sonne.</p></section>
+  <div id="bravo" role="status" aria-live="polite"></div>
+
+  <div class="actions">
+    <button class="btn vide" type="button" id="memo-btn">📌 Les repères</button>
+  </div>
+
+  <footer><span id="pied"></span><span class="auteur">M. Louviaux</span></footer>
+</div>
+
+<dialog id="memo">
+  <h3>📌 Les repères</h3>
+  <div class="encart" style="margin-top:10px">
+    <table><tr><th>J’écris</th><th>Le navigateur affiche</th></tr><tr><td><code>&lt;h1&gt;…&lt;/h1&gt;</code></td><td>le grand titre de la page, un seul</td></tr><tr><td><code>&lt;h2&gt;…&lt;/h2&gt;</code></td><td>un sous-titre</td></tr><tr><td><code>&lt;p&gt;…&lt;/p&gt;</code></td><td>un paragraphe</td></tr><tr><td><code>&lt;ul&gt;…&lt;/ul&gt;</code></td><td>une liste à puces</td></tr><tr><td><code>&lt;li&gt;…&lt;/li&gt;</code></td><td>une ligne de la liste</td></tr></table></div><div class="encart" style="margin-top:10px"><table><tr><th>Le signe</th><th>Au clavier</th></tr><tr><td><code>&lt;</code></td><td>la touche à gauche du W</td></tr><tr><td><code>&gt;</code></td><td>Shift + la même touche</td></tr><tr><td><code>/</code></td><td>Shift + la touche <code>:</code></td></tr></table><p class="note">Une balise ouvrante, le texte, une balise fermante avec sa barre : <code>&lt;p&gt;Bonjour&lt;/p&gt;</code>.</p>
+  </div>
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn plein">Fermer</button></form>
+</dialog>
+
+<!-- Ordre : sequence-eleve (différé), fiche.js (les données), phrase-fin, blocs.js (le moteur). -->
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/recompense.js?v=tresor-20261117"></script>
+<script defer src="https://root75.github.io/campin-public/pas-a-pas/sequence-eleve.js?v=modele-20261216"></script>
+<script src="https://root75.github.io/campin-public/html-1/pas-a-pas/fiche.js?v=20261223a"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/phrase-fin.js?v=20261106"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/cloche.js?v=mot-20261124"></script>
+<script defer src="https://root75.github.io/campin-public/assets/lanceur.js"></script>
+<script src="https://root75.github.io/campin-public/pas-a-pas/blocs.js?v=scene-bloc-annule-20261117-chat-sablier-20261126-decoche-20261127-rond-20261127-recul-20261127-minimum-20261206-revoir-20261207d"></script>
+</body>
+</html>

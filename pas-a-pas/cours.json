@@ -164,6 +164,14 @@
       "criteres": 3
     },
     {
+      "id": "html-1",
+      "titre": "HTML 01 — Les balises",
+      "chemin": "html-1/pas-a-pas/",
+      "etapes": 6,
+      "preuves": "html-1/pas-a-pas/preuves.json",
+      "criteres": 3
+    },
+    {
       "id": "evaluation",
       "titre": "Évaluation — Google Docs, Classroom et Drive seulement",
       "chemin": "evaluation/pas-a-pas/",
