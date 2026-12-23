@@ -138,8 +138,10 @@
     const scene = el('div', { class: 'scene' });
     const jauge = el('i'), texte = el('b'), bas = el('div', { class: 'bas' });
     montre('plateau', el('div', { class: 'jeu' }, el('div', { class: 'haut' }, texte, el('div', { class: 'jauge', 'aria-hidden': 'true' }, jauge), el('div', { class: 'bout' })), scene, bas));
-    if (!occupe) { if (S.c >= CASES) bas.append(el('h2', { style: 'margin:0' }, '🏰 Tu es arrivé au château !'), el('button', { class: 'fort', onclick: () => { S.atelier = 1; garde(); atelier(); } }, 'Créer mon jeu'));
-    else bas.append(el('button', { class: 'fort', onclick: defi }, S.k ? 'Défi suivant' : 'Mon premier défi')); }
+    if (!occupe) { if (S.c < CASES) bas.append(el('button', { class: 'fort', onclick: defi }, S.k ? 'Défi suivant' : 'Mon premier défi'));
+      // Avec la classe, la création part pour tous ensemble, après la démonstration (Vincent, 23/12/2026 : « on attend le groupe »).
+      else if (commun() && E.id !== 'demo') bas.append(el('h2', { style: 'margin:0' }, '🏰 Tu es arrivé au château ! Aide ton clan en attendant : bientôt, tu crées ton jeu.'));
+      else bas.append(el('h2', { style: 'margin:0' }, '🏰 Tu es arrivé au château !'), el('button', { class: 'fort', onclick: () => { S.atelier = 1; garde(); atelier(); } }, 'Créer mon jeu')); }
     dessine();
   }
   function dessine() {

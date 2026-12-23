@@ -145,6 +145,15 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       const noms = await Promise.all(js.map(async p => (await etat(p)).prenom)); assert.equal(new Set(noms).size, N, 'chacun garde son prénom'); 
       await jusqua(async () => (await Promise.all(js.map(async p => (await etat(p)).c))).filter(c => c === 12).length >= N / 2, 'la moitié au château', 400000);
       await photo(t, 'tableau-chateau'); coupe = 3; await Promise.all(boucle); const duree = Math.round((Date.now() - debut) / 1000);
+      // Au château, on attend le groupe : pas de création avant le lancement. Le professeur montre d'abord le jeu fini.
+      const arrives = []; for (const p of js) if ((await etat(p)).c === 12 && await p.$('.jeu .bas')) arrives.push(p);
+      assert.ok(arrives.length, 'au moins un enfant attend au château'); await arrives[0].waitForSelector('text=Aide ton clan en attendant'); assert.equal(await arrives[0].$('text=Créer mon jeu'), null);
+      const [fini] = await Promise.all([t.context().waitForEvent('page'), t.click('text=Montrer le jeu fini')]); fini.on('pageerror', e => erreurs.push('jeu fini : ' + e.message));
+      await fini.waitForFunction(() => window.vm && vm.runtime.targets.length === 4, null, { timeout: 60000 }); await attends(800); await fini.click('[class*="green-flag-overlay"]'); await fini.waitForFunction(() => vm.runtime.threads.length >= 3);
+      const partie = await fini.evaluate(async () => { const v = n => Object.values(vm.runtime.getTargetForStage().variables).find(x => x.name === n).value, [f, c] = ['Renard', 'Chouette'].map(n => vm.runtime.targets.find(t => t.sprite.name === n)), x = f.x;
+        vm.postIOData('keyboard', { key: 'ArrowRight', isDown: true }); await new Promise(ok => setTimeout(ok, 500)); vm.postIOData('keyboard', { key: 'ArrowRight', isDown: false }); f.setXY(c.x, c.y); await new Promise(ok => setTimeout(ok, 500)); const points = v('score'); f.setXY(-200, -150); await new Promise(ok => setTimeout(ok, 1600));
+        return [f.x !== x, points >= 1, v('temps') < 30, vm.runtime.targets.find(t => t.sprite.name === 'Fantôme').visible]; });
+      assert.deepEqual(partie, [true, true, true, true], 'le jeu fini se joue : il bouge, compte, le chrono tourne, le fantôme arrive'); await photo(fini, 'jeu-fini'); await fini.close();
       await t.click('text=3. Créer son jeu'); await Promise.all(js.map(p => p.waitForSelector('text=À toi de créer un jeu', { timeout: 30000 })));
       // L'onglet des blocs s'ouvre, puis se referme seul, même avec un jeu modifié.
       const [blocs] = await Promise.all([js[0].context().waitForEvent('page'), js[0].click('text=Créer mon jeu')]);
