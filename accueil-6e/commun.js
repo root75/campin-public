@@ -61,7 +61,7 @@
   /* ---------- le lien avec srv-campin ---------- */
   // ?service=… : seulement pour un essai sur la même machine.
   const essai = new URLSearchParams(location.search).get('service');
-  const ADRESSE = essai && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(essai) ? essai : 'https://direct.louviaux.com:8444';
+  const ADRESSE = essai && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(essai) ? essai : 'https://direct.louviaux.com:8445';
   async function envoie(chemin, corps) {
     const arret = new AbortController(), m = setTimeout(() => arret.abort(), 5000);
     try {
