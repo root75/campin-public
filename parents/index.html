@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'informatique au Campin, pour les parents — AR R. Campin</title>
+<meta name="description" content="Ce que les élèves apprennent au cours de numérique et dans l'option Informatique de l'Athénée royal Robert Campin.">
+<!-- Une page à projeter et à donner par QR code, pas une vitrine : hors des moteurs de recherche. -->
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* La présentation du cours et de l'option aux parents. Une page statique : ni serveur, ni connexion, ni nom d'élève.
+   Projetée, elle se présente partie par partie (menu du haut) ; sur un téléphone, elle se lit d'une traite.
+   Elle ne porte aucune date : elle sert telle quelle d'une année à l'autre. */
+:root{
+  --fond:#eef2f8; --fond2:#e2e9f4; --carte:#ffffff; --trait:#c5d1e3;
+  --texte:#14233f; --doux:#4d5d7a; --accent:#1f4e79; --ok:#0b7a6b;
+  --titre:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --corps:"Atkinson Hyperlegible",Calibri,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --fond:#0e1830; --fond2:#152445; --carte:#1a2b50; --trait:#30456f;
+    --texte:#f1f5fc; --doux:#a9b8d4; --accent:#ffbe2e; --ok:#5fd6c4; color-scheme:dark}
+}
+:root[data-theme="dark"]{
+  --fond:#0e1830; --fond2:#152445; --carte:#1a2b50; --trait:#30456f;
+  --texte:#f1f5fc; --doux:#a9b8d4; --accent:#ffbe2e; --ok:#5fd6c4; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fond);color:var(--texte);font:400 19px/1.5 var(--corps)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0}
+h1{font:800 clamp(34px,5.4vw,66px)/1.04 var(--titre);text-wrap:balance}
+h2{font:800 clamp(28px,3.8vw,46px)/1.1 var(--titre);text-wrap:balance}
+h3{font:600 22px/1.2 var(--titre)}
+.cadre{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+.haut{position:sticky;top:0;z-index:2;background:var(--fond);border-bottom:1px solid var(--trait)}
+.haut .cadre{display:flex;align-items:center;gap:10px 22px;padding-top:8px;padding-bottom:8px}
+/* Le hibou de l'école : son texte est noir, il lui faut donc toujours un fond blanc. */
+.blason{width:52px;height:52px;border-radius:50%;background:#fff;padding:4px;flex:none}
+.haut nav{display:flex;gap:4px;margin-left:auto}
+.haut nav a{text-decoration:none;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.haut nav a:hover{background:var(--carte)}
+.ecole{font:600 18px/1.15 var(--titre)}
+
+section{scroll-margin-top:69px;padding:clamp(40px,7vh,84px) 0}
+section:nth-of-type(even){background:var(--fond2)}
+.quand{color:var(--ok);font:600 19px var(--titre);margin-bottom:6px}
+.chapeau{max-width:62ch;margin-top:14px;font-size:21px;color:var(--doux)}
+
+.ouverture{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px 64px}
+.qr{margin:0;text-align:center;color:var(--doux);font-size:16px;width:230px}
+.qr img{display:block;width:230px;height:230px;border-radius:16px;border:1px solid var(--trait);margin-bottom:8px}
+
+.savoirs{list-style:none;padding:0;margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 36px}
+.savoirs li{border-top:3px solid var(--accent);padding-top:12px}
+.savoirs p{color:var(--doux);margin-top:4px}
+
+.cours{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.cours>div{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:22px 24px}
+.cours .heures{color:var(--ok);font-weight:700}
+.cours ul{padding-left:1.1em;margin-top:10px}
+.cours li{margin:5px 0}
+.suite{margin-top:20px;max-width:70ch}
+
+.jeu{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:28px 44px;align-items:center}
+.ecran{position:relative;aspect-ratio:4/3;background:#fff;border:1px solid var(--trait);border-radius:16px;overflow:hidden}
+.ecran svg,.ecran iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.bouton{font:600 19px var(--titre);border:0;border-radius:999px;padding:13px 24px;background:var(--accent);color:var(--fond);cursor:pointer}
+.jeu .bouton{margin-top:18px}
+.touches{margin-top:14px;color:var(--doux)}
+
+.methode{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px;margin-top:28px}
+.methode p{margin-top:4px;color:var(--doux)}
+
+.essais{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.essais a{display:block;height:100%;text-decoration:none;background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:18px 20px}
+.essais a:hover{border-color:var(--accent)}
+.essais span{display:block;color:var(--doux);margin-top:6px;font-size:17px}
+.essais .niveau{color:var(--ok);margin:0 0 4px;font-weight:700}
+footer{padding:22px 0 34px;color:var(--doux);font-size:16px;border-top:1px solid var(--trait)}
+
+/* Projetée : une partie par écran, et un texte qui se lit du fond du local. */
+@media (min-width:1000px) and (min-height:640px){
+  section{min-height:calc(100vh - 69px);display:grid;align-items:center}
+  section>.cadre{width:100%}
+}
+@media (min-width:1600px) and (min-height:850px){
+  body{font-size:25px}
+  .cadre{max-width:1560px}
+  h3{font-size:30px}
+  .chapeau{font-size:28px}
+  .quand,.bouton{font-size:25px}
+  .essais span{font-size:22px}
+  .qr,.qr img{width:340px}
+  .qr{font-size:21px}
+  .qr img{height:340px}
+}
+@media (max-width:900px){
+  .savoirs,.essais{grid-template-columns:1fr 1fr}
+  .jeu,.cours,.methode{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  /* Sur un téléphone, le QR code ne sert plus : la page est déjà ouverte. */
+  .qr,.ecole{display:none}
+  .ouverture{grid-template-columns:1fr}
+  .haut .cadre{gap:8px}
+  .haut nav{margin:0;flex:1;justify-content:space-between;gap:0}
+  .haut nav a{padding:10px 7px;font-size:16px}
+  .blason{width:42px;height:42px}
+  section{scroll-margin-top:59px}
+}
+@media (max-width:520px){.savoirs,.essais{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="haut"><div class="cadre">
+  <img class="blason" src="../assets/logo-campin.png" alt="Logo de l'Athénée royal Robert Campin : un hibou coiffé d'une toque" width="52" height="52">
+  <span class="ecole">Athénée royal Robert Campin</span>
+  <nav aria-label="Les parties de la page"><a href="#premiere">1re et 2e</a><a href="#option">Option</a><a href="#methode">Au cours</a><a href="#essayer">Essayer</a></nav>
+</div></header>
+<main>
+<section id="accueil"><div class="cadre ouverture">
+  <div>
+    <h1>Ce que votre enfant apprend en informatique</h1>
+    <p class="chapeau">Un cours de numérique pour tous dès la 1re, puis une option Informatique à partir de la 3e. Voici ce que les élèves y font, avec quelques activités à essayer vous-même.</p>
+  </div>
+  <figure class="qr"><img src="qr.svg" alt="QR code qui ouvre cette page" width="230" height="230"><figcaption>Cette page sur votre téléphone</figcaption></figure>
+</div></section>
+
+<section id="premiere"><div class="cadre">
+  <p class="quand">En 1re, 2 périodes par semaine</p>
+  <h2>Le numérique, pour tous les élèves</h2>
+  <p class="chapeau">Se servir d'un ordinateur avec méthode, et comprendre ce qui se passe derrière l'écran.</p>
+  <ul class="savoirs">
+    <li><h3>Écrire un document</h3><p>Le mettre en page proprement, lui donner un nom clair.</p></li>
+    <li><h3>Ranger ses fichiers</h3><p>Les classer, les retrouver, les partager sans risque.</p></li>
+    <li><h3>Envoyer un courriel</h3><p>Un message correct, avec un objet et une pièce jointe.</p></li>
+    <li><h3>Vivre en ligne</h3><p>Protéger ses traces, repérer un piège, respecter l'autre derrière son écran.</p></li>
+    <li><h3>Programmer</h3><p>Donner des ordres à l'ordinateur, pas à pas.</p></li>
+    <li><h3>Comprendre l'IA</h3><p>S'en servir en sachant ce qu'elle vaut, et vérifier.</p></li>
+  </ul>
+  <p class="suite"><strong>En 2e</strong>, les activités Informatique vont plus loin : la messagerie, un document complet avec tableau et images, la recherche d'informations fiables, le matériel et ses câbles.</p>
+</div></section>
+
+<section id="option"><div class="cadre">
+  <p class="quand">À partir de la 3e, technique de transition</p>
+  <h2>L'option Informatique</h2>
+  <p class="chapeau">Sept périodes par semaine en 3e, pour passer de celui qui utilise un ordinateur à celui qui crée avec lui.</p>
+  <div class="cours">
+    <div><p class="heures">4 périodes par semaine</p><h3>Informatique et pratique de laboratoire</h3>
+      <ul><li>Les composants d'un ordinateur et leur rôle</li><li>L'image numérique et sa retouche</li><li>Les documents et le travail dans le cloud</li><li>Les premières pages web, en HTML</li></ul></div>
+    <div><p class="heures">3 périodes par semaine</p><h3>Logique et programmation</h3>
+      <ul><li>Décomposer un problème en étapes</li><li>Dessiner un logigramme</li><li>Écrire ses programmes en Python</li><li>Construire le moteur d'un jeu</li></ul></div>
+  </div>
+  <p class="suite"><strong>En 4e</strong>, le programme continue avec un projet en équipe, un site mis en ligne, les bases de données et la sécurité.</p>
+</div></section>
+
+<section id="jeu"><div class="cadre jeu">
+  <div class="ecran" id="ecran">
+    <svg viewBox="0 0 480 360" role="img" aria-label="Le niveau de départ : un petit personnage, des plateformes noires, un piège rouge et une arrivée verte">
+      <rect width="480" height="360" fill="#fff"/>
+      <path d="M0 320h140v40H0zM180 320h110v40H180zM330 320h150v40H330zM210 270h50v10h-50zM370 260h50v10h-50zM420 200h60v10h-60z" fill="#000"/>
+      <path d="M290 340h40v20h-40z" fill="#f00"/><path d="M450 170h20v30h-20z" fill="#0f0"/>
+      <rect x="12" y="300" width="16" height="20" rx="3" fill="#3b6bd6"/><path d="M15 304h4v4h-4zM21 304h4v4h-4z" fill="#fff"/><path d="M16 312h8v2h-8z" fill="#ffd23f"/>
+    </svg>
+  </div>
+  <div>
+    <p class="quand">Le fil rouge de la 3e</p>
+    <h2>Un jeu, puis son site web</h2>
+    <p class="chapeau">Voici le niveau que les élèves reçoivent au départ. À eux de le transformer, puis de construire le moteur qui le fait tourner.</p>
+    <button class="bouton" id="jouer" type="button" hidden>Jouer ici</button>
+    <p class="touches" id="touches">Le jeu se joue au clavier, sur un ordinateur.</p>
+  </div>
+</div></section>
+
+<section id="methode"><div class="cadre">
+  <h2>Comment se passe le cours</h2>
+  <div class="methode">
+    <div><h3>L'élève avance étape par étape</h3><p>Chaque séquence a sa page en ligne : une consigne courte, une chose à faire, une question pour vérifier.</p></div>
+    <div><h3>L'aide est prévue</h3><p>Des indices écrits, un camarade qui explique, puis le professeur quand le blocage persiste.</p></div>
+    <div><h3>Les critères sont connus d'avance</h3><p>L'élève sait sur quoi il sera évalué, et il se situe lui-même à la fin de chaque séquence.</p></div>
+    <div><h3>Les révisions restent en ligne</h3><p>L'essentiel du cours, un quiz et des cartes. En 1re et en 2e, les travaux se font au cours, pas à la maison.</p></div>
+  </div>
+</div></section>
+
+<section id="essayer"><div class="cadre">
+  <h2>À vous d'essayer</h2>
+  <p class="chapeau">De vraies activités du cours, sans compte ni mot de passe.</p>
+  <ul class="essais">
+    <li><a href="../nomme-lecran/" target="_blank" rel="noopener"><span class="niveau">1re</span><h3>Nomme l'écran</h3><span>Connaissez-vous le nom de chaque élément ? Sur un ordinateur.</span></a></li>
+    <li><a href="../derriere-lecran/" target="_blank" rel="noopener"><span class="niveau">1re</span><h3>Derrière l'écran</h3><span>Quelle émotion se cache derrière un message ?</span></a></li>
+    <li><a href="../devine-le-poids/" target="_blank" rel="noopener"><span class="niveau">3e, option</span><h3>Devine le poids</h3><span>Une chanson, une photo, un film : combien ça pèse ?</span></a></li>
+    <li><a href="../python-03-je-revise/" target="_blank" rel="noopener"><span class="niveau">3e, option</span><h3>Python 03</h3><span>L'essentiel, le quiz et les cartes d'une vraie révision.</span></a></li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="cadre">Cours de M. Louviaux, Athénée royal Robert Campin. <a href="https://arcampin.be/secondaire/" target="_blank" rel="noopener">Le site de l'école</a></div></footer>
+<script src="parents.js"></script>
+</body>
+</html>
