@@ -36,7 +36,6 @@ const code = D.find(d => /D I B U/.test(d.img || ''));
 assert.equal([...'DIBU'].map(c => String.fromCharCode(c.charCodeAt(0) - 1)).join('').toLowerCase(), code.rep[0]);
 assert.equal(norme('Un Lion !'), 'lion'); assert.equal(norme('Le chat'), 'chat'); assert.equal(norme('32 '), '32');
 assert.ok(!robot(['R#B'], 'D').ok && robot(['R#B'], 'D').choc); assert.ok(!robot(['R.B'], 'D').ok);
-// Les pages sont gardées, et les cases des portes sont celles du service (campin-pedagogique, outils/accueil-6e).
+// Les pages sont gardées.
 assert.match(lis('accueil-6e/index.html'), /garde\.js/); assert.match(lis('accueil-6e/tableau.html'), /garde\.js/);
-assert.match(lis('accueil-6e/commun.js'), /CASES: 30, PORTES: \[\[10, 2\], \[20, 5\]\]/);
 console.log('Accueil des 6e primaires : ' + D.length + ' défis, tous faisables.');

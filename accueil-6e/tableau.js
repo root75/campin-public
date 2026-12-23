@@ -5,8 +5,10 @@
   if (!Garde.ouvert()) return Garde.ferme('🎲 Accueil des 6e primaires');
   const { el, plateau, envoie, suis, CLANS } = A6, app = document.getElementById('app'), ID = 'accueil-6e-partie', CLE = 'accueil-6e-cle';
   const lis = c => { try { return localStorage.getItem(c) || ''; } catch (e) { return ''; } }, ecris = (c, v) => { try { v ? localStorage.setItem(c, v) : localStorage.removeItem(c); } catch (e) {} };
+  // Le service prend les règles d'ici : changer le plateau ne demande pas de le réinstaller. PLATEAU : minutes prévues.
+  const REGLES = { cases: A6.CASES, portes: A6.PORTES }, PLATEAU = 10;
   let E = null, dernier = -1, file = [], libre = 0;
-  const MOMENTS = [['accueil', 'Ouvrir aux enfants'], ['jeu', 'Lancer le plateau'], ['atelier', 'Passer aux blocs'], ['fin', 'Au revoir']];
+  const MOMENTS = [['accueil', 'Ouvrir aux enfants'], ['jeu', 'Lancer le plateau'], ['atelier', 'Créer son jeu'], ['fin', 'Au revoir']];
   const etapes = el('div', { class: 'etapes' }), srv = el('span', { class: 'etatsrv' }, 'Connexion à srv-campin…'), scene = el('div', { class: 'scene' }), nouvelle = el('div', { class: 'bas nouvelle', 'aria-live': 'polite' });
   app.append(el('div', { class: 'jeu tab' }, el('div', { class: 'haut' }, etapes, srv), scene, nouvelle));
 
@@ -27,17 +29,19 @@
   }
   async function moment(p) {
     if (p !== 'accueil' || (E && E.id)) return prof({ action: 'phase', phase: p });
-    const r = await prof({ action: 'ouvrir' }); if (r.id) ecris(ID, JSON.stringify([r.id, Date.now()]));
+    const r = await prof({ action: 'ouvrir', ...REGLES }); if (r.id) ecris(ID, JSON.stringify([r.id, Date.now()]));
   }
   function joueur(j) {
     const f = fenetre(j.a + ' ' + j.p, el('div', { class: 'choix' },
       el('button', { onclick: () => { prof({ action: 'cacher', i: j.i }); f.remove(); } }, 'Remplacer son prénom par son animal'),
       el('button', { onclick: () => { prof({ action: 'retirer', i: j.i }); f.remove(); } }, 'Retirer ce pion')));
   }
+  /** Le plateau a duré le temps prévu : le bouton de la création s'allume. C'est le professeur qui lance. */
+  const tard = () => E && E.phase === 'jeu' && E.min >= PLATEAU;
   function boutons() {
     const id = E && E.id, k = id ? MOMENTS.findIndex(m => m[0] === E.phase) : -1; let ancien = [];
     try { ancien = JSON.parse(lis(ID) || '[]'); } catch (e) {}
-    etapes.replaceChildren(...MOMENTS.map(([p, t], n) => el('button', { class: n === k ? 'ici' : '', disabled: !E || (!id && n > 0), onclick: () => moment(p) }, (n + 1) + '. ' + t)));
+    etapes.replaceChildren(...MOMENTS.map(([p, t], n) => el('button', { class: n === k ? 'ici' : n === 2 && tard() ? 'suite' : '', disabled: !E || (!id && n > 0), onclick: () => moment(p) }, (n + 1) + '. ' + t)));
     if (id && E.phase === 'jeu' && E.ouvertes < A6.PORTES.length) etapes.append(el('button', { onclick: () => prof({ action: 'porte' }) }, '🔓 Ouvrir la porte'));
     if (id && E.phase === 'fin') etapes.append(el('button', { onclick: () => bilan() }, '📋 Le bilan'), el('button', { onclick: async () => {
       // Le bilan (sans prénom) est gardé sur ce poste avant que tout s'efface.
@@ -47,16 +51,16 @@
     } }, '🧹 Garder le bilan, effacer les prénoms'));
     if (E && !id && bilans().length) etapes.append(el('button', { onclick: () => montreBilans(bilans()) }, '📋 Bilans gardés (' + bilans().length + ')'));
     // Le service a redémarré en pleine partie : on la rouvre, les postes reviennent avec leur avance.
-    if (E && !id && ancien[0] && Date.now() - ancien[1] < 7200000) etapes.append(el('button', { onclick: () => prof({ action: 'ouvrir', reprendre: ancien[0] }) }, '↩ Reprendre la partie coupée'));
+    if (E && !id && ancien[0] && Date.now() - ancien[1] < 7200000) etapes.append(el('button', { onclick: () => prof({ action: 'ouvrir', reprendre: ancien[0], ...REGLES }) }, '↩ Reprendre la partie coupée'));
   }
   /* ---------- le bilan : des nombres et des phrases, jamais un prénom ---------- */
   const BILANS = 'accueil-6e-bilans', bilans = () => { try { return JSON.parse(lis(BILANS) || '[]'); } catch (e) { return []; } };
-  const LIB = { comment: ['C\'était comment ?', ['Génial', 'Bien', 'Bof', 'Pas pour moi']], prefere: ['Préféré', ['Les défis', 'Le plateau', 'Aider mon clan', 'Les blocs']], suite: ['Envie de continuer à programmer', ['Oui', 'Un peu', 'Non']] };
+  const LIB = { comment: ['C\'était comment ?', ['Génial', 'Bien', 'Bof', 'Pas pour moi']], prefere: ['Préféré', ['Les défis', 'Le plateau', 'Aider mon clan', 'Créer mon jeu']], suite: ['Envie de continuer à programmer', ['Oui', 'Un peu', 'Non']] };
   const TYPES = { robot: 'Programmer le robot', pixels: 'Dessiner en pixels', ordre: 'Remettre dans l\'ordre', mot: 'Codes et nombres', choix: 'Logique' };
   function lignes(b) {
     const parType = {};
     Object.entries(b.defis).forEach(([n, [vus, justes]]) => { const t = TYPES[DEFIS6[n].t], x = parType[t] = parType[t] || [0, 0]; x[0] += vus; x[1] += justes; });
-    return [['Enfants', b.joueurs], ['Arrivés au château', b.arrives], ['Bonnes réponses', b.bonnes], ['Coups de main réussis', b.aides],
+    return [['Enfants', b.joueurs], ['Arrivés au château', b.arrives], ['Bonnes réponses', b.bonnes], ['Coups de main réussis', b.aides], ...(b.etapes ? [['Jeu créé', 'bouger ' + b.etapes[0] + ' · attraper ' + b.etapes[1] + ' · compter ' + b.etapes[2]]] : []),
       ...Object.entries(parType).map(([t, [n, j]]) => [t, j + ' réussis sur ' + n]),
       ...Object.entries(LIB).map(([q, [t, l]]) => [t, l.map((x, k) => x + ' ' + b.avis[q][k]).join(' · ')]), ...b.phrases.map(p => ['💬', p])];
   }
@@ -69,8 +73,8 @@
 
   let vue = '', signature = '';
   function dessine() {
-    const s = JSON.stringify([E.id, E.phase, E.ouvertes]); if (s !== signature) { signature = s; boutons(); }
-    srv.textContent = E.id ? E.joueurs.filter(j => j.la).length + ' enfants' : 'srv-campin répond';
+    const s = JSON.stringify([E.id, E.phase, E.ouvertes, tard()]); if (s !== signature) { signature = s; boutons(); }
+    srv.textContent = E.id ? E.joueurs.filter(j => j.la).length + ' enfants' + (E.phase === 'jeu' || E.phase === 'atelier' ? ' · ' + E.min + ' min' : '') : 'srv-campin répond';
     const v = E.id && E.phase === 'jeu' ? 'plateau' : 'texte'; if (v !== vue) { scene.replaceChildren(); vue = v; }
     if (v === 'plateau') {
       plateau(scene, E.joueurs, { ouvertes: E.ouvertes, cles: E.cles, besoin: E.besoin, clic: joueur });
@@ -86,7 +90,13 @@
       b.append(el('h1', {}, '🎲 Accueil des 6e primaires'), el('p', { class: 'lien' }, 'Adresse du jour, à envoyer sur les postes : ', el('input', { readonly: true, value: lien, onclick: e => e.currentTarget.select() }), ' ',
         el('button', { onclick: e => { const t = e.currentTarget; navigator.clipboard.writeText(lien).then(() => t.textContent = 'Copié ✓'); } }, 'Copier')));
     } else if (E.phase === 'accueil') b.append(el('h1', {}, E.joueurs.length ? 'Bienvenue !' : 'Bienvenue ! Clique sur « Je joue ! »'), el('div', { class: 'noms' }, E.joueurs.map(j => el('button', { onclick: () => joueur(j) }, j.a + ' ' + j.p))));
-    else if (E.phase === 'atelier') b.append(el('h1', {}, '🦉 Attrape la chouette'), el('p', { style: 'font-size:1.7rem' }, 'Ce jeu n\'est pas fini : termine-le avec les blocs, puis essaie celui de ton voisin.'));
+    else if (E.phase === 'atelier') {
+      // Combien en sont où, sans prénom ; un prénom seulement pour aller aider.
+      const la = E.joueurs.filter(j => j.la), sos = la.filter(j => j.w === 3);
+      b.append(el('h1', {}, '🦉 Chacun crée son jeu'), el('div', { class: 'avancee' }, ['Mon héros bouge partout', 'Il attrape la chouette', 'Je compte les points'].map((t, k) => {
+        const n = la.filter(j => j.e > k).length; return el('div', {}, el('b', {}, t), el('div', { class: 'jauge' }, el('i', { style: 'width:' + 100 * n / Math.max(1, la.length) + '%' })), el('span', {}, n + ' sur ' + la.length)); })),
+        el('p', { style: 'font-size:1.7rem' }, sos.length ? '🙋 ' + sos.map(j => j.a + ' ' + j.p).join(', ') + (sos.length > 1 ? ' attendent' : ' attend') + ' un coup de main.' : 'Ton jeu marche ? Fais-le essayer à ton voisin.'));
+    }
     else {
       const aidants = E.joueurs.filter(j => j.h);
       b.append(el('h1', {}, '🏰 Bravo à tous !'), el('p', { style: 'font-size:1.7rem' }, 'Ensemble, vous avez gagné ' + E.cles + ' clés 🗝️. À bientôt à Campin !'),

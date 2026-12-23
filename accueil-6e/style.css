@@ -36,8 +36,8 @@ h1,h2{line-height:1.15;margin:0 0 .4em;text-wrap:balance}
 .scene{min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}.scene>.pl-plateau{grid-area:1/1;margin:0;width:100%}
 .scene>.pl-plateau.pl-large{margin:0;height:100%;grid-auto-rows:minmax(0,1fr);row-gap:44px;padding:36px 22px 32px}
 .scene .pl-plateau.pl-large .pl-case{min-height:0}
-.tab .pl-pion{font-size:2.2rem}.foule .pl-pion:not(.pl-moi){font-size:1.15rem}.cohue .pl-pion:not(.pl-moi){font-size:.85rem}.cohue .pl-pion.pl-moi{font-size:1.5rem}
-.tab .foule .pl-pion{font-size:1.7rem}.tab .cohue .pl-pion{font-size:1.25rem}
+.scene .pl-pion{font-size:2rem}.scene .pl-pion.pl-moi{font-size:2.8rem}.foule .pl-pion:not(.pl-moi){font-size:1.6rem}.cohue .pl-pion:not(.pl-moi){font-size:1.15rem}.cohue .pl-pion.pl-moi{font-size:1.8rem}
+.tab .pl-pion{font-size:3rem}.tab .foule .pl-pion{font-size:2.3rem}.tab .cohue .pl-pion{font-size:1.7rem}
 .pl-pion.absent{opacity:.35}
 .puce{display:inline-block;background:#fff;border:3px solid var(--cl,#9fb3c4);border-radius:12px;padding:.1em .6em;font-weight:700}.puce.sos{border-color:var(--corail);background:#fff3c9}
 .bout{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -77,6 +77,8 @@ button.aider{background:var(--menthe);color:#fff}
 /* le tableau */
 .tab{grid-template-rows:auto 1fr 64px}
 .etapes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.etapes button{font-size:1rem;padding:.45em .9em}.etapes button.ici{background:var(--nuit);color:#fff}
+.etapes button.suite{background:var(--soleil)}
+.avancee{display:grid;gap:18px;width:min(100%,60rem);font-size:1.6rem}.avancee>div{display:grid;grid-template-columns:15em 1fr 6em;align-items:center;gap:16px;text-align:left}.avancee .jauge{max-width:none;height:30px}
 .bienvenue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;width:100%;overflow:auto}
 .bienvenue h1{font-size:clamp(2rem,5vw,4rem)}
 .noms{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:72rem}.noms button{font-size:1.5rem}
