@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Des blocs au Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--papier:#f3f5f7;--carte:#fff;--encre:#1f2a33;--doux:#5b6873;--trait:#d5dce2;--bleu:#1d5a73;--jaune:#e3a922;--jaune-pale:#fbf0d4;
+  --juste:#1f7a4d;--juste-pale:#e2f3ea;--faux:#b23a2e;--faux-pale:#f8e3e0;color-scheme:light;
+  --display:"Alegreya",Georgia,serif;--texte:"Atkinson Hyperlegible","Segoe UI",Arial,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:10px 16px 12px;background:var(--papier);color:var(--encre);font:1.05rem/1.45 var(--texte)}
+h1{font:800 1.5rem/1.1 var(--display);margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+nav button{min-width:38px;height:38px;padding:0 10px;border:2px solid var(--trait);border-radius:19px;background:var(--carte);font-weight:700}
+nav button.fait{border-color:var(--juste);color:var(--juste)}
+nav button[aria-current]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.mission{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:var(--carte);border-left:6px solid var(--jaune);border-radius:8px;padding:10px 16px}
+.mission p{margin:0;font-size:1.2rem;flex:1 1 24rem}
+.lien{border:0;background:none;padding:6px 4px;color:var(--bleu);text-decoration:underline}
+.indice{flex-basis:100%!important;font-size:1.05rem!important;background:var(--jaune-pale);border-radius:6px;padding:8px 12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,29.5rem);gap:12px;min-height:0}
+#blocs{position:relative;border:1px solid var(--trait);border-radius:10px;overflow:hidden;background:var(--carte);min-height:300px}
+.droite{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+h2{font-size:.95rem;margin:0;color:var(--doux)}
+#python{list-style:none;margin:0;padding:8px 0;background:var(--carte);border:1px solid var(--trait);border-radius:10px;font:.95rem/1.7 var(--mono);flex:none}
+#python button{display:flex;gap:14px;width:100%;border:0;background:none;padding:1px 14px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#python i{font-style:normal;color:var(--doux);min-width:1.2em;text-align:right;user-select:none}
+#python .montre{background:var(--jaune-pale);box-shadow:inset 5px 0 var(--jaune)}
+#python .panne{background:var(--faux-pale);box-shadow:inset 5px 0 var(--faux)}
+#python .rien{padding:2px 16px;color:var(--doux);font-family:var(--texte);white-space:normal}
+.btn{font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid var(--bleu);background:var(--bleu);color:#fff;align-self:start;justify-self:start}
+.btn:disabled{opacity:.6;cursor:default}
+#console{margin:0;min-height:5rem;background:#1b2329;color:#eef3f6;border-radius:10px;padding:12px 14px;font:1.05rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#console .err{display:block;color:#ffb0a6}
+#console .vide{display:block;color:#b4c1ca;font-family:var(--texte)}
+#console input{font:inherit;color:#fff;background:#2c3841;border:0;border-bottom:2px solid var(--jaune);padding:2px 6px;width:12rem;max-width:100%}
+#verdict{border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+#verdict.juste{background:var(--juste-pale)} #verdict.faux{background:var(--faux-pale)}
+code{font-family:var(--mono);background:#fff8;padding:0 .25em;border-radius:4px}
+.blocklySvg{background:var(--carte)}
+.blocklyDraggable.montre>.blocklyPath{stroke:var(--jaune);stroke-width:4px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(26rem,92vw);box-shadow:0 10px 50px #0005}
+dialog::backdrop{background:#1f2a3388}
+dialog form{display:grid;gap:12px} dialog input{font:1.15rem var(--mono);padding:8px 10px;border:2px solid var(--trait);border-radius:8px;width:100%}
+dialog .actions{display:flex;gap:10px} dialog .vide{background:none;color:var(--bleu)} dialog [role=alert]{color:var(--faux);margin:0}
+@media (max-width:900px){body{height:auto;display:block}body>*{margin-bottom:10px}main{grid-template-columns:1fr}#blocs{height:60vh}}
+</style>
+</head>
+<body>
+<header><h1>Des blocs au Python</h1><nav id="missions" aria-label="Les missions"></nav></header>
+<section class="mission" aria-label="La mission">
+  <p id="consigne"></p>
+  <button class="lien" id="b-indice" type="button">Un indice</button>
+  <button class="lien" id="b-zero" type="button">Recommencer</button>
+  <p class="indice" id="indice" hidden></p>
+</section>
+<main>
+  <div id="blocs"></div>
+  <div class="droite">
+    <h2>Le même programme en Python</h2>
+    <ol id="python"></ol>
+    <button class="btn" id="executer" type="button">▶ Exécuter</button>
+    <div id="console" role="log" aria-label="Ce que le programme affiche"></div>
+    <div id="verdict" role="status" hidden></div>
+  </div>
+</main>
+<dialog id="nommer"><form method="dialog">
+  <label for="nom"><b>Le nom de la variable</b></label>
+  <input id="nom" autocomplete="off" spellcheck="false" maxlength="20">
+  <p id="nom-non" role="alert" hidden></p>
+  <div class="actions"><button class="btn" value="ok">Valider</button><button class="btn vide" type="button" id="nom-annule">Annuler</button></div>
+</form></dialog>
+<script src="../blockly/blockly_compressed.js"></script>
+<script src="../blockly/fr.js"></script>
+<script>const PYTHON_INPUT = true, ERREURS_FICHE = { ValueError: "int( ) attend un nombre entier, écrit en chiffres." };</script>
+<script src="../../pas-a-pas/python-editeur.js"></script>
+<script src="missions.js"></script>
+<script src="atelier.js"></script>
+</body>
+</html>
