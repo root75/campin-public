@@ -185,6 +185,10 @@
           "chemin": "python-03-je-revise/#cartes"
         },
         {
+          "genre": "Des blocs au Python",
+          "chemin": "python-blocs/atelier/"
+        },
+        {
           "genre": "Mots croisés",
           "chemin": "mots-croises/?cours=python-3",
           "suivi": "mots-croises:python-3",

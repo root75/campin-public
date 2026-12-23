@@ -24,7 +24,10 @@ nav button[aria-current]{background:var(--bleu);border-color:var(--bleu);color:#
 .mission{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:var(--carte);border-left:6px solid var(--jaune);border-radius:8px;padding:10px 16px}
 .mission p{margin:0;font-size:1.2rem;flex:1 1 24rem}
 .lien{border:0;background:none;padding:6px 4px;color:var(--bleu);text-decoration:underline}
-.indice{flex-basis:100%!important;font-size:1.05rem!important;background:var(--jaune-pale);border-radius:6px;padding:8px 12px}
+.indice{flex-basis:100%;background:var(--jaune-pale);border-radius:6px;padding:8px 12px;display:grid;gap:6px}
+.indice p{font-size:1.05rem;flex:none}
+.indice pre{margin:0;font:1rem/1.6 var(--mono);background:var(--carte);border-radius:6px;padding:8px 12px;white-space:pre-wrap}
+.lien.arme{color:var(--faux);font-weight:700}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,29.5rem);gap:12px;min-height:0}
 #blocs{position:relative;border:1px solid var(--trait);border-radius:10px;overflow:hidden;background:var(--carte);min-height:300px}
 .droite{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
@@ -50,16 +53,17 @@ dialog{border:0;border-radius:14px;padding:22px;width:min(26rem,92vw);box-shadow
 dialog::backdrop{background:#1f2a3388}
 dialog form{display:grid;gap:12px} dialog input{font:1.15rem var(--mono);padding:8px 10px;border:2px solid var(--trait);border-radius:8px;width:100%}
 dialog .actions{display:flex;gap:10px} dialog .vide{background:none;color:var(--bleu)} dialog [role=alert]{color:var(--faux);margin:0}
+@media (min-width:1600px){body{font-size:1.2rem}h1{font-size:1.8rem}main{grid-template-columns:minmax(0,1fr) 38rem}#python{font-size:1.15rem}#console{font-size:1.15rem}.indice p{font-size:1.15rem}}
 @media (max-width:900px){body{height:auto;display:block}body>*{margin-bottom:10px}main{grid-template-columns:1fr}#blocs{height:60vh}}
 </style>
 </head>
 <body>
-<header><h1>Des blocs au Python</h1><nav id="missions" aria-label="Les missions"></nav></header>
+<header><h1 id="titre">Des blocs au Python</h1><nav id="missions" aria-label="Les missions"></nav></header>
 <section class="mission" aria-label="La mission">
   <p id="consigne"></p>
   <button class="lien" id="b-indice" type="button">Un indice</button>
   <button class="lien" id="b-zero" type="button">Recommencer</button>
-  <p class="indice" id="indice" hidden></p>
+  <div class="indice" id="indice" hidden></div>
 </section>
 <main>
   <div id="blocs"></div>

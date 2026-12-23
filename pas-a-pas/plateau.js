@@ -91,7 +91,7 @@
   }
   let ilesCharge = null;
   const chargeIles = () => ilesCharge || (ilesCharge = window.Iles && window.Iles.editeur ? Promise.resolve() : new Promise((oui, non) => {
-    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=grande-20261221"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
+    const x = document.createElement("script"); x.src = ICI.replace(/pas-a-pas\/plateau\.js.*$/, "jeux/iles/iles.js?v=leger-20261223"); x.onload = oui; x.onerror = () => { ilesCharge = null; non(); }; document.head.append(x); }));
   // Le paysage caché sous chaque case (0 à 30) : il apparaît quand un personnage de la classe y arrive.
   // Le plateau change chaque semaine (Vincent, 14/12/2026 : « un plateau qui évolue avec les semaines ») : un monde par
   // semaine, tiré du numéro de la semaine. Que du dessin : les règles, les cases spéciales et les portes ne bougent pas.
@@ -911,6 +911,8 @@
 .pl-route-deco span{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1.4rem,3vw,2.6rem);opacity:.8;filter:drop-shadow(0 3px 2px #0003);animation:pl-flotte 4s ease-in-out infinite}
 .pl-plateau.pl-long{grid-template-columns:repeat(${COLONNES_LONG},minmax(0,1fr));gap:4px}
 .pl-plateau.pl-long .pl-case{min-height:clamp(2.9rem,6vw,4.8rem)}
+/* Au tableau, les sept rangées tiennent dans la hauteur de l'écran, au-dessus du bandeau (23/12/2026). */
+.pl-tableau .pl-plateau.pl-sinueux.pl-long{row-gap:clamp(8px,1.7vh,22px);padding-block:10px}.pl-tableau .pl-plateau.pl-long .pl-case{min-height:clamp(2.7rem,calc((100vh - 33.5rem)/7),6.4rem)}
 .pl-case{position:relative;min-height:clamp(3.6rem,8.5vw,6.4rem);border:2px solid #cfc6ad;border-radius:12px;background:#fff;padding:14px 3px 3px;display:flex;flex-wrap:wrap;gap:0 1px;align-content:center;justify-content:center;line-height:1.05}
 .pl-case .pl-num{position:absolute;top:1px;left:5px;font-size:.7rem;font-weight:700;color:#6b6453}
 .pl-case.pl-depart,.pl-case.pl-arrivee{background:#fff3c9;border-color:#e3a922}
@@ -1110,7 +1112,9 @@
 .pl-point{position:fixed;inset:6% 10%;z-index:2800;background:#fffdf6;border:6px solid #7b4fc4;border-radius:24px;padding:24px 36px;box-shadow:0 20px 60px #0007;overflow:auto;font-size:clamp(1.1rem,2.4vw,2rem)}
 .pl-point h2{margin:0 0 12px}
 .pl-ile-btn{margin-left:auto}.pl-ile-podium{display:block;width:min(11rem,100%);margin:0 auto}.pl-ile-podium .il-vig{border:0;padding:0;background:none}.pl-ile-podium .il-vig figcaption{display:none}.pl-ile-plein{background:#fff3c4;border-color:#e8b400;animation:pl-ile-pouls 1.6s ease-in-out infinite}@keyframes pl-ile-pouls{50%{transform:scale(1.06)}}
-.pl-ile-fen{position:fixed;inset:3vh 3vw;z-index:2950;background:#f4fbff;border:5px solid #1f8fc4;border-radius:22px;padding:16px 20px;overflow:auto;box-shadow:0 14px 50px #0007}.pl-ile-fermer{position:absolute;top:14px;right:20px;z-index:1}.pl-ile-fen .il-ed > div + div{padding-top:46px}
+.pl-ile-la > .pl-tete,.pl-ile-la > .pl-corps-tout{visibility:hidden}.pl-ile-la .pl-corps-tout *,.pl-ile-la .pl-corps-tout *::before,.pl-ile-la .pl-corps-tout *::after,.pl-corps-tout[inert] *,.pl-corps-tout[inert] *::before,.pl-corps-tout[inert] *::after{animation-play-state:paused!important}
+.pl-ile-temps{margin:0 0 8px;font-weight:700}.pl-ile-fen .pl-chat{margin-top:12px}.pl-ile-fen .pl-chat-l{max-height:18vh}
+.pl-ile-fen{position:fixed;inset:0;z-index:2950;background:#f4fbff;padding:16px 24px;overflow:auto}.pl-ile-fermer{position:absolute;top:14px;right:20px;z-index:1}.pl-ile-fen .il-ed > div + div{padding-top:46px}
 .pl-roles-bilan{display:flex;flex-wrap:wrap;gap:14px}.pl-role-clan{flex:1 1 220px;border:4px solid var(--pl-clan);border-radius:16px;padding:10px 14px}.pl-role-clan p{margin:4px 0;font-size:.8em}
 .pl-ecran-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.pl-ecran-pts{letter-spacing:4px;color:#7b4fc4}
 .pl-ecran-neuf{animation:pl-ecran .5s ease-out}.pl-aide-recue{background:#fff6d6;border:2px solid #e8b400;border-radius:12px;padding:8px 10px;margin:6px 0}.pl-aide-recue .pl-b{margin-left:6px}.pl-muet{margin-left:6px;border:0;background:none;cursor:pointer;opacity:.5}.pl-muet:hover{opacity:1}.pl-point-poste{position:fixed;inset:4vh 4vw;z-index:2900;overflow:auto;box-shadow:0 10px 40px #0008}.pl-deja,.pl-deja *{animation:none !important}@keyframes pl-ecran{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
@@ -1193,7 +1197,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
 .pl-mots p{margin:0 0 8px;font-weight:700}
 .pl-mots button{font:inherit;font-weight:700;margin:3px 4px 3px 0;padding:6px 10px;border-radius:999px;border:2px solid #c2337a;background:#fff;color:#1f2a33;cursor:pointer}
 .pl-mots button:hover:not(:disabled){background:#ffe3f0}
-.pl-toasts{pointer-events:none;position:fixed;left:14px;bottom:14px;z-index:2800;display:grid;gap:8px;max-width:min(26rem,80vw)}
+.pl-toasts{pointer-events:none;position:fixed;left:14px;bottom:14px;z-index:3150;display:grid;gap:8px;max-width:min(26rem,80vw)}
 .pl-toast{padding:10px 14px;border-radius:12px;background:#c2337a;color:#fff;font-weight:700;font-size:1.15rem;box-shadow:0 6px 20px #0005;animation:pl-glisse .5s ease-out}
 .pl-etat{margin:0;padding:8px 12px;border-radius:10px;background:#fff3c9;font-weight:700}
 .pl-case.pl-cachee{background:repeating-linear-gradient(45deg,#e9e3d0,#e9e3d0 8px,#f1ecdc 8px,#f1ecdc 16px);border-style:dashed}
@@ -1280,8 +1284,8 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
 .pl-exp-lueur{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff1a0;box-shadow:0 0 12px 4px #ffe79380;left:calc(10% + var(--exp-i)*12%);top:calc(12% + var(--exp-i)*7%)}
 .pl-exp-texte{padding:16px 16px 16px 0;flex:1}.pl-exp-texte h3{margin:4px 0;font-size:1.35rem}.pl-exp-texte p{margin:6px 0;line-height:1.4}.pl-exp-texte small{font-weight:700;color:#5f6575}.pl-exp-route{display:flex;gap:10px;margin:10px 0}.pl-exp-route span{border-radius:50%;padding:6px 10px;border:2px solid #dfd6bc;background:#eee8dd}.pl-exp-route .pl-exp-ouvert{background:#ffed9c;border-color:#bf913d}.pl-exp-secret{opacity:.55}.pl-exp-suite{font-style:italic}.pl-exp-indice summary{cursor:pointer;font-weight:700;font-size:.95rem}.pl-exp-indice p{font-size:.95rem}.pl-expedition-bilan{max-width:750px;margin:14px auto}
 .pl-exp-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 10px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,var(--exp-ciel),var(--exp-sol));color:#1d2838;font-size:1rem}
-.pl-exp-ligne b{background:#fffcf3d9;border-radius:999px;padding:2px 10px}.pl-exp-ligne-but{flex:1;min-width:12rem;font-weight:600;text-shadow:0 1px 0 #fff8}
-.pl-exp-ligne-route{display:flex;gap:4px}.pl-exp-ligne-route span{border-radius:50%;padding:1px 5px;background:#fffcf3cc}.pl-exp-ligne-route .pl-exp-secret{opacity:.6}
+.pl-exp-ligne b{background:#fffcf3d9;border-radius:999px;padding:2px 10px}.pl-exp-ligne-but{font-weight:600;background:#fffcf3d9;border-radius:999px;padding:2px 10px}
+.pl-exp-ligne-route{display:flex;gap:4px;margin-left:auto}.pl-exp-ligne-route span{border-radius:50%;padding:1px 5px;background:#fffcf3cc}.pl-exp-ligne-route .pl-exp-secret{opacity:.6}
 @media (prefers-reduced-motion:no-preference){.pl-exp-objet{animation:pl-exp-flotte 6s ease-in-out infinite alternate;animation-delay:calc(var(--exp-i)*-.9s)}.pl-exp-lueur{animation:pl-exp-brille 4s ease-in-out infinite alternate;animation-delay:calc(var(--exp-i)*-.7s)}@keyframes pl-exp-flotte{to{transform:translateY(-5px) rotate(3deg)}}@keyframes pl-exp-brille{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:translateY(-8px)}}}
 @media(max-width:600px){.pl-expedition{gap:10px}.pl-exp-paysage{min-width:90px;min-height:210px}.pl-exp-texte h3{font-size:1.1rem}.pl-exp-texte{padding:12px 10px 12px 0}.pl-exp-objet{font-size:34px}.pl-exp-route{gap:5px}}
 .pl-trajet{position:absolute;display:flex;bottom:10px;left:15%;width:70%;gap:5px;justify-content:center;z-index:5}
@@ -1336,6 +1340,8 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
   function style(){ if(!document.getElementById("pl-style")){ const s = el("style"); s.id = "pl-style"; s.textContent = css; document.head.append(s); } }
 
   /** Le plateau : cases 0 (départ) à e.cases (arrivée), en serpent. e : { cases, portes, porte, pions: [{ p, c }] }. */
+  // Tout ce que plateau() lit de l'état : deux états de même clé donnent le même dessin.
+  const cleDessin = e => JSON.stringify([e.cases, e.case, e.portes, e.porte, e.porteClan && e.porteClan.c, e.cles, e.zone, e.terr, e.speciales, e.pions, e.manche && [e.manche.but, e.manche.passage], e.clan && e.clan.clans]);
   function plateau(e, moi, avant){
     const z = el("div", "pl-plateau"); z.setAttribute("role", "img");
     const total = Number(e.cases) || 30, fermee = e.porteClan ? Number(e.porteClan.c) : e.porte ? Number(e.porte.c) : 0, parCase = {}, COL = total > 30 ? COLONNES_LONG : COLONNES;
@@ -1519,7 +1525,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     style();
     const appel = o.appel || ((fn, ...a) => new Promise((oui, non) => google.script.run.withSuccessHandler(oui).withFailureHandler(non)[fn](...a)));
     const fond = el("div", "pl-fond"); fond.id = "sq-pl"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-label", "Le plateau de la classe");
-    const tete = el("div", "pl-tete"), note = el("p", "pl-note", "Le plateau arrive…"), corps = el("div");
+    const tete = el("div", "pl-tete"), note = el("p", "pl-note", "Le plateau arrive…"), corps = el("div", "pl-corps-tout");
     const btnAtelier = el("button", "pl-b pl-vide pl-btn-atelier", "🎨 Mon personnage"); btnAtelier.type = "button"; btnAtelier.hidden = true;
     let extrasPerso = [], clanErreur = "";
     btnAtelier.addEventListener("click", () => atelier());
@@ -2215,23 +2221,34 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
         if(dc.gagnants){ z.dataset.res = "1"; setTimeout(() => { if(z.isConnected) reprise(z, b, !!dc.ar); }, dc.ar ? 10000 : 7000); }
       } catch(x){ try { console.error("plateau dcGrand", x); } catch(_){} }
     }
-    // L'île du clan, en grand par-dessus le plateau ; elle reste ouverte aux relectures et se met à jour.
-    let ileFen = null;
+    /* L'île du clan, seule à l'écran (23/12/2026) : le plateau s'efface derrière elle, le chat du clan vient à côté des blocs
+       (« Parlez-vous dans le chat du clan » : la fenêtre le cachait). Elle reste ouverte aux relectures ; ouverte pendant
+       un moment sans défi, elle se ferme avec lui, et toujours quand un duel commence. */
+    let ileFen = null, ileLue = null;   // ileLue : la plus fraîche, pour rouvrir l'île sans revenir en arrière
+    function chatDansIle(){ const f = ileFen; if(!f || !f.ed || !chatPartie) return;
+      f.marque.remove(); if(chatZ.isConnected && !f.z.contains(chatZ)) chatZ.before(f.marque); f.ed.ed.lastChild.append(chatZ); }
+    function fermeIle(){ const f = ileFen; if(!f) return; ileFen = null; if(f.ed) f.ed.envoie();
+      if(f.marque.isConnected) f.marque.replaceWith(chatZ); f.z.remove(); clearInterval(f.tic); fond.classList.remove("pl-ile-la"); }
     function ouvreIle(e, mon){
       if(ileFen) return;
       const z = el("div", "pl-ile-fen"), fermer = el("button", "pl-b pl-vide pl-ile-fermer", "✖ Retour au plateau"); fermer.type = "button";
-      z.setAttribute("role", "dialog"); z.append(fermer, el("p", "pl-petit", "Chargement de l'île…")); fond.append(z);
-      const f = ileFen = { z, ed: null };
-      fermer.addEventListener("click", () => { z.remove(); if(ileFen === f) ileFen = null; });
+      z.setAttribute("role", "dialog"); z.append(fermer, el("p", "pl-petit", "Chargement de l'île…")); fond.append(z); fond.classList.add("pl-ile-la");
+      const f = ileFen = { z, ed: null, marque: document.createComment("chat"), pause: e.pauseAide > 0, tic: 0 }, fin = Date.now() + (e.pauseAide || 0) - (Date.now() - (e.luA || Date.now()));
+      fermer.addEventListener("click", fermeIle);
       chargeIles().then(() => {
         if(ileFen !== f) return; z.lastChild.remove();
         f.ed = window.Iles.editeur(z, { clan: mon ? { i: mon.i, n: mon.n, coul: mon.coul } : null,
-          poser: (x, y, l) => appel("plateauIle", o.cours, e.id, x, y, l).then(r => { if(r && r.ferme){ montre(r); return r; } return r; }) });
-        f.ed.maj(e.ile);
+          poser: (x, y, l) => appel("plateauIle", o.cours, e.id, x, y, l).then(r => { if(r && r.ferme) montre(r); else if(r && r.ile) ileLue = r.ile; return r; }) });
+        f.ed.maj(ileLue || e.ile); chatDansIle();
+        if(f.pause){ const t = el("p", "pl-ile-temps"), dit = () => { t.textContent = "⏳ " + tempsDc(fin - Date.now()) + " pour construire ensemble"; }; dit(); f.tic = setInterval(dit, 1000); f.ed.ed.lastChild.prepend(t); }
       }, () => { if(ileFen === f) z.lastChild.textContent = "L'île ne se charge pas : recharge la page (F5)."; });
     }
     function montre(e, retour){
+      if(e && e.ile) ileLue = e.ile;
       if(ileFen && ileFen.ed && e && e.ile) ileFen.ed.maj(e.ile);
+      if(ileFen && (!e || e.ferme || ileFen.pause && !(e.pauseAide > 0) || e.dc && !e.dc.gagnants && !e.dc.repondu)) fermeIle();
+      if(dernier && dernier.moment === "perso" && dernier.pauseAide > 0 && e && !(e.pauseAide > 0) && fond.querySelector(".pl-atelier")) toast(el("div", "pl-toast", "⏰ Le moment du personnage est fini : enregistre ton dessin, les défis commencent."), 10000);
+      const ecritChat = ileFen && document.activeElement === chatT; if(e) e.luA = e.luA || Date.now();
       if(e && e.ile) chargeIles().catch(() => {});
       if(!e || e.ferme){ partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
@@ -2732,7 +2749,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
       // Le défi de clan posé dans le plateau survit au redessin (sa saisie et ses propositions restent).
       const dcPose = corps.querySelector(".pl-dc-grand"); if(dcPose) fond.append(dcPose);
       corps.replaceChildren(chapitreLigne(e), grille, dessin, regles(reglesEtat));
-      placeDc();
+      placeDc(); chatDansIle(); if(ecritChat) chatT.focus();
       vivantes = { e, porte, dessin };
     }
     /* Le plateau vit pendant que l'élève réfléchit (Vincent, 13/12/2026 : « que tout soit dynamique ») : toutes les
@@ -2750,14 +2767,15 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
         if(signature(e) !== signature(v.e)) return montre(e);   // un clan, un défi de clan qui commence ou finit : tout se redessine (la saisie est gardée)
         if(e.dc && fond.querySelector(".pl-dc-grand")) dcGrand(e);   // les propositions et les 👍 du clan
         if(e.case !== v.e.case || e.perso !== v.e.perso || (e.defi ? e.defi.k : 0) !== (v.e.defi ? v.e.defi.k : 0)) return montre(e);
-        dernier = e; recus(e);
+        dernier = e; recus(e); if(e.ile){ ileLue = e.ile; if(ileFen && ileFen.ed) ileFen.ed.maj(e.ile); }
         const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
         vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
         if(avant && avant.porte && avant.porte !== porteCase) annonce(fond, "🔓 La classe a ouvert la porte de la case " + avant.porte + " !");
         annonceTerr(fond, e);
         const garde = v.porte.contains(document.activeElement) || v.porte.querySelector(".pl-ouvre");   // on tape le mot de passe : on n'y touche pas
-        const porte = garde ? v.porte : portePoste(e), dessin = plateau(e, e.perso, avant ? { vu: avant.vu, moi: e.case } : null);
-        if(!garde) v.porte.replaceWith(porte); v.dessin.replaceWith(dessin);
+        const porte = garde ? v.porte : portePoste(e), memes = cleDessin(e) === cleDessin(v.e),
+          dessin = memes ? v.dessin : plateau(e, e.perso, avant ? { vu: avant.vu, moi: e.case } : null);   // rien n'a bougé : le plateau reste (23/12/2026)
+        if(!garde) v.porte.replaceWith(porte); if(!memes) v.dessin.replaceWith(dessin);
         vivantes = { e, porte, dessin };
       }, () => {});
     };
@@ -3200,7 +3218,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
       const neuf = filTxt.find(x => x.neuf);
       bandeau(etat, z, filTxt.map(x => x.t).concat(infos), neuf ? neuf.t : "");
       grille.append(plateau(e, "", avant ? { vu: avant.vu } : null), cote);
-      corps.replaceChildren(chapitre(e), grille, regles(etat));
+      corps.replaceChildren(chapitreLigne(e), grille, regles(etat));   // une ligne au tableau aussi (23/12/2026) : la place va au plateau
     }
     // Rien n'a bougé depuis la dernière lecture : pas de redessin (16/12/2026, 1E : tableau jugé lourd par Chrome). L'heure
     // compte à la minute près, pour que les temps affichés avancent quand même.

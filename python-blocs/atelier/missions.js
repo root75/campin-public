@@ -5,7 +5,7 @@
      depart            les blocs déjà posés, facultatif : une liste d'instructions
      indice            ce que montre « Un indice »
      essais            une liste de réponses tapées par essai ; [] = le programme ne pose pas de question
-     attendu           la dernière ligne affichée, un texte par essai
+     attendu           par essai : la dernière ligne affichée (un texte), ou toutes les lignes affichées (une liste, [] = rien)
      exige             facultatif : [ce que le Python doit contenir, ce qu'on dit sinon]
      retenir           la phrase affichée quand c'est réussi
      solution          le Python attendu : le test vérifie qu'il réussit la mission */
@@ -58,4 +58,51 @@ const MISSIONS = [
 ];
 const LIBRE = { titre: "Atelier libre", consigne: "Invente ton programme. Quand il marche, tape-le dans Thonny.",
   blocs: ["creer", "afficher", "afficher2", "mettre", "demander", "entier", "calcul", "variable", "texte", "nombre"], variables: ["score"] };
-if (typeof module !== "undefined") module.exports = { MISSIONS, LIBRE };
+
+/* La série « si… sinon » (adresse ?serie=si), pour Python 04 : comparer, si, la ligne décalée, sinon. */
+const V = n => ({ variable: n }), PIECES = { mettre: "pieces", a: { entier: { demander: "Combien de pièces ? " } } };
+const MISSIONS_SI = [
+  { titre: "Comparer", consigne: "Demande à Python si <b>7 est plus grand que 5</b> : affiche la comparaison.",
+    blocs: ["afficher", "comparaison", "nombre"], variables: [],
+    indice: "Accroche « afficher ». Dans son trou, le bloc rose à deux trous : 7 à gauche, 5 à droite, et le signe > au milieu.",
+    essais: [[]], attendu: ["True"], exige: [/^print\(7 > 5\)$/m, "Compare 7 et 5, dans cet ordre, avec le signe >."],
+    retenir: "Python compare et répond <code>True</code> (vrai) ou <code>False</code> (faux).",
+    solution: "print(7 > 5)" },
+  { titre: "Si… alors", consigne: "Avec <b>5 pièces ou plus</b>, affiche <b>Bonus !</b> Sinon, n'affiche rien.",
+    blocs: ["si", "comparaison", "afficher", "texte", "variable", "nombre"], variables: ["pieces"], depart: [PIECES],
+    indice: "Accroche le bloc « si » sous la première ligne. Dans son trou : pieces ≥ 5. Dans sa bouche : « afficher » avec le texte Bonus !",
+    essais: [["7"], ["3"], ["5"]], attendu: [["Bonus !"], [], ["Bonus !"]],
+    retenir: "La ligne <code>if</code> finit par deux-points. La ligne décalée ne s'exécute que si la comparaison est vraie.",
+    solution: 'pieces = int(input("Combien de pièces ? "))\nif pieces >= 5:\n    print("Bonus !")' },
+  { titre: "Décalé ou pas", consigne: "Ajoute <b>Fin du tour</b>, affiché <b>dans tous les cas</b>, bonus ou pas.",
+    blocs: ["afficher", "texte"], variables: ["pieces"],
+    depart: [PIECES, { si: { compare: [V("pieces"), ">=", 5] }, alors: [{ afficher: "Bonus !" }] }],
+    indice: "Accroche « afficher » SOUS le bloc « si », pas dans sa bouche : sa ligne de Python ne doit pas être décalée.",
+    essais: [["7"], ["3"]], attendu: [["Bonus !", "Fin du tour"], ["Fin du tour"]],
+    retenir: "Une ligne qui n'est plus décalée est sortie du <code>if</code> : elle s'exécute toujours.",
+    solution: 'pieces = int(input("Combien de pièces ? "))\nif pieces >= 5:\n    print("Bonus !")\nprint("Fin du tour")' },
+  { titre: "Si… sinon", consigne: "La porte : si la réponse est <b>oui</b>, affiche <b>Ouvert !</b> Sinon, affiche <b>Fermé.</b>",
+    blocs: ["si_sinon", "comparaison", "afficher", "texte", "variable"], variables: ["cle"],
+    depart: [{ mettre: "cle", a: { demander: "As-tu la clé ? " } }],
+    indice: "Le bloc « si … sinon » a deux bouches. Dans le trou : cle = « oui ». En haut, afficher Ouvert ! En bas, afficher Fermé.",
+    essais: [["oui"], ["non"]], attendu: [["Ouvert !"], ["Fermé."]],
+    retenir: "Pour comparer, Python écrit <code>==</code>, avec deux signes. <code>else:</code> n'a pas de condition : c'est « dans tous les autres cas ».",
+    solution: 'cle = input("As-tu la clé ? ")\nif cle == "oui":\n    print("Ouvert !")\nelse:\n    print("Fermé.")' },
+  { titre: "Réparer", consigne: "Exécute, tape <b>5</b> : le héros a −2 vies et joue encore. <b>Répare la condition.</b>",
+    blocs: ["comparaison", "variable", "nombre"], variables: ["vies", "degats"],
+    depart: [{ mettre: "vies", a: 3 }, { mettre: "degats", a: { entier: { demander: "Dégâts ? " } } }, { mettre: "vies", a: { calcul: [V("vies"), "-", V("degats")] } },
+      { si: { compare: [V("vies"), "==", 0] }, alors: [{ afficher: "Game over" }], sinon: [{ afficher: "Vies :", et: V("vies") }] }],
+    indice: "La partie est perdue à 0 vie, mais aussi en dessous de 0. Change le signe de la comparaison : clique sur sa petite flèche.",
+    essais: [["5"], ["3"], ["1"]], attendu: [["Game over"], ["Game over"], ["Vies : 2"]],
+    retenir: "<code>==</code> ne dit vrai que pour une seule valeur. <code>&lt;=</code> dit vrai pour 0 et pour tout ce qui est plus petit.",
+    solution: 'vies = 3\ndegats = int(input("Dégâts ? "))\nvies = vies - degats\nif vies <= 0:\n    print("Game over")\nelse:\n    print("Vies :", vies)' },
+  { titre: "Tout seul", consigne: "Demande <b>l'âge</b>. Avant 12 ans, affiche <b>Tarif enfant</b>. Sinon, affiche <b>Tarif plein</b>.",
+    blocs: ["mettre", "si_sinon", "comparaison", "afficher", "demander", "entier", "texte", "variable", "nombre"], variables: ["age"],
+    indice: "D'abord, age reçoit le nombre entier demandé. Ensuite « si … sinon » : age < 12 dans le trou, un « afficher » dans chaque bouche.",
+    essais: [["8"], ["12"], ["30"]], attendu: [["Tarif enfant"], ["Tarif plein"], ["Tarif plein"]],
+    retenir: "<b>À toi, sans les blocs :</b> tape ces lignes dans Thonny. Après les deux-points, Enter : Thonny décale la ligne tout seul.",
+    solution: 'age = int(input("Ton âge ? "))\nif age < 12:\n    print("Tarif enfant")\nelse:\n    print("Tarif plein")' }
+];
+const LIBRE_SI = { titre: "Atelier libre", consigne: "Invente un programme qui décide. Quand il marche, tape-le dans Thonny.",
+  blocs: ["creer", "afficher", "afficher2", "mettre", "si", "si_sinon", "comparaison", "demander", "entier", "calcul", "variable", "texte", "nombre"], variables: ["score"] };
+if (typeof module !== "undefined") module.exports = { MISSIONS, LIBRE, MISSIONS_SI, LIBRE_SI };

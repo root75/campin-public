@@ -50,7 +50,7 @@
   if(vue.has("zero")){ try { localStorage.removeItem(CLE); } catch(e){} history.replaceState(null, "", location.pathname); }
   let S = lis() || neuf();
   if(!Array.isArray(S.v)) S = neuf();   // un essai commencé avant les cases spéciales : on repart de zéro
-  window.plEssaiPause = ms => { S.pa = ms ? Date.now() + ms : 0; S.paVu = 1; S.mo = "aide"; ecris(S); };   // pour l'essai automatique
+  window.plEssaiPause = (ms, g) => { S.pa = ms ? Date.now() + ms : 0; S.paVu = 1; S.mo = g || "aide"; ecris(S); };   // pour l'essai automatique
 
   function portes(){
     const tous = S.autres.map(a => a.b).concat(S.perso ? [S.bonnes] : []), cles = tous.reduce((a, x) => a + x, 0);
@@ -90,7 +90,7 @@
   const COTES = [[70, 16], [30, 12], [0, 8]];
   const ileDessin = cl => { const g = ileG(cl), n = ilePoses(g); S.im = S.im || {}; S.im[cl] = Math.max(S.im[cl] || 0, n);
     return { cl, g, n, t: COTES.find(c => S.im[cl] >= c[0])[1], mc: Math.min(3, 1 + Math.floor(S.n / 7)) }; };
-  const ileVue = () => S.clan >= 0 ? { ...ileDessin(S.clan), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3 } : undefined;
+  const ileVue = () => S.clan >= 0 ? { ...ileDessin(S.clan), ib: S.ib === undefined ? 3 : S.ib, moi: "mo", par: 3, lot: 1 } : undefined;
   // « &aide=1 » : une pause d'aide en cours (comme Code.gs, plateauPauseAide).
   function pauseAide(){ if(vue.has("aide") && !S.paVu){ S.paVu = 1; S.pa = Date.now() + 180000; } return Math.max(0, (S.pa || 0) - Date.now()); }
   // Les clans au tableau (16/12/2026) : « &clans=1 » = la formation, avant « lancer la partie » ; le prof déplace un élève.
@@ -253,18 +253,10 @@
       const e = etat(); return { juste, blocs: juste ? 3 : 0, attendu: juste ? "" : d[2][0], avance: e.case - avant, des, plus2, bonus, mise: m, effet, acc, tresor, etat: e };
     },
     plateauIle: (c, id, x, y, l) => {
-      const I = window.Iles, g = ileG(S.clan), i = x * 16 + y, col = g[i], ib = S.ib === undefined ? 3 : S.ib;
-      const v = ileVue(), ici = I.ileDe(S.clan, g, v.t);
-      let pourquoi = "";
-      if(l === "-" && I.chantiers(ici, v.mc).some(c => c.fini && c.ch.cases.some(q => q[0] === x && q[1] === y))) pourquoi = "chantier";
-      else if(l === "-"){ if(col.length >= 3 && col.slice(-2) === "mo"){ g[i] = col.slice(0, -3); S.ib = ib + 1; } else pourquoi = "pas-a-toi"; }
-      else if(!ib) pourquoi = "vide";
-      else if(!ici[x][y].length) pourquoi = "eau";
-      else if(col.length / 3 + 1 >= I.HMAX) pourquoi = "haut";
-      else if(I.seul(ici, x, y)) pourquoi = "seul";
-      else if(!I.posables(ilePoses(g)).some(b => b.l === l)) pourquoi = "cache";
-      else { g[i] = col + l + "mo"; S.ib = ib - 1; }
-      ecris(S); return { ok: !pourquoi, pourquoi, ile: ileVue() };
+      // Les règles sont dans iles.js (coup) ; comme au serveur, un coup ou un paquet de coups.
+      const v = ileVue(); let pourquoi = "";
+      (Array.isArray(x) ? x : [[x, y, l]]).forEach(m => { pourquoi = window.Iles.coup(v, m[0], m[1], m[2]) || pourquoi; });
+      S.ib = v.ib; ecris(S); return { ok: !pourquoi, pourquoi, ile: ileVue() };
     },
     plateauClasse: () => { const P = portes();
       return { pauseAide: pauseAide(), moment: pauseAide() ? (S.mo || "aide") : "", chut: !pauseAide() && S.chut ? 1 : 0, iles: [0, 1, 2, 3].map(ileDessin), id: "essai-" + S.partie, cases: CASES, portes: PORTES.map(p => p.c), cles: P.cles, porte: P.porte, joueurs: S.autres.length + (S.perso ? 1 : 0),
@@ -324,6 +316,7 @@
     plateauDcPouce: (c, id, n, i) => { if(S.dc && !S.dc.g && n === S.dc.n){ if(i === "a") S.dc.pa = !S.dc.pa; if(i === "b") S.dc.pb = !S.dc.pb; ecris(S); } return etat(); },
     arreterPlateau: () => true
   };
+  window.plEssaiServeur = serveur;   // pour les essais automatiques
   const appel = (fn, ...a) => new Promise((oui, non) => setTimeout(() => { try { oui(serveur[fn](...a)); } catch(e){ non(e); } }, 150));
   const retour = () => { const a = document.createElement("a"); a.id = "pl-retour-essai"; a.href = location.pathname; a.textContent = "← Retour à l'essai"; document.body.append(a); };
 

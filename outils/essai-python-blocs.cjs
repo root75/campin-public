@@ -2,7 +2,7 @@
      node outils/essai-python-blocs.cjs [--captures <dossier>] */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
 const RACINE = path.join(__dirname, '..'), k = process.argv.indexOf('--captures'), captures = k < 0 ? null : process.argv[k + 1];
-const { MISSIONS } = require('../python-blocs/atelier/missions.js');
+const { MISSIONS, MISSIONS_SI } = require('../python-blocs/atelier/missions.js');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm' };
 const V = n => ({ variable: n });
 // Chaque mission en blocs, écrite comme `depart` dans missions.js.
@@ -14,6 +14,16 @@ const SOLUTIONS = [
   [{ mettre: 'prenom', a: { demander: 'Ton prénom ? ' } }, { afficher: 'Bonjour', et: V('prenom') }],
   [{ mettre: 'potions', a: { entier: { demander: 'Combien de potions ? ' } } }, { afficher: { calcul: [V('potions'), '*', 2] } }],
   [{ mettre: 'places', a: { entier: { demander: 'Combien de places ? ' } } }, { mettre: 'prix', a: { calcul: [V('places'), '*', 7] } }, { afficher: V('prix') }]
+];
+const PIECES = { mettre: 'pieces', a: { entier: { demander: 'Combien de pièces ? ' } } }, BONUS = { si: { compare: [V('pieces'), '>=', 5] }, alors: [{ afficher: 'Bonus !' }] };
+const SOLUTIONS_SI = [
+  [{ afficher: { compare: [7, '>', 5] } }],
+  [PIECES, BONUS],
+  [PIECES, BONUS, { afficher: 'Fin du tour' }],
+  [{ mettre: 'cle', a: { demander: 'As-tu la clé ? ' } }, { si: { compare: [V('cle'), '==', 'oui'] }, alors: [{ afficher: 'Ouvert !' }], sinon: [{ afficher: 'Fermé.' }] }],
+  [{ mettre: 'vies', a: 3 }, { mettre: 'degats', a: { entier: { demander: 'Dégâts ? ' } } }, { mettre: 'vies', a: { calcul: [V('vies'), '-', V('degats')] } },
+    { si: { compare: [V('vies'), '<=', 0] }, alors: [{ afficher: 'Game over' }], sinon: [{ afficher: 'Vies :', et: V('vies') }] }],
+  [{ mettre: 'age', a: { entier: { demander: 'Ton âge ? ' } } }, { si: { compare: [V('age'), '<', 12] }, alors: [{ afficher: 'Tarif enfant' }], sinon: [{ afficher: 'Tarif plein' }] }]
 ];
 (async () => {
   const serveur = http.createServer((q, r) => fs.readFile(path.join(RACINE, decodeURIComponent(q.url.split('?')[0])), (e, d) => {
@@ -46,7 +56,13 @@ const SOLUTIONS = [
     await glisse({ x: a.x + 8, y: a.y + a.h / 2 }, { x: b.x + b.l - 30, y: b.y + b.h / 2 });
     assert.equal(await python(), 'print("écris ici")', 'le texte dans le trou');
     await lance(); assert.match(await p.textContent('#verdict'), /Il faut afficher Bonjour/);
-    const t = await coin('texte'); await p.mouse.click(t.x + t.l / 2, t.y + t.h / 2); await p.keyboard.press('Control+A'); await p.keyboard.type('Bonjour'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    const ecris = async mot => { const t = await coin('texte'); await p.mouse.click(t.x + t.l / 2, t.y + t.h / 2); await p.keyboard.press('Control+A'); await p.keyboard.type(mot); await p.keyboard.press('Enter'); await p.waitForTimeout(200); };
+    // L'élève qui coince : presque juste, puis les deux indices (le second après deux essais ratés).
+    assert.equal(await p.textContent('#b-indice'), 'Un indice');
+    await ecris('bonjour'); await lance(); assert.match(await p.textContent('#verdict'), /presque ça.*Un indice t'attend/);
+    await p.click('#b-indice'); assert.match(await p.textContent('#indice'), /Accroche « afficher »/); assert.equal(await p.textContent('#b-indice'), 'Encore un indice');
+    await p.click('#b-indice'); assert.equal(await p.textContent('#indice pre'), 'print("Bonjour")'); assert.ok(await p.isHidden('#b-indice')); await photo('1b-indices');
+    await ecris('Bonjour');
     assert.equal(await python(), 'print("Bonjour")'); await lance(); assert.match(await p.textContent('#verdict'), /Réussi/); await photo('2-reussi');
     await p.click('#verdict .btn');
     // La mission 6 part d'un programme faux, que l'élève voit d'abord se tromper.
@@ -73,8 +89,28 @@ const SOLUTIONS = [
     assert.ok(await p.evaluate(() => ws.getVariableMap().getAllVariables().some(v => v.getName() === 'bonus')), 'la variable créée');
     // Le travail revient après un rechargement, « Recommencer » le remet à zéro.
     await p.reload(); assert.match(await python(), /^score = \(2 \+ 3\)/); assert.equal(await p.locator('nav .fait').count(), 7);
-    await p.click('#b-zero'); assert.equal(await python(), '');
+    await p.click('#b-zero'); assert.equal(await p.textContent('#b-zero'), 'Tout effacer ?'); assert.match(await python(), /^score/, 'un seul clic n\'efface rien');
+    await p.click('#b-zero'); assert.equal(await python(), ''); assert.equal(await p.textContent('#b-zero'), 'Recommencer');
+    await p.goto(base + '/python-blocs/atelier/index.html#m=5'); await p.reload(); assert.equal(await p.textContent('nav [aria-current]'), '✓ 5', 'l\'adresse #m=5 ouvre la mission 5');
+    // La série « si… sinon » (Python 04), à son adresse.
+    await p.goto(base + '/python-blocs/atelier/index.html?serie=si'); assert.match(await p.textContent('h1'), /si… sinon/); assert.equal(await p.locator('nav .fait').count(), 0);
+    await p.evaluate(() => Blockly.serialization.blocks.append({ type: 'afficher', x: 300, y: 200 }, ws)); await p.click('#executer');
+    assert.match(await p.textContent('#verdict'), /pas accrochés/);
+    for (let i = 0; i < MISSIONS_SI.length; i++) {
+      assert.equal(await p.textContent('nav [aria-current]'), String(i + 1));
+      if (i === 1) { await pose([PIECES, { si: { compare: [V('pieces'), '>=', 5] }, alors: [] }]); await p.waitForTimeout(100); await p.click('#executer'); assert.match(await p.textContent('#verdict'), /« si » est vide à la ligne 3/); }
+      if (i === 2) { await lance('3'); assert.match(await p.textContent('#verdict'), /Quand on tape 7, il faut afficher Bonus ! puis Fin du tour\. Ton programme affiche Bonus !\./); }
+      if (i === 4) { await lance('5'); assert.match(await p.textContent('#console'), /Vies : -2/); assert.match(await p.textContent('#verdict'), /il faut afficher Game over/); await photo('6-si-reparer'); }
+      await pose(SOLUTIONS_SI[i]); await p.waitForTimeout(100);
+      assert.equal(await python(), MISSIONS_SI[i].solution, 'si, mission ' + (i + 1) + ' : le Python écrit par les blocs');
+      await lance(...(await p.evaluate(() => actuelle.essais[0])));
+      assert.match(await p.textContent('#verdict'), /Réussi/, 'si, mission ' + (i + 1));
+      if (i === 3) { await p.evaluate(() => Blockly.common.setSelected(ws.getBlocksByType('si_sinon')[0])); await p.waitForTimeout(100); assert.equal(await p.locator('#python .montre').count(), 2, 'le « si » montre sa ligne if et sa ligne else'); await photo('7-si-sinon'); }
+      await p.click('#verdict .btn');
+    }
+    await pose([{ afficher: { compare: [{ compare: [1, '<', 2] }, '==', { calcul: [1, '+', 1] }] } }]); await p.waitForTimeout(100);
+    assert.equal(await python(), 'print((1 < 2) == 1 + 1)');
     assert.deepEqual(erreurs, []);
-    console.log('OK : sept missions et l\'atelier libre joués dans Chromium.');
+    console.log('OK : les deux séries de missions et l\'atelier libre joués dans Chromium.');
   } finally { await nav.close(); serveur.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
