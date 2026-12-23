@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Un poste — démo de la relecture</title>
+<style>
+:root{--encre:#1f2a33;--carte:#fff;--papier:#f3f5f7;--trait:#d5dce2;--doux:#5b6873;--bouton:#1d5a73;--rouge:#b23a2e;--vert:#12674f}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:12px 14px;color:var(--encre);background:#fffdf7;line-height:1.45}
+.btn{font:inherit;font-weight:700;border-radius:20px;padding:7px 14px;cursor:pointer;border:2px solid var(--bouton);background:var(--bouton);color:#fff}
+.btn:disabled{opacity:.55}.note{color:var(--doux);font-size:.92rem;margin:0}
+.bloc,.carte{background:var(--carte);border:2px solid var(--trait);border-radius:14px;padding:10px 12px;margin:10px 0;display:grid;gap:8px}
+.carte{border:3px solid var(--bouton)}h2,h3{font-size:1.05rem;margin:0}p{margin:0}
+textarea{font:inherit;width:100%;box-sizing:border-box;padding:7px;border-radius:10px;border:2px solid var(--doux)}
+#texte.code{font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+.rendu{border:2px dashed var(--doux);border-radius:10px;background:#fff;padding:8px;min-height:3rem;overflow:hidden}
+.rendu iframe{width:100%;height:170px;border:0;pointer-events:none}.rendu.copie{user-select:none;-webkit-user-select:none;background:var(--papier)}
+fieldset{border:0;border-top:2px solid var(--trait);margin:0;padding:8px 0 0;display:grid;gap:6px}legend{font-weight:700;padding:0}
+.choix{display:flex;gap:14px}.refus{font-weight:700;color:var(--rouge)}.ok{color:var(--vert);font-weight:700}.ko{color:var(--rouge);font-weight:700}
+</style>
+</head>
+<body>
+<p id="qui" class="note"></p>
+<section class="bloc"><h2 id="etape"></h2><p id="sujet"></p><textarea id="texte" rows="6" spellcheck="false" aria-label="Mon travail"></textarea><div class="rendu" id="vue" hidden></div><div id="pied"></div></section>
+<div id="recu"></div><div id="relis"></div>
+<script>
+/* Un poste de la démo. Le faux serveur est dans la page qui contient ce poste (demo.js) ; elle appelle maj() à chaque changement. */
+if(parent === window || !parent.Serveur) location.replace("./");
+else {
+  const MOI = new URLSearchParams(location.search).get("poste") === "eva" ? "eva" : "dan", S = parent.Serveur, L = S.labo(), HTML = L.rendu === "page", Ton = L.ton[0].toUpperCase() + L.ton.slice(1);
+  const $ = id => document.getElementById(id), el = (t, x, c) => { const n = document.createElement(t); if(c) n.className = c; if(x != null) n.textContent = x; return n; };
+  const bouton = (t, f) => { const b = el("button", t, "btn"); b.type = "button"; b.addEventListener("click", () => f(b)); return b; };
+  /* Le rendu : une page dans un cadre sans script, où l'on ne peut ni cliquer ni sélectionner ; ou un texte. */
+  const rendu = (z, texte) => { if(HTML){ const f = el("iframe"); f.setAttribute("sandbox", ""); f.title = "La page"; f.srcdoc = texte; z.replaceChildren(f); } else z.textContent = texte; };
+  const cles = {}, place = (id, cle, fait) => { if(cles[id] === cle) return; cles[id] = cle; $(id).replaceChildren(...[fait()].filter(Boolean)); };
+  const t = $("texte"); t.value = S.etat(MOI).texte; t.classList.toggle("code", HTML); $("vue").hidden = !HTML;
+  t.addEventListener("input", () => { S.ecrit(MOI, t.value); if(HTML) rendu($("vue"), t.value); });
+  if(HTML) rendu($("vue"), t.value);
+  const avis = (liste) => { const u = el("div"); u.style.display = "grid"; u.style.gap = "4px"; L.criteres.forEach((c, i) => { const a = liste[i]; u.append(el("p", (a.ok ? "✓ " : "✗ ") + c + (a.ok ? "" : " « " + a.note + " »"), a.ok ? "ok" : "ko")); }); return u; };
+  function carteRecu(e){
+    const r = e.recu; if(!r) return null; const c = el("section", null, "carte"); c.setAttribute("role", "status");
+    if(r.etat === "valide"){ c.append(el("h3", "🎉 " + Ton + " est validé" + L.e + " par " + r.par), avis(r.avis)); return c; }
+    if(r.etat === "relu"){ const refus = el("p", "", "refus");
+      c.append(el("h3", "🔎 " + r.par + " a relu " + L.ton), avis(r.avis), el("p", "Corrige toi-même, plus haut. Puis renvoie : " + r.par + " ne relira que ce qui manquait.", "note"), refus,
+        bouton("🔁 J’ai corrigé, je renvoie", b => { try { S.renvoie(MOI); } catch(x){ refus.textContent = x.message; } })); return c; }
+    c.append(el("h3", r.etat === "prof" ? "📤 Personne n’a encore pu relire " + L.ton : "📤 " + Ton + (r.tour > 1 ? " corrigé" + L.e : "") + " est parti" + L.e + " à relire dans ton groupe"),
+      el("p", r.etat === "prof" ? "Ton professeur est prévenu sur son tableau. Continue ton travail." : "L’avis arrivera ici. En attendant, tu continues.", "note"));
+    return c;
+  }
+  function carteRelis(e){
+    const a = e.arelire; if(!a) return null; const c = el("section", null, "carte"), f = el("form"), z = el("div", null, "rendu copie"), refus = el("p", "", "refus"), go = el("button", "Envoyer ma relecture", "btn"); f.style.display = "grid"; f.style.gap = "8px";
+    refus.setAttribute("role", "alert"); go.type = "submit"; rendu(z, a.texte);
+    c.append(el("h3", "🔎 Relis " + L.le + (/^[AEIOUY]/.test(a.de) ? " d’" : " de ") + a.de + (a.tour > 1 ? ", corrigé" + L.e : "")), el("p", L.cache + " Dis ce qui ne va pas : c’est " + a.de + " qui corrigera.", "note"), z, f);
+    const champs = L.criteres.map((crit, i) => {
+      const s = el("fieldset"); s.append(el("legend", (i + 1) + ". " + crit));
+      if(a.avis && a.avis[i].ok){ s.append(el("p", "✓ Déjà validé", "ok")); f.append(s); return () => ({ ok:true }); }
+      const ch = el("div", null, "choix"), note = el("textarea"), radios = ["Oui", "Pas encore"].map((x, k) => { const l = el("label"), r = el("input"); r.type = "radio"; r.name = "c" + i; r.value = k; l.append(r, " " + x); ch.append(l); return r; });
+      note.rows = 2; note.maxLength = 160; note.hidden = true; note.placeholder = "Qu’est-ce qui manque ? Où regarder ?"; note.setAttribute("aria-label", "Ce qui ne va pas, critère " + (i + 1));
+      radios.forEach(r => r.addEventListener("change", () => { note.hidden = !radios[1].checked; if(!note.hidden) note.focus(); }));
+      s.append(ch, note); f.append(s);
+      return () => ({ ok: radios[0].checked ? true : radios[1].checked ? false : null, note:note.value });
+    });
+    f.append(refus, go);
+    f.addEventListener("submit", x => { x.preventDefault(); try { S.relit(MOI, champs.map(g => g())); } catch(err){ refus.textContent = err.message; } });
+    return c;
+  }
+  window.maj = () => {
+    const e = S.etat(MOI);
+    $("qui").textContent = "Connecté : " + e.moi + " · 👥 Mon groupe : " + (MOI === "dan" ? "Eva" : "Dan") + " et moi"; $("etape").textContent = L.etape; $("sujet").textContent = e.sujet;
+    place("pied", String(e.fini), () => e.fini ? el("p", "➡️ L’étape suivante est ouverte : tu continues, personne n’attend personne.", "note") : bouton("✓ J’ai fini cette étape", () => S.fini(MOI)));
+    place("recu", JSON.stringify(e.recu), () => carteRecu(e));
+    place("relis", JSON.stringify(e.arelire && [e.arelire.tour, e.arelire.texte]), () => carteRelis(e));
+  };
+  maj();
+}
+</script>
+</body>
+</html>
