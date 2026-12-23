@@ -77,6 +77,7 @@ assert.ok(page.includes('html-1/pas-a-pas/fiche.js')&&!page.includes('REMPLACER'
 // Le travail en groupe : un sujet par membre du groupe, et les critères que le camarade relecteur coche.
 assert.equal(H.SUJETS.length,4,'un sujet par membre d’un groupe de quatre');
 assert.equal(new Set([0,1,2,3].map(r=>H.sujet(r).nom)).size,4,'quatre rangs, quatre sujets');
-assert.ok(H.RELECTURE.bloc===6&&H.RELECTURE.criteres.length>=2&&H.RELECTURE.criteres.length<=3&&H.RELECTURE.reponses.length===2&&H.RELECTURE.conseil,'deux ou trois critères de relecture');
+const R=F.RELECTURE;assert.ok(R.bloc===6&&R.criteres.length>=2&&R.criteres.length<=3&&R.reponses.length===2&&R.conseil&&R.sujets.length===4,'deux ou trois critères de relecture');
+assert.equal(R.copie(),'','sans navigateur, pas de copie');assert.ok(!/<script|<h1 onclick/i.test(R.rendu('<h1 onclick="x()">A</h1><script>x()</script>'))&&R.rendu('<h1>A</h1>').includes('<h1>'),'le rendu envoyé au relecteur est nettoyé');
 assert.ok(F.BLOCS[5].fais.includes('h1-sujet')&&!/Choisis/.test(F.BLOCS[5].fais),'étape 6 : le sujet est donné, pas choisi');
 console.log('html-1 : OK (6 étapes, '+N+' versions par question)');

@@ -125,19 +125,6 @@ const H1 = (() => {
     const b = document.createElement('b'); b.textContent = 'Ton sujet : ' + s.nom.toLowerCase();
     z.append(b, document.createTextNode(' (' + s.aide + ').'));
   };
-  /* La relecture par un camarade du groupe : ce que le relecteur reçoit (le code en lecture seule et la page rendue,
-     jamais de quoi la modifier), et les critères qu'il coche. Ce sont des questions de sens, que la page ne sait pas
-     vérifier seule ; les balises, elle les a déjà vérifiées. Le relecteur dit ce qui ne va pas, l'auteur corrige. */
-  const RELECTURE = {
-    bloc: 6,
-    reponses: ['Oui', 'Pas encore'],
-    criteres: [
-      'Le grand titre dit de quoi parle la page.',
-      'Chaque sous-titre annonce ce qui est écrit juste en dessous.',
-      'La liste contient trois lignes qui vont ensemble.'
-    ],
-    conseil: 'Écris une chose à améliorer, sans écrire le code à sa place.'
-  };
   const cle = () => 'html-1:code:' + (typeof EMAIL!=='undefined' && EMAIL ? EMAIL : '');
   const memoire = () => { try { return JSON.parse(localStorage.getItem(cle()) || '{}') || {}; } catch(e){ return {}; } };
   const garde = (n, code) => { try { const m = memoire(); m[n] = code; localStorage.setItem(cle(), JSON.stringify(m)); } catch(e){} };
@@ -179,7 +166,7 @@ const H1 = (() => {
       re.addEventListener('click', () => { code.value = D.depart(mem); garde(n, code.value); droite.montre(lit(code.value).sur); maj(); }); cible.append(re); }
     garde(n, code.value); droite.montre(lit(code.value).sur); maj();
   }
-  return { lit, constate, atelier, DEFIS, html, SUJETS, sujet, poseSujet, RELECTURE };
+  return { lit, constate, atelier, DEFIS, html, SUJETS, sujet, poseSujet, memoire };
 })();
 
 const c = s => '<code>'+H1.html(s)+'</code>';
@@ -231,6 +218,24 @@ const BLOCS = [
   q:{serveur:true}}
 ];
 
+/* La relecture par un camarade du groupe (Vincent, 23/12/2026). Des données seulement : c'est le moteur qui enverra
+   la copie à la réussite du bloc et qui dessinera l'écran du relecteur. Le relecteur voit la page affichée, pas le
+   code : les critères se vérifient donc tous sur la page, et ce sont des questions de sens, que la page ne sait pas
+   vérifier seule. Il dit ce qui ne va pas avec des mots ; l'auteur corrige lui-même. */
+const RELECTURE = {
+  bloc: 6,
+  sujets: H1.SUJETS.map(s => s.nom),
+  criteres: [
+    'Le grand titre dit de quoi parle la page.',
+    'Chaque sous-titre annonce ce qui est écrit juste en dessous.',
+    'La liste contient trois lignes qui vont ensemble.'
+  ],
+  reponses: ['Oui', 'Pas encore'],
+  conseil: 'Écris une chose à améliorer, avec des mots, sans donner le code.',
+  copie: () => String(H1.memoire()[6] || ''),
+  rendu: texte => H1.lit(String(texte || '')).sur
+};
+
 /* L'auto-évaluation de fin de cours (grille « Moi » du moteur). Sous chaque question, la ligne du référentiel
    « Informatique » (2e degré de transition, UAA 3 : création d'un site Web), citée mot pour mot. Non cotée. */
 const GRILLE = {
@@ -262,4 +267,4 @@ const FIN = {
   plus:'Tu as fini avant les autres ? Reviens à ta dernière page avec les pastilles, en haut, et ajoute-lui un troisième sous-titre avec sa liste.'
 };
 
-if(typeof module!=='undefined') module.exports = { H1, BLOCS, FIN, GRILLE, COURS };
+if(typeof module!=='undefined') module.exports = { H1, BLOCS, FIN, GRILLE, RELECTURE, COURS };
