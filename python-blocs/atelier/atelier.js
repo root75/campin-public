@@ -88,7 +88,8 @@ let memoire = { ouverte: 0, faits: [], travaux: {} };
 try { memoire = Object.assign(memoire, JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) {}
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(memoire)); } catch (e) {} };
 const TOUTES = [...LES, LIB];
-let rang = Math.min(Math.max(memoire.ouverte | 0, 0), LES.length), actuelle = TOUTES[rang], tour = 0, charge = false;
+const visee = /^#m=(\d+)$/.exec(location.hash);   // …/atelier/#m=5 ouvre la mission 5
+let rang = Math.min(Math.max(visee ? visee[1] - 1 : memoire.ouverte | 0, 0), LES.length), actuelle = TOUTES[rang], tour = 0, charge = false;
 
 const ws = Blockly.inject("blocs", { renderer: "zelos", media: "../blockly/media/", sounds: false, trashcan: true,
   toolbox: { kind: "flyoutToolbox", contents: [] }, zoom: { startScale: innerWidth >= 1600 ? 1.05 : 0.8, wheel: false, controls: false }, move: { scrollbars: true, drag: true, wheel: true } });

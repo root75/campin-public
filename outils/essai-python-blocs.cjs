@@ -91,6 +91,7 @@ const SOLUTIONS_SI = [
     await p.reload(); assert.match(await python(), /^score = \(2 \+ 3\)/); assert.equal(await p.locator('nav .fait').count(), 7);
     await p.click('#b-zero'); assert.equal(await p.textContent('#b-zero'), 'Tout effacer ?'); assert.match(await python(), /^score/, 'un seul clic n\'efface rien');
     await p.click('#b-zero'); assert.equal(await python(), ''); assert.equal(await p.textContent('#b-zero'), 'Recommencer');
+    await p.goto(base + '/python-blocs/atelier/index.html#m=5'); await p.reload(); assert.equal(await p.textContent('nav [aria-current]'), '✓ 5', 'l\'adresse #m=5 ouvre la mission 5');
     // La série « si… sinon » (Python 04), à son adresse.
     await p.goto(base + '/python-blocs/atelier/index.html?serie=si'); assert.match(await p.textContent('h1'), /si… sinon/); assert.equal(await p.locator('nav .fait').count(), 0);
     await p.evaluate(() => Blockly.serialization.blocks.append({ type: 'afficher', x: 300, y: 200 }, ws)); await p.click('#executer');
