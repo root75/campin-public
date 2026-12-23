@@ -74,4 +74,9 @@ const seq=JSON.parse(lis('pas-a-pas/sequences.json'))[F.COURS];
 assert.deepEqual(seq.moments.filter(m=>m.type==='atelier').map(m=>m.blocs),[[1,3],[4,5],[6,6]]);assert.ok(!/\b\d{1,2} ?h ?\d\d/.test(JSON.stringify(seq)),'jamais une heure d’horloge');
 assert.ok(/aujourd’hui/i.test(seq.moments[0].titre)&&/Et après/.test(seq.moments[0].lignes.join()),'l’écran Aujourd’hui dit « Et après »');
 assert.ok(page.includes('html-1/pas-a-pas/fiche.js')&&!page.includes('REMPLACER'));
+// Le travail en groupe : un sujet par membre du groupe, et les critères que le camarade relecteur coche.
+assert.equal(H.SUJETS.length,4,'un sujet par membre d’un groupe de quatre');
+assert.equal(new Set([0,1,2,3].map(r=>H.sujet(r).nom)).size,4,'quatre rangs, quatre sujets');
+assert.ok(H.RELECTURE.bloc===6&&H.RELECTURE.criteres.length>=2&&H.RELECTURE.criteres.length<=3&&H.RELECTURE.reponses.length===2&&H.RELECTURE.conseil,'deux ou trois critères de relecture');
+assert.ok(F.BLOCS[5].fais.includes('h1-sujet')&&!/Choisis/.test(F.BLOCS[5].fais),'étape 6 : le sujet est donné, pas choisi');
 console.log('html-1 : OK (6 étapes, '+N+' versions par question)');

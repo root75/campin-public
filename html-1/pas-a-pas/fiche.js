@@ -102,6 +102,42 @@ const H1 = (() => {
   }
 
   /* Dans la page : le code de l'élève reste sur le poste, sous son adresse, d'une étape à l'autre. */
+  /* Le travail en groupe (Vincent, 23/12/2026) : « des labos en groupe, corrigés par les pairs, via le PC ».
+     Un sujet par membre du groupe, pour que rien ne se recopie : le rang dans le groupe choisit le sujet. Tant que le
+     mécanisme des groupes ne donne pas ce rang (window.RANG_GROUPE, 0 à 3), l'adresse de l'élève en tient lieu :
+     deux voisins peuvent alors tomber sur le même sujet. */
+  const SUJETS = [
+    { nom:'Un jeu vidéo', aide:'son histoire, ses personnages, ce qu’il faut pour y jouer' },
+    { nom:'Un sport', aide:'ses règles, son matériel, où on le pratique' },
+    { nom:'Un plat', aide:'ses ingrédients, sa préparation, quand on le mange' },
+    { nom:'Un animal', aide:'où il vit, ce qu’il mange, ce qui le rend étonnant' }
+  ];
+  const rang = () => {
+    if(typeof window!=='undefined' && Number.isInteger(window.RANG_GROUPE) && window.RANG_GROUPE >= 0) return window.RANG_GROUPE % SUJETS.length;
+    const e = typeof EMAIL!=='undefined' && EMAIL ? String(EMAIL) : ''; let n = 0;
+    for(let i = 0; i < e.length; i++) n = (n * 31 + e.charCodeAt(i)) >>> 0;
+    return n % SUJETS.length;
+  };
+  const sujet = r => SUJETS[(r === undefined ? rang() : r) % SUJETS.length];
+  const poseSujet = zone => {
+    const z = zone && zone.querySelector('.h1-sujet'); if(!z) return;
+    const s = sujet(); z.textContent = '';
+    const b = document.createElement('b'); b.textContent = 'Ton sujet : ' + s.nom.toLowerCase();
+    z.append(b, document.createTextNode(' (' + s.aide + ').'));
+  };
+  /* La relecture par un camarade du groupe : ce que le relecteur reçoit (le code en lecture seule et la page rendue,
+     jamais de quoi la modifier), et les critères qu'il coche. Ce sont des questions de sens, que la page ne sait pas
+     vérifier seule ; les balises, elle les a déjà vérifiées. Le relecteur dit ce qui ne va pas, l'auteur corrige. */
+  const RELECTURE = {
+    bloc: 6,
+    reponses: ['Oui', 'Pas encore'],
+    criteres: [
+      'Le grand titre dit de quoi parle la page.',
+      'Chaque sous-titre annonce ce qui est écrit juste en dessous.',
+      'La liste contient trois lignes qui vont ensemble.'
+    ],
+    conseil: 'Écris une chose à améliorer, sans écrire le code à sa place.'
+  };
   const cle = () => 'html-1:code:' + (typeof EMAIL!=='undefined' && EMAIL ? EMAIL : '');
   const memoire = () => { try { return JSON.parse(localStorage.getItem(cle()) || '{}') || {}; } catch(e){ return {}; } };
   const garde = (n, code) => { try { const m = memoire(); m[n] = code; localStorage.setItem(cle(), JSON.stringify(m)); } catch(e){} };
@@ -143,7 +179,7 @@ const H1 = (() => {
       re.addEventListener('click', () => { code.value = D.depart(mem); garde(n, code.value); droite.montre(lit(code.value).sur); maj(); }); cible.append(re); }
     garde(n, code.value); droite.montre(lit(code.value).sur); maj();
   }
-  return { lit, constate, atelier, DEFIS, html };
+  return { lit, constate, atelier, DEFIS, html, SUJETS, sujet, poseSujet, RELECTURE };
 })();
 
 const c = s => '<code>'+H1.html(s)+'</code>';
@@ -189,8 +225,8 @@ const BLOCS = [
 
  {partie:'3 — Ma page, seul', titre:'Écrire une page, sans modèle', min:15,
   veux:'Montrer que je sais écrire une page, de la première balise à la dernière.',
-  exerciceAvantPreuve:'.atelier', arrive:api=>H1.atelier(api.zone),
-  fais:'<p>Choisis <b>un sujet</b> et écris sa page, en partant d’un code vide : <b>un grand titre, deux sous-titres, deux paragraphes et une liste de trois lignes</b>.</p><ul class="situations"><li><b>Un jeu vidéo</b> que tu aimes : son histoire, ses personnages.</li><li><b>Un sport ou un loisir</b> : ses règles, son matériel.</li><li><b>Un plat</b> : ses ingrédients, sa préparation.</li></ul>'+ATELIER(6),
+  exerciceAvantPreuve:'.atelier', arrive:api=>{ H1.poseSujet(api.zone); H1.atelier(api.zone); },
+  fais:'<p>Écris la page de <b>ton sujet</b>, en partant d’un code vide : <b>un grand titre, deux sous-titres, deux paragraphes et une liste de trois lignes</b>.</p><div class="at-but h1-sujet"></div><p class="note">Dans ton groupe, chacun a un sujet différent : personne n’écrit la même page que toi.</p>'+ATELIER(6),
   coince:['Je ne sais plus comment s’écrit une balise : ouvre 📌 Les repères, en bas de la page.', 'Je ne sais pas par où commencer : le grand titre d’abord, '+c('<h1>')+' … '+c('</h1>')+'. Puis un sous-titre et son paragraphe.', 'Un paragraphe ne compte pas : il lui faut une phrase de quatre mots ou plus.', CLAVIER, ROUGE],
   q:{serveur:true}}
 ];
