@@ -60,27 +60,80 @@ const ERREURS = {
   ZeroDivisionError:"une division par zéro.",
   TimeoutError:"le programme ne s'arrête jamais : relis ta boucle."
 };
+/* Python tourne à côté de la page, dans un « travailleur » (Web Worker), depuis le 23/12/2026 : charger Pyodide figeait
+   la fiche 2 à 3 secondes (mesuré : une tâche de 2 550 ms à l'arrivée sur le premier cadre « Mon programme »), et un
+   programme long la figeait aussi. La page d'Apps Script n'est pas sur le domaine des fiches : le travailleur naît d'un
+   texte (Blob) et va chercher Pyodide lui-même. S'il ne démarre pas (navigateur ou règle de sécurité qui le refuse),
+   Python se charge dans la page, comme avant : rien ne change pour l'élève, sauf la page qui se fige un instant.
+   Dans les deux cas le moteur rend { lance(code, entrees, avecInput) → Promise({ erreur, vars, sortie }) }. */
+const TRAVAILLEUR = `
+let pret;
+onmessage = e => {
+  const m = e.data;
+  if(m.moteur){
+    try { importScripts(m.moteur + "pyodide.js"); } catch(err){ postMessage({ echec: String(err && err.message || err) }); return; }
+    pret = loadPyodide({ indexURL: m.moteur }).then(py => { py.runPython(m.lanceur); return py; });
+    pret.then(() => postMessage({ pret: true }), err => postMessage({ echec: String(err && err.message || err) }));
+    return;
+  }
+  pret.then(py => {
+    let sortie = "";
+    py.setStdout({ batched: s => sortie += s + "\\n" });
+    py.setStderr({ batched: s => sortie += s + "\\n" });
+    const lance = py.globals.get("_lance");
+    const r = JSON.parse(m.avecInput ? lance(m.code, m.entrees) : lance(m.code)); lance.destroy();
+    postMessage({ id: m.id, r: Object.assign(r, { sortie }) });
+  }).catch(err => postMessage({ id: m.id, ko: String(err && err.message || err) }));
+};
+`;
+function pythonTravailleur(){
+  return new Promise((ok, ko) => {
+    if(typeof Worker !== "function" || typeof Blob !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return ko(new Error("pas de travailleur"));
+    const adresse = URL.createObjectURL(new Blob([TRAVAILLEUR], { type: "text/javascript" })), w = new Worker(adresse);
+    const attentes = new Map(); let n = 0, vivant = false;
+    const lache = err => { attentes.forEach(a => a.ko(err)); attentes.clear(); };
+    w.onmessage = e => {
+      const m = e.data;
+      if(m.pret){ vivant = true; URL.revokeObjectURL(adresse);
+        return ok({ lance: (code, entrees, avecInput) => new Promise((oui, non) => { const id = ++n; attentes.set(id, { ok: oui, ko: non }); w.postMessage({ id, code, entrees, avecInput }); }) }); }
+      if(m.echec){ w.terminate(); return ko(new Error(m.echec)); }
+      const a = attentes.get(m.id); if(!a) return; attentes.delete(m.id);
+      if(m.ko) a.ko(new Error(m.ko)); else a.ok(m.r);
+    };
+    // Une erreur avant « prêt » : pas de travailleur ici, on repasse dans la page. Après : les exécutions en cours échouent, le clic suivant recharge.
+    w.onerror = e => { if(e && e.preventDefault) e.preventDefault(); const err = new Error("travailleur Python : " + (e && e.message || "erreur"));
+      if(vivant){ lache(err); python = null; w.terminate(); } else { w.terminate(); ko(err); } };
+    w.postMessage({ moteur: MOTEUR, lanceur: LANCEUR });
+  });
+}
+function pythonDansLaPage(){
+  return new Promise((ok, ko) => {
+    const s = document.createElement("script"); s.src = MOTEUR + "pyodide.js";
+    s.onload = () => loadPyodide({ indexURL: MOTEUR }).then(ok, ko);
+    s.onerror = ko; document.head.append(s);
+  }).then(py => { py.runPython(LANCEUR);
+    return { lance: async (code, entrees, avecInput) => {
+      let sortie = "";
+      py.setStdout({ batched: s => sortie += s + "\n" });
+      py.setStderr({ batched: s => sortie += s + "\n" });
+      const lance = py.globals.get("_lance");
+      const r = JSON.parse(avecInput ? lance(code, entrees) : lance(code)); lance.destroy();
+      return Object.assign(r, { sortie });
+    } }; });
+}
 let python = null;
 function chargePython(){
   if(!python){
-    python = new Promise((ok, ko) => {
-      const s = document.createElement("script"); s.src = MOTEUR + "pyodide.js";
-      s.onload = () => loadPyodide({ indexURL: MOTEUR }).then(ok, ko);
-      s.onerror = ko; document.head.append(s);
-    }).then(py => { py.runPython(LANCEUR); return py; });
+    python = pythonTravailleur().catch(() => pythonDansLaPage());
     python.catch(() => { python = null; });   // un échec n'est pas définitif : le clic suivant réessaie
   }
   return python;
 }
 async function executePython(code, entrees){
   const py = await chargePython();
-  let sortie = "";
-  py.setStdout({ batched: s => sortie += s + "\n" });
-  py.setStderr({ batched: s => sortie += s + "\n" });
-  const lance = py.globals.get("_lance");
   const avecInput = typeof PYTHON_INPUT !== "undefined" && PYTHON_INPUT;
-  const r = JSON.parse(avecInput ? lance(code, JSON.stringify(entrees || [])) : lance(code)); lance.destroy();
-  return Object.assign(r, { sortie, code });
+  const r = await py.lance(code, JSON.stringify(entrees || []), !!avecInput);
+  return Object.assign(r, { code });
 }
 
 /* Le cadre « Mon programme » : la preuve, c'est le programme qui passe le test. */
