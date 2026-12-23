@@ -43,6 +43,8 @@
     try { ancien = JSON.parse(lis(ID) || '[]'); } catch (e) {}
     etapes.replaceChildren(...MOMENTS.map(([p, t], n) => el('button', { class: n === k ? 'ici' : n === 2 && tard() ? 'suite' : '', disabled: !E || (!id && n > 0), onclick: () => moment(p) }, (n + 1) + '. ' + t)));
     if (id && E.phase === 'jeu' && E.ouvertes < A6.PORTES.length) etapes.append(el('button', { onclick: () => prof({ action: 'porte' }) }, '🔓 Ouvrir la porte'));
+    // À montrer avant de lancer la création : où l'on va, en trente secondes.
+    if (id && (E.phase === 'jeu' || E.phase === 'atelier')) etapes.append(el('button', { onclick: () => window.open('../turbowarp/fullscreen.html?project_url=' + encodeURIComponent(new URL('attrape-la-chouette-fini.sb3?v=20261223e', location.href)), 'accueil6e-fini') }, '🎮 Montrer le jeu fini'));
     if (id && E.phase === 'fin') etapes.append(el('button', { onclick: () => bilan() }, '📋 Le bilan'), el('button', { onclick: async () => {
       // Le bilan (sans prénom) est gardé sur ce poste avant que tout s'efface.
       const r = await prof({ action: 'bilan' }); if (r.code !== 200) return;
