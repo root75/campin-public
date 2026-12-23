@@ -8,6 +8,7 @@ Un clic sur un bloc montre sa ligne, un clic sur une ligne montre son bloc.
   La seconde n'est liée nulle part : elle attend que la classe ait vu le if.
 - **L'élève qui coince** : « Un indice » donne la piste en mots ; après deux essais ratés, « Encore un indice » montre le Python à
   obtenir, les blocs restant à trouver. Un bloc gris (pas accroché), un trou ou un « si » vide sont dits en clair.
+- **Où l'élève le trouve** : Révisions ▸ carte Python 03 ▸ « Des blocs au Python » (`revisions/revisions.json`). `atelier/#m=5` ouvre directement la mission 5.
 - **Missions** : `atelier/missions.js`. Une mission = une consigne, ses blocs, un indice, des essais et ce qu'ils doivent afficher.
 - **Blocs et traduction en Python** : `atelier/atelier.js`. Un bloc d'instruction = une ligne de Python, toujours.
 - **Exécution** : le vrai Python du site (`python-moteur/`, par `pas-a-pas/python-editeur.js`).
