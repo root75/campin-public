@@ -6,8 +6,9 @@
     for (const k in a || {}) k === 'html' ? x.innerHTML = a[k] : k.startsWith('on') ? x[k] = a[k] : a[k] === true ? x.setAttribute(k, '') : a[k] != null && a[k] !== false && x.setAttribute(k, a[k]);
     e.flat(Infinity).forEach(c => c != null && x.append(c)); return x;
   };
-  const R = { CASES: 30, PORTES: [[10, 2], [20, 5]],
-    SPECIALES: { 4: '🚀', 13: '🚀', 24: '🚀', 7: '🕳️', 18: '🕳️', 27: '🕳️' },
+  const R = { // Une dizaine de minutes de plateau : l'essentiel de la visite est la création du jeu (Vincent, 23/12/2026).
+    CASES: 12, PORTES: [[6, 2]],
+    SPECIALES: { 4: '🚀', 9: '🕳️', 10: '🚀' },
     PERSOS: ['🦊', '🐼', '🦉', '🐙', '🦖', '🐝', '🐢', '🦄', '🐧', '🦁', '🐸', '🦋', '🐬', '🦔', '🐞', '🦀', '🐳', '🐨', '🐯', '🐺'],
     CLANS: [['☀️', 'Soleil', '#e0a100'], ['🌙', 'Lune', '#5b4fc4'], ['⚡', 'Éclair', '#d9512c'], ['❄️', 'Flocon', '#1f8fc4'], ['🌿', 'Feuille', '#2f9e78'],
       ['🌊', 'Vague', '#16697a'], ['🔥', 'Flamme', '#b3261e'], ['🌸', 'Fleur', '#c2478f']],
@@ -42,6 +43,9 @@
       x.title = j.p + (R.CLANS[j.cl] ? ' (' + R.CLANS[j.cl][1] + ')' : ''); x.classList.toggle('absent', j.la === 0);
       if (o.clic && j !== moi) { x.style.cursor = 'pointer'; x.onclick = () => o.clic(j); }
     });
+    // Douze cases sur des rangées de cinq, en serpentin : sur les huit des classes, elles seraient étirées.
+    const COL = 5; z.style.gridTemplateColumns = 'repeat(' + COL + ',minmax(0,1fr))';
+    z.querySelectorAll('.pl-case').forEach((c, i) => { const r = Math.floor(i / COL), x = i % COL; c.style.gridRow = r + 1; c.style.gridColumn = (r % 2 ? COL - 1 - x : x) + 1; });
     // Une visite entière tient sur une case (au départ, devant une porte) : les pions y rapetissent.
     z.querySelectorAll('.pl-case').forEach(c => { const n = c.querySelectorAll('.pl-pion').length; c.classList.toggle('foule', n > 4 && n < 11); c.classList.toggle('cohue', n > 10); });
     // Le nouveau dessin se prépare caché, sa route tracée, puis prend la place de l'ancien : rien ne clignote.

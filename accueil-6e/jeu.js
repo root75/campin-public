@@ -7,7 +7,7 @@
   const { el, plateau, de: lanceDe, envoie, suis, CASES, PORTES, SPECIALES, PERSOS, MOTS, CLANS } = A6, app = document.getElementById('app');
   const CLE = 'accueil-6e', VITE = window.A6_VITE ? 0.02 : 1;            // A6_VITE : l'essai automatique
   const pause = ms => new Promise(ok => setTimeout(ok, ms * VITE));
-  const neuf = () => ({ id: '', jeton: '', i: 0, prenom: '', perso: '', c: 0, b: 0, k: 0, ouv: 0, graine: Math.floor(Math.random() * 1e9), atelier: 0, cl: -1, clVu: -1, aides: [], avis: 0 });
+  const neuf = () => ({ id: '', s: '', jeton: '', i: 0, prenom: '', perso: '', c: 0, b: 0, k: 0, ouv: 0, graine: Math.floor(Math.random() * 1e9), atelier: 0, e: 0, cl: -1, clVu: -1, aides: [], avis: 0 });
   let S = neuf(), E = null, branche = false, seul = false, ecran = '', occupe = false;
   try { S = Object.assign(S, JSON.parse(sessionStorage.getItem(CLE) || '{}')); } catch (e) {}
   const garde = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} };
@@ -56,7 +56,7 @@
       occupe = false; ok.disabled = false;
       if (r.code === 400) { alerte.textContent = 'Écris juste ton prénom.'; return champ.focus(); }
       if (r.code === 429) { alerte.textContent = 'La partie est complète : appelle ton professeur.'; return; }
-      S = Object.assign(neuf(), { prenom: r.prenom || p, perso, jeton: r.jeton || '', i: r.i || 0, id: E && E.id || '' });
+      S = Object.assign(neuf(), { prenom: r.prenom || p, perso, jeton: r.jeton || '', s: r.s || '', i: r.i || 0, id: E && E.id || '' });
       garde(); suite();
     } }, el('h1', {}, 'Comment t\'appelles-tu ?'), champ, alerte, el('h2', {}, 'Choisis ton personnage'), grille, ok);
     montre('prenom', el('div', { class: 'ecran' }, f)); champ.focus();
@@ -90,14 +90,14 @@
   let revient = false;
   async function partage(reponse) {
     if (!commun() || revient) return;
-    let r = S.jeton ? await envoie('/avance', { jeton: S.jeton, case: S.c, bonnes: S.b, ...(reponse ? { d: reponse[0], ok: reponse[1] } : {}) }) : { code: 409 };
+    let r = S.jeton ? await envoie('/avance', { jeton: S.jeton, case: S.c, bonnes: S.b, etape: S.e, ...(reponse ? { d: reponse[0], ok: reponse[1] } : {}) }) : { code: 409 };
     if (r.code === 410) { S = neuf(); sessionStorage.removeItem(CLE); occupe = false; document.querySelectorAll('.voile,.mot').forEach(x => x.remove()); return prenom(); }
     if (r.code !== 409 || revient) return;
     // Le service a redémarré, ou j'ai commencé sans lui : je reviens avec mon avance.
     revient = true;
-    r = await envoie('/rejoindre', { id: S.id, prenom: S.prenom, perso: S.perso, case: S.c, bonnes: S.b, clan: S.cl });
+    r = await envoie('/rejoindre', { id: S.id, prenom: S.prenom, perso: S.perso, case: S.c, bonnes: S.b, clan: S.cl, etape: S.e });
     revient = false;
-    if (r.jeton) { S.jeton = r.jeton; S.i = r.i; S.prenom = r.prenom; garde(); }
+    if (r.jeton) { S.jeton = r.jeton; S.s = r.s; S.i = r.i; S.prenom = r.prenom; garde(); }
   }
   setInterval(() => S.prenom && partage(), 30000);
 
@@ -109,22 +109,28 @@
       el('p', {}, 'Bloqué ? Demande un indice à ton clan. Quand tu aides quelqu\'un, tu gagnes une clé 🗝️ pour la porte.'),
       el('button', { class: 'fort', onclick: () => { S.clVu = S.cl; garde(); suite(); } }, 'C\'est parti !'))));
   }
+  /** Rend '' si l'indice est parti, sinon ce qu'il faut corriger. */
+  async function donne(j, t) {
+    const r = await envoie('/indice', { jeton: S.jeton, vers: j.i, texte: t });
+    if (r.code === 400) return 'Écris un indice gentil, avec des mots simples.';
+    passe(j); annonce(r.code === 200 ? '🤝 Ton indice est parti chez ' + j.p + ' !' : j.p + ' a déjà trouvé. Merci quand même !'); return '';
+  }
+  const passe = j => { S.aides.push(j.i + ':' + j.q); garde(); };
   function aider(j) {
-    const d = DEFIS6[j.q], alerte = el('p', { class: 'alerte', role: 'alert' }), c = el('input', { class: 'long', maxlength: 90, autocomplete: 'off', 'aria-label': 'Ton indice' }); let parti = false;
+    const pas = ETAPES[j.q - 100], d = pas ? { q: 'Création du jeu, étape ' + (j.q - 99) + ' : ' + pas.t, x: pas.p } : DEFIS6[j.q];
+    const alerte = el('p', { class: 'alerte', role: 'alert' }), c = el('input', { class: 'long', maxlength: 90, autocomplete: 'off', 'aria-label': 'Ton indice' }); let parti = false;
     const envoi = async t => {
       if (parti || !t.trim()) return; parti = true;
-      const r = await envoie('/indice', { jeton: S.jeton, vers: j.i, texte: t }); parti = false;
-      if (r.code === 400) { alerte.textContent = 'Écris un indice gentil, avec des mots simples.'; return; }
-      S.aides.push(j.i + ':' + j.q); garde(); if (ecran === 'aider') vuePlateau();
-      annonce(r.code === 200 ? '🤝 Ton indice est parti chez ' + j.p + ' !' : j.p + ' a déjà trouvé. Merci quand même !');
+      alerte.textContent = await donne(j, t); parti = false;
+      if (!alerte.textContent && ecran === 'aider') vuePlateau();
     };
-    const vu = el('div', { class: 'vu' }, el('b', {}, d.q), d.img ? el('div', { html: d.img }) : null,
+    const vu = el('div', { class: 'vu' }, el('b', {}, d.q), d.x ? el('p', {}, d.x) : null, d.img ? el('div', { html: d.img }) : null,
       d.t === 'robot' ? el('div', { class: 'robot', style: 'grid-template-columns:repeat(' + d.carte[0].length + ',58px)' }, d.carte.flatMap(l => [...l].map(x => el('span', { class: x === '#' ? 'mur' : '' }, { R: '🤖', B: '🔋' }[x] || '')))) : null,
       d.t === 'choix' ? el('p', {}, melange(d.choix, 7).join('  ·  ')) : null);
     montre('aider', el('div', { class: 'ecran' }, el('div', { class: 'carte defi' }, el('h2', {}, '🤝 ' + j.a + ' ' + j.p + ' cherche…'), vu,
       el('form', { onsubmit: e => { e.preventDefault(); envoi(c.value); } }, el('p', {}, 'Donne un indice, pas la réponse.'), c, alerte,
         el('div', { class: 'choix' }, ['Relis bien la question.', 'Regarde une étape à la fois.', 'Essaie sur un papier.'].map(t => el('button', { type: 'button', onclick: () => envoi(t) }, t))),
-        el('div', { class: 'choix' }, el('button', { type: 'button', onclick: () => { S.aides.push(j.i + ':' + j.q); garde(); vuePlateau(); } }, 'Je ne sais pas'), el('button', { class: 'fort' }, 'Envoyer mon indice')))))); c.focus();
+        el('div', { class: 'choix' }, el('button', { type: 'button', onclick: () => { passe(j); vuePlateau(); } }, 'Je ne sais pas'), el('button', { class: 'fort' }, 'Envoyer mon indice')))))); c.focus();
   }
 
   /* ---------- le plateau ---------- */
@@ -132,7 +138,7 @@
     const scene = el('div', { class: 'scene' });
     const jauge = el('i'), texte = el('b'), bas = el('div', { class: 'bas' });
     montre('plateau', el('div', { class: 'jeu' }, el('div', { class: 'haut' }, texte, el('div', { class: 'jauge', 'aria-hidden': 'true' }, jauge), el('div', { class: 'bout' })), scene, bas));
-    if (!occupe) { if (S.c >= CASES) bas.append(el('h2', { style: 'margin:0' }, '🏰 Tu es arrivé au château !'), el('button', { class: 'fort', onclick: () => { S.atelier = 1; garde(); atelier(); } }, 'Ouvrir mon petit jeu'));
+    if (!occupe) { if (S.c >= CASES) bas.append(el('h2', { style: 'margin:0' }, '🏰 Tu es arrivé au château !'), el('button', { class: 'fort', onclick: () => { S.atelier = 1; garde(); atelier(); } }, 'Créer mon jeu'));
     else bas.append(el('button', { class: 'fort', onclick: defi }, S.k ? 'Défi suivant' : 'Mon premier défi')); }
     dessine();
   }
@@ -158,6 +164,7 @@
   }
   function annonce(t) {
     document.querySelectorAll('.mot').forEach(x => x.remove());
+    if (ouvert()) return dis(t);
     const m = el('div', { class: 'mot', role: 'status' }, t); document.body.append(m); setTimeout(() => m.remove(), 3500);
   }
   async function avance() {
@@ -215,6 +222,7 @@
   }
   async function indices() {
     const r = await envoie('/recus', { jeton: S.jeton }), z = app.querySelector('.aide-zone');
+    if (r.indices && r.indices.length && ecran === 'atelier') { const x = r.indices.at(-1), de = E.joueurs.find(j => j.i === x.de); B.indice = (de ? de.a + ' ' + de.p + ' : ' : '') + x.x; return bandeau(); }
     if (!z || !r.indices) return;
     r.indices.forEach(x => { const de = E.joueurs.find(j => j.i === x.de); z.append(el('p', { class: 'indice', role: 'status' }, '💡 ' + (de ? de.a + ' ' + de.p + ' : ' : '') + x.x)); });
     if (r.indices.length) z.lastChild.scrollIntoView({ block: 'nearest' });
@@ -268,26 +276,99 @@
     setTimeout(() => { b.disabled = false; b.focus(); }, 1800 * VITE);
   }
 
-  /* ---------- le petit jeu à blocs ---------- */
+  /* ---------- la création du jeu ---------- */
+  /* Tout est prêt dans le projet (décor, personnages, blocs sortis) : l'enfant assemble. etat(blocs) reconnaît l'étape finie,
+     d'après les blocs du lutin Renard ; les étapes sont celles de campin-pedagogique, outils/accueil-6e/fabriquer_sb3.py. */
+  /** Les blocs qui en contiennent un autre (un voisin du dessus, lui, ne contient pas), et le bloc tout en haut. */
+  function autour(b, id) {
+    const l = []; let x = b[id];
+    while (x && b[x.parent]) { const p = b[x.parent]; if (p.next !== x.id) l.push(p); x = p; }
+    l.enBoucle = !!x && x.opcode === 'event_whenflagclicked' && l.some(y => y.opcode === 'control_forever'); return l;
+  }
+  const condition = (b, x) => b[((x.inputs || {}).CONDITION || {}).block] || {}, dansSi = l => l.some(x => x.opcode === 'control_if');
+  const surTouche = (b, t) => x => condition(b, x).opcode === 'sensing_keypressed' && ((b[condition(b, x).inputs.KEY_OPTION.block] || { fields: {} }).fields.KEY_OPTION || {}).value === t;
+  const surChouette = b => x => condition(b, x).opcode === 'sensing_touchingobject';
+  /** Un « si » : 2 bien placé, 1 dans la boucle mais avalé par un autre « si », 0 pas encore accroché. */
+  const place = (b, vu) => Math.max(0, ...Object.values(b).filter(x => x.opcode === 'control_if' && vu(x)).map(x => { const l = autour(b, x.id); return !l.enBoucle ? 0 : dansSi(l) ? 1 : 2; }));
+  const AVALE = 'Presque ! Ton bloc est à l\'intérieur d\'un autre « si ». Sors-le, puis colle-le juste en dessous.';
+  // etat(blocs) : 2 étape réussie, 1 presque (on dit alors `presque`), 0 pas encore.
+  const ETAPES = [
+    { t: 'Bouger', p: 'Clique sur le drapeau vert : ⬅️ et ➡️ font bouger le renard. Pour monter et descendre, accroche les blocs « Étape 1 » sous les autres « si », dans la boucle.',
+      a: 'Attrape le bloc jaune par le mot « si », puis approche-le du bas du dernier « si » : une ombre grise montre où il se colle.', presque: AVALE,
+      etat: b => { const l = ['up arrow', 'down arrow'].map(t => place(b, surTouche(b, t))); return l.includes(1) ? 1 : Math.min(...l); } },
+    { t: 'Attraper', p: 'Accroche le bloc « Étape 2 » à la suite, dans la boucle. Quand le renard touche la chouette, elle s\'envole ailleurs !',
+      a: 'Il se colle comme les blocs de l\'étape 1, juste en dessous, avant la fin de la boucle.', presque: AVALE, etat: b => place(b, surChouette(b)) },
+    { t: 'Compter les points', p: 'Glisse le petit bloc orange « Étape 3 » à l\'intérieur du « si » de la chouette. Chaque chouette attrapée donne un point.',
+      a: 'Dépose-le entre « si touche Chouette » et « envoyer à tous ».', presque: 'Presque ! Ce bloc doit être à l\'intérieur du « si » de la chouette, sinon les points montent tout seuls.',
+      etat: b => Math.max(0, ...Object.values(b).filter(x => x.opcode === 'data_changevariableby').map(x => { const l = autour(b, x.id); return !l.enBoucle ? 0 : l.some(surChouette(b)) ? 2 : 1; })) }];
+  const IDEES = ['Choisis ton héros : onglet « Costumes », en haut à gauche, puis clique sur le robot ou le fantôme.', 'Va plus vite : dans l\'onglet « Code », remplace les 6 par des 12.',
+    'Change de décor : clique sur « Scène », en bas à droite, puis sur l\'onglet « Arrière-plans ».', 'Fais jouer ton voisin à ton jeu, puis essaie le sien.'];
   function atelier() {
     if (ecran === 'atelier') return;
     try { localStorage.setItem('tw:language', 'fr'); } catch (e) {}
-    // L'éditeur refuse de s'afficher dans un cadre : il s'ouvre dans un onglet, et cette page le referme à la fin.
-    const ETAPES = [['1', 'Clique sur le drapeau vert, puis déplace le renard avec ⬅️ et ➡️.'], ['2', 'Il ne sait pas monter ! Accroche les blocs « flèche haut » et « flèche bas » sous les autres « si ».'],
-      ['3', 'Accroche aussi le bloc « touche Chouette » pour gagner des points.'], ['4', 'Change une chose : la vitesse, le décor… À toi d\'inventer !']];
-    montre('atelier', el('div', { class: 'ecran' }, el('div', { class: 'carte defi' }, el('h1', {}, '🦉 Attrape la chouette'), el('p', {}, S.prenom + ', ce jeu n\'est pas fini : c\'est toi qui le termines.'),
-      el('ol', { class: 'd-liste' }, ETAPES.map(([, t]) => el('li', {}, t))),
-      el('button', { class: 'fort', onclick: () => {
-        if (onglet && !onglet.closed) return onglet.focus();
-        onglet = window.open('../turbowarp/editor.html?project_url=' + encodeURIComponent(new URL('attrape-la-chouette.sb3', location.href)), 'accueil6e-blocs');
-      } }, 'Ouvrir mon jeu'))));
+    montre('atelier', el('div', { class: 'ecran' }, el('div', { class: 'carte defi' }, el('div', { style: 'font-size:4rem;line-height:1.1' }, '🦉'), el('h1', {}, 'À toi de créer un jeu !'),
+      el('p', { style: 'font-size:1.35rem' }, S.prenom + ', le décor, les personnages et les blocs sont prêts. C\'est toi qui assembles. Suis la consigne en haut de l\'écran.'),
+      el('button', { class: 'fort', onclick: ouvre }, 'Créer mon jeu'))));
   }
+  /* L'éditeur refuse de s'afficher dans un cadre : il s'ouvre dans un onglet, et cette page y pose la consigne, en haut, à côté
+     des blocs (Vincent, 23/12/2026 : « on garde la consigne sur le chrome »). Elle le referme à la fin. */
   let onglet = null;
+  const ouvert = () => !!onglet && !onglet.closed && !!B.z, B = { z: null, k: 0, indice: '', dit: '', sos: false, aide: null, sig: '' };
+  function ouvre() {
+    if (onglet && !onglet.closed) return onglet.focus();
+    Object.assign(B, { z: null, k: 0, indice: '', dit: '', sos: false, aide: null, sig: '' });
+    onglet = window.open('../turbowarp/editor.html?project_url=' + encodeURIComponent(new URL('attrape-la-chouette.sb3?v=20261223c', location.href)), 'accueil6e-blocs');
+    const w = onglet, attend = setInterval(() => {
+      if (!w || w.closed) return clearInterval(attend);
+      let d; try { d = w.document; if (!d.body || !/editor/.test(w.location.pathname) || d.readyState === 'loading') return; } catch (e) { return; }
+      clearInterval(attend);
+      const s = d.createElement('link'); s.rel = 'stylesheet'; s.href = new URL('bandeau.css?v=20261223c', location.href); d.head.append(s);
+      B.z = d.createElement('div'); B.z.id = 'a6-bandeau'; d.body.prepend(B.z); d.documentElement.classList.add('a6'); bandeau();
+      s.onload = () => w.dispatchEvent(new w.Event('resize'));
+      // L'horloge est celle de l'onglet affiché : Chrome ralentit à une fois par minute celle d'une page cachée.
+      let n = 0; w.setInterval(() => { verifie(w); if (++n % 25 === 0) partage(); }, 1000);
+    }, 150);
+  }
+  function verifie(w) {
+    const t = w.vm && w.vm.runtime.targets.find(x => x.sprite.name === 'Renard'); if (!t) return;
+    const b = t.blocks._blocks; let e = 0; while (e < ETAPES.length && ETAPES[e].etat(b) === 2) e++;
+    B.presque = B.k < ETAPES.length && ETAPES[B.k].etat(b) === 1;
+    if (e > S.e) { const d = 99 + e; S.e = e; garde(); B.sos = false; B.indice = ''; partage([d, true]); }
+    bandeau();
+  }
+  function dis(t) { B.dit = t; bandeau(); onglet.setTimeout(() => { if (B.dit === t) { B.dit = ''; ouvert() && bandeau(); } }, 5000); }
+  /** Le bandeau : une étape à la fois. Une étape réussie attend le clic de l'enfant, pour qu'il essaie son jeu d'abord. */
+  function bandeau() {
+    if (!ouvert()) return;
+    const j = B.aide || (commun() && E.joueurs.find(x => x.q >= 100 && libreAide(x) && (x.cl === S.cl || x.w >= 2))) || null, k = B.k, pas = ETAPES[k], reussi = pas && S.e > k;
+    const sig = JSON.stringify([k, reussi, B.sos, B.indice, B.dit, B.presque, j && [j.i, j.q], !!B.aide, commun(), S.idee]);
+    if (sig === B.sig) return; B.sig = sig;
+    const bouton = (t, f, c) => el('button', { class: c || '', type: 'button', onclick: f }, t);
+    if (B.aide) {
+      const p = ETAPES[j.q - 100], c = el('input', { maxlength: 90, placeholder: 'Ton indice', 'aria-label': 'Ton indice' }), al = el('span', { role: 'alert' }); let parti = false;
+      const envoi = async t => { if (parti || !t.trim()) return; parti = true; const r = await donne(j, t); parti = false; if (r) return al.textContent = r; B.aide = null; bandeau(); };
+      B.z.replaceChildren(el('b', {}, '🤝 ' + j.a + ' ' + j.p), el('form', { onsubmit: e => { e.preventDefault(); envoi(c.value); } }, el('span', {}, 'est à l\'étape « ' + p.t + ' ». Explique-lui comment tu as fait. '), c, bouton('Envoyer', () => envoi(c.value), 'a6-fort'), al),
+        bouton('Je ne sais pas', () => { passe(j); B.aide = null; bandeau(); }));
+      return c.focus();
+    }
+    const texte = reussi ? '🎉 Réussi ! Clique sur le drapeau vert et essaie ton jeu.' : pas ? (B.presque ? pas.presque : pas.p) : '🏆 Tu as créé un jeu ! ' + IDEES[(S.idee || 0) % IDEES.length];
+    // La consigne reste toujours là ; une nouvelle passe sur la ligne de l'indice.
+    const aide = B.dit ? el('p', { class: 'a6-indice' }, B.dit) : pas && !reussi ? (B.indice ? el('p', { class: 'a6-indice' }, '💡 ' + B.indice) : B.sos ? el('p', { class: 'a6-indice' }, '🙋 Ton clan est prévenu. Continue à chercher.') : null) : null;
+    B.z.replaceChildren(...[el('b', {}, pas ? 'Étape ' + (k + 1) + ' sur 3 : ' + pas.t : 'À toi d\'inventer'), el('div', { role: 'status' }, el('p', {}, texte), aide),
+      reussi ? bouton('Étape suivante ➜', () => { B.k++; B.indice = ''; B.sos = false; bandeau(); }, 'a6-fort') : null,
+      !pas ? bouton('Autre idée', () => { S.idee = (S.idee || 0) + 1; bandeau(); }) : null,
+      pas && !reussi && !B.sos && !B.indice ? bouton('🙋 Aide', async () => {
+        const seul = !commun() || E.joueurs.length < 2; B.sos = true;
+        if (seul || (await envoie('/demande', { jeton: S.jeton, d: 100 + k })).code !== 200) B.indice = pas.a;
+        bandeau();
+      }) : null,
+      j ? bouton('🤝 Aider ' + j.p, () => { B.aide = j; bandeau(); }, 'a6-aider') : null].filter(Boolean));
+  }
   function fermeOnglet() {
     if (!onglet || onglet.closed) return;
     // Sans la question « quitter sans enregistrer ? » : rien n'est à garder sur ce poste.
     try { onglet.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true); onglet.onbeforeunload = null; } catch (e) {}
-    onglet.close(); onglet = null; window.focus();
+    onglet.close(); onglet = null; B.z = null; window.focus();
   }
 
   /* ---------- mon avis, puis au revoir ---------- */
@@ -295,7 +376,7 @@
     if (ecran === 'avis') return;
     document.querySelectorAll('.voile').forEach(x => x.remove());
     const rep = {}, Q = [['comment', 'C\'était comment ?', [['😍', 'Génial'], ['🙂', 'Bien'], ['😐', 'Bof'], ['😕', 'Pas pour moi']]],
-      ['prefere', 'Qu\'as-tu préféré ?', [['🧠', 'Les défis'], ['🎲', 'Le plateau'], ['🤝', 'Aider mon clan'], ['🧩', 'Les blocs']]],
+      ['prefere', 'Qu\'as-tu préféré ?', [['🧠', 'Les défis'], ['🎲', 'Le plateau'], ['🤝', 'Aider mon clan'], ['🧩', 'Créer mon jeu']]],
       ['suite', 'As-tu envie de continuer à programmer ?', [['🚀', 'Oui !'], ['🤔', 'Un peu'], ['✋', 'Non']]]];
     const carte = el('div', { class: 'carte' }); montre('avis', el('div', { class: 'ecran' }, carte));
     const va = k => {
@@ -313,11 +394,11 @@
     if (ecran === 'fin') return;
     document.querySelectorAll('.voile').forEach(x => x.remove());
     montre('fin', el('div', { class: 'ecran nuit' }, el('div', { class: 'vue' }, el('div', { class: 'rond' }, S.perso), el('h1', {}, 'Bravo ' + S.prenom + ' !'),
-      el('p', {}, 'Tu as trouvé ' + S.b + (S.b > 1 ? ' bonnes réponses' : ' bonne réponse') + '. À bientôt à Campin !'))));
+      el('p', {}, (S.e ? 'Tu as créé un jeu et trouvé ' : 'Tu as trouvé ') + S.b + (S.b > 1 ? ' bonnes réponses' : ' bonne réponse') + '. À bientôt à Campin !'))));
   }
 
   /* ---------- les nouvelles de srv-campin ---------- */
-  window.A6_POUCE = POUCE;
+  window.A6_POUCE = n => n >= 100 ? ETAPES[n - 100].a : POUCE[DEFIS6[n].t];
   let phaseVue = '', dernier = -1;
   function etat(e, coupure) {
     const avant = E; E = e; branche = true; seul = false;
@@ -329,7 +410,8 @@
     if (S.prenom && e.id && !S.id) { S.id = e.id; garde(); }          // parti sans le serveur : il me rattrape
     if (!e.id && S.prenom) branche = false;                            // redémarré à vide : je continue seul
     if (S.prenom && e.id && e.id === S.id) {
-      const moi = e.joueurs.find(j => j.i === S.i);
+      // Après un redémarrage du service (e.s change), les numéros repartent de 1 : le mien est à quelqu'un d'autre.
+      const moi = e.s === S.s && e.joueurs.find(j => j.i === S.i);
       if (moi) { if (moi.p !== S.prenom || moi.cl !== S.cl) { S.prenom = moi.p; if (moi.cl >= 0) S.cl = moi.cl; garde(); } } else partage();
       if (dernier < 0) dernier = e.evts.reduce((m, x) => Math.max(m, x.n), 0);
       e.evts.filter(x => x.n > dernier).forEach(x => {
@@ -346,7 +428,7 @@
         if (e.phase === 'fin' || e.phase === 'atelier' || (!occupe && !['defi', 'resultat', 'atelier', 'aider', 'clan'].includes(ecran))) suite();
       }
     }
-    entree(); dessine();
+    entree(); dessine(); bandeau();
   }
   presentation(); if (S.prenom) suite();
   suis(etat, () => { branche = false; seul = true; entree(); if (S.prenom && ecran === 'presentation' && !E) suite(); dessine(); });

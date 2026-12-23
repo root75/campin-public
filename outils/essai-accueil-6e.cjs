@@ -28,7 +28,18 @@ const joue = (p, juste) => p.evaluate(async juste => {
 /** Un pas de jeu : le bouton principal, ou la réponse. */
 async function pas(p, chance = 0.7) {
   if (await joue(p, Math.random() < chance)) return;
-  await p.evaluate(() => { const b = document.querySelector('.voile .fort') || document.querySelector('.bas .fort:not(.aider)') || document.querySelector('.rep .fort') || document.querySelector('.ecran .carte .fort'); if (b && !b.disabled && !/petit jeu/.test(b.textContent)) b.click(); });
+  await p.evaluate(() => { const b = document.querySelector('.voile .fort') || document.querySelector('.bas .fort:not(.aider)') || document.querySelector('.rep .fort') || document.querySelector('.ecran .carte .fort'); if (b && !b.disabled && !/Créer mon jeu/.test(b.textContent)) b.click(); });
+}
+/** Accroche les blocs d'une étape à la souris, comme un enfant : le « si » pris par son bord, déposé sous le bloc `sous`. */
+async function glisse(w, qui, sous, dedans, parDessus) {
+  const pos = await w.evaluate(([q, s, dedans]) => {
+    const t = vm.runtime.targets.find(x => x.sprite.name === 'Renard'), b = t.blocks._blocks, r = i => document.querySelector('.blocklyBlockCanvas [data-id="' + i + '"]').querySelector('path').getBoundingClientRect();
+    const cherche = n => n === 'etape3' ? Object.values(b).find(x => x.opcode === 'data_changevariableby').id : (() => { const c = Object.values(b).find(x => n === 'etape2' ? x.opcode === 'sensing_touchingobject' : x.opcode === 'sensing_keypressed' && b[x.inputs.KEY_OPTION.block].fields.KEY_OPTION.value === n); return c.parent; })();
+    const a = r(cherche(q)), z = r(cherche(s)); return { x: a.x + 5, y: a.y + 12, vx: z.x + 5 + (dedans ? 11 : 0), vy: (dedans ? z.y + 32 : z.bottom - 7) + 12 };
+  }, [qui, sous, dedans]);
+  await w.mouse.move(pos.x, pos.y); await w.mouse.down(); await w.mouse.move(pos.x - 20, pos.y + 10, { steps: 4 });
+  // Par en dessous ; par-dessus, l'éditeur l'avale dans le « si » voisin.
+  if (!parDessus && !dedans) await w.mouse.move(pos.vx, pos.vy + 60, { steps: 8 }); await w.mouse.move(pos.vx + 4, pos.vy + 4, { steps: 12 }); await w.mouse.up(); await attends(400);
 }
 const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e') || '{}'));
 
@@ -59,13 +70,27 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       await p.fill('input', '<b>'); await p.click('text=C\'est moi !'); assert.match(await p.textContent('.alerte'), /prénom/);
       await p.fill('input', 'Léa'); await p.click('text=C\'est moi !'); await p.waitForSelector('.pl-pion.pl-moi');
       const vus = new Set();
-      await jusqua(async () => { const d = await p.evaluate(() => document.querySelector('[data-defi]')?.dataset.defi); if (d && !vus.has(d)) { vus.add(d); await photo(p, 'defi-' + d); } await pas(p, 0.9); return (await etat(p)).c === 30 && await p.$('text=Ouvrir mon petit jeu'); }, 'arriver seul au château', 300000);
-      assert.equal((await etat(p)).ouv, 2);
-      await p.reload(); await p.click('text=Ouvrir mon petit jeu'); await p.waitForSelector('text=Ouvrir mon jeu');
+      await jusqua(async () => { const d = await p.evaluate(() => document.querySelector('[data-defi]')?.dataset.defi); if (d && !vus.has(d)) { vus.add(d); await photo(p, 'defi-' + d); } await pas(p, 0.9); return (await etat(p)).c === 12 && await p.$('text=Créer mon jeu'); }, 'arriver seul au château', 300000);
+      assert.equal((await etat(p)).ouv, 1);
+      await p.reload(); await p.click('text=Créer mon jeu'); await p.waitForSelector('text=À toi de créer un jeu');
       // La démonstration (?demo) : aider un camarade imaginaire, puis demander à son clan.
       const m = await page('demo', 'index.html', null, '&demo=1'); await entre(m, 'Léa'); await m.click('text=C\'est parti !');
       await m.waitForSelector('.pl-aide-moi', { state: 'attached' }); await m.click('.aider'); await m.fill('input', 'Va lentement'); await m.click('text=Envoyer mon indice'); await m.waitForSelector('text=une clé de plus');
       await m.click('.bas .fort:not(.aider)'); await m.click('text=Demander un indice'); await m.waitForSelector('.indice');
+      // La création, consigne à côté des blocs : les trois étapes à la souris, l'aide dans les deux sens, puis le jeu marche.
+      const g = await page('creation', 'index.html', null, '&demo=creation'); await entre(g, 'Léa');
+      const [w] = await Promise.all([g.context().waitForEvent('page'), g.click('text=Créer mon jeu')]); w.on('pageerror', e => erreurs.push('blocs : ' + e.message));
+      await w.waitForSelector('text=Étape 1 sur 3'); await w.waitForFunction(() => window.vm && vm.runtime.targets.length === 3 && document.querySelectorAll('.blocklyBlockCanvas [data-id]').length > 15, null, { timeout: 60000 }); await attends(1000); await photo(w, 'creation-1');
+      await w.click('text=🙋 Aide'); await w.waitForSelector('text=ombre grise');
+      await w.click('.a6-aider'); await w.fill('#a6-bandeau input', 'Regarde sous la boucle'); await w.click('text=Envoyer'); await w.waitForSelector('text=Ton indice est parti');
+      await glisse(w, 'up arrow', 'left arrow', false, true); await w.waitForSelector('text=à l\'intérieur d\'un autre', { timeout: 5000 }); await photo(w, 'creation-presque');
+      await glisse(w, 'up arrow', 'left arrow');   // sorti du « si », posé plus bas
+      await glisse(w, 'up arrow', 'left arrow'); await glisse(w, 'down arrow', 'up arrow'); await w.click('text=Étape suivante', { timeout: 9000 });
+      await glisse(w, 'etape2', 'down arrow'); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Étape 3 sur 3'); await photo(w, 'creation-3');
+      await glisse(w, 'etape3', 'etape2', true); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Tu as créé un jeu'); await photo(w, 'creation-fin');
+      const points = await w.evaluate(async () => { vm.greenFlag(); await new Promise(ok => setTimeout(ok, 300)); const [f, c] = ['Renard', 'Chouette'].map(n => vm.runtime.targets.find(t => t.sprite.name === n)), avant = [c.x, c.y].join(); f.setXY(c.x, c.y); await new Promise(ok => setTimeout(ok, 600)); return [vm.runtime.getTargetForStage().variables.varScore.value, [c.x, c.y].join() !== avant]; });
+      assert.deepEqual([Number(points[0]) >= 1, points[1]], [true, true], 'la chouette attrapée compte et s\'envole');
+      assert.equal((await etat(g)).e, 3);
       console.log('Accueil 6e, sans serveur : ' + (await etat(p)).k + ' défis jusqu\'au château, types vus : ' + [...vus].join(', '));
     } else {
       lance(); await attends(800);
@@ -89,17 +114,18 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       await attends(15000); await photo(t, 'tableau-plateau'); await photo(js[3], 'plateau');
       // Le service tombe : chacun continue. Il revient, le professeur reprend, les pions reviennent avec leur avance.
       const avant = await Promise.all(js.map(async p => (await etat(p)).k)); py.kill('SIGKILL'); coupe = 1; await attends(22000);
-      const pendant = await Promise.all(js.map(async p => (await etat(p)).k)); assert.ok(pendant.every((k, i) => k > avant[i]), 'chacun continue pendant la coupure : ' + avant + ' / ' + pendant);
+      const pendant = await Promise.all(js.map(async p => { const s = await etat(p); return s.c === 12 ? 99 : s.k; })); assert.ok(pendant.every((k, i) => k > avant[i]), 'chacun continue pendant la coupure : ' + avant + ' / ' + pendant);
       await t.waitForSelector('text=ne répond pas'); lance(); await t.click('text=Reprendre la partie coupée', { timeout: 30000 }); coupe = 2;
       await jusqua(() => t.evaluate(n => document.querySelectorAll('.pl-pion').length === n, N), 'les ' + N + ' pions reviennent', 45000);
-      const apres = await Promise.all(js.map(async p => (await etat(p)).cl)); assert.deepEqual(apres, clans, 'mêmes clans après la coupure'); 
-      await jusqua(async () => (await Promise.all(js.map(async p => (await etat(p)).c))).filter(c => c === 30).length >= N / 2, 'la moitié au château', 400000);
+      const apres = await Promise.all(js.map(async p => (await etat(p)).cl)); assert.deepEqual(apres, clans, 'mêmes clans après la coupure');
+      const noms = await Promise.all(js.map(async p => (await etat(p)).prenom)); assert.equal(new Set(noms).size, N, 'chacun garde son prénom'); 
+      await jusqua(async () => (await Promise.all(js.map(async p => (await etat(p)).c))).filter(c => c === 12).length >= N / 2, 'la moitié au château', 400000);
       await photo(t, 'tableau-chateau'); coupe = 3; await Promise.all(boucle); const duree = Math.round((Date.now() - debut) / 1000);
-      await t.click('text=3. Passer aux blocs'); await Promise.all(js.map(p => p.waitForSelector('text=Ouvrir mon jeu', { timeout: 30000 })));
+      await t.click('text=3. Créer son jeu'); await Promise.all(js.map(p => p.waitForSelector('text=À toi de créer un jeu', { timeout: 30000 })));
       // L'onglet des blocs s'ouvre, puis se referme seul, même avec un jeu modifié.
-      const [blocs] = await Promise.all([js[0].context().waitForEvent('page'), js[0].click('text=Ouvrir mon jeu')]);
+      const [blocs] = await Promise.all([js[0].context().waitForEvent('page'), js[0].click('text=Créer mon jeu')]);
       await blocs.waitForFunction(() => window.vm && vm.runtime.targets.length === 3, null, { timeout: 60000 });
-      await blocs.evaluate(() => vm.runtime.emitProjectChanged()); await blocs.mouse.click(400, 740); await attends(500);
+      await blocs.evaluate(() => vm.runtime.emitProjectChanged()); await blocs.waitForSelector('text=Étape 1 sur 3'); await blocs.click('text=🙋 Aide'); await t.waitForSelector('text=0 sur ' + N); await photo(t, 'tableau-creation'); await blocs.mouse.click(400, 700); await attends(500);
       await t.click('text=4. Au revoir');
       await jusqua(() => blocs.isClosed(), 'l\'onglet des blocs se referme'); await Promise.all(js.map(p => p.waitForSelector('text=C\'était comment ?')));
       await photo(js[0], 'avis');
@@ -112,5 +138,6 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       console.log('Accueil 6e : ' + N + ' enfants, coupure et reprise, ' + duree + ' s de plateau accéléré.');
     }
     assert.deepEqual(erreurs, []);
+  } catch (e) { if (erreurs.length) console.error('Erreurs des pages :', erreurs); throw e;
   } finally { if (py) py.kill('SIGKILL'); await nav.close(); serveur.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
