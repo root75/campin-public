@@ -15,7 +15,7 @@
     { t: 'robot', q: 'Amène le robot jusqu\'à la batterie.', carte: ['R..', '.#.', '..B'], dit: 'Un programme, c\'est ça : des ordres simples, dans le bon ordre.' },
     { t: 'choix', q: 'Quelle image vient ensuite ?', img: grand('🍎 🍌 🍌 🍎 🍌 🍌 🍎 …'), choix: ['🍌', '🍎', '🍇'], dit: 'Le motif « 🍎 🍌 🍌 » se répète. Un ordinateur adore ce qui se répète.' },
     { t: 'pixels', q: 'Noircis les cases marquées 1. Que vois-tu apparaître ?', lignes: ['01010', '11111', '11111', '01110', '00100'], dit: 'Un cœur ! À l\'écran, chaque image est faite de petites cases : des pixels.' },
-    { t: 'mot', q: 'Chaque lettre a avancé d\'une place dans l\'alphabet (A devient B). Quel est l\'animal caché ?', img: grand('D I B U'), rep: ['chat'], dit: 'CHAT. Tu viens de casser un code secret !' },
+    { t: 'mot', q: 'Chaque lettre a avancé d\'une place dans l\'alphabet (A devient B). Quel est l\'animal caché ?', img: grand('D I B U'), rep: ['chat'], dit: 'CHAT : D recule en C, I en H, B en A, U en T. C\'est un code secret !' },
     { t: 'choix', q: 'Léa est plus grande que Tom. Tom est plus grand que Sami. Qui est le plus petit ?', choix: ['Sami', 'Tom', 'Léa'], dit: 'Léa > Tom > Sami. Comparer deux par deux, c\'est ainsi qu\'un ordinateur trie.' },
     { t: 'ordre', q: 'Remets les étapes dans l\'ordre pour envoyer un dessin à ta grand-mère.', items: ['Dessiner', 'Enregistrer le dessin', 'Joindre le dessin au message', 'Envoyer'], dit: 'Si une étape manque ou change de place, ça ne marche plus.' },
     { t: 'robot', q: 'Attention aux murs : amène le robot à la batterie.', carte: ['R#..', '.#.B', '....'], dit: 'Bien vu : contourner un mur, c\'est prévoir plusieurs coups d\'avance.' },

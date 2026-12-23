@@ -4,7 +4,7 @@
    et les bonnes réponses. S'il se tait, la partie continue seule, puis se raccroche quand il revient. */
 (function () {
   if (!Garde.ouvert()) return Garde.ferme('🎲 Bienvenue en 1re');
-  const { el, plateau, envoie, suis, CASES, PORTES, SPECIALES, PERSOS, MOTS, CLANS } = A6, app = document.getElementById('app');
+  const { el, plateau, de: lanceDe, envoie, suis, CASES, PORTES, SPECIALES, PERSOS, MOTS, CLANS } = A6, app = document.getElementById('app');
   const CLE = 'accueil-6e', VITE = window.A6_VITE ? 0.02 : 1;            // A6_VITE : l'essai automatique
   const pause = ms => new Promise(ok => setTimeout(ok, ms * VITE));
   const neuf = () => ({ id: '', jeton: '', i: 0, prenom: '', perso: '', c: 0, b: 0, k: 0, ouv: 0, graine: Math.floor(Math.random() * 1e9), atelier: 0, cl: -1, clVu: -1, aides: [], avis: 0 });
@@ -82,8 +82,10 @@
   };
   const commun = () => branche && E && E.id && E.id === S.id;
   const copains = () => commun() && S.cl >= 0 ? E.joueurs.filter(j => j.cl === S.cl && j.i !== S.i && j.la) : [];
-  /** Un membre de mon clan qui attend un indice, et que je n'ai pas encore aidé pour ce défi. */
-  const attend = () => copains().find(j => j.q != null && !S.aides.includes(j.i + ':' + j.q));
+  /** Quelqu'un qui attend un indice, et que je n'ai pas encore aidé pour ce défi. */
+  const libreAide = j => j.i !== S.i && j.la && j.q != null && !S.aides.includes(j.i + ':' + j.q);
+  // Mon clan d'abord ; sans réponse après 45 s, le service ouvre la demande à tous (w = 2), puis la montre au tableau (3).
+  const attend = () => copains().find(libreAide) || (commun() ? E.joueurs.find(j => j.w >= 2 && libreAide(j)) : null);
   /** reponse : [numéro du défi, juste], pour le bilan sans prénom du professeur. */
   let revient = false;
   async function partage(reponse) {
@@ -129,7 +131,7 @@
   function vuePlateau() {
     const scene = el('div', { class: 'scene' });
     const jauge = el('i'), texte = el('b'), bas = el('div', { class: 'bas' });
-    montre('plateau', el('div', { class: 'jeu' }, el('div', { class: 'haut' }, texte, el('div', { class: 'jauge', 'aria-hidden': 'true' }, jauge), el('b', { class: 'bout' }, (CLANS[S.cl] ? CLANS[S.cl][0] + ' ' : '') + S.perso + ' ' + S.prenom)), scene, bas));
+    montre('plateau', el('div', { class: 'jeu' }, el('div', { class: 'haut' }, texte, el('div', { class: 'jauge', 'aria-hidden': 'true' }, jauge), el('div', { class: 'bout' })), scene, bas));
     if (!occupe) { if (S.c >= CASES) bas.append(el('h2', { style: 'margin:0' }, '🏰 Tu es arrivé au château !'), el('button', { class: 'fort', onclick: () => { S.atelier = 1; garde(); atelier(); } }, 'Ouvrir mon petit jeu'));
     else bas.append(el('button', { class: 'fort', onclick: defi }, S.k ? 'Défi suivant' : 'Mon premier défi')); }
     dessine();
@@ -142,7 +144,9 @@
       texte.textContent = '🔒 Porte ' + (o + 1) + ' : ' + Math.min(cles, besoin) + ' 🗝️ sur ' + besoin;
       jauge.style.visibility = ''; jauge.firstChild.style.width = Math.min(100, 100 * cles / besoin) + '%';
     } else { texte.textContent = '🚪 Toutes les portes sont ouvertes !'; jauge.style.visibility = 'hidden'; }
-    plateau(app.querySelector('.scene'), tous(), { moi: S.i || -1, ouvertes: o, clan: S.cl, clic: petitMot });
+    // Mon clan toujours sous les yeux : qui est là, et qui demande de l'aide.
+    app.querySelector('.bout').replaceChildren(...[CLANS[S.cl] ? el('span', { class: 'puce', style: '--cl:' + CLANS[S.cl][2] }, CLANS[S.cl][0] + ' ' + CLANS[S.cl][1]) : '', ...copains().map(j => el('span', { class: 'puce' + (j.q != null ? ' sos' : '') }, j.a + ' ' + j.p + (j.q != null ? ' 🙋' : ''))), el('b', {}, S.perso + ' ' + S.prenom)].filter(Boolean));
+    plateau(app.querySelector('.scene'), tous(), { moi: S.i || -1, ouvertes: o, cles: ens ? E.cles : S.b, besoin: ens ? E.besoin : (PORTES[o] || [])[1], clic: ens ? petitMot : null });
     const bas = app.querySelector('.bas'), a = !occupe && attend(), b = bas.querySelector('.aider');
     if (a && !(b && b.dataset.i === String(a.i))) { b && b.remove(); bas.prepend(el('button', { class: 'fort aider', 'data-i': a.i, onclick: () => aider(a) }, '🤝 Aider ' + a.p)); }
     else if (!a && b) b.remove();
@@ -156,24 +160,23 @@
     document.querySelectorAll('.mot').forEach(x => x.remove());
     const m = el('div', { class: 'mot', role: 'status' }, t); document.body.append(m); setTimeout(() => m.remove(), 3500);
   }
-  const FAITS = ['La souris porte ce nom à cause de son fil, qui ressemblait à une queue.',
-    'En 1947, des informaticiens ont trouvé un vrai papillon de nuit coincé dans leur ordinateur. Un « bug », c\'est un insecte en anglais !',
-    'Les touches A Z E R T Y sont dans cet ordre depuis les machines à écrire, bien avant les ordinateurs.'];
   async function avance() {
     occupe = true; vuePlateau();
-    const bas = app.querySelector('.bas'), de = 1 + Math.floor(Math.random() * 3), pion = n => { S.c = n; garde(); dessine(); };
+    const bas = app.querySelector('.bas'), de = 1 + Math.floor(Math.random() * 3), total = CASES;
+    // Le voyage case par case, comme au plateau des classes, puis mon pion se pose.
+    const va = async n => { const d = S.c; if (VITE === 1) await Plateau.voyage(document.body, S.perso, d, n, total); S.c = n; garde(); dessine(); await pause(900); };
     const dit = t => ecran === 'plateau' && bas.replaceChildren(el('h2', { style: 'margin:0' }, t));
-    dit('🎲 Tu avances de ' + de + ' !'); await pause(900);
+    await lanceDe(de, VITE);
     const but = Math.min(S.c + de, limite());
     const bloque = S.c === limite() && S.c < CASES;
-    while (S.c < but) { pion(S.c + 1); await pause(550); }
+    if (S.c < but) await va(but);
     if (bloque) { dit('🔒 Porte fermée… mais tu as donné une clé 🗝️ au groupe !'); await pause(2200); }
     else {
       const x = SPECIALES[S.c];
-      if (x === '🚀') { dit('🚀 Fusée ! Deux cases de plus.'); await pause(1300); const l = Math.min(S.c + 2, limite()); while (S.c < l) { pion(S.c + 1); await pause(400); } }
-      if (x === '🕳️') { dit('🕳️ Oups, un trou ! Une case en arrière.'); await pause(1300); pion(S.c - 1); await pause(600); }
-      if (x === '🎁') await new Promise(ok => {
-        const f = el('div', { class: 'voile' }, el('div', { class: 'carte rep' }, el('div', { class: 'rond' }, '🎁'), el('h2', {}, 'Le savais-tu ?'), el('p', {}, FAITS[[6, 15, 22].indexOf(S.c)]),
+      if (x === '🚀') { dit('🚀 Fusée ! Deux cases de plus.'); await pause(1300); await va(Math.min(S.c + 2, limite())); }
+      if (x === '🕳️') { dit('🕳️ Oups, un trou ! Deux cases en arrière.'); await pause(1300); await va(S.c - 2); }
+      if (Plateau.CADEAUX[S.c]) await new Promise(ok => {
+        const f = el('div', { class: 'voile' }, el('div', { class: 'carte rep' }, el('div', { class: 'rond' }, '🎁'), el('h2', {}, 'Le savais-tu ?'), el('p', {}, Plateau.CADEAUX[S.c]),
           el('button', { class: 'fort', onclick: () => { f.remove(); ok(); } }, 'Continuer')));
         document.body.append(f); f.querySelector('button').focus();
       });
@@ -199,13 +202,15 @@
     ({ choix, mot, ordre, robot, pixels })[d.t](d, corps, rends);
     montre('defi', el('div', { class: 'ecran' }, carte)); (carte.querySelector('input') || carte.querySelector('button')).focus();
   }
-  /** « Demander à mon clan » : je continue à chercher en attendant, l'indice s'affiche ici. */
+  const POUCE = { robot: 'Suis le chemin du doigt, case par case, et ajoute une flèche à chaque pas.', choix: 'Élimine d\'abord les réponses impossibles.',
+    mot: 'Fais une petite étape à la fois, sur un papier.', ordre: 'Cherche d\'abord ce qui doit se faire en premier.', pixels: 'Une ligne à la fois : 1, tu cliques ; 0, tu laisses.' };
+  /** « Demander à mon clan » : je continue à chercher en attendant, l'indice s'affiche ici. Seul, le site donne un coup de pouce. */
   function zoneAide(n) {
-    const z = el('div', { class: 'aide-zone' });
-    if (copains().length) z.append(el('button', { type: 'button', onclick: async e => {
+    const z = el('div', { class: 'aide-zone' }), pouce = b => b.replaceWith(el('p', { class: 'indice', role: 'status' }, '💡 ' + POUCE[DEFIS6[n].t]));
+    z.append(commun() && E.joueurs.length > 1 ? el('button', { type: 'button', onclick: async e => {
       const b = e.currentTarget; b.disabled = true; const r = await envoie('/demande', { jeton: S.jeton, d: n });
-      if (r.code === 200) b.replaceWith(el('p', {}, '🤝 Ton clan est prévenu. Continue à chercher en attendant.')); else b.disabled = false;
-    } }, '🤝 Demander un indice à mon clan'));
+      if (r.code === 200) b.replaceWith(el('p', {}, '🙋 Ton clan est prévenu. Continue à chercher en attendant.')); else pouce(b);
+    } }, '🙋 Demander un indice à mon clan') : el('button', { type: 'button', onclick: e => pouce(e.currentTarget) }, '💡 Un coup de pouce'));
     return z;
   }
   async function indices() {
@@ -312,6 +317,7 @@
   }
 
   /* ---------- les nouvelles de srv-campin ---------- */
+  window.A6_POUCE = POUCE;
   let phaseVue = '', dernier = -1;
   function etat(e, coupure) {
     const avant = E; E = e; branche = true; seul = false;
