@@ -41,6 +41,16 @@ async function glisse(w, qui, sous, dedans, parDessus) {
   // Par en dessous ; par-dessus, l'éditeur l'avale dans le « si » voisin.
   if (!parDessus && !dedans) await w.mouse.move(pos.vx, pos.vy + 60, { steps: 8 }); await w.mouse.move(pos.vx + 4, pos.vy + 4, { steps: 12 }); await w.mouse.up(); await attends(400);
 }
+/** Pose le programme d'une étape (4 : chrono, 5 : fantôme) sous `ou` : son drapeau resté seul, ou un bloc du renard. */
+async function pose(w, etape, ou) {
+  const pos = await w.evaluate(([e, ou]) => {
+    const b = vm.runtime.targets.find(x => x.sprite.name === 'Renard').blocks._blocks, V = Object.values(b), r = x => document.querySelector('.blocklyBlockCanvas [data-id="' + x.id + '"]').querySelector('path').getBoundingClientRect();
+    let x = V.find(x => e === 4 ? x.opcode === 'data_setvariableto' && x.fields.VARIABLE.value === 'temps' : x.opcode === 'control_wait_until'); while (b[x.parent] && b[x.parent].opcode !== 'event_whenflagclicked') x = b[x.parent];
+    const a = r(x), seuls = V.filter(h => h.opcode === 'event_whenflagclicked' && !h.next).map(r).filter(h => h.y < a.y).sort((p, q) => q.y - p.y);
+    const z = ou ? r(V.find(h => h.opcode === ou && h.fields.VARIABLE.value === 'score')) : seuls[0]; return { x: a.x + 8, y: a.y + 14, vx: z.x + 8, vy: z.bottom + 8 };
+  }, [etape, ou]);
+  await w.mouse.move(pos.x, pos.y); await w.mouse.down(); await w.mouse.move(pos.x + 15, pos.y + 10, { steps: 4 }); await w.mouse.move(pos.vx + 4, pos.vy + 4, { steps: 12 }); await w.mouse.up(); await attends(400);
+}
 const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e') || '{}'));
 
 (async () => {
@@ -80,17 +90,31 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       // La création, consigne à côté des blocs : les trois étapes à la souris, l'aide dans les deux sens, puis le jeu marche.
       const g = await page('creation', 'index.html', null, '&demo=creation'); await entre(g, 'Léa');
       const [w] = await Promise.all([g.context().waitForEvent('page'), g.click('text=Créer mon jeu')]); w.on('pageerror', e => erreurs.push('blocs : ' + e.message));
-      await w.waitForSelector('text=Étape 1 sur 3'); await w.waitForFunction(() => window.vm && vm.runtime.targets.length === 3 && document.querySelectorAll('.blocklyBlockCanvas [data-id]').length > 15, null, { timeout: 60000 }); await attends(1000); await photo(w, 'creation-1');
+      await w.waitForSelector('text=Étape 1 sur 5'); await w.waitForFunction(() => window.vm && vm.runtime.targets.length === 4 && document.querySelectorAll('.blocklyBlockCanvas [data-id]').length > 15, null, { timeout: 60000 }); await attends(1000); await photo(w, 'creation-1');
       await w.click('text=🙋 Aide'); await w.waitForSelector('text=ombre grise');
       await w.click('.a6-aider'); await w.fill('#a6-bandeau input', 'Regarde sous la boucle'); await w.click('text=Envoyer'); await w.waitForSelector('text=Ton indice est parti');
       await glisse(w, 'up arrow', 'left arrow', false, true); await w.waitForSelector('text=à l\'intérieur d\'un autre', { timeout: 5000 }); await photo(w, 'creation-presque');
       await glisse(w, 'up arrow', 'left arrow');   // sorti du « si », posé plus bas
       await glisse(w, 'up arrow', 'left arrow'); await glisse(w, 'down arrow', 'up arrow'); await w.click('text=Étape suivante', { timeout: 9000 });
-      await glisse(w, 'etape2', 'down arrow'); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Étape 3 sur 3'); await photo(w, 'creation-3');
-      await glisse(w, 'etape3', 'etape2', true); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Tu as créé un jeu'); await photo(w, 'creation-fin');
+      await glisse(w, 'etape2', 'down arrow'); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Étape 3 sur 5'); await photo(w, 'creation-3');
+      await glisse(w, 'etape3', 'etape2', true); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Étape 4 sur 5'); await attends(600); await photo(w, 'creation-4');
       const points = await w.evaluate(async () => { vm.greenFlag(); await new Promise(ok => setTimeout(ok, 300)); const [f, c] = ['Renard', 'Chouette'].map(n => vm.runtime.targets.find(t => t.sprite.name === n)), avant = [c.x, c.y].join(); f.setXY(c.x, c.y); await new Promise(ok => setTimeout(ok, 600)); return [vm.runtime.getTargetForStage().variables.varScore.value, [c.x, c.y].join() !== avant]; });
       assert.deepEqual([Number(points[0]) >= 1, points[1]], [true, true], 'la chouette attrapée compte et s\'envole');
       assert.equal((await etat(g)).e, 3);
+      await w.evaluate(() => vm.stopAll());
+      // Le chrono glissé au milieu du programme du renard en détache la suite : c'est dit, et Ctrl + Z répare.
+      await w.evaluate(() => { const ws = Blockly.getMainWorkspace(), l = ws.getAllBlocks(), c = l.find(x => x.type === 'data_showvariable' && !x.getParent()), m = l.find(x => x.type === 'data_setvariableto' && x.getFieldValue('VARIABLE') === 'varScore'); Blockly.Events.setGroup(true); c.previousConnection.connect(m.nextConnection); Blockly.Events.setGroup(false); }); await w.waitForSelector('text=coupé en deux', { timeout: 5000 }); await photo(w, 'creation-coupe');
+      await w.mouse.click(800, 300); await w.keyboard.press('Control+z'); await w.waitForSelector('text=Étape 4 sur 5 >> xpath=.. >> text=Descends', { timeout: 5000 });
+      await pose(w, 4); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Étape 5 sur 5'); await attends(600); await photo(w, 'creation-5');
+      await pose(w, 5); await w.click('text=Étape suivante', { timeout: 9000 }); await w.waitForSelector('text=Ton jeu est complet'); await photo(w, 'creation-fin');
+      const fin = await w.evaluate(async () => {
+        const v = n => Object.values(vm.runtime.getTargetForStage().variables).find(x => x.name === n), [f, c, g] = ['Renard', 'Chouette', 'Fantôme'].map(n => vm.runtime.targets.find(t => t.sprite.name === n)), dort = ms => new Promise(ok => setTimeout(ok, ms));
+        vm.greenFlag(); await dort(400); v('score').value = 6; const x = c.x; await dort(1300); const file = c.x !== x, t = v('temps').value; await dort(1200);
+        const la = g.visible; v('temps').value = 1; await dort(1500); const record = v('record').value, arret = vm.runtime.threads.length;
+        vm.greenFlag(); await dort(2500); f.setXY(g.x, g.y); await dort(500); return { file, t, la, record, arret, perdu: [v('score').value, vm.runtime.threads.length] };
+      });
+      assert.deepEqual([fin.file, fin.t < 30, fin.la, fin.record, fin.arret, fin.perdu.join()], [true, true, true, 6, 0, '0,0'], 'le chrono, le record, le fantôme : ' + JSON.stringify(fin));
+      assert.equal((await etat(g)).e, 5);
       console.log('Accueil 6e, sans serveur : ' + (await etat(p)).k + ' défis jusqu\'au château, types vus : ' + [...vus].join(', '));
     } else {
       lance(); await attends(800);
@@ -124,8 +148,8 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       await t.click('text=3. Créer son jeu'); await Promise.all(js.map(p => p.waitForSelector('text=À toi de créer un jeu', { timeout: 30000 })));
       // L'onglet des blocs s'ouvre, puis se referme seul, même avec un jeu modifié.
       const [blocs] = await Promise.all([js[0].context().waitForEvent('page'), js[0].click('text=Créer mon jeu')]);
-      await blocs.waitForFunction(() => window.vm && vm.runtime.targets.length === 3, null, { timeout: 60000 });
-      await blocs.evaluate(() => vm.runtime.emitProjectChanged()); await blocs.waitForSelector('text=Étape 1 sur 3'); await blocs.click('text=🙋 Aide'); await t.waitForSelector('text=0 sur ' + N); await photo(t, 'tableau-creation'); await blocs.mouse.click(400, 700); await attends(500);
+      await blocs.waitForFunction(() => window.vm && vm.runtime.targets.length === 4, null, { timeout: 60000 });
+      await blocs.evaluate(() => vm.runtime.emitProjectChanged()); await blocs.waitForSelector('text=Étape 1 sur 5'); await blocs.click('text=🙋 Aide'); await t.waitForSelector('text=0 sur ' + N); await photo(t, 'tableau-creation'); await blocs.mouse.click(400, 700); await attends(500);
       await t.click('text=4. Au revoir');
       await jusqua(() => blocs.isClosed(), 'l\'onglet des blocs se referme'); await Promise.all(js.map(p => p.waitForSelector('text=C\'était comment ?')));
       await photo(js[0], 'avis');

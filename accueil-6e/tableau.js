@@ -60,7 +60,7 @@
   function lignes(b) {
     const parType = {};
     Object.entries(b.defis).forEach(([n, [vus, justes]]) => { const t = TYPES[DEFIS6[n].t], x = parType[t] = parType[t] || [0, 0]; x[0] += vus; x[1] += justes; });
-    return [['Enfants', b.joueurs], ['Arrivés au château', b.arrives], ['Bonnes réponses', b.bonnes], ['Coups de main réussis', b.aides], ...(b.etapes ? [['Jeu créé', 'bouger ' + b.etapes[0] + ' · attraper ' + b.etapes[1] + ' · compter ' + b.etapes[2]]] : []),
+    return [['Enfants', b.joueurs], ['Arrivés au château', b.arrives], ['Bonnes réponses', b.bonnes], ['Coups de main réussis', b.aides], ...(b.etapes ? [['Jeu créé', ['bouger', 'attraper', 'compter', 'chrono', 'fantôme'].slice(0, b.etapes.length).map((t, k) => t + ' ' + b.etapes[k]).join(' · ')]] : []),
       ...Object.entries(parType).map(([t, [n, j]]) => [t, j + ' réussis sur ' + n]),
       ...Object.entries(LIB).map(([q, [t, l]]) => [t, l.map((x, k) => x + ' ' + b.avis[q][k]).join(' · ')]), ...b.phrases.map(p => ['💬', p])];
   }
@@ -93,7 +93,7 @@
     else if (E.phase === 'atelier') {
       // Combien en sont où, sans prénom ; un prénom seulement pour aller aider.
       const la = E.joueurs.filter(j => j.la), sos = la.filter(j => j.w === 3);
-      b.append(el('h1', {}, '🦉 Chacun crée son jeu'), el('div', { class: 'avancee' }, ['Mon héros bouge partout', 'Il attrape la chouette', 'Je compte les points'].map((t, k) => {
+      b.append(el('h1', {}, '🦉 Chacun crée son jeu'), el('div', { class: 'avancee' }, ['Mon héros bouge partout', 'Il attrape la chouette', 'Je compte les points', 'Le chrono : 30 secondes', 'Le fantôme me poursuit'].map((t, k) => {
         const n = la.filter(j => j.e > k).length; return el('div', {}, el('b', {}, t), el('div', { class: 'jauge' }, el('i', { style: 'width:' + 100 * n / Math.max(1, la.length) + '%' })), el('span', {}, n + ' sur ' + la.length)); })),
         el('p', { style: 'font-size:1.7rem' }, sos.length ? '🙋 ' + sos.map(j => j.a + ' ' + j.p).join(', ') + (sos.length > 1 ? ' attendent' : ' attend') + ' un coup de main.' : 'Ton jeu marche ? Fais-le essayer à ton voisin.'));
     }

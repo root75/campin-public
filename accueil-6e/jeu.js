@@ -291,6 +291,23 @@
   /** Un « si » : 2 bien placé, 1 dans la boucle mais avalé par un autre « si », 0 pas encore accroché. */
   const place = (b, vu) => Math.max(0, ...Object.values(b).filter(x => x.opcode === 'control_if' && vu(x)).map(x => { const l = autour(b, x.id); return !l.enBoucle ? 0 : dansSi(l) ? 1 : 2; }));
   const AVALE = 'Presque ! Ton bloc est à l\'intérieur d\'un autre « si ». Sors-le, puis colle-le juste en dessous.';
+  const SEUL = 'Presque ! Ce bloc a besoin de son propre « quand drapeau est cliqué » : celui qui est tout seul, juste au-dessus. Ctrl + Z annule ton dernier geste.';
+  const CHRONO = x => x.opcode === 'data_setvariableto' && x.fields.VARIABLE.value === 'temps', FANTOME = x => x.opcode === 'control_wait_until';
+  const sommet = (b, x) => { while (b[x.parent]) x = b[x.parent]; return x; };
+  /** Un bloc sans attache en bas, glissé au milieu du programme du renard, en détache toute la suite : plus rien ne bouge. */
+  const coupe = b => !Object.values(b).some(x => x.opcode === 'control_forever' && sommet(b, x).opcode === 'event_whenflagclicked');
+  const COUPE = '🔧 Oups, le programme du renard est coupé en deux ! Appuie sur Ctrl + Z pour annuler ton dernier geste, puis réessaie.';
+  /** Un programme à part : 2 sous son propre drapeau, 1 accroché au programme qui bouge le renard (il le bloquerait), 0 pas encore. */
+  function programme(b, vu) {
+    let x = Object.values(b).find(vu); if (!x) return 0;
+    x = sommet(b, x); if (x.opcode !== 'event_whenflagclicked') return 0;
+    for (; x; x = b[x.next]) if (x.opcode === 'control_forever') return 1;
+    return 2;
+  }
+  /** Amène sous les yeux les blocs de l'étape, quand ils sont plus bas que l'écran. */
+  function vers(k) {
+    try { const b = onglet.vm.runtime.targets.find(x => x.sprite.name === 'Renard').blocks._blocks, x = ETAPES[k] && ETAPES[k].cible && Object.values(b).find(ETAPES[k].cible); if (x) onglet.Blockly.getMainWorkspace().centerOnBlock(x.id); } catch (e) {}
+  }
   // etat(blocs) : 2 étape réussie, 1 presque (on dit alors `presque`), 0 pas encore.
   const ETAPES = [
     { t: 'Bouger', p: 'Clique sur le drapeau vert : ⬅️ et ➡️ font bouger le renard. Pour monter et descendre, accroche les blocs « Étape 1 » sous les autres « si », dans la boucle.',
@@ -300,9 +317,14 @@
       a: 'Il se colle comme les blocs de l\'étape 1, juste en dessous, avant la fin de la boucle.', presque: AVALE, etat: b => place(b, surChouette(b)) },
     { t: 'Compter les points', p: 'Glisse le petit bloc orange « Étape 3 » à l\'intérieur du « si » de la chouette. Chaque chouette attrapée donne un point.',
       a: 'Dépose-le entre « si touche Chouette » et « envoyer à tous ».', presque: 'Presque ! Ce bloc doit être à l\'intérieur du « si » de la chouette, sinon les points montent tout seuls.',
-      etat: b => Math.max(0, ...Object.values(b).filter(x => x.opcode === 'data_changevariableby').map(x => { const l = autour(b, x.id); return !l.enBoucle ? 0 : l.some(surChouette(b)) ? 2 : 1; })) }];
-  const IDEES = ['Choisis ton héros : onglet « Costumes », en haut à gauche, puis clique sur le robot ou le fantôme.', 'Va plus vite : dans l\'onglet « Code », remplace les 6 par des 12.',
-    'Change de décor : clique sur « Scène », en bas à droite, puis sur l\'onglet « Arrière-plans ».', 'Fais jouer ton voisin à ton jeu, puis essaie le sien.'];
+      etat: b => Math.max(0, ...Object.values(b).filter(x => x.opcode === 'data_changevariableby' && x.fields.VARIABLE.value === 'score').map(x => { const l = autour(b, x.id); return !l.enBoucle ? 0 : l.some(surChouette(b)) ? 2 : 1; })) },
+    // Pour donner envie de rejouer (Vincent, 23/12/2026 : « pas juste bouger ») : un programme entier, sous son propre drapeau.
+    { t: 'Le chrono', p: 'Descends jusqu\'à « Étape 4 » et colle le grand bloc sous le « quand drapeau est cliqué » qui l\'attend. Tu as 30 secondes, et la chouette file de plus en plus vite !',
+      a: 'Attrape le bloc « montrer la variable temps » : tout ce qui est accroché en dessous suit. Colle-le sous le drapeau qui est tout seul.', presque: SEUL, cible: CHRONO, etat: b => programme(b, CHRONO) },
+    { t: 'Le fantôme', p: 'Descends jusqu\'à « Étape 5 » et colle le bloc sous le dernier « quand drapeau est cliqué ». Un fantôme te poursuit : s\'il te touche, c\'est perdu !',
+      a: 'Comme pour le chrono : attrape le premier bloc, « attendre 2 secondes », et colle-le sous le drapeau qui est tout seul.', presque: SEUL, cible: FANTOME, etat: b => programme(b, FANTOME) }];
+  const IDEES = ['Choisis ton héros : onglet « Costumes », en haut à gauche, puis clique sur le robot ou le chat.', 'Va plus vite : dans l\'onglet « Code », remplace les 6 par des 12.',
+    'Change de décor : clique sur « Scène », en bas à droite, puis sur l\'onglet « Arrière-plans ».', 'Fais jouer ton voisin à ton jeu : qui bat le record ?', 'Plus dur : dans le chrono, remplace 30 par 20.'];
   function atelier() {
     if (ecran === 'atelier') return;
     try { localStorage.setItem('tw:language', 'fr'); } catch (e) {}
@@ -317,12 +339,12 @@
   function ouvre() {
     if (onglet && !onglet.closed) return onglet.focus();
     Object.assign(B, { z: null, k: 0, indice: '', dit: '', sos: false, aide: null, sig: '' });
-    onglet = window.open('../turbowarp/editor.html?project_url=' + encodeURIComponent(new URL('attrape-la-chouette.sb3?v=20261223c', location.href)), 'accueil6e-blocs');
+    onglet = window.open('../turbowarp/editor.html?project_url=' + encodeURIComponent(new URL('attrape-la-chouette.sb3?v=20261223d', location.href)), 'accueil6e-blocs');
     const w = onglet, attend = setInterval(() => {
       if (!w || w.closed) return clearInterval(attend);
       let d; try { d = w.document; if (!d.body || !/editor/.test(w.location.pathname) || d.readyState === 'loading') return; } catch (e) { return; }
       clearInterval(attend);
-      const s = d.createElement('link'); s.rel = 'stylesheet'; s.href = new URL('bandeau.css?v=20261223c', location.href); d.head.append(s);
+      const s = d.createElement('link'); s.rel = 'stylesheet'; s.href = new URL('bandeau.css?v=20261223d', location.href); d.head.append(s);
       B.z = d.createElement('div'); B.z.id = 'a6-bandeau'; d.body.prepend(B.z); d.documentElement.classList.add('a6'); bandeau();
       s.onload = () => w.dispatchEvent(new w.Event('resize'));
       // L'horloge est celle de l'onglet affiché : Chrome ralentit à une fois par minute celle d'une page cachée.
@@ -331,7 +353,7 @@
   }
   function verifie(w) {
     const t = w.vm && w.vm.runtime.targets.find(x => x.sprite.name === 'Renard'); if (!t) return;
-    const b = t.blocks._blocks; let e = 0; while (e < ETAPES.length && ETAPES[e].etat(b) === 2) e++;
+    const b = t.blocks._blocks; let e = 0; B.coupe = coupe(b); while (!B.coupe && e < ETAPES.length && ETAPES[e].etat(b) === 2) e++;
     B.presque = B.k < ETAPES.length && ETAPES[B.k].etat(b) === 1;
     if (e > S.e) { const d = 99 + e; S.e = e; garde(); B.sos = false; B.indice = ''; partage([d, true]); }
     bandeau();
@@ -340,8 +362,8 @@
   /** Le bandeau : une étape à la fois. Une étape réussie attend le clic de l'enfant, pour qu'il essaie son jeu d'abord. */
   function bandeau() {
     if (!ouvert()) return;
-    const j = B.aide || (commun() && E.joueurs.find(x => x.q >= 100 && libreAide(x) && (x.cl === S.cl || x.w >= 2))) || null, k = B.k, pas = ETAPES[k], reussi = pas && S.e > k;
-    const sig = JSON.stringify([k, reussi, B.sos, B.indice, B.dit, B.presque, j && [j.i, j.q], !!B.aide, commun(), S.idee]);
+    const j = B.aide || (commun() && E.joueurs.find(x => x.q >= 100 && libreAide(x) && (x.cl === S.cl || x.w >= 2))) || null, k = B.k, pas = ETAPES[k], reussi = pas && S.e > k && !B.coupe;
+    const sig = JSON.stringify([k, reussi, B.sos, B.indice, B.dit, B.presque, B.coupe, j && [j.i, j.q], !!B.aide, commun(), S.idee]);
     if (sig === B.sig) return; B.sig = sig;
     const bouton = (t, f, c) => el('button', { class: c || '', type: 'button', onclick: f }, t);
     if (B.aide) {
@@ -351,11 +373,11 @@
         bouton('Je ne sais pas', () => { passe(j); B.aide = null; bandeau(); }));
       return c.focus();
     }
-    const texte = reussi ? '🎉 Réussi ! Clique sur le drapeau vert et essaie ton jeu.' : pas ? (B.presque ? pas.presque : pas.p) : '🏆 Tu as créé un jeu ! ' + IDEES[(S.idee || 0) % IDEES.length];
+    const texte = reussi ? '🎉 Réussi ! Clique sur le drapeau vert et essaie ton jeu.' : B.coupe ? COUPE : pas ? (B.presque ? pas.presque : pas.p) : '🏆 Ton jeu est complet ! ' + IDEES[(S.idee || 0) % IDEES.length];
     // La consigne reste toujours là ; une nouvelle passe sur la ligne de l'indice.
     const aide = B.dit ? el('p', { class: 'a6-indice' }, B.dit) : pas && !reussi ? (B.indice ? el('p', { class: 'a6-indice' }, '💡 ' + B.indice) : B.sos ? el('p', { class: 'a6-indice' }, '🙋 Ton clan est prévenu. Continue à chercher.') : null) : null;
-    B.z.replaceChildren(...[el('b', {}, pas ? 'Étape ' + (k + 1) + ' sur 3 : ' + pas.t : 'À toi d\'inventer'), el('div', { role: 'status' }, el('p', {}, texte), aide),
-      reussi ? bouton('Étape suivante ➜', () => { B.k++; B.indice = ''; B.sos = false; bandeau(); }, 'a6-fort') : null,
+    B.z.replaceChildren(...[el('b', {}, pas ? 'Étape ' + (k + 1) + ' sur ' + ETAPES.length + ' : ' + pas.t : 'À toi d\'inventer'), el('div', { role: 'status' }, el('p', {}, texte), aide),
+      reussi ? bouton('Étape suivante ➜', () => { B.k++; B.indice = ''; B.sos = false; bandeau(); vers(B.k); }, 'a6-fort') : null,
       !pas ? bouton('Autre idée', () => { S.idee = (S.idee || 0) + 1; bandeau(); }) : null,
       pas && !reussi && !B.sos && !B.indice ? bouton('🙋 Aide', async () => {
         const seul = !commun() || E.joueurs.length < 2; B.sos = true;
