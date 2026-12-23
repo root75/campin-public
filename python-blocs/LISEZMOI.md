@@ -4,6 +4,10 @@
 sur les notions de Python 01 à 03 (print, variables, calcul, input, int), puis l'atelier libre. Pour les 3e.
 Un clic sur un bloc montre sa ligne, un clic sur une ligne montre son bloc.
 
+- **Deux séries** : l'adresse nue (Python 01 à 03) et `atelier/?serie=si` (Python 04 : comparer, si, la ligne décalée, sinon ; six missions).
+  La seconde n'est liée nulle part : elle attend que la classe ait vu le if.
+- **L'élève qui coince** : « Un indice » donne la piste en mots ; après deux essais ratés, « Encore un indice » montre le Python à
+  obtenir, les blocs restant à trouver. Un bloc gris (pas accroché), un trou ou un « si » vide sont dits en clair.
 - **Missions** : `atelier/missions.js`. Une mission = une consigne, ses blocs, un indice, des essais et ce qu'ils doivent afficher.
 - **Blocs et traduction en Python** : `atelier/atelier.js`. Un bloc d'instruction = une ligne de Python, toujours.
 - **Exécution** : le vrai Python du site (`python-moteur/`, par `pas-a-pas/python-editeur.js`).
