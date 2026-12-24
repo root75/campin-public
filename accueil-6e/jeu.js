@@ -346,7 +346,7 @@
       if (!w || w.closed) return clearInterval(attend);
       let d; try { d = w.document; if (!d.body || !/editor/.test(w.location.pathname) || d.readyState === 'loading') return; } catch (e) { return; }
       clearInterval(attend);
-      const s = d.createElement('link'); s.rel = 'stylesheet'; s.href = new URL('bandeau.css?v=20261223d', location.href); d.head.append(s);
+      const s = d.createElement('link'); s.rel = 'stylesheet'; s.href = new URL('bandeau.css?v=20261224', location.href); d.head.append(s);
       B.z = d.createElement('div'); B.z.id = 'a6-bandeau'; d.body.prepend(B.z); d.documentElement.classList.add('a6'); bandeau();
       s.onload = () => w.dispatchEvent(new w.Event('resize'));
       // L'horloge est celle de l'onglet affiché : Chrome ralentit à une fois par minute celle d'une page cachée.
