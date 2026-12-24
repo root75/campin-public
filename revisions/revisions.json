@@ -352,6 +352,32 @@
           "jeu": "mots-croises"
         }
       ]
+    },
+    "traces-1": {
+      "titre": "Traces 01 — Ce que mon navigateur retient",
+      "sujet": "Les traces de navigation et de connexion, les réglages de confidentialité d’un compte",
+      "niveau": 3,
+      "activites": [
+        {
+          "genre": "L'essentiel",
+          "chemin": "revisions/je-revise/?cours=traces-1#resume"
+        },
+        {
+          "genre": "Quiz",
+          "chemin": "revisions/je-revise/?cours=traces-1#quiz",
+          "suivi": "quiz:traces-1"
+        },
+        {
+          "genre": "Cartes",
+          "chemin": "revisions/je-revise/?cours=traces-1#cartes"
+        },
+        {
+          "genre": "Mots croisés",
+          "chemin": "mots-croises/?cours=traces-1",
+          "suivi": "mots-croises:traces-1",
+          "jeu": "mots-croises"
+        }
+      ]
     }
   },
   "autres": [

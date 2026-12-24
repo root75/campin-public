@@ -2456,5 +2456,125 @@
     ]
    }
   ]
+ },
+ "traces-1": {
+  "ecransSurPostes": true,
+  "titre": "Traces 01 — Ce que mon navigateur retient",
+  "objectif": "Une enquête sur ses propres traces : ce que le navigateur garde sur le poste (historique, cookies, cache), ce qu’un effacement enlève et ce qui reste ailleurs (réseau, site, compte), puis les traces de connexion du compte (appareils), ses réglages de confidentialité et la fermeture de session sur un poste partagé. Rien n’est coté : champs lus à l’écran et questions corrigées.",
+  "competences": [
+   "UAA 0, compétence à développer : « Gérer ses données personnelles, ses traces de connexion et de navigation »",
+   "Appliquer : « Effacer des traces de navigation sur un système informatique »",
+   "Appliquer : « Paramétrer les options de confidentialité d’un compte »",
+   "Appliquer : « Ouvrir/Fermer une session »",
+   "Transférer : « Mettre en œuvre et améliorer la protection de ses données et de sa personne »"
+  ],
+  "preparation": [
+   "Sur un poste d’élève, avec un compte d’élève, avant le cours : Ctrl + H ouvre-t-il l’historique sous le cadenas ? Ctrl + Shift + Delete : les libellés (Période, Dernière heure, Historique de navigation, Supprimer les données) et la suppression est-elle permise par l’école ? Liste complète dans la fiche prof.",
+   "Même poste : myaccount.google.com s’ouvre-t-il (Vos appareils, Données et confidentialité ▸ Paramètres de l’historique) ? L’état du réglage « Activité sur le Web et les applications » d’un compte d’élève décide de ce que l’étape 6 fait régler.",
+   "Si l’école bloque la suppression de l’historique : faire l’étape 3 une fois au projecteur, sur le poste du professeur ; les élèves répondent à la question.",
+   "Les lignes d’« Aujourd’hui » donnent des durées, jamais une heure d’horloge : rien à réécrire avant le cours.",
+   "Projection : uniquement Lancer la séquence. Ne jamais projeter un historique réel, le Journal ni la liste des appareils d’un élève."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Aujourd’hui — L’enquête sur mes traces",
+    "min": 3,
+    "methode": "Déroulé projeté, aussi sur les postes",
+    "lignes": [
+     "Aujourd’hui : une enquête. Que retient ce poste de toi, et que retient ton compte ?",
+     "35 min · Mission 1 : l’historique, les cookies, le cache. Tu effaces une heure de traces, et tu cherches ce qui reste.",
+     "30 min · Mission 2 : les appareils où ton compte est ouvert, ses réglages, et la bonne façon de quitter un poste.",
+     "Et après : des pages web que tu écris toi-même, balise par balise."
+    ]
+   },
+   {
+    "type": "vote",
+    "titre": "Je prends position — J’efface, donc plus personne ne sait ?",
+    "min": 4,
+    "methode": "Prédiction individuelle, vote anonyme au projecteur, sans correction pour l’instant",
+    "question": "Tu effaces tout ton historique dans Chrome. Qui peut encore savoir quels sites ce poste a visités ?",
+    "choix": [
+     "Plus personne",
+     "Le réseau de l’école et les sites visités",
+     "Seulement le professeur",
+     "Seulement le prochain élève sur ce poste"
+    ],
+    "situations": [
+     {
+      "texte": "Un élève visite trois sites pendant le cours, puis vide son historique avant de partir.",
+      "bonne": 1
+     }
+    ],
+    "repere": "Chaque élève choisit seul. Clore pour afficher les effectifs, sans donner la réponse : « on vérifie dans la mission 1 ». Les choix individuels ne sont jamais projetés."
+   },
+   {
+    "type": "atelier",
+    "titre": "Mission 1 — Les traces sur ce poste",
+    "min": 35,
+    "methode": "Individuel, une tâche à la fois",
+    "lignes": [
+     "Lis ton historique, sans rien effacer.",
+     "Historique, cookie, cache : trois traces, trois usages.",
+     "Efface l’historique de la dernière heure, et seulement lui.",
+     "Cherche ce qui reste ailleurs."
+    ],
+    "blocs": [
+     1,
+     4
+    ],
+    "repere": "Geste à montrer, deux minutes, écrans éteints, avant l’étape 3 : Ctrl + Shift + Delete, la période, la seule case Historique de navigation. Dire pourquoi on ne touche pas aux cookies."
+   },
+   {
+    "type": "vote",
+    "titre": "On vérifie — Qui sait encore ?",
+    "min": 5,
+    "methode": "Même question qu’au début, puis une seconde situation ; un élève tiré au sort explique",
+    "question": "Qui garde encore une trace ?",
+    "choix": [
+     "Plus personne",
+     "Le réseau de l’école et les sites visités",
+     "Seulement le professeur",
+     "Seulement le prochain élève sur ce poste"
+    ],
+    "situations": [
+     {
+      "texte": "Un élève visite trois sites pendant le cours, puis vide son historique avant de partir.",
+      "bonne": 1
+     },
+     {
+      "texte": "Un élève ouvre une fenêtre de navigation privée, visite un site, puis ferme la fenêtre.",
+      "bonne": 1
+     }
+    ],
+    "repere": "Comparer avec le premier vote : combien ont changé d’avis ? Tableau ▸ « 🎲 Tirer un élève » : il dit où est la trace qui reste (le réseau, le site). Conclure en une phrase : effacer sur le poste n’efface que le poste."
+   },
+   {
+    "type": "atelier",
+    "titre": "Mission 2 — Les traces sur mon compte",
+    "min": 28,
+    "methode": "Individuel ; le voisin explique, il ne touche pas la souris",
+    "lignes": [
+     "La liste des appareils où ton compte est ouvert : tu lis, tu ne déconnectes rien.",
+     "Le réglage de ton activité : tu le lis, tu règles la suppression automatique si c’est permis.",
+     "Fermer l’onglet, verrouiller, se déconnecter : lequel, et quand ?"
+    ],
+    "blocs": [
+     5,
+     7
+    ],
+    "repere": "Un élève voit un appareil qu’il ne reconnaît pas : il sonne la cloche, on regarde ensemble, sans projeter son écran. Si le réglage est verrouillé par l’école pour toute la classe, le dire une fois à tous : c’est une information, pas une panne."
+   },
+   {
+    "type": "fin",
+    "titre": "Je me situe, puis je ferme ma session",
+    "min": 5,
+    "methode": "Auto-évaluation sur chaque poste",
+    "lignes": [
+     "Trois questions, une phrase à choisir pour chacune.",
+     "Puis le geste du jour : Démarrer ▸ ton nom ▸ Se déconnecter."
+    ]
+   }
+  ]
  }
 }
