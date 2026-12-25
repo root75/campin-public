@@ -18,7 +18,7 @@ assert.equal(jour.type, 'ecran'); assert.equal(jour.titre, 'Aujourd’hui');
 assert.equal(jour.lignes.length, 4, 'un titre et trois lignes : le déroulé tient en trois temps');
 jour.lignes.slice(1).forEach(l => assert.ok(/^\d+ min · /.test(l), 'chaque temps commence par sa durée : ' + l));
 assert.equal(regles.type, 'ecran'); assert.ok(/tiré au sort/.test(regles.lignes.join(' ')) && /🎲/.test(regles.repere), 'la règle du jeu : un élève tiré au sort');
-assert.ok(/corriges toi-même/.test(regles.lignes.join(' ')), 'chacun corrige sa feuille');
+assert.ok(/corriges toi-même/.test(regles.lignes.join(' ')), 'chacun corrige son raisonnement');
 
 // Les douze votes sont le quiz de la feuille de révision : même question, mêmes réponses dans le même ordre, même corrigé.
 const page = lis('labo-07/revision-papier.html');
@@ -65,8 +65,8 @@ assert.deepEqual(c.cases, { 1: BLOCS[0].gestes.length }, 'cours.json « cases »
 assert.ok(c.preuves === undefined && c.criteres === undefined, 'ni preuves ni auto-évaluation : une révision');
 assert.deepEqual(BLOCS[0].ensembles, [BLOCS[0].gestes.map((g, k) => k + 1)], 'les cases sur une seule vue');
 BLOCS[0].gestes.forEach(g => assert.ok(/<b>[^<]+<\/b>/.test(g) && !/(^|[.:] )(Je|J’)\b/.test(g.replace(/<[^>]+>/g, '')), 'un mot-clé en gras, à l’impératif : ' + g));
-for (const lien of fiche.match(/lien\('([^']+)'/g).map(l => l.slice(6, -1))) assert.ok(fs.existsSync(path.join(racine, lien)), 'la page liée existe : ' + lien);
-assert.ok(/La version papier/.test(lis('labo-07/je-retiens.html')), '« Ça coince ? » renvoie à un lien qui existe dans « Je retiens »');
+assert.doesNotMatch(JSON.stringify(BLOCS), /href=|\.pdf|feuille de révision/i, 'révision sur le poste, sans support externe');
+assert.doesNotMatch(texte, /feuille|stylo|\.pdf/i, 'les douze votes ne nécessitent aucune impression');
 assert.ok(NOTE_ETAPE && /Rien n’est coté/.test(NOTE_ETAPE));
 const grilles = JSON.parse(lis('mots-croises/grilles.json')).grilles;
 assert.ok(FIN.motsCroises === 'labo-07' && grilles[FIN.motsCroises], 'la grille de l’écran de fin existe');
