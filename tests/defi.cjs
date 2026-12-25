@@ -53,6 +53,12 @@ assert.ok(P.reponseJuste(def('grille'), 'D2')); assert.ok(P.reponseJuste(def('gr
 assert.ok(P.reponseJuste(def('menteurs'), 'Bob seul'));
 assert.ok(!P.reponseJuste(def('menteurs'), 'Alice seule'));
 assert.equal(P.normalise('Éléphant !'), 'elephant');
+// Les devinettes (16/12/2026) : article ignoré, autres réponses acceptées, une sur deux.
+assert.ok(P.reponseJuste(def('dev-clavier'), 'un clavier')); assert.ok(P.reponseJuste(def('dev-clavier'), 'Le Clavier'));
+assert.ok(P.reponseJuste(def('dev-avenir'), "l'avenir")); assert.ok(P.reponseJuste(def('dev-avenir'), 'le futur'));
+assert.ok(P.reponseJuste(def('dev-eponge'), 'une eponge')); assert.ok(!P.reponseJuste(def('dev-eponge'), 'un'));
+assert.ok(P.reponseJuste(def('dev-n'), 'la lettre N')); assert.ok(!P.reponseJuste(def('dev-trou'), 'troupeau'));
+assert.ok(t.defis.filter(d => d.id.startsWith('dev-')).length >= 15, 'une quinzaine de devinettes');
 
 // Les points : seuls les défis réussis comptent, jamais les révisions.
 assert.equal(P.pointsDefis({ 'defi:20261125': 'fait', 'defi:20261124': 'fait', 'quiz:python-1': 'fait', 'defi:x': 'fait', 'defi:20261123': 'commence' }), 2);

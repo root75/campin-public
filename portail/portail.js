@@ -566,11 +566,14 @@ function jourDefi(d){
 function aTour(liste, rang){ const n = Array.isArray(liste) ? liste.length : 0; return n ? liste[((rang % n) + n) % n] : null; }
 /** Une réponse comme on la compare : sans majuscules, accents, espaces ni ponctuation. */
 function normalise(t){ return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+/** Un mot sans son article (« un clavier », « l'avenir » ▸ « clavier », « avenir »), pour les devinettes. */
+function sansArticle(t){ return normalise(String(t == null ? "" : t).trim().replace(/^(?:(?:les|le|la|une|un|des|du)\s+|[ld]['’]\s*)/i, "")); }
 function reponseJuste(defi, r){
   if(!defi) return false;
   if(defi.type === "choix") return r === defi.reponse;
   if(defi.type === "nombre"){ const n = Number(String(r).trim().replace(",", ".")); return String(r).trim() !== "" && n === Number(defi.reponse); }
-  return normalise(r) !== "" && normalise(r) === normalise(defi.reponse);
+  const bonnes = [defi.reponse].concat(Array.isArray(defi.accepte) ? defi.accepte : []);
+  return sansArticle(r) !== "" && bonnes.some(b => normalise(r) === normalise(b) || sansArticle(r) === sansArticle(b));
 }
 /** Le nombre de défis réussis, d'après ce que le serveur sait de l'élève. */
 function pointsDefis(etats){ return Object.keys(etats || {}).filter(k => /^defi:\d{8}$/.test(k) && etats[k] === "fait").length; }
@@ -583,12 +586,14 @@ function peintDefi(){
   const d = DEFI.defi, local = etatDefiLocal(), serveur = PROGRES_SERVEUR[DEFI.cle] === "fait";
   const fini = serveur ? "reussi" : local.fini, form = $("defi-form"), retour = $("defi-retour");
   $("defi-titre").textContent = d.titre;
+  $("defi-etat").textContent = fini === "reussi" ? "✅ trouvée" : fini === "rate" ? "· réponse dans le cadre" : "";
+  if(DEFI.hier){ $("defi-hier").replaceChildren("La réponse d'hier (« " + DEFI.hier.titre + " ») : ", gras(DEFI.hier.reponse), "."); $("defi-hier").hidden = false; }
   $("defi-enonce").replaceChildren(...d.enonce.map(l => { const p = document.createElement("p"); p.textContent = l; return p; }));
   if(fini){
     form.replaceChildren(); form.hidden = true;
     retour.className = "defi-retour " + (fini === "reussi" ? "bravo" : "encore");
-    retour.replaceChildren(gras(fini === "reussi" ? "Bravo, défi réussi ! " : "La réponse était : " + d.reponse + ". "), d.explication || "",
-      fini === "reussi" && !DEFI_ELEVE ? " Connecte-toi avec ton compte de l'école pour gagner ton point." : "", " Un nouveau défi t'attend au prochain jour d'école.");
+    retour.replaceChildren(gras(fini === "reussi" ? "Bravo, tu as trouvé ! " : "La réponse était : " + d.reponse + ". "), d.explication || "",
+      fini === "reussi" && !DEFI_ELEVE ? " Connecte-toi avec ton compte de l'école pour gagner ton point." : "", " Une nouvelle énigme t'attend au prochain jour d'école.");
     retour.hidden = false;
   } else {
     form.hidden = false;
@@ -623,7 +628,7 @@ function peintDefi(){
     }
   }
   const pts = pointsDefis(PROGRES_SERVEUR);
-  $("defi-points").textContent = "🧩 " + pts + " point" + (pts > 1 ? "s" : "") + " défi" + (pts > 1 ? "s" : "") + " · ils ne comptent pas dans tes cotes";
+  $("defi-points").textContent = "🧩 " + pts + " énigme" + (pts > 1 ? "s" : "") + " trouvée" + (pts > 1 ? "s" : "") + " · elles ne comptent pas dans tes cotes";
   $("defi-points").hidden = !DEFI_ELEVE;
   $("defi").hidden = false;
 }
@@ -632,7 +637,8 @@ function chargeDefi(maintenant){
   fetch(DEFIS).then(r => r.ok ? r.json() : Promise.reject()).then(t => {
     const j = jourDefi(maintenant), defi = aTour(t.defis, j.rang);
     if(!defi || typeof defi.titre !== "string" || !Array.isArray(defi.enonce)) return;
-    DEFI = { cle: j.cle, defi };
+    const hier = aTour(t.defis, j.rang - 1);
+    DEFI = { cle: j.cle, defi, hier: hier && hier !== defi ? hier : null };
     const b = aTour(t.beoi, j.rang);
     if(b && typeof b.url === "string" && b.url.startsWith("https://lab.be-oi.be/")){
       $("defi-beoi").href = b.url; $("defi-beoi").textContent = b.titre + (b.annee ? " (Olympiade " + b.annee + ")" : "") + " ▸";
@@ -935,6 +941,6 @@ if(typeof fetch === "function"){
     montre();
   }).catch(() => {});
 }
-globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
+globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, sansArticle, pointsDefis,
   anneeDe, rejoindrePour, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
 })();
