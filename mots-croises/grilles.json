@@ -600,6 +600,50 @@
           "indice": "vitesse Y à 13, seulement quand on est posé."
         }
       ]
+    },
+    "traces-1": {
+      "titre": "Traces 01 — Ce que mon navigateur retient",
+      "sujet": "Les traces de navigation et de connexion, les réglages de confidentialité d’un compte",
+      "niveau": 3,
+      "revision": "revisions/je-revise/?cours=traces-1",
+      "mots": [
+        {
+          "mot": "historique",
+          "indice": "La liste des pages visitées (Ctrl + H)."
+        },
+        {
+          "mot": "cookie",
+          "indice": "Petit fichier qu’un site dépose pour te reconnaître."
+        },
+        {
+          "mot": "cache",
+          "indice": "Des copies d’images, pour afficher plus vite."
+        },
+        {
+          "mot": "session",
+          "indice": "Elle s’ouvre avec ton mot de passe et se ferme avant de partir."
+        },
+        {
+          "mot": "trace",
+          "indice": "Ce que tu laisses derrière toi en naviguant."
+        },
+        {
+          "mot": "navigateur",
+          "indice": "Chrome en est un."
+        },
+        {
+          "mot": "compte",
+          "indice": "Une adresse et un mot de passe : c’est toi, en ligne."
+        },
+        {
+          "mot": "réseau",
+          "indice": "La route entre ton poste et les sites."
+        },
+        {
+          "mot": "appareil",
+          "indice": "Chaque poste ou téléphone où ton compte est ouvert en est un."
+        }
+      ]
     }
   }
 }

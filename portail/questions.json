@@ -1113,6 +1113,93 @@
      "e": "8 n’est pas plus petit que 0 : c’est « sinon », la tête cognée."
     }
    ]
+  },
+  "traces-1": {
+   "titre": "Traces 01 — Ce que mon navigateur retient",
+   "niveau": "3",
+   "revision": "revisions/je-revise/?cours=traces-1",
+   "questions": [
+    {
+     "q": "Quelle trace permet à un site de te reconnaître quand tu reviens ?",
+     "c": [
+      "Un cookie",
+      "Le cache",
+      "L’historique",
+      "Le fond d’écran"
+     ],
+     "p": [
+      null,
+      "Le cache garde des images, il ne sait pas qui tu es.",
+      "L’historique est la liste des pages, il ne te connecte pas.",
+      "Le fond d’écran n’a rien à voir avec les sites."
+     ],
+     "e": "Le cookie : le site le dépose dans ton navigateur pour te reconnaître."
+    },
+    {
+     "q": "Quel raccourci ouvre l’historique de Chrome ?",
+     "c": [
+      "Ctrl + H",
+      "Ctrl + P",
+      "Ctrl + S",
+      "Windows + L"
+     ],
+     "p": [
+      null,
+      "Ctrl + P : imprimer.",
+      "Ctrl + S : enregistrer.",
+      "Windows + L : verrouiller la session."
+     ],
+     "e": "Ctrl + H, comme historique."
+    },
+    {
+     "q": "Tu effaces tout ton historique dans Chrome. Qui sait encore quels sites ton poste a demandés ?",
+     "c": [
+      "Le réseau de l’école",
+      "Plus personne",
+      "Seulement ton voisin",
+      "Le clavier"
+     ],
+     "p": [
+      null,
+      "Tu n’as effacé que la trace du poste.",
+      "Ton voisin ne voit que ce qu’il a regardé sur ton écran.",
+      "Le clavier ne retient rien."
+     ],
+     "e": "Le réseau a noté le nom des sites demandés. Ton effacement ne le concerne pas."
+    },
+    {
+     "q": "Que fait la navigation privée ?",
+     "c": [
+      "Elle ne garde ni historique ni cookies sur le poste, une fois la fenêtre fermée.",
+      "Elle te rend invisible sur Internet.",
+      "Elle empêche l’école de voir les sites demandés.",
+      "Elle efface ton compte."
+     ],
+     "p": [
+      null,
+      "Les sites et le réseau te voient comme d’habitude.",
+      "Le réseau voit passer les demandes, privées ou non.",
+      "Ton compte ne change pas."
+     ],
+     "e": "Privée pour le prochain utilisateur du poste, rien de plus."
+    },
+    {
+     "q": "Tu quittes un poste partagé. Quel geste ferme vraiment ta session ?",
+     "c": [
+      "Démarrer ▸ mon nom ▸ Se déconnecter",
+      "Fermer l’onglet",
+      "Éteindre l’écran",
+      "Réduire la fenêtre"
+     ],
+     "p": [
+      null,
+      "Ton compte reste ouvert dans Chrome.",
+      "L’écran est noir, la session est toujours ouverte.",
+      "La fenêtre est cachée, pas fermée."
+     ],
+     "e": "Se déconnecter ferme la session Windows, avec Chrome et tous tes comptes."
+    }
+   ]
   }
  }
 }

@@ -168,6 +168,13 @@
       "titre": "Évaluation — Google Docs, Classroom et Drive seulement",
       "chemin": "evaluation/pas-a-pas/",
       "etapes": 1
+    },
+    {
+      "id": "traces-1",
+      "titre": "Traces 01 — Ce que mon navigateur retient",
+      "chemin": "traces-1/pas-a-pas/",
+      "etapes": 7,
+      "criteres": 3
     }
   ]
 }
