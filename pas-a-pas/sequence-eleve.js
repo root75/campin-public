@@ -567,6 +567,11 @@
       if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = m.plafond ? { type: "atelier", plafond: m.plafond } : null; } else reposDepuis = 0;
       rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
+      // Le repère du défi ne reçoit que le moment pédagogique. Aucun compte ni résultat.
+      const defiCours = document.getElementById('defi-3f');
+      if (defiCours) defiCours.dispatchEvent(new CustomEvent('campin-moment', {
+        detail: m && { type: m.type, titre: m.titre, blocs: m.blocs }
+      }));
       // Un jeu lancé au tableau (mots croisés ou plateau) passe devant le journal (Vincent, 13/12/2026 : « quand je lance
       // le jeu ensemble, le journal de classe ne s'affiche plus ») : le journal ouvert se ferme, il n'est plus montré.
       if(m && ((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) sansJournal(m.journal); else journal(m && m.journal);
