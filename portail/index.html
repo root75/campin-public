@@ -49,6 +49,23 @@ a{color:inherit}
 .date span{color:var(--doux);font-size:14px}
 .date span b{color:var(--texte);font-variant-numeric:tabular-nums}
 
+:root[data-saison="hiver"] .accueil{
+  padding:clamp(16px,3vw,30px);
+  border:1px solid var(--trait);
+  border-inline-start:4px solid var(--accent);
+  border-radius:18px;
+  background:
+    linear-gradient(155deg,var(--carte) 42%,transparent 100%),
+    repeating-linear-gradient(145deg,transparent 0 22px,var(--trait) 23px,transparent 24px),
+    var(--fond2);
+}
+:root[data-saison="hiver"] .accueil .phrase{display:none}
+:root[data-saison="hiver"] .avis.public{border-color:var(--trait)}
+:root[data-saison="hiver"] .avis.public .etiquette{color:var(--doux)}
+@media (max-width:560px){
+  :root[data-saison="hiver"] .page{gap:14px}
+  :root[data-saison="hiver"] :is(.public,.seance) .bouton{text-align:center;width:100%}
+}
 h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .compte{margin:6px 0 0;color:var(--doux);overflow-wrap:anywhere}
 .compte b{color:var(--texte)}
@@ -249,7 +266,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div data-lanceur-applis></div>
   </header>
 
-  <div>
+  <div class="accueil">
     <h1 id="bonjour">Bonjour, par où commences-tu ?</h1>
     <!-- La phrase du jour (portail/coin.js, 07/12/2026) : la même pour toute la classe, à lire en s'installant. -->
     <p class="phrase" id="phrase" hidden><span id="phrase-texte"></span> <span class="phrase-source" id="phrase-source"></span></p>
@@ -265,7 +282,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <strong>Connecte-toi avec ton compte de l'école</strong>
       <p>Avec ton adresse <b>@arcampin.be</b>, tu ouvres Classroom, Drive et Outlook sans retaper ton mot de passe. Élève de M. Louviaux : tu arrives aussi droit dans ton cours.</p>
     </div>
-    <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter ▸</a>
+    <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter à mes cours ▸</a>
   </section>
 
   <!-- État connecté : la séance ouverte pour la classe, quand il y en a une. -->
@@ -438,6 +455,6 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <!-- La couleur du portail, au choix de l'élève : « 🎨 Couleur », à côté de « Mode sombre » (portail/couleur.js). -->
 <script src="https://root75.github.io/campin-public/portail/couleur.js"></script>
 <!-- Le portail affiche les illustrations de saison sans animation de neige ni de confettis. -->
-<script src="https://root75.github.io/campin-public/portail/saisons.js" data-chute="non"></script>
+<script src="https://root75.github.io/campin-public/portail/saisons.js" data-chute="non" data-hiver="oui"></script>
 </body>
 </html>
