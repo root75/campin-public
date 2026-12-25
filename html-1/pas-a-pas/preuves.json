@@ -1,0 +1,305 @@
+{
+ "_lisezmoi": "HTML 01 — Les balises (Labo 09, 3e). Une liste par étape, TROIS versions du même type par étape : le serveur en tire une par élève. Ne pas changer le nombre de versions pendant qu’une classe est dessus : le tirage changerait.",
+ "blocs": [
+  [
+   {
+    "type": "qcm",
+    "q": "Dans ce code, qu’est-ce que le visiteur lit sur la page ?\n<h1>Mon jeu</h1>",
+    "c": [
+     "Mon jeu",
+     "<h1>Mon jeu</h1>",
+     "h1",
+     "</h1>"
+    ],
+    "p": [
+     "",
+     "Les balises ne s’affichent pas : le navigateur les lit, puis il les cache.",
+     "C’est le nom de la balise : il ne s’affiche pas.",
+     "C’est la balise fermante : elle ne s’affiche pas."
+    ],
+    "juste": "Le visiteur lit le texte. Les balises disent au navigateur comment l’afficher."
+   },
+   {
+    "type": "qcm",
+    "q": "Dans ce code, qu’est-ce que le visiteur lit sur la page ?\n<p>Bienvenue</p>",
+    "c": [
+     "Bienvenue",
+     "<p>Bienvenue</p>",
+     "p",
+     "</p>"
+    ],
+    "p": [
+     "",
+     "Les balises ne s’affichent pas : le navigateur les lit, puis il les cache.",
+     "C’est le nom de la balise : il ne s’affiche pas.",
+     "C’est la balise fermante : elle ne s’affiche pas."
+    ],
+    "juste": "Le visiteur lit le texte. Les balises disent au navigateur comment l’afficher."
+   },
+   {
+    "type": "qcm",
+    "q": "Dans ce code, qu’est-ce que le visiteur lit sur la page ?\n<h2>Les règles</h2>",
+    "c": [
+     "Les règles",
+     "<h2>Les règles</h2>",
+     "h2",
+     "</h2>"
+    ],
+    "p": [
+     "",
+     "Les balises ne s’affichent pas : le navigateur les lit, puis il les cache.",
+     "C’est le nom de la balise : il ne s’affiche pas.",
+     "C’est la balise fermante : elle ne s’affiche pas."
+    ],
+    "juste": "Le visiteur lit le texte. Les balises disent au navigateur comment l’afficher."
+   }
+  ],
+  [
+   {
+    "type": "saisie",
+    "q": "Tape la balise qui ferme <p>.",
+    "regle": {
+     "motif": "^< ?/ ?p ?>$"
+    },
+    "faux": "Une balise fermante reprend le même nom, avec une barre juste après le premier signe. Tape-la en entier, signes compris.",
+    "aide": "Regarde dans ton code comment se termine ton paragraphe."
+   },
+   {
+    "type": "saisie",
+    "q": "Tape la balise qui ferme <h1>.",
+    "regle": {
+     "motif": "^< ?/ ?h1 ?>$"
+    },
+    "faux": "Une balise fermante reprend le même nom, avec une barre juste après le premier signe. Tape-la en entier, signes compris.",
+    "aide": "Regarde dans ton code comment se termine ton grand titre."
+   },
+   {
+    "type": "saisie",
+    "q": "Tape la balise qui ferme <h2>.",
+    "regle": {
+     "motif": "^< ?/ ?h2 ?>$"
+    },
+    "faux": "Une balise fermante reprend le même nom, avec une barre juste après le premier signe. Tape-la en entier, signes compris.",
+    "aide": "Regarde dans ton code comment se termine un sous-titre."
+   }
+  ],
+  [
+   {
+    "type": "qcm",
+    "q": "Sur une page web, quelle balise porte le titre le plus important ?",
+    "c": [
+     "<h1>",
+     "<h2>",
+     "<p>",
+     "<ul>"
+    ],
+    "p": [
+     "",
+     "C’est un sous-titre : il vient sous le grand titre.",
+     "Elle écrit un paragraphe, pas un titre.",
+     "Elle ouvre une liste à puces."
+    ],
+    "juste": "Le chiffre 1 dit que c’est le premier titre, le plus important."
+   },
+   {
+    "type": "qcm",
+    "q": "Quelle balise écrit un sous-titre, juste sous le grand titre ?",
+    "c": [
+     "<h2>",
+     "<h1>",
+     "<p>",
+     "<li>"
+    ],
+    "p": [
+     "",
+     "C’est le grand titre lui-même.",
+     "Elle écrit un paragraphe, pas un titre.",
+     "Elle écrit une ligne dans une liste."
+    ],
+    "juste": "Le chiffre 2 dit que ce titre vient en deuxième, sous le grand titre."
+   },
+   {
+    "type": "qcm",
+    "q": "Combien de grands titres <h1> une page porte-t-elle ?",
+    "c": [
+     "Un seul",
+     "Deux",
+     "Un par paragraphe",
+     "Aucun"
+    ],
+    "p": [
+     "",
+     "Le deuxième serait un sous-titre : il s’écrit autrement.",
+     "Les paragraphes se rangent sous des sous-titres.",
+     "Une page a besoin d’un titre : c’est lui qui dit de quoi elle parle."
+    ],
+    "juste": "Une page, un grand titre. Les autres titres sont des sous-titres."
+   }
+  ],
+  [
+   {
+    "type": "qcm",
+    "q": "Quelle ligne est écrite sans erreur ?",
+    "c": [
+     "<h2>Les règles</h2>",
+     "<h2>Les règles<h2>",
+     "<h2>Les règles</h3>",
+     "h2>Les règles</h2>"
+    ],
+    "p": [
+     "",
+     "Il manque la barre dans la balise de la fin.",
+     "La balise de la fin ne porte pas le même nom que celle du début.",
+     "Il manque le premier signe de la ligne."
+    ],
+    "juste": "Même nom au début et à la fin, et une barre dans la balise de la fin."
+   },
+   {
+    "type": "qcm",
+    "q": "Quelle ligne est écrite sans erreur ?",
+    "c": [
+     "<p>Il faut sauter.</p>",
+     "<p>Il faut sauter.<p>",
+     "<p>Il faut sauter.</h1>",
+     "<p>Il faut sauter.</p"
+    ],
+    "p": [
+     "",
+     "Il manque la barre dans la balise de la fin.",
+     "La balise de la fin ne porte pas le même nom que celle du début.",
+     "Il manque le dernier signe de la ligne."
+    ],
+    "juste": "Même nom au début et à la fin, et une barre dans la balise de la fin."
+   },
+   {
+    "type": "qcm",
+    "q": "Quelle ligne est écrite sans erreur ?",
+    "c": [
+     "<h1>Mon jeu</h1>",
+     "<h1>Mon jeu<h1/>",
+     "<h1 Mon jeu</h1>",
+     "<h1>Mon jeu</h2>"
+    ],
+    "p": [
+     "",
+     "La barre n’est pas à sa place : elle vient juste après le premier signe.",
+     "La première balise n’est pas terminée : il lui manque un signe.",
+     "La balise de la fin ne porte pas le même nom que celle du début."
+    ],
+    "juste": "Même nom au début et à la fin, et une barre dans la balise de la fin."
+   }
+  ],
+  [
+   {
+    "type": "qcm",
+    "q": "Dans une liste à puces, quelle balise entoure chaque ligne ?",
+    "c": [
+     "<li>",
+     "<ul>",
+     "<p>",
+     "<h2>"
+    ],
+    "p": [
+     "",
+     "Elle entoure toute la liste, pas une ligne.",
+     "Elle écrit un paragraphe, sans puce.",
+     "Elle écrit un sous-titre."
+    ],
+    "juste": "Une ligne de la liste, une balise à elle."
+   },
+   {
+    "type": "qcm",
+    "q": "Quelle balise entoure toute une liste à puces ?",
+    "c": [
+     "<ul>",
+     "<li>",
+     "<p>",
+     "<h1>"
+    ],
+    "p": [
+     "",
+     "Elle entoure une seule ligne de la liste.",
+     "Elle écrit un paragraphe, sans puce.",
+     "Elle écrit le grand titre."
+    ],
+    "juste": "Elle s’ouvre avant la première ligne et se ferme après la dernière."
+   },
+   {
+    "type": "qcm",
+    "q": "Une liste affiche quatre puces. Combien de balises <li> ouvrantes contient-elle ?",
+    "c": [
+     "4",
+     "1",
+     "2",
+     "8"
+    ],
+    "p": [
+     "",
+     "Une seule balise donnerait une seule puce.",
+     "Compte les puces : chacune a sa balise ouvrante.",
+     "Huit, c’est en comptant aussi les balises fermantes."
+    ],
+    "juste": "Une puce, une balise ouvrante."
+   }
+  ],
+  [
+   {
+    "type": "trous",
+    "q": "Complète l’explication avec les mots de la banque.",
+    "texte": "Une balise s’écrit entre le signe ___ et le signe >. Presque toutes vont par deux : la balise ouvrante, puis la balise ___, qui porte une barre ___.",
+    "mots": [
+     "<",
+     "fermante",
+     "/"
+    ],
+    "pieges": [
+     "(",
+     "suivante",
+     "-"
+    ],
+    "phrase": "à quoi sert une balise ?",
+    "juste": "Une balise dit au navigateur ce qu’est le texte qu’elle entoure : un titre, un paragraphe, une ligne de liste.",
+    "faux": "",
+    "aide": "Relis ta page : regarde par quoi commence et par quoi finit chaque ligne."
+   },
+   {
+    "type": "trous",
+    "q": "Complète l’explication avec les mots de la banque.",
+    "texte": "Le navigateur lit les ___ et ne les affiche pas : le visiteur voit seulement le ___. Le grand titre de la page s’écrit dans la balise ___.",
+    "mots": [
+     "balises",
+     "texte",
+     "h1"
+    ],
+    "pieges": [
+     "images",
+     "code",
+     "p"
+    ],
+    "phrase": "à quoi sert une balise ?",
+    "juste": "Une balise dit au navigateur ce qu’est le texte qu’elle entoure : un titre, un paragraphe, une ligne de liste.",
+    "faux": "",
+    "aide": "Relis ta page : regarde par quoi commence et par quoi finit chaque ligne."
+   },
+   {
+    "type": "trous",
+    "q": "Complète l’explication avec les mots de la banque.",
+    "texte": "Un paragraphe s’ouvre par <p> et se ferme par ___. Une liste à puces s’écrit dans la balise ___, et chaque ligne dans une balise ___.",
+    "mots": [
+     "</p>",
+     "ul",
+     "li"
+    ],
+    "pieges": [
+     "<p/>",
+     "h2",
+     "h1"
+    ],
+    "phrase": "à quoi sert une balise ?",
+    "juste": "Une balise dit au navigateur ce qu’est le texte qu’elle entoure : un titre, un paragraphe, une ligne de liste.",
+    "faux": "",
+    "aide": "Relis ta page : regarde par quoi commence et par quoi finit chaque ligne."
+   }
+  ]
+ ]
+}
