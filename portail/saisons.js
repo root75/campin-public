@@ -46,7 +46,12 @@ function flocons(n){
 globalThis.SaisonsEssai = { paques, saisonDu, flocons, SAISONS };
 
 if(typeof document === "undefined") return;
-const SAISON = saisonDu(new Date());
+const aujourdHui = new Date();
+if(moi?.dataset.hiver === "oui" && aujourdHui.getMonth() === 0){
+  document.documentElement.dataset.saison = "hiver";
+  return;
+}
+const SAISON = saisonDu(aujourdHui);
 if(!SAISON || document.getElementById("deco-style")) return;
 
 const NS = "http://www.w3.org/2000/svg";
