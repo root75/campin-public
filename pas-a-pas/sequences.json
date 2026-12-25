@@ -2033,7 +2033,7 @@
   "preparation": [
    "Tableau professeur → Cours : Labo 07 — Révision avant l’interro. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
    "Pour chaque question : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui explique son choix, puis Montrer la bonne réponse.",
-   "Le vote individuel et la correction se déroulent sur le site. Une impression reste possible en dépannage.",
+   "Imprimer uniquement la feuille de révision du Labo 07, une feuille A4 recto verso par élève. Les douze votes et l’épreuve se font sur le site.",
    "Si un poste bloque, faire prédire la réponse avant la mise en commun.",
    "Au dernier écran, passer à l’évaluation depuis le tableau."
   ],
@@ -2056,9 +2056,9 @@
     "min": 2,
     "methode": "Vote individuel, explication collective",
     "lignes": [
-     "Sur le site, fais ton choix seul avant de comparer.",
+     "Cache le corrigé au bas de la feuille de révision. Vote seul sur le site.",
      "Un élève tiré au sort explique son indice. La classe vérifie.",
-     "Tu corriges toi-même ton raisonnement et tu trouves un exemple différent."
+     "Tu corriges toi-même ta feuille de révision. Note un indice qui explique ta réponse."
     ],
     "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand. Suivant ouvre la première question."
    },
@@ -2320,7 +2320,7 @@
     "min": 2,
     "methode": "Collectif, en silence",
     "lignes": [
-     "Ferme les outils de révision et garde la page du cours.",
+     "Range ta feuille de révision et garde la page du cours ouverte.",
      "Attends le signal du professeur.",
      "Tu travailles seul, en silence."
     ],
