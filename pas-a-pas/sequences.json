@@ -2024,7 +2024,7 @@
  },
  "labo-07-revision": {
   "titre": "Labo 07 — Révision avant l’interro, en cours commun",
-  "objectif": "Ouvrir le cours par le déroulé du jour, revoir ensemble les douze questions de la feuille de révision, une à la fois, puis passer à l’interro.",
+  "objectif": "Préparer le PC du Festival des jeux. Répondre aux douze questions sur le site puis justifier une correction avant le travail individuel.",
   "ecransSurPostes": true,
   "competences": [
    "S3M4.1 « Différencier système d’exploitation et machine »",
@@ -2033,9 +2033,9 @@
   "preparation": [
    "Tableau professeur → Cours : Labo 07 — Révision avant l’interro. Ouvrir pour une classe… → la classe, puis cliquer le moment 1 du déroulé.",
    "Pour chaque question : laisser voter, Clore le vote, 🎲 Tirer un élève (touche T) qui explique son choix, puis Montrer la bonne réponse.",
-   "Les douze questions sont celles de la feuille de révision, dans le même ordre, avec les mêmes réponses a, b, c, d : chacun corrige sa feuille.",
-   "Un poste bloqué n’arrête pas la classe : l’élève suit au tableau et répond sur sa feuille.",
-   "Dernier écran : faire ranger les feuilles, puis lancer l’interro (INTERRO.md)."
+   "Le vote individuel et la correction se déroulent sur le site. Une impression reste possible en dépannage.",
+   "Si un poste bloque, faire prédire la réponse avant la mise en commun.",
+   "Au dernier écran, passer à l’évaluation depuis le tableau."
   ],
   "moments": [
    {
@@ -2044,22 +2044,21 @@
     "min": 3,
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
-     "Aujourd’hui, en trois temps",
-     "40 min · On révise ensemble : douze questions, une à la fois.",
-     "10 min · Tu ranges ta feuille et tu fermes tes onglets.",
-     "50 min · Interro : tu travailles seul, en silence."
+     "Le PC du festival est-il prêt ?",
+     "40 min · Douze votes individuels et une correction ensemble.",
+     "10 min · Reprends une erreur et prépare ton poste.",
+     "50 min · Épreuve individuelle au signal du professeur."
     ]
    },
    {
     "type": "ecran",
     "titre": "Comment on révise",
     "min": 2,
-    "methode": "Chacun sa feuille, un élève tiré au sort explique",
+    "methode": "Vote individuel, explication collective",
     "lignes": [
-     "Prends ta feuille de révision et un stylo.",
-     "Tu votes seul sur ton poste. Rien n’est coté.",
-     "Un élève tiré au sort explique son choix, la classe valide.",
-     "Tu gardes ta feuille : tu la corriges toi-même."
+     "Sur le site, fais ton choix seul avant de comparer.",
+     "Un élève tiré au sort explique son indice. La classe vérifie.",
+     "Tu corriges toi-même ton raisonnement et tu trouves un exemple différent."
     ],
     "repere": "Bouton 🎲 de la barre (touche T) : un prénom en grand. Suivant ouvre la première question."
    },
@@ -2082,7 +2081,7 @@
       "explication": "Windows est le système d’exploitation : il gère les ressources et permet d’utiliser la machine, ses périphériques et ses applications."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Cite une application de ce PC. Quelle différence avec Windows ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Cite une application de ce PC. Quelle différence avec Windows ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2103,7 +2102,7 @@
       "explication": "Une application est un logiciel utilisé pour une tâche : Bloc-notes pour écrire, la Calculatrice pour calculer."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et le clavier, dans quelle famille le ranges-tu ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et le clavier, dans quelle famille le ranges-tu ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2124,7 +2123,7 @@
       "explication": "Le clavier transmet ma saisie : c’est une entrée. L’écran affiche le résultat : c’est une sortie."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et la souris ? Et l’écran ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et la souris ? Et l’écran ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2145,7 +2144,7 @@
       "explication": "Fermer une application ne supprime pas ses fichiers enregistrés. Seuls les changements non enregistrés peuvent être perdus."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et si le texte n’avait pas été enregistré ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Et si le texte n’avait pas été enregistré ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2166,7 +2165,7 @@
       "explication": "La fenêtre active reçoit les actions du clavier. Le test : cliquer dans la zone de texte de Bloc-notes, puis taper « test »."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel test simple vérifie cette hypothèse ? Pourquoi ne pas conclure tout de suite que le clavier est cassé ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel test simple vérifie cette hypothèse ? Pourquoi ne pas conclure tout de suite que le clavier est cassé ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2187,7 +2186,7 @@
       "explication": "Réduire une fenêtre la masque sans la fermer : l’application reste ouverte."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Comment le vérifier sans rien fermer ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Comment le vérifier sans rien fermer ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2208,7 +2207,7 @@
       "explication": "Je retrouve une fenêtre réduite par son icône dans la barre des tâches, ou avec Alt + Tab."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Montre le geste au tableau. Que risque-t-on avec Terminer la tâche ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Montre le geste au tableau. Que risque-t-on avec Terminer la tâche ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2229,7 +2228,7 @@
       "explication": "Nuage bleu : le contenu est uniquement en ligne. Une connexion est nécessaire pour le télécharger."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Le fichier se voit dans l’Explorateur : est-il pour autant sur ce PC ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Le fichier se voit dans l’Explorateur : est-il pour autant sur ce PC ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2250,7 +2249,7 @@
       "explication": "Coche verte sur fond blanc : le contenu est téléchargé et disponible sur ce PC, y compris sans Internet."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel indice regardes-tu avant de partir sans connexion ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel indice regardes-tu avant de partir sans connexion ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2271,7 +2270,7 @@
       "explication": "Le chemin indique l’emplacement du fichier. Il se lit dans la barre d’adresse de l’Explorateur de fichiers."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « À quoi sert de relever le chemin, en plus du nom ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « À quoi sert de relever le chemin, en plus du nom ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2292,7 +2291,7 @@
       "explication": "Un écran noir ne prouve pas que le PC est arrêté : le moniteur peut être éteint alors que la machine fonctionne encore."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel indice chercher avant de conclure ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Quel indice chercher avant de conclure ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "vote",
@@ -2313,7 +2312,7 @@
       "explication": "Observer, formuler une hypothèse, choisir un test réversible, relever une preuve, expliquer la conclusion. Terminer la tâche reste un dernier recours."
      }
     ],
-    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Pourquoi un test réversible ? Que fait-on si le test ne confirme pas l’hypothèse ? » Puis Montrer la bonne réponse : chacun corrige sa feuille."
+    "repere": "Vote clos : 🎲 (touche T), l’élève tiré explique son choix. « Pourquoi un test réversible ? Que fait-on si le test ne confirme pas l’hypothèse ? » Puis Montrer la bonne réponse : chacun reformule la règle."
    },
    {
     "type": "ecran",
@@ -2321,9 +2320,8 @@
     "min": 2,
     "methode": "Collectif, en silence",
     "lignes": [
-     "Range ta feuille de révision dans ton sac.",
-     "Ferme tous tes onglets.",
-     "L’interro s’ouvre sur ton poste : attends, ne touche à rien.",
+     "Ferme les outils de révision et garde la page du cours.",
+     "Attends le signal du professeur.",
      "Tu travailles seul, en silence."
     ],
     "repere": "Lancer l’interro sur les postes (INTERRO.md). Le cours collectif peut rester ouvert : l’interro prend tout l’écran."
@@ -2355,7 +2353,7 @@
     "min": 3,
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
-     "Aujourd’hui : tu dessines la carte d’un jeu de plateforme, dans le tableur.",
+     "Construisons le terrain du Festival des jeux. Repérons ensemble le départ, les obstacles et l’arrivée.",
      "50 min · Une grille de 48 × 36 cases de 10 pixels, et trois couleurs qui se mettent toutes seules.",
      "50 min · Tu dessines ton niveau, puis une page de rapport avec sa capture.",
      "Et après : ta carte devient le décor d’un vrai jeu dans TurboWarp, puis la classe joue à vos niveaux."
@@ -2367,7 +2365,7 @@
     "min": 80,
     "methode": "Individuel, un geste montré au début de chaque étape difficile",
     "lignes": [
-     "Grille, cases de 10 pixels, chiffres en blanc, trois règles de couleur.",
+     "À toi de compléter le pont sur le site, puis de tracer la grille et ses trois règles de couleur.",
      "Dessine ton niveau : départ libre, sol, trous, plateformes, lave, arrivée.",
      "Une page Docs : la capture et trois phrases, jointe au devoir sans le rendre."
     ],
@@ -2383,7 +2381,7 @@
     "min": 3,
     "methode": "Déroulé projeté, aussi sur les postes",
     "lignes": [
-     "Aujourd’hui : ta carte devient un jeu, puis tu joues aux niveaux de la classe.",
+     "Comparons deux chemins possibles. Comment vérifier que le héros peut franchir chaque obstacle ?",
      "50 min · L’image de ta carte à 480 × 360, ton héros, et la remise.",
      "50 min · Le tournoi : trois niveaux, trois avis. Puis tu modifies ton niveau, seul.",
      "Et après : des pages web, pour présenter ton jeu."
@@ -2452,8 +2450,376 @@
     "methode": "Auto-évaluation sur chaque poste",
     "lignes": [
      "Trois questions, une phrase à choisir pour chacune.",
-     "Puis les mots croisés du Labo 08."
+     "Ensemble, choisissons un test de jouabilité à conserver pour le site du festival."
     ]
+   }
+  ]
+ },
+ "python-carte-voeux": {
+  "titre": "Python 03 — La carte de vœux",
+  "ecransSurPostes": true,
+  "objectif": "Créer un message personnalisé, comme un écran d’accueil de jeu. Vérifier la saisie avec deux exemples avant le rendu.",
+  "competences": [
+   "S3M10.5 « Traduire un algorithme dans un langage informatique structuré. »",
+   "S3M10.3 « Reconnaître et manipuler des variables, des constantes et des types d'affectation. »",
+   "S3M10.4 « Appliquer les instructions d'entrée et de sortie. »"
+  ],
+  "preparation": [
+   "Fil rouge du Festival des jeux. Au début, faire retrouver la dernière preuve individuelle. À la fin, faire nommer le prochain test avant les quatre minutes du JDC automatique.",
+   "Passer au moment suivant depuis le tableau. Les durées sont indicatives. À la sonnerie, reprendre au dernier bloc travaillé. Conserver les productions sur le poste, les consignes et les votes sur le site.",
+   "Ouvrir Thonny et une carte de démonstration. Projeter la sortie seule. Prévoir deux prénoms fictifs et deux longueurs."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Le premier écran de notre jeu",
+    "min": 5,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Notre classe prépare le Festival des jeux. Avant le premier niveau, comment souhaiter la bienvenue à chaque joueur ?",
+     "Observons deux cartes. Que faut-il garder ? Que faut-il demander au joueur ?"
+    ],
+    "repere": "Montrer une carte pour Sam avec 3 étoiles et une pour Lou avec 6. Ne montrer aucun code."
+   },
+   {
+    "type": "vote",
+    "titre": "À toi · Lis le programme",
+    "min": 2,
+    "methode": "Prédiction individuelle avant la discussion",
+    "question": "Le joueur tape 3 dans n = input(). Que donne n + n ?",
+    "choix": [
+     "6",
+     "33",
+     "Une erreur"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 1,
+      "explication": "La saisie est un texte. Le signe + met les deux textes bout à bout."
+     }
+    ],
+    "repere": "Clore le vote. Faire justifier deux stratégies avant de montrer la réponse."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Un prénom ou un nombre ?",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "On garde le prénom en texte. Pour calculer une longueur, on convertit la saisie avec int().",
+     "Essayons ensemble un symbole répété deux fois."
+    ],
+    "repere": "Écrire print(\"+\" * 2) en direct. Changer de symbole, puis laisser la classe prévoir la sortie."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Programme la guirlande",
+    "min": 18,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     1,
+     3
+    ],
+    "lignes": [
+     "Ouvre le robot imprimeur et fais ton premier essai seul.",
+     "Construis la bordure et le message dans la fiche. Répare la saisie qui bloque."
+    ],
+    "repere": "Après un essai, autoriser un indice. L’auteur garde le clavier."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · La ligne qui a débloqué le robot",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Comparons deux sorties obtenues avec le même nombre.",
+     "Quelle ligne a changé le type de la valeur ?"
+    ],
+    "repere": "Faire décrire une erreur rencontrée sans nommer son auteur."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Prédis puis vérifie",
+    "min": 12,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     4,
+     5
+    ],
+    "lignes": [
+     "Prédis la répétition avant d’exécuter.",
+     "Calcule le budget avec deux saisies. Essaie ensuite deux autres valeurs."
+    ],
+    "repere": "Faire verbaliser la différence entre addition et répétition."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Notre contrat de test",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Une carte doit accueillir deux joueurs différents sans modifier le programme.",
+     "Choisissons un prénom court et un prénom long, puis deux largeurs."
+    ],
+    "repere": "Préparer les données ensemble. Garder la construction du programme individuelle."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Crée ta carte",
+    "min": 25,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     6,
+     6
+    ],
+    "lignes": [
+     "Dans Thonny, choisis ton motif et ton message.",
+     "Teste les deux cas, enregistre ton fichier et garde une sortie à montrer."
+    ],
+    "repere": "Demander une prédiction puis une exécution, sur le poste de chaque élève."
+   },
+   {
+    "type": "atelier",
+    "titre": "En binôme · Un regard neuf",
+    "min": 12,
+    "methode": "Test croisé après un premier essai individuel",
+    "blocs": [
+     7,
+     7
+    ],
+    "lignes": [
+     "Ton binôme propose une autre saisie et prédit le résultat. Tu exécutes.",
+     "Inversez les rôles. Chacun corrige son propre fichier, le reteste et le rend."
+    ],
+    "repere": "Un point réussi et une piste. La correction appartient à l’auteur."
+   },
+   {
+    "type": "fin",
+    "titre": "Ensemble · Du message au héros",
+    "min": 3,
+    "methode": "Mise en commun et reprise",
+    "lignes": [
+     "Quelle saisie doit devenir un nombre ? Montre le test qui le prouve.",
+     "Prochaine étape en Logique, faire varier la hauteur du héros à chaque image."
+    ],
+    "repere": "Faire reformuler une règle et annoncer le prochain test. Réserver les quatre dernières minutes au JDC automatique."
+   }
+  ]
+ },
+ "moteur-du-jeu": {
+  "titre": "LogProg 05 — Le moteur du jeu",
+  "ecransSurPostes": true,
+  "objectif": "Construire le moteur du jeu du festival, expliquer une mécanique et reproduire un test qui la met en défaut.",
+  "competences": [
+   "S3M10.5 « Traduire un algorithme dans un langage informatique structuré. »",
+   "S3M10.3 « Reconnaître et manipuler des variables, des constantes et des types d'affectation. »"
+  ],
+  "preparation": [
+   "Fil rouge du Festival des jeux. Au début, faire retrouver la dernière preuve individuelle. À la fin, faire nommer le prochain test avant les quatre minutes du JDC automatique.",
+   "Passer au moment suivant depuis le tableau. Les durées sont indicatives. À la sonnerie, reprendre au dernier bloc travaillé. Conserver les productions sur le poste, les consignes et les votes sur le site.",
+   "Préparer le projet de départ et un niveau de secours avec du sol noir. Si la carte du Labo 08 manque, utiliser le décor de démonstration. Reporter le décor personnel après le tableur.",
+   "Au premier cours, viser les blocs 1 et 2. Reprendre ensuite par mécanique. Distinguer le simulateur avec sol horizontal de la détection du noir dans le jeu."
+  ],
+  "moments": [
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Du message au mouvement",
+    "min": 5,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Seul, réponds au point de la semaine. Tu tapes 4 dans n = input(). Que donne n + n ? Comment obtenir 8 avec la même addition ?",
+     "Garde ta réponse personnelle avant la correction."
+    ],
+    "repere": "Question formative sur la carte, une seule fois dans la semaine. 44 en texte sur 1, conversion sur 2 et explication sur 2."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Notre jeu ne bouge pas encore",
+    "min": 3,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "La carte accueillait le joueur. Maintenant, le héros doit tomber.",
+     "Repérons ensemble le décor, le héros et la boucle qui dessine chaque image."
+    ],
+    "repere": "Montrer le projet sans solution. Donner le décor de secours si nécessaire."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Ouvre ton terrain de jeu",
+    "min": 13,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     1,
+     1
+    ],
+    "lignes": [
+     "Ouvre le projet depuis la fiche et enregistre ta copie.",
+     "Si ton niveau manque, utilise le décor donné par le professeur."
+    ],
+    "repere": "Vérifier que le projet se rouvre. Sans mouvement, le départ est correct."
+   },
+   {
+    "type": "vote",
+    "titre": "À toi · La première chute",
+    "min": 2,
+    "methode": "Prédiction individuelle avant la discussion",
+    "question": "Vitesse verticale initiale 0. À chaque image on retire 1 à la vitesse. Que vaut-elle après deux images ?",
+    "choix": [
+     "−1",
+     "−2",
+     "2"
+    ],
+    "situations": [
+     {
+      "texte": "",
+      "bonne": 1,
+      "explication": "Les deux vitesses successives sont −1 puis −2."
+     }
+    ],
+    "repere": "Clore le vote. Faire justifier deux stratégies avant de montrer la réponse."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Crée la gravité",
+    "min": 18,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     2,
+     2
+    ],
+    "lignes": [
+     "Observe quatre images. Relève les vitesses et les hauteurs.",
+     "Sauvegarde le projet même si le héros traverse le décor."
+    ],
+    "repere": "Réserver le défi Atterrissage à la reprise sur les collisions."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Notre première preuve",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Pourquoi le personnage tombe-t-il de plus en plus vite ?",
+     "Repère le premier défaut du jeu. Enregistre ton fichier et nomme le test à refaire."
+    ],
+    "repere": "Arrêt proposé avant le JDC du premier cours. À la reprise, montrer la chute accélérée."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Rattrape le héros",
+    "min": 32,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     3,
+     4
+    ],
+    "lignes": [
+     "Dans Atterrissage de précision, compare les vitesses 5 et 7.",
+     "Dans TurboWarp, limite la vitesse puis teste le contact avec le sol noir."
+    ],
+    "repere": "Le simulateur utilise y = 0. Le moteur détecte les pixels noirs du décor. Faire comparer les deux modèles."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Que veut dire être au sol ?",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Un niveau a plusieurs hauteurs. Pourquoi la seule valeur y = 0 ne suffit-elle plus ?",
+     "Ensemble, décrivons la condition pour démarrer un saut."
+    ],
+    "repere": "Confronter un appui au sol à un appui en plein vol."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Fais sauter ton héros",
+    "min": 30,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     5,
+     6
+    ],
+    "lignes": [
+     "Essaie un saut au sol puis en vol. Teste ensuite le choc sous une plateforme."
+    ],
+    "repere": "Chaque élève conserve un essai qui passe et un cas limite."
+   },
+   {
+    "type": "atelier",
+    "titre": "En binôme · Faites apparaître un défaut",
+    "min": 12,
+    "methode": "Test croisé après un premier essai individuel",
+    "blocs": [
+     7,
+     7
+    ],
+    "lignes": [
+     "Chacun teste le moteur de son binôme. Donne un endroit, une action et le résultat observé.",
+     "Le créateur reproduit le problème et décide de sa correction."
+    ],
+    "repere": "Faire permuter les rôles. Aucun avis de pair ne vaut une note."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Du sol au mur",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Présentation d’un défaut reproductible. Quelle coordonnée change quand on avance vers la droite ?"
+    ],
+    "repere": "Modéliser un seul pas horizontal sans fournir les blocs de correction."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Ferme les passages à travers les murs",
+    "min": 35,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     8,
+     9
+    ],
+    "lignes": [
+     "Teste gauche, droite et le lâcher de touche.",
+     "Essaie les deux côtés du mur à des hauteurs différentes."
+    ],
+    "repere": "Réunir la classe sur un cas limite après les essais individuels."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Les règles de la dernière salle",
+    "min": 4,
+    "methode": "Démonstration et discussion",
+    "lignes": [
+     "Comparons une défaite et une victoire. Quelles variables faut-il réinitialiser après une chute ?"
+    ],
+    "repere": "Dessiner au tableau les deux issues et les faire reformuler."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Termine et rends ton jeu",
+    "min": 30,
+    "methode": "Chacun sur son poste",
+    "blocs": [
+     10,
+     11
+    ],
+    "lignes": [
+     "Teste séparément la lave, le vide et la victoire. Rouvre ton projet enregistré.",
+     "Rends ton fichier depuis la fiche et prépare une démonstration."
+    ],
+    "repere": "Demander une justification individuelle. Prévoir le test du dossier déplacé lors de la création du site."
+   },
+   {
+    "type": "fin",
+    "titre": "Ensemble · Du niveau au site du festival",
+    "min": 3,
+    "methode": "Mise en commun et reprise",
+    "lignes": [
+     "Montre le test qui t’a fait changer une règle.",
+     "Quelle capture et quelle consigne permettront à une autre équipe de découvrir ton niveau ?"
+    ],
+    "repere": "Faire reformuler une règle et annoncer le prochain test. Réserver les quatre dernières minutes au JDC automatique."
    }
   ]
  }
