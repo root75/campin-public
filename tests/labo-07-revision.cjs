@@ -66,7 +66,10 @@ assert.ok(c.preuves === undefined && c.criteres === undefined, 'ni preuves ni au
 assert.deepEqual(BLOCS[0].ensembles, [BLOCS[0].gestes.map((g, k) => k + 1)], 'les cases sur une seule vue');
 BLOCS[0].gestes.forEach(g => assert.ok(/<b>[^<]+<\/b>/.test(g) && !/(^|[.:] )(Je|J’)\b/.test(g.replace(/<[^>]+>/g, '')), 'un mot-clé en gras, à l’impératif : ' + g));
 assert.doesNotMatch(JSON.stringify(BLOCS), /href=|\.pdf|feuille de révision/i, 'révision sur le poste, sans support externe');
-assert.doesNotMatch(texte, /feuille|stylo|\.pdf/i, 'les douze votes ne nécessitent aucune impression');
+assert.match(S.preparation.join(' '), /Imprimer uniquement la feuille de révision/);
+assert.match(regles.lignes.join(' '), /Vote seul sur le site/);
+assert.match(fin.lignes.join(' '), /Range ta feuille de révision/);
+assert.doesNotMatch(texte, /\.pdf/i, 'aucun PDF à ouvrir pendant la séance');
 assert.ok(NOTE_ETAPE && /Rien n’est coté/.test(NOTE_ETAPE));
 const grilles = JSON.parse(lis('mots-croises/grilles.json')).grilles;
 assert.ok(FIN.motsCroises === 'labo-07' && grilles[FIN.motsCroises], 'la grille de l’écran de fin existe');
