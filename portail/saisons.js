@@ -23,7 +23,9 @@ const cle = d => (d.getMonth() + 1) * 100 + d.getDate();
 /** Les saisons, dans l'ordre où elles se cherchent : la première qui contient le jour l'emporte.
  *  `du` et `au` (mois × 100 + jour, compris) pour les dates fixes ; `quand` pour le carnaval, qui bouge avec Pâques. */
 const SAISONS = [
-  { id: "fetes", nom: "les fêtes de fin d'année", du: 1201, au: 108, guirlande: "ampoules", chute: "neige" },
+  { id: "fetes", nom: "les fêtes de fin d'année", du: 1201, au: 1231, guirlande: "ampoules", chute: "neige" },
+  // « Bonne année » (Vincent, 25/12/2026) : les deux premières semaines de janvier, celles où l'on se retrouve et se le souhaite.
+  { id: "nouvelan", nom: "la nouvelle année", du: 101, au: 117, guirlande: "fanions", couleurs: ["#f2b632", "#3b82d6", "#8ea6cf", "#f2b632", "#3b82d6"] },
   { id: "halloween", nom: "Halloween", du: 1020, au: 1102, guirlande: "fanions", couleurs: ["#e8741a", "#6b3fa0", "#2f2a3a", "#e8741a", "#6b3fa0"] },
   // Carnaval : de sept jours avant le Mardi gras (Pâques − 47) au dimanche de la Laetare (Pâques − 21).
   { id: "carnaval", nom: "le carnaval", quand: d => { const p = paques(d.getFullYear()), j = jours(d, 0); return j >= jours(p, -54) && j <= jours(p, -21); },
@@ -31,7 +33,7 @@ const SAISONS = [
   { id: "printemps", nom: "le printemps", du: 320, au: 430, guirlande: "fleurs" },
   { id: "vacances", nom: "bientôt les grandes vacances", du: 615, au: 705, guirlande: "fanions", couleurs: ["#f2b632", "#1fa3b5", "#ef6f5c", "#f2b632", "#1fa3b5"] },
 ];
-/** La saison d'un jour, ou null. Une période qui passe le Nouvel An s'écrit du > au (les fêtes : 1201 ▸ 108). */
+/** La saison d'un jour, ou null. Une période qui passerait le Nouvel An s'écrirait du > au (1220 ▸ 105). */
 function saisonDu(d){
   const k = cle(d);
   return SAISONS.find(s => s.quand ? s.quand(d) : s.du <= s.au ? k >= s.du && k <= s.au : k >= s.du || k <= s.au) || null;
@@ -47,10 +49,10 @@ globalThis.SaisonsEssai = { paques, saisonDu, flocons, SAISONS };
 
 if(typeof document === "undefined") return;
 const aujourdHui = new Date();
-if(moi?.dataset.hiver === "oui" && aujourdHui.getMonth() === 0){
-  document.documentElement.dataset.saison = "hiver";
-  return;
-}
+/* Le portail des élèves porte tout janvier sa mise en page d'hiver (data-hiver="oui" ▸ data-saison="hiver", portail/index.html) ;
+   la déco du moment (« Bonne année ») s'y pose par-dessus, sans changer ce repère. */
+const HIVER = moi?.dataset.hiver === "oui" && aujourdHui.getMonth() === 0;
+if(HIVER) document.documentElement.dataset.saison = "hiver";
 const SAISON = saisonDu(aujourdHui);
 if(!SAISON || document.getElementById("deco-style")) return;
 
@@ -65,10 +67,13 @@ const STYLE = ":root{--deco-fil:#6f7f9c;--deco-sapin:#1f7a5a;--deco-sapin2:#1760
   + ".deco-page{padding-top:30px!important}"
   + ".deco-titre{position:relative;padding-right:132px;min-height:56px}"
   + ".deco-scene{position:absolute;right:0;bottom:0;width:120px;height:64px;pointer-events:none}"
+  // La carte d'accueil d'hiver du portail a ses propres marges : le titre y laisse la même place au dessin.
+  + ":root[data-saison=hiver] .deco-titre{padding-right:148px}:root[data-saison=hiver] .deco-scene{right:10px;bottom:6px}"
   + ".deco-chute{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}"
   + ".deco-chute i{position:absolute;top:-14px;opacity:.7;animation:deco-tombe linear infinite}"
   + "@keyframes deco-tombe{to{transform:translate(var(--deco-derive),calc(100vh + 28px))}}"
-  + "@media (max-width:820px){.deco-titre{padding-right:84px;min-height:42px}.deco-scene{width:76px;height:41px}#deco-bouton{order:5}}"
+  + "@media (max-width:820px){.deco-titre{padding-right:84px;min-height:42px}.deco-scene{width:76px;height:41px}#deco-bouton{order:5}:root[data-saison=hiver] .deco-titre{padding-right:94px}}"
+  + "@media (max-width:340px){:root[data-saison=hiver] .deco-scene{display:none}:root[data-saison=hiver] .deco-titre{padding-right:0}}"
   + "@media (prefers-reduced-motion:reduce){.deco-chute,#deco-bouton{display:none!important}}"
   + "@media print{.deco-guirlande,.deco-scene,.deco-chute,#deco-bouton{display:none!important}}";
 
@@ -143,6 +148,14 @@ function tulipe(s, cx, bas, h, c){
 }
 const SCENE = {
   fetes(s){ sol(s, "var(--deco-neige)", "var(--deco-neige-trait)"); sapin(s, 26, 56, 30, 24, "var(--deco-sapin2)"); sapin(s, 96, 57, 36, 28, "var(--deco-sapin2)"); sapin(s, 60, 58, 46, 36, "var(--deco-sapin)", true); },
+  // « Bonne année » et le millésime, trois petites gerbes de feu d'artifice autour.
+  nouvelan(s){
+    [[8, 11, 6, "#f2b632"], [112, 10, 7, "#3b82d6"], [100, 50, 5, "#d94a3d"], [20, 52, 4, "#2e9e6b"]].forEach(([cx, cy, r, c]) => {
+      for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4; svg("path", { d: `M${cx + r * .35 * Math.cos(a)} ${cy + r * .35 * Math.sin(a)} L${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}`, stroke: c, "stroke-width": 1.6, "stroke-linecap": "round" }, s); }
+    });
+    const mot = (y, taille, texte, fill) => { svg("text", { x: 60, y, "text-anchor": "middle", "font-size": taille, "font-weight": 800, "font-family": "inherit", fill }, s).textContent = texte; };
+    mot(25, 12.5, "Bonne année", "var(--deco-encre)"); mot(53, 27, String(aujourdHui.getFullYear()), "#f2b632");
+  },
   halloween(s){
     sol(s, "var(--deco-herbe)"); citrouille(s, 26, 51, 10, 8); citrouille(s, 97, 52, 11, 9); citrouille(s, 61, 46, 17, 14, true);
     // Une chauve-souris, au-dessus.
@@ -187,7 +200,7 @@ function chute(quoi){
 
 function pose(){
   const style = document.createElement("style"); style.id = "deco-style"; style.textContent = STYLE; document.head.append(style);
-  document.documentElement.dataset.saison = SAISON.id;
+  if(!HIVER) document.documentElement.dataset.saison = SAISON.id;
   const page = document.querySelector(".page"), titre = document.querySelector(".page h1"), theme = document.getElementById("theme");
   if(page){ page.classList.add("deco-page"); document.body.prepend(guirlande(SAISON)); }
   if(titre && titre.parentElement){ titre.parentElement.classList.add("deco-titre"); titre.parentElement.append(scene(SAISON)); }
