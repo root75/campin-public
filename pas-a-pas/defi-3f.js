@@ -79,14 +79,38 @@
       footer{display:flex;flex-wrap:wrap;gap:8px}#retour:not(:empty){border-left:4px solid #d88b22;padding:7px 12px;background:#fff2d6;margin:11px 0}
       small{display:block;margin:10px 0;color:#315565}#suivant{background:#086a57;color:white}#indice{border:0;background:transparent;text-decoration:underline}
       @media(max-width:610px){article{grid-template-columns:1fr;gap:12px;padding:12px}svg{max-height:110px}pre{padding:10px}}
-      @media print{details{display:none}}
+      #fil{border-left:4px solid #08715d;padding:9px 14px;background:#edf8f3;margin-bottom:8px}
+      #fil strong{display:block;color:#07634e;font-size:13px;letter-spacing:.04em}
+      #fil div{font-weight:700;margin-top:3px}
+      @media print{:host{display:none}}
     </style>
+    <div id="fil"><strong>FESTIVAL DES JEUX</strong><span></span><div aria-live="polite"></div></div>
     <details><summary><span></span>${m.titre}</summary><article>
       <figure><svg viewBox="0 0 280 148" aria-hidden="true"></svg><pre></pre></figure>
       <div><h3 tabindex="-1"></h3><p></p><footer></footer><div id="retour" role="status"></div>
       <small></small><button id="indice" hidden>Un indice à deux</button></div>
     </article></details>`;
   const el=q=>root.querySelector(q);
+  const fil=el('#fil span'), travail=el('#fil div');
+  fil.textContent={
+    carte:'Ton message accueillera les joueurs. Choisis ce qui change à chaque partie.',
+    pc:'Prépare le poste qui fera tourner le jeu. Quel indice prouve ton diagnostic ?',
+    saut:'Ton niveau prend vie. Transforme une règle de déplacement en test.',
+    grille:'Trace le niveau que ton héros devra traverser. Un autre joueur peut-il suivre ton chemin ?'
+  }[jeu];
+  function repere(moment){
+    const atelier=moment?.type==='atelier' && Array.isArray(moment.blocs);
+    const texte=atelier ? moment.titre || '' : '';
+    const titre=!texte || /^(À toi|En binôme|Ensemble) · /.test(texte) ? texte :
+      (/binôme|tournoi/i.test(texte)?'En binôme · ':'À toi · ')+texte;
+    if(travail.textContent!==titre)travail.textContent=titre;
+    // Le simulateur a du sens après la première chute. La preuve finale reste individuelle.
+    const bloc={saut:3,carte:1,grille:1,pc:1}[jeu];
+    const visible=!moment?.type || (atelier && moment.blocs[0]<=bloc && bloc<=moment.blocs[1]);
+    el('details').hidden=!visible;
+    if(!visible)el('details').open=false;
+  }
+  host.addEventListener('campin-moment',evt=>repere(evt.detail));
   function scene() {
     const ok=etape>0, fini=etape===2;
     const decal=jeu==='saut'&&!ok? -48:0;
