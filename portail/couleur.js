@@ -37,7 +37,8 @@ const STYLE = autres.map(c => `:root[data-couleur=${c.id}]{--accent:${c.clair};-
   + "background:var(--carte);border:1px solid var(--trait);box-shadow:0 6px 18px rgba(10,20,45,.18)}"
   + ".couleur-choix{width:30px;height:30px;border-radius:50%;border:2px solid var(--carte);box-shadow:0 0 0 1px var(--trait);padding:0;cursor:pointer}"
   + ".couleur-choix[aria-pressed=true]{box-shadow:0 0 0 3px var(--texte)}"
-  + "@media (max-width:820px){#couleur{order:5}#couleurs{right:auto;left:0}}@media print{#couleur{display:none!important}}";
+  // Sur un téléphone, deux rangées de trois : le bouton n'est plus au bord gauche du bandeau, six de front dépassaient la page.
+  + "@media (max-width:820px){#couleur{order:5}#couleurs{right:auto;left:0}}@media (max-width:480px){#couleurs{flex-wrap:wrap;width:132px}}@media print{#couleur{display:none!important}}";
 
 function pose(){
   const theme = document.getElementById("theme"); if(!theme) return;
