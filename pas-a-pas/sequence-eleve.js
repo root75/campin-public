@@ -468,6 +468,7 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
     ajouterJournalAuMenu();
     const ATTENTE_JOURNAL = 60;
     function sansJournal(j){
+      fermerRelecture();
       const f = document.getElementById("sq-journal"); if(f) f.remove();
       if(j && j.id){ journalAffiche = j.id; try { localStorage.setItem("campin-journal:" + j.id, "1"); } catch(e) {} }
     }
@@ -621,21 +622,20 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
       if(m && m.repos){ reposDepuis = reposDepuis || Date.now(); m = m.plafond ? { type: "atelier", plafond: m.plafond } : null; } else reposDepuis = 0;
       rythme = reposDepuis && Date.now() - reposDepuis >= REPOS_APRES ? REPOS : RYTHME;
       courant = m;
-      const jeuCollectif = !!(m && (m.mc?.id || m.pl?.id || m.qz?.id));
-      if(jeuCollectif || signalPoints(m && m.lien)) fermerRelecture();
-      // Le repère du défi ne reçoit que le moment pédagogique. Aucun compte ni résultat.
-      const defiCours = document.getElementById('defi-3f');
-      if (defiCours) defiCours.dispatchEvent(new CustomEvent('campin-moment', {
-        detail: m && { type: m.type, titre: m.titre, blocs: m.blocs }
-      }));
       // Un jeu lancé au tableau (mots croisés ou plateau) passe devant le journal (Vincent, 13/12/2026 : « quand je lance
       // le jeu ensemble, le journal de classe ne s'affiche plus ») : le journal ouvert se ferme, il n'est plus montré.
-      if(jeuCollectif) sansJournal(m.journal); else journal(m && m.journal);
+      if(m && ((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) sansJournal(m.journal); else journal(m && m.journal);
       lien(m && signalPoints(m.lien) ? null : m && m.lien);
       motsCroises(m && m.mc);
       plateauClasse(m && m.pl);
       quizClasse(m && m.qz);
       suite(m && m.suite);
+      if(signalPoints(m && m.lien)) fermerRelecture();
+      // Le repère du défi ne reçoit que le moment pédagogique. Aucun compte ni résultat.
+      const defiCours = document.getElementById('defi-3f');
+      if (defiCours) defiCours.dispatchEvent(new CustomEvent('campin-moment', {
+        detail: m && { type: m.type, titre: m.titre, blocs: m.blocs }
+      }));
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(window.Entraide) Entraide.recoit(m && m.ent);   // un camarade demande de l'aide (entraide.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);
