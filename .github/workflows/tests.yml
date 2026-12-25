@@ -47,6 +47,10 @@ jobs:
           # Sans --with-deps : le runner a déjà les bibliothèques de Chromium (leçon du dépôt privé : le job tombait
           # quand le miroir Ubuntu ne répondait pas).
           npx playwright install chromium
+      - name: Défis et journal de la 3F dans Chromium
+        run: |
+          node outils/essai-defi-3f.cjs
+          node outils/essai-jdc-menu-3f.cjs
       - name: node outils/verifier-cours.cjs --reseau
         run: node outils/verifier-cours.cjs --reseau
       - name: La tuile « maths » du portail, jouée dans Chromium
