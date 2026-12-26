@@ -52,6 +52,15 @@
       ]
     },
     {
+      "id": "courrier-express",
+      "titre": "Courrier express · Le festival",
+      "icone": "📮",
+      "duree": "12 min",
+      "pret": true,
+      "lien": "jeux/courrier-express/index.html",
+      "niveaux": [2]
+    },
+    {
       "id": "quiz-python",
       "titre": "Le quiz Python",
       "icone": "🐍",
