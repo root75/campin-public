@@ -116,19 +116,23 @@
 .sq-suite a{font-weight:700;font-size:1.15rem;padding:10px 20px;border-radius:12px;background:var(--fromage,#e3a922);color:#1f2a33;text-decoration:none}.sq-suite a:hover,.sq-suite a:focus{text-decoration:underline}
 #sq-journal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(20,28,36,.55)}
 #sq-journal .sq-j{box-sizing:border-box;width:min(46rem,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:16px;padding:24px clamp(16px,4vw,36px);border:4px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
-#sq-journal h2{margin:0;font-size:clamp(1.4rem,4vw,2rem)}
-#sq-journal .sq-j-texte{margin:0;display:grid;gap:4px;text-align:left;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.45;font-weight:600;overflow-wrap:anywhere}
-#sq-journal .sq-j-seg{white-space:nowrap}
-#sq-journal .sq-j-texte strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
-#sq-journal .sq-j:has(.jdc-papier){width:min(64rem,100%)}
-#sq-journal .jdc-papier{display:grid;gap:12px;text-align:left;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.4}
-#sq-journal .jdc-jour{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#1f2a33}
-#sq-journal .jdc-jour th,#sq-journal .jdc-jour td{border:1.5px solid #6b7680;padding:.3em .5em;vertical-align:top;text-align:left;overflow-wrap:anywhere}
-#sq-journal .jdc-jour th{background:#c9ced3}#sq-journal .jdc-jour th:first-child,#sq-journal .jdc-jour td:first-child{width:22%}#sq-journal .jdc-date{background:#1f2a33;color:#fff;font-weight:800}#sq-journal .jdc-page{display:inline-block;margin-left:.5em;padding:0 .45em;border-radius:6px;background:#fff;color:#1f2a33;font-size:.85em;white-space:nowrap}
-#sq-journal td.jdc-matiere{background:#e4e7ea;font-weight:700}#sq-journal .jdc-h{margin-right:.35em;font-size:.8em;color:#1f2a33}#sq-journal .jdc-cours{color:var(--c,#1f2a33);font-weight:700}
-#sq-journal .jdc-jour.jdc-3e{table-layout:auto}#sq-journal .jdc-3e td:first-child{width:1%;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}
-#sq-journal .jdc-case strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
-#sq-journal td.jdc-case{font-weight:400}#sq-journal .jdc-sujet{font-weight:800}
+button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padding:10px 15px;font:700 1rem/1.35 system-ui,sans-serif;cursor:pointer;margin:4px 10px 4px 0}
+#sq-relecture{box-sizing:border-box;width:min(60rem,94vw);max-height:90vh;padding:clamp(16px,3vw,30px);border:0;border-top:6px solid #08715d;border-radius:14px;color:#142942;background:white}
+#sq-relecture::backdrop{background:rgba(20,28,36,.55)}
+#sq-relecture [aria-live]{margin:20px 0;overflow-wrap:anywhere}
+:is(#sq-journal,#sq-relecture) h2{margin:0;font-size:clamp(1.4rem,4vw,2rem)}
+:is(#sq-journal,#sq-relecture) .sq-j-texte{margin:0;display:grid;gap:4px;text-align:left;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+:is(#sq-journal,#sq-relecture) .sq-j-seg{white-space:nowrap}
+:is(#sq-journal,#sq-relecture) .sq-j-texte strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
+:is(#sq-journal,#sq-relecture) .sq-j:has(.jdc-papier){width:min(64rem,100%)}
+:is(#sq-journal,#sq-relecture) .jdc-papier{display:grid;gap:12px;text-align:left;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.4}
+:is(#sq-journal,#sq-relecture) .jdc-jour{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#1f2a33}
+:is(#sq-journal,#sq-relecture) .jdc-jour th,:is(#sq-journal,#sq-relecture) .jdc-jour td{border:1.5px solid #6b7680;padding:.3em .5em;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+:is(#sq-journal,#sq-relecture) .jdc-jour th{background:#c9ced3}:is(#sq-journal,#sq-relecture) .jdc-jour th:first-child,:is(#sq-journal,#sq-relecture) .jdc-jour td:first-child{width:22%}:is(#sq-journal,#sq-relecture) .jdc-date{background:#1f2a33;color:#fff;font-weight:800}:is(#sq-journal,#sq-relecture) .jdc-page{display:inline-block;margin-left:.5em;padding:0 .45em;border-radius:6px;background:#fff;color:#1f2a33;font-size:.85em;white-space:nowrap}
+:is(#sq-journal,#sq-relecture) td.jdc-matiere{background:#e4e7ea;font-weight:700}:is(#sq-journal,#sq-relecture) .jdc-h{margin-right:.35em;font-size:.8em;color:#1f2a33}:is(#sq-journal,#sq-relecture) .jdc-cours{color:var(--c,#1f2a33);font-weight:700}
+:is(#sq-journal,#sq-relecture) .jdc-jour.jdc-3e{table-layout:auto}:is(#sq-journal,#sq-relecture) .jdc-3e td:first-child{width:1%;white-space:nowrap;padding:.3em .8em;text-align:center;background:#6b7680;color:#fff;font-weight:700}
+:is(#sq-journal,#sq-relecture) .jdc-case strong{font-weight:800;background:var(--fromage,#e3a922);color:#1f2a33;padding:0 6px;border-radius:6px}
+:is(#sq-journal,#sq-relecture) td.jdc-case{font-weight:400}:is(#sq-journal,#sq-relecture) .jdc-sujet{font-weight:800}
 #sq-resultats{position:fixed;inset:0;z-index:91;display:grid;place-items:center;padding:16px;background:rgba(20,28,36,.55)}
 #sq-resultats .sq-r{box-sizing:border-box;width:min(52rem,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:24px clamp(16px,4vw,36px);border:4px solid var(--fromage,#e3a922);border-radius:16px;background:var(--carte,#fff);color:var(--encre,#1f2a33);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #sq-resultats h2{margin:0;text-align:center;font-size:clamp(1.4rem,4vw,2rem)}
@@ -413,14 +417,65 @@
         el("p", "sq-r-note", "Recopie chaque ligne dans ton journal de classe, à la page « Communication(s) »" + (page ? ", p. " + page : "") + ", comme au tableau."), ok);
       fond.append(boite); document.body.append(fond);
     }
+    // Relire le dernier envoi du jour sans toucher au décompte ni à la confirmation automatique.
+    let relecture = null;
+    function fermerRelecture(){
+      if(relecture) relecture.close();
+      relecture = null;
+    }
+    function ajouterJournalAuMenu(){
+      if(!document.body || !document.body.hasAttribute || !document.body.hasAttribute("data-jdc-eleve")) return;
+      const menu = document.querySelector('.campin-menu-liens') || document.querySelector('nav[aria-label="Outils du cours"]');
+      if(!menu) return;
+      const bouton = el("button", "sq-lire-jdc", "Journal de classe");
+      bouton.type = "button";
+      bouton.setAttribute("aria-haspopup", "dialog");
+      bouton.addEventListener("click", () => {
+        if(relecture || document.getElementById("sq-journal")) return;
+        const volet = bouton.closest("details");
+        if(volet){ volet.open = false; volet.querySelector("summary")?.focus(); }
+        const dialogue = el("dialog");
+        relecture = dialogue;
+        dialogue.id = "sq-relecture";
+        dialogue.setAttribute("aria-labelledby", "sq-titre-jdc");
+        const titre = el("h2", null, "Mon journal de classe");
+        titre.id = "sq-titre-jdc";
+        const contenu = el("div", null, "Chargement du journal…");
+        contenu.setAttribute("aria-live","polite");
+        const retour = el("button","sq-lire-jdc","Retour au cours");
+        retour.type = "button";
+        retour.onclick = fermerRelecture;
+        dialogue.addEventListener("close", () => {
+          if(relecture === dialogue) relecture = null;
+          dialogue.remove();
+        }, {once:true});
+        dialogue.append(titre, contenu, retour);
+        document.body.append(dialogue);
+        dialogue.showModal();
+        const echec = () => {
+          if(relecture === dialogue) contenu.textContent = "Journal indisponible. Ferme cette fenêtre et réessaie.";
+        };
+        try {
+          google.script.run.withSuccessHandler(j => {
+            if(relecture !== dialogue) return;
+            if(!j || !j.texte) contenu.textContent = "Aucun journal envoyé à ta classe aujourd’hui.";
+            else contenu.replaceChildren(tableJdc(j.texte) || lignesJournal(j.texte));
+          }).withFailureHandler(echec).relireJournalDuJour(o.cours);
+        } catch(e) { echec(); }
+      });
+      menu.prepend(bouton);
+    }
+    ajouterJournalAuMenu();
     const ATTENTE_JOURNAL = 60;
     function sansJournal(j){
+      fermerRelecture();
       const f = document.getElementById("sq-journal"); if(f) f.remove();
       if(j && j.id){ journalAffiche = j.id; try { localStorage.setItem("campin-journal:" + j.id, "1"); } catch(e) {} }
     }
     function journal(j){
       if(!j || !j.id || !j.texte || journalAffiche === j.id) return;
       try { if(localStorage.getItem("campin-journal:" + j.id) === "1") return; } catch(e) {}
+      fermerRelecture();
       journalAffiche = j.id;
       const vu = () => { try { localStorage.setItem("campin-journal:" + j.id, "1"); } catch(e) {} };
       const fond = el("div"); fond.id = "sq-journal"; fond.setAttribute("role", "dialog"); fond.setAttribute("aria-modal", "true"); fond.setAttribute("aria-label", "Journal de classe");
@@ -575,6 +630,12 @@
       plateauClasse(m && m.pl);
       quizClasse(m && m.qz);
       suite(m && m.suite);
+      if(signalPoints(m && m.lien)) fermerRelecture();
+      // Le repère du défi ne reçoit que le moment pédagogique. Aucun compte ni résultat.
+      const defiCours = document.getElementById('defi-3f');
+      if (defiCours) defiCours.dispatchEvent(new CustomEvent('campin-moment', {
+        detail: m && { type: m.type, titre: m.titre, blocs: m.blocs }
+      }));
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
       if(window.Entraide) Entraide.recoit(m && m.ent);   // un camarade demande de l'aide (entraide.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);

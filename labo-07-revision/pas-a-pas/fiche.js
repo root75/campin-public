@@ -15,20 +15,18 @@ const DECOUVERTES = [["🧰", "Révision faite"]];
 const HORS_SUIVI = 'Aperçu libre : rien n’est transmis au professeur. En classe, ouvre Mes cours avec ton compte scolaire.';
 /* Sous les boutons de l'étape, à la place de la phrase du moteur (« le professeur examine ton document »). */
 const NOTE_ETAPE = 'Coche « C’est fait » quand tu as tout revu. Rien n’est coté.';
-const lien = (url, texte) => '<a href="https://root75.github.io/campin-public/' + url + '" target="_blank" rel="noopener">' + texte + '</a>';
-
 const BLOCS = [
  { partie:'Révision', titre:'Je revois le Labo 07 avant l’interro', court:'Je révise', min:10,
    ensembles:[[1,2,3]],   // les trois cases sur une seule vue
    veux:'Revoir l’essentiel du Labo 07 : la machine, Windows, les applications, les fichiers et le dépannage.',
    gestes:[
-     'Ouvre ' + lien('labo-07/je-retiens.html', '« Je retiens »') + ' et réponds aux <b>trois situations</b>, sans aide.',
-     '<b>Relis</b> la synthèse, sous les trois situations.',
-     'Reprends le <b>quiz</b> de ta feuille de révision : cache le corrigé, puis compare.'
+     '<b>Seul</b>, observe les icônes de la barre des tâches. Une application réduite fonctionne-t-elle encore ? Montre comment le vérifier.',
+     '<b>En binôme</b>, explique comment retrouver un fichier du jeu. Demande à ton camarade de refaire le trajet sur son PC.',
+     '<b>À toi</b> de refaire seul un geste qui t’a posé problème pendant les votes. Explique ce qui confirme ta réussite.'
    ],
    vois:'Je sais expliquer chaque réponse avec un exemple, un geste ou un indice.',
-   coince:['Je n’ai pas ma feuille de révision : la même est en ligne, dans « Je retiens » ▸ « La version papier ».',
-           'Une réponse du quiz m’étonne : relis la partie du « Je retiens » qui en parle, puis demande à ton voisin de te l’expliquer.'] }
+   coince:['Pour retrouver une fenêtre réduite, utilise Alt + Tab. Vérifie le titre de la fenêtre.',
+           'Pour retrouver le fichier, commence par son dossier. Vérifie le nom, le chemin et l’extension avant de l’ouvrir.'] }
 ];
 
 const FIN = {
