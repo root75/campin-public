@@ -42,13 +42,14 @@
   const ACC = ["🎩","🧢","🕶️","🎀","🧣","🪄","⚡","🌈"], TRESOR = 16;
   const MOTS = ["👏 Bravo !", "💪 Courage !", "👋 Coucou !", "🤝 On avance ensemble !", "🍀 Bonne chance !", "🎉 Trop fort !"];
   const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const vue = new URLSearchParams(location.search);
+  const isole = vue.has("escales") || vue.has("cap");
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch(e){ return null; } };
-  const ecris = s => { try { localStorage.setItem(CLE, JSON.stringify(s)); } catch(e){} };
+  const ecris = s => { if(isole) return; try { localStorage.setItem(CLE, JSON.stringify(s)); } catch(e){} };
   const neuf = () => ({ perso: "", bonnes: 0, x: 0, pr: 0, dbl: 0, v: [], n: 0, g: 0, partie: 0, tour: 0, evts: [],
     autres: PRENOMS.map((prenom, k) => ({ prenom, p: PERSOS[k + 1], b: [5, 4, 3, 4, 2, 3, 5, 2, 4, 5, 3][k], g: 0 })) });
-  const vue = new URLSearchParams(location.search);
   if(vue.has("zero")){ try { localStorage.removeItem(CLE); } catch(e){} history.replaceState(null, "", location.pathname); }
-  let S = lis() || neuf();
+  let S = isole ? neuf() : lis() || neuf();
   if(!Array.isArray(S.v)) S = neuf();   // un essai commencé avant les cases spéciales : on repart de zéro
   window.plEssaiPause = (ms, g) => { S.pa = ms ? Date.now() + ms : 0; S.paVu = 1; S.mo = g || "aide"; ecris(S); };   // pour l'essai automatique
 
@@ -108,7 +109,7 @@
     ["enc", "💪", "Encourageur", "Ton petit mot à un camarade de ton clan lui donne un coup de pouce : +1 case à sa prochaine bonne réponse. Bouton « 💪 Encourager » à côté de son nom, dans la liste de ton clan."],
     ["cap", "🧭", "Capitaine", "Choisis le sujet du prochain défi de clan."]];
   function roleVu(){
-    if(!S.perso || S.clan < 0 || vue.has("mise6")) return null;   // les essais automatiques n'ont pas la carte du rôle
+    if(!S.perso || S.clan < 0 || vue.has("mise6") || vue.has("escales")) return null;   // les essais automatiques n'ont pas la carte du rôle
     const mc = Math.min(3, 1 + Math.floor(S.n / 7)), x = ROLES[(S.partie + mc) % ROLES.length], fait = (S.rf || {})[S.partie + ":" + mc] || "";
     const r = { c: x[0], i: x[1], n: x[2], m: x[3], fait: !!fait };
     const cam = S.autres.slice(0, 2).map(a => ({ p: a.p, n: a.prenom, ok: fait === a.p }));
@@ -325,8 +326,15 @@
     Object.assign(S, { franchi: 0, arrivee: 0, eq: 0, enMo: 0, terr: null, finM: 0, chat: [], bonnes: 0, x: 0, pr: 0, dbl: 0, v: [], ib: 0, iles: {}, im: {}, evts: [] });
     S.partie++; S.n = 0; S.mk = 0; S.m = 0; S.jeu = vue.get("jeu") ? jeuNeuf(16, vue.get("jeu")) : null; S.idee = ""; S.g = 0; S.envois = 0; S.recus = []; S.tresor = null; S.justes = 0; S.essais = 0; S.autres.forEach(a => { a.g = 0; });
     S.debut = Date.now(); S.chutA = 0; S.clan = -1; S.ve = -1; S.dc = null; S.dcw = {}; if(vue.get("dc")) lanceDc("🐼"); if(vue.has("porte")){ S.clan = 1; S.ve = 2; S.debut = Date.now() - clanMs() - 1000; S.bonnes = 20; S.x = 0; S.enOk = false; S.eq = 0; } ecris(S);
+    if(vue.has("escales")){
+      Object.assign(S,{ perso:PERSOS[0], clan:1, ve:2, debut:1, pa:Date.now()+180000, mo:"aide", paVu:1 });
+    }
     Plateau.eleve({ pl: { id: "essai-" + S.partie }, cours: "essai", appel }); retour();
   } else if(vue.get("vue") === "tableau"){
+    if(vue.has("cap")){
+      // 11 joueurs fictifs dont neuf ont réussi un défi. Ne touche pas à la partie d'essai habituelle.
+      S.autres.forEach((a,k) => { a.g = k<9 ? 1 : 0; });
+    }
     Plateau.tableau({ classes: ["Essai"], serveur: appel, erreur: e => console.error(e) }); retour();
   }
   window.PlateauEssai = { etat, serveur };
