@@ -61,6 +61,8 @@ jobs:
         run: node outils/essai-mots-croises-ensemble.cjs
       - name: Le plateau de la classe (poste et tableau), joué dans Chromium
         run: node outils/essai-plateau.cjs
+      - name: Les sept escales et le cap collectif du plateau
+        run: node outils/essai-escales.cjs
       - name: L'accueil des 6e primaires (un enfant, sans serveur), joué dans Chromium
         run: node outils/essai-accueil-6e.cjs
       - name: « Des blocs au Python » (les missions, le vrai Python), joué dans Chromium

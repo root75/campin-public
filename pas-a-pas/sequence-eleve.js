@@ -561,7 +561,7 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
       plVoulu = pl && pl.id ? pl : null;
       if(window.Plateau) return Plateau.eleve({ pl: plVoulu, cours: o.cours });
       if(!plVoulu || plOutil) return;
-      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=leger-20261223"; x.onload = oui; x.onerror = non; document.head.append(x); });
+      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=escales-20261226"; x.onload = oui; x.onerror = non; document.head.append(x); });
       plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours }), () => { plOutil = null; });
     }
 

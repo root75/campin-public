@@ -154,11 +154,139 @@
   // les émojis Twemoji du quiz (CC BY 4.0, jeux/quiz/img/LICENCE.md), copiés sur le site.
   const CADEAUX_IMG = { 3: "1f419", 6: "1f36f", 8: "1f9a6", 12: "26a1", 14: "1f34c", 17: "1fa90", 22: "1f427", 25: "1f40b", 28: "1f333" };
   /* Les règles du plateau, repliées (Vincent, 15/12/2026 : « un petit truc à déplier qui explique le règlement »). */
+  // Défis courts et facultatifs pendant la pause d'aide. Aucun point ni appel au serveur.
+  // Une escale par case ordinaire, sans modifier les portes, le dé ou les cadeaux.
+  const escales = [
+    { i:"🧠", titre:"En solo", dessin:"2 · 4 · 8 · 16 · ?", q:"Chaque nombre double. Quel est le suivant ?",
+      choix:["18","24","32"], juste:2, piste:"Additionne 16 et 16.", fin:"16 + 16 donne 32. Imagine la suite." },
+    { i:"🤝", titre:"Un coup de pouce", dessin:"🌙 · ☀️ · 🌙 · ☀️ · ?", q:"Un camarade bloque. Quel indice lui laisse encore un choix ?",
+      choix:["Regarde les symboles deux par deux.","Clique sur la lune.","Je prends ta souris."], juste:0,
+      piste:"Laisse ton camarade faire le dernier pas.", fin:"Propose un indice dans le chat du clan sans donner la solution." },
+    { i:"🔍", titre:"Cherche l’erreur", dessin:"3 · 6 · 9 · 13 · 15", q:"On avance de trois en trois. Quel nombre faut-il remplacer ?",
+      choix:["6","13","15"], juste:1, piste:"Pars de 9 et ajoute 3.", fin:"Entre 9 et 15, il fallait 12." },
+    { i:"⏳", titre:"Mémoire flash", dessin:"🗝️  🍎  🌙  🐬", q:"Quel symbole était juste avant la lune ?",
+      choix:["🍎 Pomme","🗝️ Clé","🐬 Dauphin"], juste:0, piste:"Revois la suite, puis retiens les deux symboles du milieu.", fin:"La pomme précédait la lune.", secondes:8 },
+    { i:"💬", titre:"Explique au clan", dessin:"🔵 🔵   |   🔵 🔵   |   🔵 🔵", q:"Quelle phrase explique le total à ton clan ?",
+      choix:["Il y en a six.","Je vois trois paires, donc 3 × 2.","J’ai deviné."], juste:1, piste:"Explique comment tu as regroupé les points.", fin:"Dans le chat, explique avec tes mots comment compter autrement." },
+    { i:"🛠️", titre:"Pilote le robot", q:"Rejoins le drapeau sans traverser le rocher. Utilise les flèches du clavier ou les boutons.", robot:true,
+      fin:"Le robot a contourné le rocher. Décris ton trajet à un camarade." },
+    { i:"🌟", titre:"Le code du clan", dessin:"🔴  🟡  🔵", q:"Le rouge vient juste avant le bleu. Le jaune est en premier. Quel est le code ?",
+      choix:["🔴 🔵 🟡","🟡 🔵 🔴","🟡 🔴 🔵"], juste:2, piste:"Place le jaune à gauche. Dans quel ordre viennent les deux autres ?", fin:"Comparez vos raisonnements dans le chat. Chacun explique un indice." }
+  ];
+  const casesEscales = total => total > 30 ? [2,7,13,19,29,37,49] : [2,5,9,13,16,21,26];
+
+  // plateauClasseCalc_ donne un élément de fil par joueur ayant réussi, même en cas de prénoms identiques.
+  // Utiliser le fil entier, avant de le raccourcir pour le bandeau. Le dénominateur suit les arrivées.
+  function capClasse(e){
+    const n = Number(e.presents);
+    if(!Number.isInteger(n) || n < 2 || !Array.isArray(e.fil)) return null;
+    const faits = e.fil.filter(f => f.n > 0).length;
+    if(faits > n) return null;
+    const but = Math.ceil(4 * n / 5), gagne = faits >= but;
+    const z = el("div", "pl-cap" + (gagne ? " pl-cap-ok" : ""));
+    const ligne = el("div"), barre = el("progress");
+    ligne.append(el("strong", null, gagne ? "🏆 Victoire collective !" : "🌟 Cap des 80 %"), el("b", null, faits + " / " + n));
+    barre.max = n; barre.value = faits;
+    barre.setAttribute("aria-label", "Joueurs ayant réussi au moins un défi de la partie");
+    z.append(ligne, barre, el("span", null, "Au moins un défi réussi par joueur · objectif " + but + " sur " + n));
+    return z;
+  }
+
+  function carnetEscales(total, position){
+    const cases = casesEscales(total), finies = new Set();
+    const boite = el("details","pl-escales"), titre = el("summary"), nav = el("div","pl-esc-nav"), jeu = el("div","pl-esc-jeu");
+    const bilan = () => { titre.textContent = "🧭 Les 7 escales · " + finies.size + " / 7"; };
+    bilan();
+    boite.append(titre, el("p","pl-petit","Après l’entraide, choisis une case. Ces essais ne rapportent aucun point."), nav, jeu);
+    let minuterie;
+    const bouton = (texte, f) => {
+      const b = el("button","pl-b pl-vide",texte); b.type = "button"; b.addEventListener("click", f); return b;
+    };
+    cases.forEach((c,k) => {
+      const m = escales[k], b = bouton(m.i + " " + c, () => montre(k));
+      b.title = "Case " + c + " · " + m.titre; b.setAttribute("aria-label", b.title); nav.append(b);
+    });
+    function montre(k){
+      clearInterval(minuterie);
+      const m = escales[k];
+      [...nav.children].forEach((b,j) => b.setAttribute("aria-pressed", String(j === k)));
+      const scene = el("div","pl-esc-scene",m.dessin), question = el("p", null, m.q);
+      const outils = el("div","pl-esc-outils"), retour = el("div","pl-esc-retour");
+      retour.setAttribute("role","status");
+      jeu.replaceChildren(el("strong",null, m.i + " " + m.titre), scene, question, outils, retour);
+      function reussi(){
+        finies.add(k); bilan();
+        nav.children[k].classList.add("pl-esc-ok");
+        nav.children[k].setAttribute("aria-label", nav.children[k].title + " · réussie");
+        retour.textContent = "✓ " + m.fin;
+        const prochain = cases.findIndex((c,j) => !finies.has(j));
+        const suite = prochain < 0 ? bouton("Retour à l’entraide", () => { boite.open = false; titre.focus(); }) :
+          bouton("Prochaine escale", () => { montre(prochain); nav.children[prochain].focus(); });
+        outils.replaceChildren(suite); suite.focus({preventScroll:true});
+      }
+      if(m.robot){
+        const noms = ["Haut","Droite","Bas","Gauche"], touches = ["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"];
+        let x = 0, y = 2;
+        scene.classList.add("pl-esc-carte");
+        const trace = () => {
+          scene.replaceChildren();
+          for(let i=0;i<9;i++) scene.append(el("span",null,i===y*3+x ? "🤖" : i===4 ? "🪨" : i===2 ? "🏁" : "·"));
+          scene.setAttribute("aria-label","Robot ligne " + (y+1) + ", colonne " + (x+1) + ". Rocher au centre. But en haut à droite.");
+        };
+        scene.setAttribute("role","img"); trace();
+        const avance = d => {
+          const a = x + [0,1,0,-1][d], b = y + [-1,0,1,0][d];
+          if(a<0 || a>2 || b<0 || b>2 || (a===1 && b===1)){
+            retour.textContent = a===1 && b===1 ? "Rocher ! Contourne-le." : "Bord de la carte. Change de direction."; return;
+          }
+          x=a; y=b; trace();
+          retour.textContent = "Ligne " + (y+1) + ", colonne " + (x+1);
+          if(x===2 && y===0){ outils.onkeydown = null; reussi(); }
+        };
+        noms.forEach((nom,d) => {
+          const b = bouton(["↑","→","↓","←"][d], () => avance(d));
+          b.setAttribute("aria-label",nom); outils.append(b);
+        });
+        outils.onkeydown = ev => {
+          const d = touches.indexOf(ev.key);
+          if(d >= 0){ ev.preventDefault(); ev.stopPropagation(); avance(d); }
+        };
+        return;
+      }
+      const choix = () => {
+        question.textContent = m.q;
+        outils.replaceChildren();
+        m.choix.forEach((texte,j) => outils.append(bouton(texte, () => {
+          if(j===m.juste){ scene.textContent=m.dessin; reussi(); }
+          else retour.textContent = m.piste;
+        })));
+        if(m.secondes) outils.append(bouton("Revoir la suite", () => montre(k)));
+      };
+      if(!m.secondes) return choix();
+      question.textContent = "Observe la suite. Choisis quand la cacher.";
+      outils.append(bouton("8 secondes", () => {
+        const fin = Date.now() + m.secondes*1000;
+        outils.replaceChildren();
+        const tic = () => {
+          if(!boite.isConnected || !boite.open){ clearInterval(minuterie); montre(k); return; }
+          const reste = Math.ceil((fin-Date.now())/1000);
+          if(reste>0){ question.textContent = "Mémorise · " + reste + " s"; return; }
+          clearInterval(minuterie); scene.textContent = "·  ·  ·  ·"; choix();
+        };
+        minuterie = setInterval(tic,250); tic();
+      }), bouton("Cacher sans chrono", () => { scene.textContent="·  ·  ·  ·"; choix(); }));
+    }
+    montre(Math.max(0, cases.filter(c => c <= position).length - 1));
+    return boite;
+  }
+
   function regles(etat){
     const d = el("details", "pl-carte pl-regles"); d.open = !!(etat && etat.regles); d.addEventListener("toggle", () => { if(etat) etat.regles = d.open; });
     const l = el("ul");
     ["🤫 Ton clan se parle dans le chat, pas à voix haute.",
      "🎯 Réponds à un défi : bonne réponse = un lancer de dé pour avancer. Choisis ta mise : plus c'est corsé, plus tu avances.",
+     "🌟 Victoire collective quand 80 % des joueurs présents ont réussi au moins un défi de la partie.",
+     "🧭 Pendant la pause d’aide, aide ton clan puis explore les cases à bord vert. Ces escales sont facultatives et sans point.",
      "🌄 Les petits dessins des cases : le paysage du monde de la semaine. Ils ne changent rien au jeu ; ❔ = case pas encore découverte.",
      "🔑 Chaque camarade arrivé à la porte apporte sa clé et son indice 🧩. Toutes les clés : trouvez le mot de passe ensemble. Quand tous les clans sont passés, bilan tous ensemble.",
      "🎁 Cadeau : un fait étonnant à ouvrir. 🏰 Arrivée : le bout du plateau.",
@@ -417,7 +545,7 @@
   const enDuel = dans => !!(dans && dans.querySelector && dans.querySelector(".pl-dc-grand"));
   /* Une annonce attend aussi qu'une fenêtre ouverte (rôle, mini-jeu, aide, atelier, île) soit fermée et que l'élève ait
      répondu à son défi : jamais une nouvelle par-dessus ce qu'il est en train de faire. */
-  const occupe = dans => enDuel(dans) || !!(dans && dans.querySelector && (dans.querySelector(".pl-mini, .pl-aide-boite, .pl-atelier, .pl-ile-fen") ||
+  const occupe = dans => enDuel(dans) || !!(dans && dans.querySelector && (dans.querySelector(".pl-mini, .pl-aide-boite, .pl-atelier, .pl-ile-fen, .pl-escales[open]") ||
     [...dans.querySelectorAll(".pl-que-defi .pl-defi input, .pl-que-defi .pl-defi .pl-choix button")].some(x => x.offsetParent && !x.disabled)));
   const fileAnnonces = []; let annonceEnCours = false, desEnCours = false;
   function annonceSuivante(){
@@ -1214,6 +1342,28 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
 .pl-qui summary{cursor:pointer;font-weight:800}
 .pl-qui-liste{columns:2;margin:6px 0 0;padding-left:0;list-style:none;font-size:1.05rem}
 .pl-qui-liste li{break-inside:avoid;padding:2px 0}
+.pl-cap,.pl-escales{border-radius:14px;border:2px solid #34716f;background:#edf9f7;color:#163d41;padding:10px 13px;line-height:1.35;min-width:0}
+.pl-cap{align-self:start;display:grid;gap:6px}
+.pl-cap>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.pl-cap progress{display:block;width:100%;height:13px;border:0;border-radius:8px;overflow:hidden;accent-color:#14766f;background:#cee4e0}
+.pl-cap progress::-webkit-progress-bar{background:#cee4e0}
+.pl-cap progress::-webkit-progress-value{background:#14766f}
+.pl-cap>span{font-size:.92rem}.pl-cap-ok{background:#fff5cc;border-color:#a96b15;color:#5a390a}
+.pl-escales{margin:12px 0}.pl-escales summary{font-weight:bold;cursor:pointer;padding:5px}
+.pl-escales summary:focus-visible,.pl-escales button:focus-visible{outline:3px solid #ae4210;outline-offset:2px}
+.pl-esc-nav,.pl-esc-outils{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.pl-escales .pl-b{margin:0;padding:7px 10px;min-height:44px;min-width:44px;font-size:1rem;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.pl-escales .pl-esc-ok::after{content:" ✓"}
+.pl-escales .pl-b[aria-pressed=true]{color:white;background:#115f58;border-color:#115f58}
+.pl-esc-jeu{margin-top:12px;padding:12px;border-radius:12px;background:white;text-align:center}
+.pl-esc-scene{margin:8px auto;font-size:1.4rem;line-height:1.4;font-weight:700}
+.pl-esc-carte{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:156px}
+.pl-esc-carte span{border-radius:6px;background:#e6f4f3;padding:4px}
+.pl-esc-retour:not(:empty){margin-top:10px;font-weight:600}
+.pl-case.pl-escale{border-style:dashed;border-color:#14766f}
+.pl-case.pl-escale .pl-decor{opacity:1}
+#sq-pl:has(.pl-escales) .pl-case.pl-escale{cursor:pointer}
+#sq-pl:has(.pl-escales) .pl-case.pl-escale:hover{outline:3px solid #14766f}
 .pl-regles{margin-top:12px}.pl-regles ul{columns:2 320px;column-gap:28px}.pl-regles li{break-inside:avoid}
 .pl-regles summary{cursor:pointer;font-weight:800}
 .pl-regles ul{margin:6px 0 0;padding-left:1.1em}.pl-regles li{margin:4px 0}
@@ -1361,6 +1511,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     z.dataset.vu = String(vu);
     z.setAttribute("aria-label", "Plateau de la classe : " + (e.pions || []).length + " personnages, cases 0 à " + total +
       (fermee ? ", porte fermée à la case " + fermee : ", toutes les portes ouvertes"));
+    const stations = casesEscales(total);
     for(let i = 0; i <= total; i++){
       const rang = Math.floor(i / COL), col = rang % 2 ? COL - 1 - i % COL : i % COL;
       const porte = (e.portes || []).indexOf(i) >= 0, ouverte = porte && (!fermee || i < fermee);
@@ -1389,8 +1540,14 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
         c.append(el("span", "pl-mystere", cadeau(i, total) ? "🎁" : "❔"));
       } else {
         if(i > vuAvant && i <= vu) c.classList.add("pl-neuve");
+        const escale = escales[stations.indexOf(i)];
         const sp = SPECIALES[(e.speciales || {})[i]];
         if(sp){ c.classList.add("pl-speciale"); c.append(el("span", "pl-decor pl-icone", sp.i)); c.title = LEGENDE[(e.speciales || {})[i]] || ""; }
+        else if(escale && !porte && !cadeau(i,total)){
+          c.dataset.escale = String(stations.indexOf(i));
+          c.classList.add("pl-escale"); c.append(el("span","pl-decor",escale.i));
+          c.title = "Escale · " + escale.titre + " · pendant la pause d’aide";
+        }
         else if(decor(i, total) && !porte){ c.append(el("span", "pl-decor", decor(i, total))); c.title = "Le paysage du monde de la semaine"; }
       }
       (parCase[i] || []).forEach(p => {
@@ -1828,6 +1985,18 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     /* La porte-énigme du clan (Vincent, 15/12/2026 : « escape game », « tout doit se comprendre visuellement ») : la porte
        dessinée avec son cadenas, les camarades déjà devant elle, ceux qui arrivent ; l'énigme ; MON indice, les autres
        indices chez les camarades (à partager dans le chat) ; le mot de passe, que n'importe qui du clan peut tenter. */
+    let carnet;  // Garder les essais sur ce poste pendant la partie, même si le serveur actualise la pause.
+    // Raccourci sur les cases déjà visibles. Les sept boutons du carnet restent accessibles au clavier.
+    fond.addEventListener("click", ev => {
+      const c = ev.target.closest(".pl-case[data-escale]");
+      if(!c || !carnet || !carnet.isConnected || enDuel(fond)) return;
+      const b = carnet.querySelectorAll(".pl-esc-nav button")[Number(c.dataset.escale)];
+      if(b){
+        carnet.open = true;
+        b.click(); b.focus({preventScroll:true});
+        carnet.scrollIntoView({block:"start"});
+      }
+    });
     let saisieEn = "", porteClanVu = 0, guidesVu = null, pauseRelire = 0, momentVu = "", chutVu = "", avertiVu = null;
     function carteEnigme(e){
       const pc = e.porteClan, en = pc.enigme, c = el("div", "pl-carte pl-enigme");
@@ -1992,7 +2161,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
       b.append(ferme, vue, lignes, extras);
       z.tabIndex = -1; z.addEventListener("keydown", ev => { if(ev.key === "Escape"){ ev.stopPropagation(); z.remove(); } }); z.append(b); fond.append(z); dessine();
     }
-    const signature = e => JSON.stringify([e.pauseAide > 0 ? Math.ceil(e.pauseAide / 60000) : 0, e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0,
+    const signature = e => JSON.stringify([e.moment, e.pauseAide > 0 ? Math.ceil(e.pauseAide / 60000) : 0, e.manche ? [e.manche.n, !!e.manche.attente, !!e.manche.pause] : 0, e.clan ? [e.clan.mien, !!e.clan.choisir, !!e.clan.vote] : 0, e.dc ? [e.dc.n, !!e.dc.gagnants, !!e.dc.repondu] : 0, e.porteClan ? [e.porteClan.c, e.porteClan.la, !!e.porteClan.arrive] : 0, e.pousse ? e.pousse.t : 0,
       !!e.attendGo, !!e.defi, (e.aides || []).length, e.moment || "", e.averti || 0, e.calme > 0, !!e.chut, e.enquete ? e.enquete.q : 0]);   // une aide reçue redessine (elle débloque la question mise de côté)   // « C'est parti ! » (16/12/2026, 1C : des postes restaient sur « Les clans sont prêts ») : le premier défi redessine tout
     let dcAvant, mAvant, skAvant, minuteurs = [];
     function recus(e){
@@ -2610,6 +2779,8 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
         pa.append(...(e.clanEtat ? [poolClan(e)] : []), lb, el("p", "pl-petit", "Ensuite : construis l'île de ton clan (🏝️ Notre île) ou habille ton personnage (🎨 en haut)."));
         if(e.ile){ const bi = el("button", "pl-b pl-vide", "🏝️ Notre île"); bi.type = "button"; bi.addEventListener("click", () => ouvreIle(e, e.clan && e.clan.clans ? e.clan.clans[e.clan.mien] : null)); pa.append(bi); }
         const bp = el("button", "pl-b pl-vide", "🎨 Mon personnage"); bp.type = "button"; bp.addEventListener("click", () => atelier()); pa.append(bp);
+        if(!carnet) carnet = carnetEscales(e.cases, e.case);
+        pa.append(carnet);
         action = pa; action.classList.add("pl-action"); cote.append(action);
         clearTimeout(pauseRelire); pauseRelire = setTimeout(() => { if(vivant()) relire(); }, Math.min(e.pauseAide + 800, 30000));
       }
@@ -3214,6 +3385,9 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
         const l = el("ul", "pl-qui-liste");
         [...e.pions].filter(p => p.n).sort((a, b) => a.n.localeCompare(b.n, "fr")).forEach(p => l.append(el("li", p.h ? "pl-neuf" : null, p.p + " " + p.n + " · case " + p.c + (p.h ? " 🙋" : ""))));
         qui.append(el("summary", null, "🧭 Qui est où ? (" + e.pions.length + ")"), l); cote.append(qui);
+      }
+      if(!e.pasOuvert && !e.attendGo && !(e.dc && !e.dc.gagnants) && !e.pauseAide){
+        const cap = capClasse(e); if(cap) cote.prepend(cap);
       }
       const neuf = filTxt.find(x => x.neuf);
       bandeau(etat, z, filTxt.map(x => x.t).concat(infos), neuf ? neuf.t : "");
