@@ -69,6 +69,41 @@ const racine = path.resolve(__dirname, ".."), base = "https://root75.github.io/c
       if(!presents) assert.equal(await cap.count(),0);
       else assert.equal(await cap.locator("progress").getAttribute("value"),String(n));
     }
+    // Même si le plateau est encore ouvert, les postes reçoivent le JDC après la pause.
+    await p.evaluate(() => {
+      window.$ = id => document.getElementById(id);
+      window.txt = (tag,cls,t) => {const e=document.createElement(tag);e.className=cls||"";e.textContent=t||"";return e};
+      window.SUIVI = true;
+      window.classesEnCours = () => ["1C","1D"];
+      window.ordres = [];
+      window.google = {script:{run:{
+        journalDeClasse(){},
+        withSuccessHandler(ok){ return {withFailureHandler(ko){return {
+          journalDeClasse(){ok({"1C":{texte:"Apporter sa feuille de révision."}})},
+          arreterPlateau(...args){
+            ordres.push(["pause",...args]);
+            if(window.panne) ko("indisponible"); else window.finPause=ok;
+          },
+          journalSurPostes(cls){ordres.push(["journal",cls]);ok(cls)}
+        }}}}
+      }}};
+      window.erreur = () => {};
+    });
+    await p.addScriptTag({url:base+"pas-a-pas/rituel.js"});
+    await p.evaluate(()=>Rituel.tour());
+    await p.evaluate(()=>Rituel.ouvreFin());
+    assert.match(await p.locator("#rituel-fin").innerText(),/journal papier/);
+    assert.equal(await p.locator("#pl-ensemble").count(),0);
+    assert.deepEqual(await p.evaluate(()=>ordres),[["pause",["1C"]]]);
+    await p.evaluate(()=>window.finPause(true));
+    assert.deepEqual(await p.evaluate(()=>ordres),[["pause",["1C"]],["journal",["1C"]]]);
+    await p.evaluate(()=>Rituel.ouvreFin("journal"));
+    assert.equal(await p.evaluate(()=>ordres.length),2);
+    await p.evaluate(()=>{window.panne=true; Rituel.ouvreFin()});
+    await p.getByText(/Envoi aux postes non confirmé/).waitFor();
+    assert.equal(await p.evaluate(()=>ordres.length),3);
+    await p.evaluate(()=>{ window.classesEnCours = () => []; Rituel.ouvreFin(undefined,true) });
+    assert.equal(await p.evaluate(()=>ordres.length),3);
     assert.deepEqual(erreurs,[]);
     console.log("Sept escales, clavier, chrono, aide, seuil de 80 % et démos isolées OK");
   } finally { await b.close(); }
