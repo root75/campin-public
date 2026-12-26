@@ -847,24 +847,24 @@
  },
  "messagerie-2-1re": {
   "titre": "Messagerie 02 — Ouvrir sans risque, répondre, transférer (1re)",
-  "objectif": "Poser la règle de la pièce jointe (qui l’envoie, quel fichier) avant le travail dans Outlook. Collectif court, environ 10 min. Version sans fichier à modifier : la pièce jointe se lit dans l’aperçu, la réponse s’écrit dans le mail, et la pièce jointe repart au transfert.",
+  "objectif": "Deux périodes de 50 min. Je vérifie le document annoncé et je réponds au professeur. Ensuite, je transmets seulement l’original à un camarade.",
   "moments": [
    {
     "type": "ecran",
-    "titre": "La règle de la leçon",
+    "titre": "Séance 1 · Un fichier pour toi",
     "min": 3,
     "methode": "Exposé bref",
     "paires": [
      [
-      "QUI l’envoie ?",
-      "Une adresse que je connais, qui finit par @arcampin.be — lettre par lettre."
+      "Qui m’écrit ?",
+      "Outlook affiche parfois seulement un nom. Est-ce la personne qui a annoncé le message ?"
      ],
      [
-      "QUEL fichier ?",
-      "Un fichier attendu : .docx, .pdf, .pptx. Un .exe ou un .zip inattendu : je n’ouvre pas."
+      "Quel document ?",
+      "Je compare l’objet et le nom complet du fichier avec ceux annoncés en classe."
      ]
     ],
-    "exemple": "Un doute ? Je n’ouvre pas. Je sonne la cloche et je montre à mon professeur."
+    "exemple": "Un nom connu ne suffit pas. Si j’ai un doute, je garde la pièce jointe fermée et je demande au professeur."
    },
    {
     "type": "vote",
@@ -872,12 +872,15 @@
     "min": 5,
     "methode": "Choix individuels, justification orale et correction collective",
     "question": "Pour chaque message reçu, coche ce que tu fais, puis envoie tes choix.",
-    "choix": ["J’ouvre", "Je n’ouvre pas"],
+    "choix": [
+     "J’ouvre l’aperçu",
+     "Je laisse fermé"
+    ],
     "situations": [
      {
-      "texte": "Secrétariat <secretariat@arcampin.be> · 📎 horaire.pdf",
+      "texte": "Le secrétariat vient d’annoncer horaire.pdf. Son message habituel arrive avec ce fichier.",
       "bonne": 0,
-      "explication": "Adresse de l’école, document attendu : on peut l’ouvrir."
+      "explication": "Le contexte, l’expéditeur et le fichier correspondent à l’annonce."
      },
      {
       "texte": "Service Colis <colis.livraison24@gmail.com> · 📎 suivi-colis.zip",
@@ -885,9 +888,9 @@
       "explication": "Un inconnu, un paquet .zip que je n’attends pas : on n’ouvre pas."
      },
      {
-      "texte": "Jeux Gratuits <cadeau@jeux-gratuits.net> · 📎 installer-jeu.exe",
+      "texte": "Le nom de ton professeur apparaît. Il demande en urgence d’ouvrir cadeaux.pdf. Il n’en a jamais parlé.",
       "bonne": 1,
-      "explication": "Un .exe installe un programme : jamais d’un inconnu."
+      "explication": "Même un nom connu et un PDF peuvent cacher un piège. Demande-lui en classe."
      },
      {
       "texte": "Secrétariat <secretariat@arcampim.be> · 📎 bulletin.docx",
@@ -895,23 +898,140 @@
       "explication": "arcampim au lieu de arcampin : une lettre change, ce n’est plus l’école."
      },
      {
-      "texte": "Ton professeur <…@arcampin.be> · 📎 Cinq questions.docx",
+      "texte": "Ton professeur vient d’annoncer « Cinq questions pour toi ». Tu retrouves son message et Cinq questions.docx.",
       "bonne": 0,
       "explication": "Ton professeur, un document Word annoncé : c’est le document du jour."
      }
     ]
    },
    {
-    "type": "fin",
-    "titre": "Bascule",
-    "min": 2,
-    "methode": "Travail autonome",
+    "type": "atelier",
+    "titre": "À toi · Lis sans modifier",
+    "min": 19,
+    "methode": "Essai individuel sur le poste",
+    "blocs": [
+     1,
+     4
+    ],
     "lignes": [
-     "À TOI D’AGIR — commence par ton humeur du jour.",
-     "Étapes 1 et 2 dans la fiche, puis tout se passe dans Courrier.",
-     "Bloqué ? Relis, demande au voisin, puis sonne la cloche 🔔."
+     "Étapes 1 et 2 · Essaie les choix sur le site.",
+     "Étapes 3 et 4 · Vérifie le message annoncé, puis lis les cinq questions dans Aperçu.",
+     "Choisis tes deux questions."
+    ],
+    "repere": "Montrer la flèche de la carte du fichier sur un exemple anonyme. Si le message manque, vérifier Autres et la recherche, puis renvoyer aux élèves concernés."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Deux phrases pour ton professeur",
+    "min": 19,
+    "methode": "Essai individuel sur le poste",
+    "blocs": [
+     5,
+     7
+    ],
+    "lignes": [
+     "Étapes 5 à 7 · Réponds au professeur seul.",
+     "Écris deux phrases, relis et envoie.",
+     "Retrouve ta réponse dans Éléments envoyés."
+    ],
+    "repere": "Vérifier les réponses reçues sans les projeter. Reprendre à la prochaine séance avec les élèves encore bloqués."
+   },
+   {
+    "type": "fin",
+    "titre": "Journal de classe · Ma réponse",
+    "min": 4,
+    "methode": "Journal de classe",
+    "lignes": [
+     "Ouvre le journal du jour dans le menu élève.",
+     "Relis la matière et ce que tu as à faire."
+    ],
+    "repere": "Vérifier le journal et noter où reprendre."
+   },
+   {
+    "type": "ecran",
+    "titre": "Séance 2 · Quel message transmettre ?",
+    "min": 6,
+    "methode": "Deux messages au tableau",
+    "paires": [
+     [
+      "RE · Ma réponse",
+      "Mes goûts et mes deux phrases personnelles."
+     ],
+     [
+      "Original · Cinq questions pour toi",
+      "Les questions du professeur et leur fichier."
+     ]
+    ],
+    "exemple": "Ton voisin a perdu les questions. Quel message lui ferait retrouver le document sans révéler tes réponses ?",
+    "repere": "Faire justifier le choix avant de montrer Transférer. Laisser terminer les réponses de la séance précédente."
+   },
+   {
+    "type": "atelier",
+    "titre": "À toi · Fais suivre les questions",
+    "min": 15,
+    "methode": "Essai individuel sur le poste",
+    "blocs": [
+     8,
+     8
+    ],
+    "lignes": [
+     "Rouvre le message original.",
+     "Vérifie À, Cc et le document avant d’envoyer.",
+     "Retrouve le transfert dans Éléments envoyés."
+    ],
+    "repere": "Si le voisin est absent, donner un autre destinataire de la classe. Vérifier la copie reçue par le professeur."
+   },
+   {
+    "type": "ecran",
+    "titre": "À deux · Le document a-t-il suivi ?",
+    "min": 7,
+    "methode": "Vérification entre pairs",
+    "lignes": [
+     "Chacun retrouve son propre envoi avant de comparer.",
+     "Le destinataire indique le nom du fichier reçu. L’expéditeur explique son choix.",
+     "S’il manque un fichier, donne un indice. Laisse la souris à ton camarade."
+    ],
+    "repere": "Si la réception tarde, travailler sur la copie envoyée. Ne jamais montrer la boîte entière."
+   },
+   {
+    "type": "atelier",
+    "blocs": [8, 8],
+    "titre": "Seul · Les six défis",
+    "min": 14,
+    "methode": "Révision individuelle",
+    "lignes": [
+     "Sur le site, ouvre Révisions, puis Messagerie 02 de 1re.",
+     "Fais le quiz et explique une erreur avec tes mots.",
+     "Essaie les cartes ou les mots croisés."
+    ],
+    "repere": "Rendre les postes aux élèves pour le quiz. Entraînement, score local."
+   },
+   {
+    "type": "ecran",
+    "titre": "Ensemble · Le mot de la fin",
+    "min": 4,
+    "methode": "Synthèse orale",
+    "lignes": [
+     "Un camarade a besoin du fichier original. Que lui envoies-tu ?",
+     "Quelle information gardes-tu pour toi ?"
     ]
+   },
+   {
+    "type": "fin",
+    "titre": "Journal de classe · Mon transfert",
+    "min": 4,
+    "methode": "Journal de classe",
+    "lignes": [
+     "Ouvre le journal du jour dans le menu élève.",
+     "Relis la matière et ce que tu as à faire."
+    ],
+    "repere": "Vérifier le journal et noter où reprendre."
    }
+  ],
+  "ecransSurPostes": true,
+  "preparation": [
+   "Envoyer « Cinq questions pour toi » avec « Cinq questions.docx » à chaque élève. Envoi individuel ou copie cachée.",
+   "Vérifier la réception sur un compte élève. Prévoir un destinataire interne de remplacement. À la reprise, repartir du moment « Séance 2 »."
   ]
  },
  "messagerie-3": {

@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+:root{--ink:#16334c;--vert:#09665b;--ligne:#c3d2db;--papier:#fff}
+body{margin:0;color:var(--ink);font:1.1rem/1.45 system-ui,sans-serif;background:#f1f6f7}
+main{width:min(720px,94%);margin:26px auto 50px}
+header,.ruban,#avance,.ligne{display:flex;align-items:center;gap:12px}
+h1,h2,p{margin:0}
+h1,h2{line-height:1.15;letter-spacing:-.03em}
+h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+h2{font-size:clamp(1.4rem,4vw,1.8rem)}
+small{font-size:.84rem;text-transform:uppercase;letter-spacing:.1em;color:var(--vert);font-weight:750}
+.ruban{justify-content:space-between;font-size:.95rem;font-weight:650;margin:20px 0 9px;flex-wrap:wrap}
+#avance{gap:6px;margin-bottom:16px}
+#avance i{flex:1;background:#d3dfe5;border-radius:4px;height:7px}
+#avance .fait{background:var(--vert)}
+#avance .actif{background:#e49225}
+section{padding:clamp(16px,4vw,30px);box-shadow:0 6px 24px #17334b0e;background:var(--papier);border:1px solid var(--ligne);border-radius:20px;display:grid;gap:16px}
+article{border:1px solid var(--ligne);border-top:5px solid #4986a2;border-radius:10px;padding:14px 18px;background:#f7fafb}
+article p{margin:5px 0}
+article b{margin-right:8px}
+.choix,form{display:grid;gap:9px}
+.ligne{display:grid;grid-template-columns:1fr 1.4fr}
+button,select{cursor:pointer;color:inherit;font:inherit;font-weight:600;background:white;border:1.5px solid #8ca5b5;border-radius:10px;text-align:left;padding:11px 15px;min-height:48px;min-width:0}
+button:hover:enabled,select:hover{border-color:var(--vert);background:#effaf7}
+button.principal,button.principal:hover{background:var(--vert);color:white;border-color:var(--vert);text-align:center}
+button:disabled,select:disabled{cursor:default;opacity:.65}
+button.choisi:disabled{border:2px solid currentColor;opacity:1}
+:focus-visible{outline:3px solid #b3430e;outline-offset:3px}
+h2:focus{outline:none}
+.feedback{border-radius:12px;background:#fff2d6;padding:14px}
+.succes{background:#dbf6ed}
+footer{padding:18px 6px;color:#425b6c;font-size:.97rem}
+details{margin-top:5px}
+summary{cursor:pointer;color:var(--vert);font-weight:650}
+li{margin-bottom:6px}
+@media(max-width:480px){body{font-size:1rem}header svg{width:53px}.ruban{font-size:.83rem;gap:4px}select{padding:9px 5px}}

@@ -51,6 +51,8 @@ jobs:
         run: |
           node outils/essai-defi-3f.cjs
           node outils/essai-jdc-menu-3f.cjs
+      - name: Courrier express et révision de Messagerie 02
+        run: node outils/essai-courrier-express.cjs
       - name: node outils/verifier-cours.cjs --reseau
         run: node outils/verifier-cours.cjs --reseau
       - name: La tuile « maths » du portail, jouée dans Chromium

@@ -94,8 +94,8 @@ const BLOCS = [
  {partie:'B — J’ouvre la pièce jointe sans risque', titre:'Ouvrir le message et vérifier', min:5, ensembles:[[1,2,3],[4,5,6]],
   veux:'Lire le message « Cinq questions pour toi » et vérifier sa pièce jointe avant de l’ouvrir.',
   avant:REEL,
-  gestes:['Ouvre Courrier : le bouton ci-dessus, ou barre de favoris ▸ <b>Favoris du domaine arcampin.be</b> ▸ <b>Microsoft 365</b> ▸ <b>Courrier</b>.','À gauche, clique sur <b>Boîte de réception</b>.','Clique sur le message « <b>Cinq questions pour toi</b> » de ton professeur.','Regarde l’expéditeur, en haut du message : est-ce bien le <b>nom de ton professeur</b> ?','Regarde la carte du fichier, sous l’objet : son nom finit-il par <b>.docx</b> ?','Les deux sont bons ? <b>Continue</b>. Un doute : n’ouvre pas, compare avec ton voisin.'],
-  vois:'Dans Outlook, l’expéditeur est ton professeur et le fichier est le .docx attendu : tu peux l’ouvrir.', stop:true,
+  gestes:['Ouvre Courrier : le bouton ci-dessus, ou barre de favoris ▸ <b>Favoris du domaine arcampin.com</b> ▸ <b>Microsoft 365</b> ▸ <b>Courrier</b>.','À gauche, clique sur <b>Boîte de réception</b>.','Clique sur le message « <b>Cinq questions pour toi</b> » de ton professeur.','Regarde l’expéditeur, en haut du message : est-ce bien le <b>nom de ton professeur</b> ?','Compare le nom complet du fichier avec <b>Cinq questions.docx</b>.','Le message et le fichier correspondent à l’annonce ? <b>Continue</b>. En cas de doute, laisse le fichier fermé et demande au professeur.'],
+  vois:'Tu retrouves le message annoncé et Cinq questions.docx. Outlook peut afficher seulement le nom du professeur.', stop:true,
   coince:['Je ne trouve pas le message : regarde l’onglet Autres, au-dessus de la liste. Ou tape le nom de ton professeur dans Rechercher, tout en haut.','Je ne vois pas la carte du fichier : c’est le petit rectangle sous l’objet du message, avec le nom du fichier.'],
   q:{serveur:true}},
  {partie:'B — J’ouvre la pièce jointe sans risque', titre:'Lire la pièce jointe dans l’aperçu', min:4, ensembles:[[1,2,3],[4]],
@@ -123,19 +123,19 @@ const BLOCS = [
      zone:{nom:'Ta réponse', aide:'Une ligne pour la salutation, tes deux phrases, une ligne pour la formule de fin, une ligne pour ta signature. Passe à la ligne avec Enter ↵.', lignes:8},
      controle:(texte, v, ctx) => erreursReponse(texte, v.nom, ctx.classe)}},
  {partie:'C — Je réponds', titre:'Envoyer et vérifier', min:5, ensembles:[[1,2],[3,4,5]],
-  veux:'Être sûr que mon professeur va recevoir ma réponse. Une réponse envoyée ne se reprend pas.',
+  veux:'Retrouver ma réponse dans Éléments envoyés.',
   extra:COTE,
   gestes:['<b>Relis ta réponse</b> dans Outlook, point par point.','Clique sur <b>Envoyer</b>.','À gauche, clique sur <b>Éléments envoyés</b>.','Ta réponse est <b>en haut de la liste</b>.','Pas là ? Regarde dans <b>Brouillons</b> : elle n’est pas partie. Ouvre-la, puis Envoyer.'],
   vois:'Dans Outlook, ta réponse est dans Éléments envoyés, en haut de la liste.',
   coince:['J’ai envoyé trop vite, il manque une phrase : Répondre à nouveau au même message, écris « Voici la suite de ma réponse. », ta phrase, ta signature, puis Envoyer.'],
-  scene:{avant:['📤','Dernière vérification avant de souffler…'],juste:['📬','Vérifié : tout est bien parti.'],faux:['🔎','Pas encore : regarde à nouveau dans Outlook.']},
+  scene:{avant:['📤','Dernière vérification avant de souffler…'],juste:['📬','Retrouve bien ta réponse dans Éléments envoyés.'],faux:['🔎','Pas encore : regarde à nouveau dans Outlook.']},
   q:{serveur:true}},
  {partie:'D — Je transfère', titre:'Transférer au voisin, professeur en Cc', min:8, ensembles:[[1,2],[3,4],[5,6]],
   veux:'Faire suivre le message de mon professeur à mon voisin. Je n’ai rien à joindre : le document part tout seul avec le message.',
   extra:COTE_TR,
-  gestes:['À gauche, <b>Boîte de réception</b> ▸ ouvre le message « Cinq questions pour toi ».','Clique sur <b>↪ Transférer</b> (touche Shift+F) : sous le message, ou l’icône en haut à droite du message.','Dans <b>À</b>, tape le nom de ton voisin ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.','Dans <b>Cc</b>, '+PROF+' ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.','Au-dessus du message, écris : « <b>Bonjour</b> » et le prénom de ton voisin, puis « Voici les questions que nous avons reçues. », puis ton prénom.','Clique sur <b>Envoyer</b>.'],
-  vois:'Dans Outlook, avant d’envoyer : l’objet commence par <b>TR:</b> et la carte du document est là.',
-  coince:['Le nom de mon voisin ne s’affiche pas : tape son adresse en entier, prenom.nom@arcampin.be, vérifiée avec lui.','Outlook propose plusieurs lignes pour mon professeur : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».'],
+  gestes:['À gauche, <b>Boîte de réception</b> ▸ ouvre le <b>message original</b> « Cinq questions pour toi ». Tes réponses restent privées.','Clique sur <b>↪ Transférer</b> (touche Shift+F) : sous le message, ou l’icône en haut à droite du message.','Dans <b>À</b>, tape le nom de ton voisin ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.','Dans <b>Cc</b>, '+PROF+' ▸ clique sur la ligne qui finit par <b>@arcampin.be</b>.','Au-dessus du message, écris : « <b>Bonjour</b> » et le prénom de ton voisin, puis « Voici les questions que nous avons reçues. », puis ton prénom.','Vérifie le document et les destinataires. Clique sur <b>Envoyer</b>, puis retrouve le transfert dans <b>Éléments envoyés</b>.'],
+  vois:'Dans Éléments envoyés, ouvre le transfert. L’objet commence par <b>TR:</b> et la carte du document est là.',
+  coince:['Ton voisin est absent ? Demande au professeur à qui écrire.','Le nom de mon voisin ne s’affiche pas : tape son adresse en entier, prenom.nom@arcampin.be, vérifiée avec lui.','Outlook propose plusieurs lignes pour mon professeur : choisis celle qui finit par @arcampin.be. Évite la ligne marquée « Externe ».'],
   q:{serveur:true}}
 ];
 
@@ -172,10 +172,8 @@ const GRILLE = {
 const FIN = {
   titre:'Bravo : tu sais lire une pièce jointe, répondre et transférer',
   bulle:'Parcours terminé !',
-  texte:'Ton professeur a reçu ta réponse (cotée sur 5) et ton transfert en copie (coté sur 3).',
-  // La grille de la version complète (cours messagerie-2) : trois de ses mots viennent du fichier à modifier, que cette
-  // version ne fait pas. Voulu pour une classe de 2e qui a commencé par la version complète ; à revoir avant une 1re.
-  motsCroises:'messagerie-2',   // la grille s'ouvre toute seule à l'écran de fin (mots-croises/grilles.json)
+  texte:'Retrouve tes deux envois dans Outlook. Ton professeur vérifie ta réponse sur 5 et la copie du transfert sur 3.',
+  motsCroises:'messagerie-2-1re',   // la grille s'ouvre toute seule à l'écran de fin (mots-croises/grilles.json)
   citation:{texte:'Verba volant, scripta manent.', auteur:'Proverbe latin', source:'« Les paroles s’envolent, les écrits restent. »', lien:'Un mail envoyé reste : on le relit avant de cliquer sur Envoyer.'},
   plus:'Ajoute ton voisin à tes contacts, ton carnet d’adresses : dans Courrier, colonne d’icônes tout à gauche, icône Contacts ▸ Nouveau contact ▸ Prénom, Nom de famille, Adresse e-mail professionnelle ▸ Enregistrer. Si ton professeur te le propose, deviens aidant : va voir un camarade qui a sonné la cloche 🔔, explique avec des mots, ne touche pas sa souris.'
 };
