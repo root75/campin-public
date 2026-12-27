@@ -1675,9 +1675,74 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     c.append(l, aide);
     return c;
   }
+  // Le canal ne transporte qu'un signal vide. Google garde le filtrage, les messages
+  // et les droits. Un signal de clan ne doit pas réveiller moment() de toute l'école.
+  function canalClan(id, n){
+    return /^[0-9]{1,16}$/.test(String(id)) && Number.isInteger(n) && n >= 0 ? "clan-" + id + "-" + n : "";
+  }
+  function relaisClans(signale){
+    const derniers = new Map();
+    return e => {
+      if(!signale || !e || !Array.isArray(e.chats) || e.pasOuvert) return;
+      const t = Date.now();
+      e.chats.forEach((fil, n) => {
+        const canal = canalClan(e.id, n);
+        if(!canal || !Array.isArray(fil)) return;
+        // Réutilise la lecture du tableau toutes les 6 s, y compris pour les demandes d'aide.
+        const dernier = fil.reduce((i, m) => m.b ? i : Math.max(i, Number(m.i) || 0), 0);
+        const avant = derniers.get(canal);
+        if(avant && dernier <= avant.i && t - avant.t < 11500) return;
+        derniers.set(canal, { i: dernier, t });
+        signale(canal);
+      });
+    };
+  }
+
+  // Au repos, le tableau signale au moins toutes les deux lectures (~12 s).
+  // Ne ralentir qu'après un vrai signal du clan, jamais sur la seule ouverture
+  // du flux : le tableau peut être fermé, ancien, ou son POST refusé.
+  function ecouteClan(canal, adresse, lire){
+    let flux = null, dernierSignal = -Infinity, derniereLecture = -Infinity;
+    let actif = 0, attente = 0, fini = false;
+    function demande(){
+      if(fini || Date.now() - derniereLecture < 1500) return;
+      derniereLecture = Date.now();
+      lire();
+    }
+    function coupe(){
+      dernierSignal = -Infinity;
+      clearTimeout(attente);
+      if(flux){ flux.close(); flux = null; }
+    }
+    function tour(){
+      const base = canal && adresse && adresse();
+      if(!base && flux) coupe();
+      if(base && !flux && typeof EventSource === "function"){
+        try {
+          const f = new EventSource(base + "/flux?canal=" + canal);
+          flux = f;
+          f.addEventListener("signal", () => {
+            if(fini || flux !== f) return;
+            dernierSignal = Date.now();
+            clearTimeout(attente);
+            attente = setTimeout(demande, Math.random() * 800);
+          });
+          f.onerror = () => { if(flux === f) dernierSignal = -Infinity; };
+        } catch(_){ coupe(); }
+      }
+      if(Date.now() < actif || Date.now() - dernierSignal >= 16000) demande();
+    }
+    const timer = setInterval(tour, 4000);
+    tour();
+    return {
+      activite(){ actif = Date.now() + 18000; },
+      fermer(){ fini = true; clearInterval(timer); coupe(); }
+    };
+  }
+
   function eleve(o){
     const pl = o && o.pl;
-    if(partie && (!pl || pl.id !== partie.id)){ partie.fond.remove(); partie = null; }
+    if(partie && (!pl || pl.id !== partie.id)){ partie.fermeChat(); partie.fond.remove(); partie = null; }
     if(!pl || !pl.id || partie) return;
     style();
     const appel = o.appel || ((fn, ...a) => new Promise((oui, non) => google.script.run.withSuccessHandler(oui).withFailureHandler(non)[fn](...a)));
@@ -1756,18 +1821,45 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     const toasts = el("div", "pl-toasts"); toasts.setAttribute("aria-live", "polite"); fond.append(toasts);
     const zoneMots = el("div"); let motsVus = 0, dernier = null, ideeEnvoyee = false;
     /* Le chat de clan (Vincent, 15/12/2026 : « un chat par clan », « ils doivent pouvoir demander aux autres les questions ») :
-       une seule zone, gardée d'un dessin à l'autre (le texte tapé reste), relue toutes les 4 s tant que l'élève a un clan. */
+       une seule zone, gardée d'un dessin à l'autre (le texte tapé reste). */
     const chatZ = el("div", "pl-chat"), chatL = el("div", "pl-chat-l"), chatF = el("form", "pl-chat-f"), chatT = el("input"), chatB = el("button", null, "Envoyer"), chatM = el("p", "pl-erreur");
     chatT.type = "text"; chatT.maxLength = 200; chatT.autocomplete = "off"; chatT.placeholder = "Écris à ton clan…"; chatT.setAttribute("aria-label", "Message à ton clan"); chatB.type = "submit";
     chatF.append(chatT, chatB); chatZ.append(el("h3", null, "💬 Le chat de mon clan"), chatL, chatF, chatM);
-    let chatDernier = 0, chatTimer = 0, chatPartie = "";
+    let chatDernier = 0, chatPartie = "", suiviChat = null;
+    p.fermeChat = () => {
+      if(suiviChat) suiviChat.ecoute.fermer();
+      suiviChat = null; chatPartie = ""; chatDernier = 0;
+      chatL.replaceChildren(); chatT.value = ""; chatM.textContent = "";
+      chatT.disabled = chatB.disabled = false;
+    };
     let aideDonnee = 0, demandeFaite = "", demandeT = 0, demandeAides = 0; const DEMANDE_MAX = 60000;
     const chatAjoute = l => { (l || []).forEach(m => { if(m.i <= chatDernier) return; chatDernier = m.i;
       const li = el("div", "pl-chat-m" + (m.moi ? " pl-moi" : "")); li.append(el("b", null, m.p + " " + (m.n || "") + " : "), el("span", null, m.x)); chatL.append(li); });
       while(chatL.children.length > 30) chatL.firstChild.remove(); chatL.scrollTop = chatL.scrollHeight; };
-    const chatLis = () => { if(!vivant() || !chatPartie) return; appel("plateauChatLire", o.cours, chatPartie, chatDernier).then(x => { if(x && x.messages) chatAjoute(x.messages); if(x && x.coupe){ chatT.disabled = chatB.disabled = true; chatM.textContent = "Tu ne peux plus écrire dans le chat de ton clan pendant cette partie."; } }, () => {}); };
-    const chatEcris = (texte, question) => appel("plateauChatEcrire", o.cours, chatPartie, texte, question).then(x => { chatM.textContent = ""; if(x && x.messages) chatAjoute(x.messages); return true; },
-      err => { chatM.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Le chat arrive bientôt."); return false; });
+    const chatLis = () => {
+      const suivi = suiviChat;
+      if(!vivant() || !suivi || suivi.lit) return;
+      suivi.lit = true;
+      appel("plateauChatLire", o.cours, chatPartie, chatDernier).then(x => {
+        if(suivi !== suiviChat || !x) return;
+        if(x.messages && x.messages.length){ suivi.ecoute.activite(); chatAjoute(x.messages); }
+        if(x.coupe){ chatT.disabled = chatB.disabled = true; chatM.textContent = "Tu ne peux plus écrire dans le chat de ton clan pendant cette partie."; }
+      }, () => {}).finally(() => { suivi.lit = false; });
+    };
+    const chatEcris = async (texte, question) => {
+      const suivi = suiviChat;
+      if(!suivi) return false;
+      suivi.ecoute.activite();
+      try {
+        const x = await appel("plateauChatEcrire", o.cours, chatPartie, texte, question);
+        if(suivi !== suiviChat) return false;
+        chatM.textContent = ""; if(x && x.messages) chatAjoute(x.messages);
+        return true;
+      } catch(err){
+        if(suivi === suiviChat) chatM.textContent = String(err && err.message || err).replace(/^Error:\s*/, "").replace(/.*is not a function.*/, "Le chat arrive bientôt.");
+        return false;
+      }
+    };
     chatF.addEventListener("submit", ev => { ev.preventDefault(); const v = chatT.value.trim(); if(!v || chatB.disabled) return; chatB.disabled = true;
       chatEcris(v, false).then(ok => { chatB.disabled = false; if(ok) chatT.value = ""; chatT.focus(); }); });
     /* Amène l'élève au chat de son clan : la question en grand se range, « Plus d'infos » s'ouvre s'il le cache, le champ prend la main. */
@@ -1781,9 +1873,13 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     }
     function chatSuit(e){
       const dans = e && e.clan && e.clan.mien >= 0 && !e.clan.choisir;
-      if(!dans){ clearInterval(chatTimer); chatTimer = 0; return false; }
-      if(chatPartie !== String(e.id)){ chatPartie = String(e.id); chatDernier = 0; chatL.replaceChildren(); }
-      if(!chatTimer){ chatLis(); chatTimer = setInterval(() => { if(!vivant()){ clearInterval(chatTimer); chatTimer = 0; return; } chatLis(); }, 4000); }
+      if(!dans){ p.fermeChat(); return false; }
+      if(!suiviChat || chatPartie !== String(e.id) || suiviChat.clan !== e.clan.mien){
+        p.fermeChat();
+        chatPartie = String(e.id);
+        suiviChat = { clan: e.clan.mien };
+        suiviChat.ecoute = ecouteClan(canalClan(chatPartie, e.clan.mien), o.directClan, chatLis);
+      }
       return true;
     }
     /* La boîte à idées (Vincent, 14/12/2026 : « une petite enveloppe en bas du plateau ») : une idée par partie, 200 caractères. */
@@ -2419,7 +2515,7 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
       if(dernier && dernier.moment === "perso" && dernier.pauseAide > 0 && e && !(e.pauseAide > 0) && fond.querySelector(".pl-atelier")) toast(el("div", "pl-toast", "⏰ Le moment du personnage est fini : enregistre ton dessin, les défis commencent."), 10000);
       const ecritChat = ileFen && document.activeElement === chatT; if(e) e.luA = e.luA || Date.now();
       if(e && e.ile) chargeIles().catch(() => {});
-      if(!e || e.ferme){ partie = null; fond.remove(); return; }
+      if(!e || e.ferme){ p.fermeChat(); partie = null; fond.remove(); return; }
       if(!e.perso) return choix(e);
       const avant = vuPoste, porteCase = e.porte ? e.porte.c : 0;
       vuPoste = { vu: (e.pions || []).reduce((m, x) => Math.max(m, x.c), 0), moi: e.case, porte: porteCase };
@@ -3396,7 +3492,10 @@ body:has(.pl-dc-grand) :is(.pl-scene,.pl-voyage,.pl-mini,.pl-atelier,.pl-ile-fen
     }
     // Rien n'a bougé depuis la dernière lecture : pas de redessin (16/12/2026, 1E : tableau jugé lourd par Chrome). L'heure
     // compte à la minute près, pour que les temps affichés avancent quand même.
+    const prevenir = relaisClans(o.signaleClan);
     function lit(){ o.serveur("plateauClasse", etat.classe).then(e => { let sig = null;
+      if(ouvert !== etat) return;
+      prevenir(e);
       try { sig = JSON.stringify(Object.assign({}, e, { maintenant: Math.floor((Number(e && e.maintenant) || 0) / 60000) })) + "|" + etat.classe; } catch(_){}
       if(sig && sig === etat.dernierSig && z.querySelector(".pl-plateau")) return; etat.dernierSig = sig; dessine(e); }, e => { if(ouvert === etat) note.textContent = "Lecture impossible, nouvel essai dans 6 s."; }); }
     lit(); etat.minuterie = setInterval(lit, LECTURE);
