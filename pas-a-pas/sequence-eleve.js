@@ -559,10 +559,10 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
     let plOutil = null, plVoulu = null;
     function plateauClasse(pl){
       plVoulu = pl && pl.id ? pl : null;
-      if(window.Plateau) return Plateau.eleve({ pl: plVoulu, cours: o.cours });
+      if(window.Plateau) return Plateau.eleve({ pl: plVoulu, cours: o.cours, directClan: () => direct.branche ? DIRECT.adresse : "" });
       if(!plVoulu || plOutil) return;
-      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=escales-20261226"; x.onload = oui; x.onerror = non; document.head.append(x); });
-      plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours }), () => { plOutil = null; });
+      plOutil = new Promise((oui, non) => { const x = document.createElement("script"); x.src = "https://root75.github.io/campin-public/pas-a-pas/plateau.js?v=escales-20261226-clans-20261227"; x.onload = oui; x.onerror = non; document.head.append(x); });
+      plOutil.then(() => Plateau.eleve({ pl: plVoulu, cours: o.cours, directClan: () => direct.branche ? DIRECT.adresse : "" }), () => { plOutil = null; });
     }
 
     /* Le quiz de la classe (Vincent, 14/12/2026 : « c'est mieux quand c'est nous ») : la question au tableau, chacun répond

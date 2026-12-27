@@ -38,14 +38,24 @@ const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuv
   // Les jeux relus au tableau toutes les 6 s (13/12/2026) : sans ça, chaque relecture renvoyait tous les postes vers
   // Google (moment()) pendant toute la partie. Lancer, arrêter et prolonger un jeu envoient toujours leur signal.
   "plateauClasse","motsCroisesClasse","quizClasse"]);
+let prochainEssaiClan = 0;
+function envoieSignal(canal){
+  if(!DIRECT.essayer || typeof fetch !== "function" || MAIN.veille) return;
+  // Hors du labo, espacer les essais des clans. Les clics du professeur passent toujours.
+  if(canal && Date.now() < prochainEssaiClan) return;
+  let cle = ""; try { cle = localStorage.getItem("campin-direct-cle") || ""; } catch(e){}
+  const url = DIRECT.adresse + "/signal" + (canal ? "?canal=" + encodeURIComponent(canal) : "");
+  fetch(url, { method:"POST", keepalive:true, headers: cle ? { "X-Direct-Cle": cle } : {} })
+    .then(r => { prochainEssaiClan = r.ok ? 0 : Date.now() + 60000; })
+    .catch(() => { prochainEssaiClan = Date.now() + 60000; });
+}
 let signalDirectPrevu = 0;
 function signalDirect(){
   if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu || MAIN.veille) return;
   // Plusieurs appels d'un même clic (une classe et ses classes suivies) : un seul signal.
   signalDirectPrevu = setTimeout(()=>{
     signalDirectPrevu = 0;
-    let cle = ""; try { cle = localStorage.getItem("campin-direct-cle") || ""; } catch(e){}
-    fetch(DIRECT.adresse + "/signal", { method:"POST", keepalive:true, headers: cle ? { "X-Direct-Cle": cle } : {} }).catch(()=>{});
+    envoieSignal();
   }, 300);
 }
 if(SUIVI && DIRECT.essayer && typeof Proxy === "function"){
@@ -1595,7 +1605,9 @@ async function lanceJeu(j, classes, b, avant){
       await chargePlateau();
       const parties = await serveurCl("plateauEnsemble", cl, "lancer"), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
-      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
+      // Deux classes lancées ensemble peuvent partager le même numéro de partie.
+      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur,
+        signaleClan: SUIVI && servies.length === 1 ? envoieSignal : null });
     } else if(j.type === "quiz"){
       // Le quiz de la classe (Vincent, 14/12/2026) : quiz.js n'est chargé qu'ici, au premier lancement.
       await chargeQuiz();
@@ -1632,7 +1644,7 @@ let plateauOutil = null;
 function chargePlateau(){
   if(window.Plateau) return Promise.resolve();
   return plateauOutil || (plateauOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
-    x.src = SITE_JEUX + "pas-a-pas/plateau.js?v=escales-20261226"; x.onload = oui; x.onerror = ()=>{ plateauOutil = null; non(new Error("Le plateau ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
+    x.src = SITE_JEUX + "pas-a-pas/plateau.js?v=escales-20261226-clans-20261227"; x.onload = oui; x.onerror = ()=>{ plateauOutil = null; non(new Error("Le plateau ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
 }
 function chargeQuiz(){
   if(window.Quiz) return Promise.resolve();
