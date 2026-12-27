@@ -400,6 +400,7 @@ function dessine(d){
     if(SUIVI&&(e._d||d).reprisesParSuivi&&(e._d||d).peutReprendre){const cours=$("cours").value,seance=e._seance||choisie();const r=txt("button","btn vide","Recommencer");r.type="button";r.setAttribute("aria-label","Faire recommencer "+nom(e.email));r.addEventListener("click",()=>{choisirEtape(nom(e.email),NB_BLOCS[cours]||n,e.atteint).then(bloc=>{if(!bloc)return;r.disabled=true;google.script.run.withSuccessHandler(()=>{charge();}).withFailureHandler(err=>{r.disabled=false;erreur(err);}).noter(cours,{type:'prof-reprise',email:e.email,debut:seance.debut,bloc:bloc});});});n1.append(r);}
     const bv = boutonValider(e, d, NB_BLOCS[$("cours").value]||n); if(bv) n1.append(bv);
     n1.append(caseRecompense(e));
+    if(SUIVI && e.atelierCode != null) n1.append(boutonAtelierCode(e));
     const bi = boutonIntervention(e, d); if(bi) n1.append(bi);
     const h = td("hum", e.humeur ? e.humeur.split(" ")[0] : ""); if(e.humeur) h.title = e.humeur;
     const b = txt("div","barre");
@@ -2650,6 +2651,24 @@ function dessineClasses(d){
 }
 /* « Je m'occupe » : une case 🎁 à côté du nom. Cochée = la récompense est ouverte une heure pour cet élève.
    Partagée par le suivi en direct et la liste des élèves. */
+function boutonAtelierCode(e){
+  const seance = e._seance || choisie(), cours = $("cours").value;
+  const fin = Number(e.atelierCode), actif = fin > Date.now();
+  const heure = new Date(fin).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
+  const b = txt("button","btn vide",actif ? "Retirer Code · " + heure : "Code · 15 min");
+  b.type = "button";
+  b.title = actif ? "Fermer l’atelier sur la fiche de cet élève" : "Autoriser uniquement l’atelier de programmation, pendant le travail individuel";
+  b.setAttribute("aria-label", b.title + " · " + nom(e.email));
+  b.addEventListener("click", async () => {
+    if(MAIN.veille) return;
+    b.disabled = true;
+    try {
+      await serveur("autoriserAtelierCode", cours, seance.classe, seance.debut, e.email, !actif);
+      charge();
+    } catch(err){ b.disabled = false; erreur(err); }
+  });
+  return b;
+}
 function caseRecompense(e, apres){
   const fin = Number(e.recompense) || 0, l = txt("label", "recompense"), c = txt("input");
   c.type = "checkbox"; c.checked = !!fin;
