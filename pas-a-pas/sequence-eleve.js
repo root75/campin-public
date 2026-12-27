@@ -632,7 +632,7 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
         try {
           if(!codeModule) codeModule = new Promise((ok, non) => {
             const s = document.createElement("script");
-            s.src = "https://root75.github.io/campin-public/pas-a-pas/atelier-code.js?v=orbite1";
+            s.src = "https://root75.github.io/campin-public/pas-a-pas/atelier-code.js?v=orbite-projets1";
             s.onload = ok; s.onerror = non; document.head.append(s);
           });
           await codeModule;
