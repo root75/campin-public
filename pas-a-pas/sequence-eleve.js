@@ -610,6 +610,40 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
       if(document.hidden && !note && retourPoints !== String(l.id)){ retourPoints = String(l.id); extension("revenir"); }
       mesResultats(r, String(l.id));
     }
+    // Seule l'autorisation du professeur fait apparaître le bouton. Aucun lien libre.
+    let codeFin = 0, codeBouton = null, codeTimer, codeModule;
+    function proposeCode(fin){
+      if(!fin || fin <= Date.now()){
+        if(codeBouton) codeBouton.remove();
+        codeBouton = null; codeFin = 0; clearTimeout(codeTimer);
+        if(window.Orbite) window.Orbite.fermer();
+        return;
+      }
+      if(codeFin === fin) return;
+      proposeCode(0);
+      codeFin = fin;
+      const b = codeBouton = document.createElement("button");
+      b.type = "button";
+      b.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:48;background:#073d46;color:white;padding:13px 18px;font:bold 16px system-ui;border:2px solid #7cebd1;border-radius:14px;cursor:pointer";
+      const texte = "▶ Atelier code · jusqu’à " + new Date(fin).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
+      b.textContent = texte;
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          if(!codeModule) codeModule = new Promise((ok, non) => {
+            const s = document.createElement("script");
+            s.src = "https://root75.github.io/campin-public/pas-a-pas/atelier-code.js?v=orbite1";
+            s.onload = ok; s.onerror = non; document.head.append(s);
+          });
+          await codeModule;
+          if(codeBouton === b && codeFin > Date.now()) window.Orbite.ouvrir(fin);
+          b.textContent = texte;
+        } catch(_){ codeModule = null; b.textContent = "Chargement impossible · Réessayer"; }
+        finally { b.disabled = false; }
+      };
+      document.body.append(b);
+      codeTimer = setTimeout(() => proposeCode(0), fin - Date.now());
+    }
     function recoit(m){
       cadenas(m && m.cad);
       if(m && m.journal && !((m.mc && m.mc.id) || (m.pl && m.pl.id) || (m.qz && m.qz.id))) retourAuCours(m.journal);
@@ -637,6 +671,7 @@ button.sq-lire-jdc{background:#154c64;color:#fff;border:0;border-radius:9px;padd
         detail: m && { type: m.type, titre: m.titre, blocs: m.blocs }
       }));
       if(window.Recompense) Recompense.montre(m);   // « Je m'occupe » ouvert : bandeau en bas (recompense.js)
+      proposeCode(m && m.type === "atelier" && !m.journal && !m.pl && !m.mc && !m.qz && !m.commun && Number(m.atelierCode));
       if(window.Entraide) Entraide.recoit(m && m.ent);   // un camarade demande de l'aide (entraide.js)
       if(o.rappelDeSeance && m && m.tresorSeance) o.rappelDeSeance(m.tresorSeance);
       if(o.plafond) o.plafond(m && m.plafond);   // la classe s'arrête après un bloc
