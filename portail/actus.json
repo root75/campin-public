@@ -1,6 +1,12 @@
 {
- "maj": "2026-12-24",
+ "maj": "2026-12-27",
  "actus": [
+  {
+   "titre": "Au théâtre, Caroline Vigneaux dépoussière \"Le Cid\", de Corneille, pour les jeunes",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/au-theatre-caroline-vigneaux-depoussiere-le-cid-de-corneille-pour-les-jeunes_8305221.html",
+   "source": "franceinfo junior",
+   "date": "2026-12-27"
+  },
   {
    "titre": "Pourquoi offre-t-on des cadeaux à Noël ?",
    "lien": "https://www.lejde.be/uncategorized/2026/12/24/pourquoi-offre-t-on-des-cadeaux-a-noel-48235/",
@@ -66,12 +72,6 @@
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/prochaine-mission-spatiale-objectif-lune-mars-thomas-pesquet-repond-a-des-questions-d-enfants_8272826.html",
    "source": "franceinfo junior",
    "date": "2026-12-06"
-  },
-  {
-   "titre": "Que va étudier la mission BepiColombo autour de la planète Mercure ?",
-   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/que-va-etudier-la-mission-bepicolombo-autour-de-la-planete-mercure_8250550.html",
-   "source": "franceinfo junior",
-   "date": "2026-11-29"
   }
  ]
 }
