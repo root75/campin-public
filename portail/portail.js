@@ -58,6 +58,8 @@ function affiche(d){
   if(annee) for(const id of ["porte-revise", "toutes-revisions"]){ const a = $(id); if(a) a.href = SITE + "revisions/?niveau=" + annee; }
   mathsAnnee(annee, d.prof || d.apercu ? "" : d.classe);
   // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
+  globalThis.CuriositeClasse = { apercu:!!d.apercu, semaine:d.curiosite||null,
+    groupes:d.prof&&!d.apercu?d.selectionsCurieuses:null };
   globalThis.PortailClasse = { annee, cours: Array.isArray(d.cours) ? d.cours : [], prof: !!d.prof };
   try { document.dispatchEvent(new CustomEvent("portail-classe")); } catch(e) {}
   if(!d.prof || d.apercu) mesRevisions(d.cours);
