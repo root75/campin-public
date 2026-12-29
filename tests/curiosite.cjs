@@ -7,11 +7,14 @@ const js = lire("portail/decouvertes.js")+"\n"+lire("portail/curiosite.js")
   .replace("const catalogue = prof", "globalThis.cartes=locale; const catalogue = prof");
 const dateTest=new Date(2026,1,1);
 class Horloge extends Date{constructor(){super(+dateTest);}}
-for(const page of ["portail","enseignants"]){
-  const html = lire(page+"/index.html");
+{
+  const html = lire("portail/index.html");
   assert.match(html,/id="minute-curiosite"/);
   assert.match(html,/portail\/curiosite\.js"/);
 }
+// Le coin des enseignants ne porte plus « Curieux de tout » ni ses outils de classe (Vincent, 29/12/2026 : trop de
+// lignes, que personne n'utilise). Le portail des élèves le garde.
+assert.doesNotMatch(lire("enseignants/index.html"),/minute-curiosite|curiosite\.js|decouvertes\.js|outils-curieux\.js/);
 const memoire = new Map();
 function ouverture(role, active=false){
   const noeuds = new Map();
