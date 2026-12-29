@@ -29,7 +29,7 @@ const NOMMER = ["rat-de-ville-formatif", "rat-de-ville-6"];
 
 /* ----- État connecté : tout vient du serveur. ----- */
 function affiche(d){
-  if(!d || !d.email){ mathsAnnee(""); return; }   // compte hors école : la page reste dans son état public
+  if(!d || !d.email){ mathsAnnee(""); defiAnnee(""); return; }   // compte hors école : la page reste dans son état public
   $("non-connecte").hidden = true;
   $("bonjour").textContent = "Bonjour " + (d.prenom || "") + ", par où commences-tu ?";
   /* Élève sans classe : aucun lien pour choisir une classe (Vincent, 15/12/2026). Les élèves des autres professeurs
@@ -57,6 +57,7 @@ function affiche(d){
   // depuis le cache du serveur peut ne pas encore avoir le second lien : d'où le contrôle.)
   if(annee) for(const id of ["porte-revise", "toutes-revisions"]){ const a = $(id); if(a) a.href = SITE + "revisions/?niveau=" + annee; }
   mathsAnnee(annee, d.prof || d.apercu ? "" : d.classe);
+  defiAnnee(annee);
   // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
   globalThis.CuriositeClasse = { apercu:!!d.apercu, semaine:d.curiosite||null,
     groupes:d.prof&&!d.apercu?d.selectionsCurieuses:null };
@@ -550,8 +551,8 @@ function joue(id, titre, secours){
 $("jeu-fermer").addEventListener("click", () => { $("jeu-portail").hidden = true; $("jeu-zone").replaceChildren(); });
 function gras(t){ const b = document.createElement("b"); b.textContent = t; return b; }
 
-/* ----- Le défi du jour (Vincent, 25/11/2026). -----
-   Un défi de logique maison, le même pour tout le monde, qui change chaque jour d'école (lundi-vendredi ; le
+/* ----- L'énigme du jour (Vincent, 16/12/2026 ; « défi du jour » depuis le 25/11/2026). -----
+   Une énigme maison (devinette ou logique), plus facile en 1re (29/12/2026), qui change chaque jour d'école (lundi-vendredi ; le
    week-end garde celui du vendredi). Corrigé ici, sur la page : trois essais, puis la solution. Connecté, un défi
    réussi est noté sur le serveur (monProgres, clé « defi:AAAAMMJJ ») : un point portail, que l'élève et le
    professeur voient, et qui ne compte jamais dans une cote. « Pour aller plus loin » : une tâche du lab beOI,
@@ -573,7 +574,7 @@ function sansArticle(t){ return normalise(String(t == null ? "" : t).trim().repl
 function reponseJuste(defi, r){
   if(!defi) return false;
   if(defi.type === "choix") return r === defi.reponse;
-  if(defi.type === "nombre"){ const n = Number(String(r).trim().replace(",", ".")); return String(r).trim() !== "" && n === Number(defi.reponse); }
+  if(defi.type === "nombre"){ const m = String(r).trim().match(/^(\d+(?:[.,]\d+)?)\s*[a-zà-ÿ]*\s*\.?$/i); return !!m && Number(m[1].replace(",", ".")) === Number(defi.reponse); }   // « 9 moutons », « 2 kg » : l'unité est acceptée
   const bonnes = [defi.reponse].concat(Array.isArray(defi.accepte) ? defi.accepte : []);
   return sansArticle(r) !== "" && bonnes.some(b => normalise(r) === normalise(b) || sansArticle(r) === sansArticle(b));
 }
@@ -581,7 +582,7 @@ function reponseJuste(defi, r){
 function pointsDefis(etats){ return Object.keys(etats || {}).filter(k => /^defi:\d{8}$/.test(k) && etats[k] === "fait").length; }
 
 let DEFI = null, DEFI_ELEVE = false;
-function etatDefiLocal(){ try { const x = JSON.parse(localStorage.getItem("portail-defi") || "null"); if(x && DEFI && x.cle === DEFI.cle) return x; } catch(e) {} return DEFI ? { cle: DEFI.cle, essais: 0, fini: "" } : null; }
+function etatDefiLocal(){ try { const x = JSON.parse(localStorage.getItem("portail-defi") || "null"); if(x && DEFI && x.cle === DEFI.cle && x.id === DEFI.defi.id) return x; } catch(e) {} return DEFI ? { cle: DEFI.cle, id: DEFI.defi.id, essais: 0, fini: "" } : null; }
 function gardeDefi(x){ try { localStorage.setItem("portail-defi", JSON.stringify(x)); } catch(e) {} }
 function peintDefi(){
   if(!DEFI) return;
@@ -589,7 +590,7 @@ function peintDefi(){
   const fini = serveur ? "reussi" : local.fini, form = $("defi-form"), retour = $("defi-retour");
   $("defi-titre").textContent = d.titre;
   $("defi-etat").textContent = fini === "reussi" ? "✅ trouvée" : fini === "rate" ? "· réponse dans le cadre" : "";
-  if(DEFI.hier){ $("defi-hier").replaceChildren("La réponse d'hier (« " + DEFI.hier.titre + " ») : ", gras(DEFI.hier.reponse), "."); $("defi-hier").hidden = false; }
+  if(DEFI.hier){ $("defi-hier").replaceChildren("La réponse " + DEFI.quand + " (« " + DEFI.hier.titre + " ») : ", gras(DEFI.hier.reponse), ". " + (DEFI.hier.explication || "")); $("defi-hier").hidden = false; }
   $("defi-enonce").replaceChildren(...d.enonce.map(l => { const p = document.createElement("p"); p.textContent = l; return p; }));
   if(fini){
     form.replaceChildren(); form.hidden = true;
@@ -623,7 +624,7 @@ function peintDefi(){
     } else {
       champ = document.createElement("input"); champ.type = "text"; champ.setAttribute("aria-label", "Ta réponse");
       if(d.type === "nombre") champ.setAttribute("inputmode", "numeric");
-      champ.placeholder = "Ta réponse";
+      champ.placeholder = d.type === "nombre" ? "Ta réponse (un nombre)" : "Ta réponse";
       const b = document.createElement("button"); b.type = "submit"; b.className = "valider"; b.textContent = "Vérifier";
       form.replaceChildren(champ, b);
       form.onsubmit = e => { e.preventDefault(); valide(champ.value); };
@@ -631,23 +632,35 @@ function peintDefi(){
   }
   const pts = pointsDefis(PROGRES_SERVEUR);
   $("defi-points").textContent = "🧩 " + pts + " énigme" + (pts > 1 ? "s" : "") + " trouvée" + (pts > 1 ? "s" : "") + " · elles ne comptent pas dans tes cotes";
-  $("defi-points").hidden = !DEFI_ELEVE;
+  $("defi-points").hidden = !DEFI_ELEVE || !pts;
   $("defi").hidden = false;
 }
-function chargeDefi(maintenant){
+/** Les énigmes d'une année, dans l'ordre du fichier : « 1re » (plus facile) aussi quand la classe n'est pas connue. */
+function defisDe(t, annee){
+  const ids = (t && t.listes || {})[annee === "2" || annee === "3" ? "2e-3e" : "1re"];
+  return (Array.isArray(ids) ? ids : []).map(id => (t.defis || []).find(d => d.id === id)).filter(Boolean);
+}
+/** Ce que l'on dit de l'énigme d'avant : le lundi, c'est celle de vendredi ; le week-end garde l'énigme du vendredi. */
+function quandAvant(d){ const s = d.getDay(); return s === 1 ? "de vendredi" : s === 0 || s === 6 ? "de jeudi" : "d'hier"; }
+/** L'énigme attend l'année de la classe (defiAnnee) : sinon un élève de 2e verrait d'abord celle des 1res. */
+let DEFIS_LUS = null, DEFI_ANNEE = SUIVI ? null : "";
+function choisitDefi(maintenant){
+  const t = DEFIS_LUS; if(!t || DEFI_ANNEE === null) return;
+  const j = jourDefi(maintenant), liste = defisDe(t, DEFI_ANNEE), defi = aTour(liste, j.rang);
+  if(!defi || typeof defi.titre !== "string" || !Array.isArray(defi.enonce)) return;
+  const hier = aTour(liste, j.rang - 1);
+  DEFI = { cle: j.cle, defi, hier: hier && hier !== defi ? hier : null, quand: quandAvant(maintenant) };
+  const b = aTour(t.beoi, j.rang);   // l'Olympiade d'informatique : à partir de la 2e
+  if((DEFI_ANNEE === "2" || DEFI_ANNEE === "3") && b && typeof b.url === "string" && b.url.startsWith("https://lab.be-oi.be/")){
+    $("defi-beoi").href = b.url; $("defi-beoi").textContent = b.titre + (b.annee ? " (Olympiade " + b.annee + ")" : "") + " ▸";
+    $("defi-plus").hidden = false;
+  }
+  peintDefi();
+}
+function defiAnnee(annee){ DEFI_ANNEE = annee || ""; choisitDefi(new Date()); }
+function chargeDefi(){
   if(typeof fetch !== "function") return;
-  fetch(DEFIS).then(r => r.ok ? r.json() : Promise.reject()).then(t => {
-    const j = jourDefi(maintenant), defi = aTour(t.defis, j.rang);
-    if(!defi || typeof defi.titre !== "string" || !Array.isArray(defi.enonce)) return;
-    const hier = aTour(t.defis, j.rang - 1);
-    DEFI = { cle: j.cle, defi, hier: hier && hier !== defi ? hier : null };
-    const b = aTour(t.beoi, j.rang);
-    if(b && typeof b.url === "string" && b.url.startsWith("https://lab.be-oi.be/")){
-      $("defi-beoi").href = b.url; $("defi-beoi").textContent = b.titre + (b.annee ? " (Olympiade " + b.annee + ")" : "") + " ▸";
-      $("defi-plus").hidden = false;
-    }
-    peintDefi();
-  }).catch(() => {});
+  fetch(DEFIS).then(r => r.ok ? r.json() : Promise.reject()).then(t => { DEFIS_LUS = t; choisitDefi(new Date()); }).catch(() => {});
 }
 /** Professeur : « Voir en tant que » une classe, sous la ligne du compte. Chaque lien recharge le portail en aperçu. */
 function voirEnTantQue(d){
@@ -667,7 +680,7 @@ function defiConnecte(d){
   monProgres("").then(peintDefi, () => {});
   peintDefi();
 }
-chargeDefi(new Date());
+chargeDefi();
 
 /* ----- Un coup de pouce en maths (Vincent, 28/11/2026) : droit au cours de Khan Academy de son année. -----
    Une 1re voit le cours de 1re, une 2e le cours de 2e et les révisions pour le CE1D, une 3e le cours de 3e
@@ -893,7 +906,7 @@ function lienPortail(l){
 }
 
 if(SUIVI){
-  google.script.run.withSuccessHandler(affiche).withFailureHandler(() => mathsAnnee("")).portail((document.body && document.body.dataset && document.body.dataset.apercu) || "");
+  google.script.run.withSuccessHandler(affiche).withFailureHandler(() => { mathsAnnee(""); defiAnnee(""); }).portail((document.body && document.body.dataset && document.body.dataset.apercu) || "");
 } else if(location.protocol === "https:" && !/[?&]public\b/.test(location.search)){
   // « ?public » garde la page publique, pour la montrer sans être redirigé.
   // Sans compte de l'école, Google répond par sa page de connexion : le navigateur la refuse comme script, rien ne se passe.
@@ -943,6 +956,6 @@ if(typeof fetch === "function"){
     montre();
   }).catch(() => {});
 }
-globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, sansArticle, pointsDefis,
+globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, sansArticle, defisDe, quandAvant, pointsDefis,
   anneeDe, rejoindrePour, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
 })();

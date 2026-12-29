@@ -1,5 +1,5 @@
 {
-  "note": "L'énigme du jour du portail (ancien « défi du jour ») (portail/portail.js). Défis écrits pour le site : aucun énoncé beOI ni Castor recopié. Un défi change chaque jour d'école (lundi-vendredi), dans l'ordre de la liste, puis la liste recommence. Ajouter un défi = un objet en fin de liste. type : « nombre », « mot » (comparé sans majuscules, accents ni espaces) ou « choix » (reponse = le texte exact d'un des choix). « beoi » : les tâches du lab beOI vers lesquelles pointe « Pour aller plus loin », une par jour, à tour de rôle ; liens seulement. Liste relevée sur lab.be-oi.be (Épreuve logique) le 25/11/2026. Depuis le 16/12/2026, une devinette sur deux (id « dev-… », écrites pour le site ; « accepte » : autres réponses justes ; un article en tête est ignoré).",
+  "note": "L'énigme du jour du portail (ancien « défi du jour ») (portail/portail.js). Défis écrits pour le site : aucun énoncé beOI ni Castor recopié. Un défi change chaque jour d'école (lundi-vendredi), dans l'ordre de sa liste, puis la liste recommence. Ajouter une énigme = un objet dans « defis » et son id dans « listes ». type : « nombre », « mot » (comparé sans majuscules, accents ni espaces) ou « choix » (reponse = le texte exact d'un des choix). « beoi » : les tâches du lab beOI vers lesquelles pointe « Pour aller plus loin », une par jour, à tour de rôle ; liens seulement. Liste relevée sur lab.be-oi.be (Épreuve logique) le 25/11/2026. Depuis le 16/12/2026, une devinette sur deux (id « dev-… », écrites pour le site ; « accepte » : autres réponses justes ; un article en tête est ignoré). Depuis le 29/12/2026, deux « listes » (des id, dans l'ordre) : « 1re », plus facile, pour les 1res et pour une page sans classe connue ; « 2e-3e » pour les autres.",
   "beoi": [
     {
       "titre": "Construction d'Aqueducs",
@@ -222,6 +222,98 @@
       "url": "https://lab.be-oi.be/fr/a/2477537870695929381;p=1,7122528748040789673,4429983549991579600,4852546573863309097;pa=0"
     }
   ],
+  "listes": {
+    "1re": [
+      "dev-neige",
+      "suite-double",
+      "dev-clavier",
+      "envers",
+      "dev-champignon",
+      "pattes",
+      "dev-moutons",
+      "robot-ligne",
+      "dev-chaise",
+      "dix-jours",
+      "dev-serviette",
+      "niche",
+      "dev-bougie",
+      "file",
+      "dev-mois",
+      "course",
+      "dev-livre",
+      "cadenas",
+      "dev-trou",
+      "acrostiche",
+      "dev-ombre",
+      "boussole",
+      "dev-souris",
+      "pile",
+      "dev-ardoise",
+      "code-nombres",
+      "dev-n",
+      "bonbons",
+      "dev-filles",
+      "motif",
+      "dev-peigne",
+      "intrus",
+      "dev-carte",
+      "ages",
+      "dev-escalier",
+      "rang",
+      "dev-eponge",
+      "cesar",
+      "dev-avenir",
+      "dictionnaire",
+      "dev-prenom",
+      "grille",
+      "dev-promesse",
+      "poids",
+      "dev-silence",
+      "dev-timbre"
+    ],
+    "2e-3e": [
+      "robot-ligne",
+      "dev-clavier",
+      "repete",
+      "dev-timbre",
+      "pile",
+      "dev-moutons",
+      "file",
+      "dev-serviette",
+      "cesar",
+      "dev-mois",
+      "poids",
+      "dev-trou",
+      "rang",
+      "dev-souris",
+      "cadenas",
+      "dev-n",
+      "chemin",
+      "dev-filles",
+      "echanges",
+      "dev-peigne",
+      "pixels",
+      "dev-brique",
+      "si-sinon",
+      "dev-carte",
+      "billes",
+      "dev-escalier",
+      "motif",
+      "dev-eponge",
+      "tournoi",
+      "dev-avenir",
+      "variables",
+      "dev-prenom",
+      "menteurs",
+      "dev-promesse",
+      "grille",
+      "dev-silence",
+      "chemins",
+      "parite",
+      "dictionnaire",
+      "devinette"
+    ]
+  },
   "defis": [
     {
       "id": "robot-ligne",
@@ -238,16 +330,16 @@
     },
     {
       "id": "dev-clavier",
-      "titre": "Devinette : les touches",
+      "titre": "Devinette : toutes les lettres",
       "enonce": [
-        "J'ai des touches, mais je n'ouvre aucune porte.",
+        "J'ai toutes les lettres, mais je ne reçois jamais de courrier.",
         "On me tape dessus toute la journée, et je ne me plains jamais.",
         "Qui suis-je ?"
       ],
       "type": "mot",
       "reponse": "clavier",
       "indice": "Regarde devant toi, sur la table.",
-      "explication": "Le clavier a des touches (keys en anglais : les clés !)."
+      "explication": "Le clavier porte toutes les lettres de l'alphabet, et on tape dessus."
     },
     {
       "id": "repete",
@@ -338,7 +430,10 @@
       "reponse": "serviette",
       "accepte": [
         "essuie",
-        "essuie-main"
+        "essuie-main",
+        "essuie de bain",
+        "serviette de bain",
+        "torchon"
       ],
       "indice": "On s'en sert en sortant de la douche.",
       "explication": "La serviette te sèche… et c'est elle qui devient mouillée."
@@ -423,7 +518,9 @@
       "type": "mot",
       "reponse": "ordinateur",
       "accepte": [
-        "pc"
+        "pc",
+        "ordi",
+        "ordinateur portable"
       ],
       "indice": "Tu en as un devant toi.",
       "explication": "L'ordinateur a une souris… qui n'a rien à craindre des chats."
@@ -507,7 +604,14 @@
       "type": "mot",
       "reponse": "peigne",
       "accepte": [
-        "brosse"
+        "brosse",
+        "brosse à cheveux",
+        "scie",
+        "fourchette",
+        "râteau",
+        "engrenage",
+        "fermeture éclair",
+        "tirette"
       ],
       "indice": "On s'en sert le matin devant le miroir.",
       "explication": "Le peigne a des dents pour démêler les cheveux."
@@ -562,7 +666,11 @@
       "reponse": "carte",
       "accepte": [
         "plan",
-        "carte geographique"
+        "carte géographique",
+        "carte de géographie",
+        "atlas",
+        "globe",
+        "mappemonde"
       ],
       "indice": "On la regarde pour trouver son chemin.",
       "explication": "Sur une carte, tout est dessiné."
@@ -590,9 +698,14 @@
       "type": "mot",
       "reponse": "escalier",
       "accepte": [
-        "escaliers"
+        "escaliers",
+        "route",
+        "chemin",
+        "sentier",
+        "échelle",
+        "rampe"
       ],
-      "indice": "Tu l'as pris ce matin pour arriver en classe.",
+      "indice": "On le prend pour changer d'étage.",
       "explication": "On monte et descend l'escalier ; lui reste en place."
     },
     {
@@ -675,7 +788,8 @@
       "type": "mot",
       "reponse": "prénom",
       "accepte": [
-        "nom"
+        "nom",
+        "nom de famille"
       ],
       "indice": "Les autres le disent pour t'appeler.",
       "explication": "Ton prénom : ce sont les autres qui le disent le plus."
@@ -710,7 +824,11 @@
       "type": "mot",
       "reponse": "promesse",
       "indice": "« Je te le jure… »",
-      "explication": "Une promesse se fait, se tient ou se rompt."
+      "explication": "Une promesse se fait, se tient ou se rompt.",
+      "accepte": [
+        "serment",
+        "parole"
+      ]
     },
     {
       "id": "grille",
@@ -721,7 +839,7 @@
         "Sur quelle case arrive-t-il ? (exemple de réponse : B4)"
       ],
       "type": "mot",
-      "reponse": "d2",
+      "reponse": "D2",
       "indice": "↑ change le numéro de ligne, → change la lettre de colonne.",
       "explication": "↑ ↑ : A3. → → → : D3. ↓ : D2."
     },
@@ -797,6 +915,288 @@
       "reponse": "7",
       "indice": "Commence par 50 : à chaque essai, tu peux couper ce qui reste en deux.",
       "explication": "En coupant en deux à chaque essai : 100 → 50 → 25 → 12 → 6 → 3 → 1. Sept essais suffisent toujours, six non."
+    },
+    {
+      "id": "pattes",
+      "titre": "Les pattes",
+      "enonce": [
+        "Dans une cour, il y a 2 chiens et 3 poules.",
+        "Combien de pattes comptes-tu en tout ?"
+      ],
+      "type": "nombre",
+      "reponse": "14",
+      "indice": "Un chien a 4 pattes, une poule en a 2.",
+      "explication": "2 × 4 = 8 et 3 × 2 = 6. En tout : 8 + 6 = 14 pattes."
+    },
+    {
+      "id": "suite-double",
+      "titre": "La suite",
+      "enonce": [
+        "Voici une suite de nombres : 2, 4, 8, 16, …",
+        "Quel nombre vient juste après ?"
+      ],
+      "type": "nombre",
+      "reponse": "32",
+      "indice": "Que fait-on pour passer de 4 à 8, puis de 8 à 16 ?",
+      "explication": "On double à chaque fois : 16 × 2 = 32."
+    },
+    {
+      "id": "dix-jours",
+      "titre": "Dans dix jours",
+      "enonce": [
+        "Aujourd'hui, c'est mardi.",
+        "Quel jour serons-nous dans 10 jours ?"
+      ],
+      "type": "choix",
+      "choix": [
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi"
+      ],
+      "reponse": "vendredi",
+      "indice": "Dans 7 jours, ce sera de nouveau mardi.",
+      "explication": "Dans 7 jours, c'est mardi. Il reste 3 jours : mercredi, jeudi, vendredi."
+    },
+    {
+      "id": "envers",
+      "titre": "Le mot à l'envers",
+      "enonce": [
+        "Un mot a été écrit à l'envers : ELOCE",
+        "Quel est ce mot ?"
+      ],
+      "type": "mot",
+      "reponse": "école",
+      "indice": "Lis-le de droite à gauche.",
+      "explication": "E, C, O, L, E : ÉCOLE."
+    },
+    {
+      "id": "niche",
+      "titre": "Les lettres mélangées",
+      "enonce": [
+        "Prends les cinq lettres du mot NICHE et change leur ordre.",
+        "Tu obtiens un animal. Lequel ?"
+      ],
+      "type": "mot",
+      "reponse": "chien",
+      "indice": "Il dort souvent dans une niche !",
+      "explication": "N, I, C, H, E dans un autre ordre : CHIEN."
+    },
+    {
+      "id": "boussole",
+      "titre": "Le robot tourne",
+      "enonce": [
+        "Un robot regarde vers le nord.",
+        "Il tourne à droite, puis encore à droite.",
+        "Vers où regarde-t-il maintenant ?"
+      ],
+      "type": "choix",
+      "choix": [
+        "le nord",
+        "l'est",
+        "le sud",
+        "l'ouest"
+      ],
+      "reponse": "le sud",
+      "indice": "À droite du nord, il y a l'est.",
+      "explication": "Nord, puis est, puis sud : il a fait un demi-tour."
+    },
+    {
+      "id": "ages",
+      "titre": "La petite sœur",
+      "enonce": [
+        "Tom a 12 ans. Sa sœur a 3 ans de moins que lui.",
+        "Quel âge aura sa sœur dans 5 ans ?"
+      ],
+      "type": "nombre",
+      "reponse": "14",
+      "indice": "Cherche d'abord l'âge de sa sœur aujourd'hui.",
+      "explication": "Aujourd'hui, elle a 12 − 3 = 9 ans. Dans 5 ans : 9 + 5 = 14 ans."
+    },
+    {
+      "id": "acrostiche",
+      "titre": "Le mot caché",
+      "enonce": [
+        "Lis bien ces six mots : Souris, Onglet, Ligne, Écran, Icône, Lien.",
+        "Un septième mot s'y cache. Lequel ?"
+      ],
+      "type": "mot",
+      "reponse": "soleil",
+      "indice": "Regarde la première lettre de chaque mot.",
+      "explication": "S, O, L, E, I, L : SOLEIL."
+    },
+    {
+      "id": "course",
+      "titre": "La course",
+      "enonce": [
+        "Tu participes à une course.",
+        "Tu dépasses la personne qui est deuxième.",
+        "À quelle place es-tu maintenant ?"
+      ],
+      "type": "choix",
+      "choix": [
+        "première",
+        "deuxième",
+        "troisième"
+      ],
+      "reponse": "deuxième",
+      "indice": "Tu prends la place de la personne que tu dépasses.",
+      "explication": "Tu prends sa place : tu es deuxième. La première personne est toujours devant."
+    },
+    {
+      "id": "bonbons",
+      "titre": "Le partage",
+      "enonce": [
+        "Trois amis se partagent 12 bonbons : chacun en reçoit autant.",
+        "Ensuite, chacun mange un bonbon.",
+        "Combien de bonbons reste-t-il à chacun ?"
+      ],
+      "type": "nombre",
+      "reponse": "3",
+      "indice": "Commence par partager 12 en trois.",
+      "explication": "12 ÷ 3 = 4 bonbons chacun. Chacun en mange un : 4 − 1 = 3."
+    },
+    {
+      "id": "code-nombres",
+      "titre": "Le code des nombres",
+      "enonce": [
+        "Dans ce code, A = 1, B = 2, C = 3, et ainsi de suite.",
+        "Quel mot se cache derrière 3 - 1 - 6 - 5 ?"
+      ],
+      "type": "mot",
+      "reponse": "café",
+      "indice": "Compte sur tes doigts : A, B, C…",
+      "explication": "3 = C, 1 = A, 6 = F, 5 = E : CAFÉ."
+    },
+    {
+      "id": "intrus",
+      "titre": "L'intrus",
+      "enonce": [
+        "Un de ces quatre mots n'a rien à faire avec les trois autres : clavier, souris, écran, cartable.",
+        "Lequel ?"
+      ],
+      "type": "choix",
+      "choix": [
+        "clavier",
+        "souris",
+        "écran",
+        "cartable"
+      ],
+      "reponse": "cartable",
+      "indice": "Trois de ces objets se branchent.",
+      "explication": "Le clavier, la souris et l'écran font partie de l'ordinateur. Le cartable, non."
+    },
+    {
+      "id": "dev-champignon",
+      "titre": "Devinette : le chapeau",
+      "enonce": [
+        "J'ai un pied et un chapeau, mais je n'ai ni chaussure ni tête.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "champignon",
+      "indice": "On me trouve dans la forêt, en automne.",
+      "explication": "Un champignon a un pied et un chapeau."
+    },
+    {
+      "id": "dev-neige",
+      "titre": "Devinette : la chute",
+      "enonce": [
+        "Je tombe souvent en hiver, sans jamais me faire mal.",
+        "Je suis toute blanche.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "neige",
+      "accepte": [
+        "flocon",
+        "flocon de neige"
+      ],
+      "indice": "On peut en faire un bonhomme.",
+      "explication": "La neige tombe, et tout devient blanc."
+    },
+    {
+      "id": "dev-chaise",
+      "titre": "Devinette : quatre pieds",
+      "enonce": [
+        "J'ai quatre pieds, mais je ne marche jamais.",
+        "J'ai un dossier, mais je ne suis pas dans un ordinateur.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "chaise",
+      "accepte": [
+        "fauteuil",
+        "siège"
+      ],
+      "indice": "Tu es peut-être dessus en ce moment.",
+      "explication": "La chaise a quatre pieds et un dossier."
+    },
+    {
+      "id": "dev-bougie",
+      "titre": "Devinette : je rapetisse",
+      "enonce": [
+        "Quand on m'allume, je brille, mais je deviens de plus en plus petite.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "bougie",
+      "accepte": [
+        "chandelle",
+        "allumette"
+      ],
+      "indice": "On en met sur les gâteaux d'anniversaire.",
+      "explication": "En brûlant, la bougie fond et rapetisse."
+    },
+    {
+      "id": "dev-livre",
+      "titre": "Devinette : les feuilles",
+      "enonce": [
+        "J'ai des feuilles, mais je ne suis pas un arbre.",
+        "J'ai un dos, mais je n'ai jamais mal.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "livre",
+      "accepte": [
+        "cahier",
+        "bouquin",
+        "classeur",
+        "carnet",
+        "manuel"
+      ],
+      "indice": "Il y en a plein à la bibliothèque.",
+      "explication": "Un livre a des feuilles, et son côté relié s'appelle le dos."
+    },
+    {
+      "id": "dev-ombre",
+      "titre": "Devinette : partout avec toi",
+      "enonce": [
+        "Au soleil, je te suis partout.",
+        "Dans le noir, je disparais.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "ombre",
+      "indice": "Regarde par terre quand il y a du soleil.",
+      "explication": "Ton ombre te suit, et elle a besoin de lumière pour exister."
+    },
+    {
+      "id": "dev-ardoise",
+      "titre": "Devinette : noire ou blanche",
+      "enonce": [
+        "Quand je suis propre, je suis noire.",
+        "Quand je suis sale, je suis blanche.",
+        "Qui suis-je ?"
+      ],
+      "type": "mot",
+      "reponse": "ardoise",
+      "accepte": [
+        "tableau",
+        "tableau noir"
+      ],
+      "indice": "On écrit dessus à la craie.",
+      "explication": "L'ardoise est noire ; la craie la rend blanche."
     }
   ]
 }

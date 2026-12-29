@@ -177,12 +177,12 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .nouvelle-titre a{text-decoration:none}.nouvelle-titre a:hover{text-decoration:underline}
 .lien{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .defi{margin:12px 0 0;border:1px solid var(--trait);border-radius:14px;background:var(--carte);max-width:46rem}
-.defi summary{cursor:pointer;padding:10px 14px;font-size:17px;color:var(--texte);list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.defi summary{cursor:pointer;padding:10px 14px;font-size:17px;color:var(--texte);list-style:none;display:flex;gap:10px;align-items:baseline;white-space:nowrap}
 .defi summary::-webkit-details-marker{display:none}
 .defi summary::after{content:"Je cherche ▾";margin-left:auto;color:var(--accent);font-weight:700;font-size:15px}
 .defi[open] summary::after{content:"Replier ▴"}
 .defi .defi-h{font:700 17px var(--titre);color:var(--ok)}
-.defi .defi-titre{font:600 17px/1.3 var(--titre);color:var(--texte)}
+.defi .defi-titre{font:600 17px/1.3 var(--titre);color:var(--texte);min-width:0;overflow:hidden;text-overflow:ellipsis}
 .defi .defi-etat{color:var(--ok);font-weight:700;font-size:15px}
 .defi-corps{padding:0 14px 12px}
 .defi-corps p{margin:6px 0 0;font-size:16px;color:var(--doux)}
@@ -196,6 +196,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .defi .defi-points{color:var(--ok);font-weight:700}
 .defi .defi-hier{font-size:15px}
 .defi-plus a{color:var(--accent)}
+@media (max-width:560px){.defi:not([open]) .defi-titre{display:none}.defi summary::after{content:"▾"}.defi[open] summary::after{content:"▴"}.defi[open] summary{white-space:normal}}
 .maths .maths-pas{font-size:14px;color:var(--doux);margin:0}
 .maths-cours{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .maths-cours a{font:inherit;font-size:17px;min-height:44px;display:inline-flex;align-items:center;padding:6px 16px;border-radius:10px;border:1px solid var(--trait);background:var(--fond2);color:var(--texte);text-decoration:none}
@@ -282,7 +283,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <p class="phrase" id="phrase" hidden><span id="phrase-texte"></span> <span class="phrase-source" id="phrase-source"></span></p>
     <!-- L'énigme du jour (Vincent, 16/12/2026 ; l'ancien « défi du jour » du bas de page, 25/11/2026) : sous la phrase du
          jour, repliée en une ligne pour ne pas retarder le début du cours ; un clic l'ouvre. Une par jour d'école,
-         la même pour tout le monde (defi/defis.json), corrigée sur la page ; la réponse de la veille se lit le lendemain.
+         plus facile en 1re (defi/defis.json, « listes »), corrigée sur la page ; la réponse de la veille se lit le lendemain.
          Connecté, une énigme trouvée donne un point portail, qui ne compte jamais dans une cote. -->
     <details class="defi" id="defi" hidden>
       <summary><span class="defi-h">🧩 L'énigme du jour</span> <span class="defi-titre" id="defi-titre"></span> <span class="defi-etat" id="defi-etat"></span></summary>
