@@ -52,6 +52,12 @@ dialog img{max-height:76dvh;max-width:88vw;display:block;margin:auto auto 10px}
 pre,textarea{display:block;width:100%;font:600 19px/1.28 monospace;letter-spacing:.22em;background:var(--papier);color:var(--titre);padding:10px 14px;border-radius:9px;border:1px solid var(--doux);margin:8px 0}
 textarea{resize:vertical}
 #atelier2 .ligne{margin-top:10px}
+#proposition{margin:16px 0 10px;padding:12px 14px;border:1px solid var(--doux);border-radius:12px}
+#proposition summary{font-weight:650;color:var(--titre);cursor:pointer}
+#proposition label{display:block;margin-top:10px;font-weight:600}
+#proposition input{display:block;width:100%;margin:4px 0;padding:9px 12px;border:1px solid var(--doux);border-radius:8px;font:inherit;color:var(--encre);background:var(--papier)}
+#proposition p{margin-top:8px}
+#proposition button{margin-top:12px;max-width:100%}
 #stop{margin-top:12px}
 @media(max-width:600px){
  #choix{gap:6px}#choix button{font-size:14px;padding:12px 8px}
@@ -104,7 +110,18 @@ textarea{resize:vertical}
   <button id="charger" class="principal">Essayer ce code</button>
   <p id="erreur" role="alert" class="retour"></p>
  </div>
- <small>Ton dessin reste dans cette page. Recopie son code avant de fermer si tu veux le garder.</small>
+ <details id="proposition" hidden>
+  <summary>Proposer mon dessin pour « Curieux de tout »</summary>
+  <p>Utilise ton propre dessin. Écris une question que la classe pourra résoudre en l’observant. Ne donne ni nom, ni adresse, ni lien.</p>
+  <label>Titre <input id="titreDessin" maxlength="60" autocomplete="off" placeholder="Une fusée en pixels"></label>
+  <label>Question <input id="questionDessin" maxlength="160" autocomplete="off" placeholder="Combien de pixels forment les ailes ?"></label>
+  <label>Réponse expliquée <input id="pisteDessin" maxlength="300" autocomplete="off" placeholder="Explique comment tu as trouvé la réponse."></label>
+  <p>Fais essayer ta question à un camarade avant de lui montrer la réponse.</p>
+  <button id="exporterDessin" class="principal">Télécharger ma proposition</button>
+  <p id="etatDessin" role="status" class="retour"></p>
+  <small>Si le professeur le demande, dépose le fichier dans Classroom. Lui seul peut choisir de montrer ta création à la classe.</small>
+ </details>
+ <small>Rien n’est envoyé automatiquement. Pour conserver ton dessin, copie son code ou télécharge ta proposition avant de fermer.</small>
 </section>
 <div class="ligne entre" id="stop" hidden><small>Tu peux t’arrêter dès que le professeur te le demande.</small><button id="ranger">Ranger mon défi</button></div>
 `;
@@ -222,7 +239,7 @@ function affiche(){
  el("annuler").disabled=!historique.length;
 }
 function inverse(i){
- valeurs[i]=1-valeurs[i];el("bilan").textContent="";affiche();
+ valeurs[i]=1-valeurs[i];el("bilan").textContent="";el("etatDessin").textContent="";affiche();
 }
 for(let i=0;i<64;i++){
  const b=document.createElement("button");
@@ -232,8 +249,36 @@ for(let i=0;i<64;i++){
 }
 el("annuler").onclick=()=>{if(historique.length)inverse(historique.pop())};
 el("chiffres").onchange=affiche;
+// Même format que l’import du portail professeur. Aucun identifiant ni donnée de session.
+const champsDessin={titre:el("titreDessin"),question:el("questionDessin"),piste:el("pisteDessin")};
+for(const champ of Object.values(champsDessin)) champ.oninput=()=>{el("etatDessin").textContent="";};
+el("exporterDessin").onclick=()=>{
+ if(!libre || ouvert!==2) return;
+ const etat=el("etatDessin"), fiche={pixels:valeurs.join("")};
+ if(!valeurs.includes(1)){
+   etat.textContent="Allume au moins un pixel sur la grille.";
+   cases[0].focus();return;
+ }
+ for(const [cle,champ] of Object.entries(champsDessin)){
+   const texte=champ.value.trim();
+   if(!texte || texte.length>champ.maxLength || /[<>\u0000-\u001f@]|https?:|www\./i.test(texte)){
+     etat.textContent="Vérifie le champ « "+champ.parentElement.textContent.trim()+" ». Écris du texte sans lien ni adresse.";
+     champ.focus();return;
+   }
+   fiche[cle]=texte;
+ }
+ const lien=document.createElement("a");
+ lien.download="decouverte.json";
+ lien.href=URL.createObjectURL(new Blob([JSON.stringify(fiche)],{type:"application/json"}));
+ lien.click();
+ setTimeout(()=>URL.revokeObjectURL(lien.href),2000);
+ etat.textContent="Fichier préparé. Vérifie que decouverte.json se trouve dans tes téléchargements. Rien n’a été envoyé.";
+};
 function dessiner(creatif,lignes=motifs[numero]){
  libre=creatif;historique=[];valeurs.fill(0);
+ el("proposition").hidden=!libre;el("proposition").open=false;
+ for(const champ of Object.values(champsDessin)) champ.value="";
+ el("etatDessin").textContent="";
  el("echange").hidden=true;
  cible=lignes.join("");
  el("but").textContent=libre?"Ton code à transmettre":"Code à reproduire";
