@@ -236,6 +236,41 @@ facultatifs, jamais affichés à l'élève : `q.solution` (le programme modèle 
 fait passer) et `q.pourProf` (la réponse d'une saisie corrigée par une fonction `ok`). Contrôle : `tests/reponses-prof.cjs`.
 Vérifier dans le test que la réponse d'une version ne valide pas les deux autres.
 
+## « Je demande de l'aide » : la cloche, le groupe, puis la classe (21/12/2026)
+
+`"entraide": true` en tête du `preuves.json` d'un cours, et rien dans la fiche. Coupé partout ailleurs, dans l'aperçu,
+hors séance et pour un cours dont l'identifiant finit par `-eval`.
+
+- À l'ouverture de la séquence, l'élève choisit son groupe (2 minutes, 4 places) ; le site range ensuite les autres.
+- **La cloche est l'entrée, à n'importe quel bloc** : un clic demande « Qu'est-ce qui ne va pas ? ». La phrase part au
+  groupe, et à toute la classe au bout de 90 secondes. Seul un élève qui a réussi ce bloc peut aider, un seul à la fois.
+- « ✏️ Modifier » corrige la phrase sans perdre sa place ni son aidant. La demande se lit aussi dans la carte du groupe,
+  puis sous « Mon groupe ». Seul dans son groupe : la demande part tout de suite à la classe.
+- **« Tu veux un coup de main ? »** : proposé à l'élève qui dépasse le temps prévu du bloc (`min`, cinq minutes au moins), hors
+  étape ensemble. S'il dit oui, le serveur invite un seul camarade à la fois, d'abord ceux qui ont fini, dans son groupe puis
+  dans la classe, et le moins sollicité d'abord. Sans réponse en 60 s ou « Pas maintenant », au suivant ; plus personne, la demande
+  s'ouvre à tous. « Je cherche encore » : redemandé une fois, cinq minutes plus tard, et noté dans « Entraide » avec le temps passé.
+- **« 🚶 Viens me voir »** : on commence toujours par écrit, chacun à sa place. Quand le message de l'aidant n'a pas suffi, l'élève aidé
+  peut lui proposer de venir ; l'aidant clique « J'y vais » s'il le veut, ou continue d'écrire. Deux élèves debout à la fois
+  (`ENT_DEBOUT`), cinq minutes chacun, sans toucher la souris. Une étape ensemble les rappelle à leur place.
+- **Démo** : [`aide-demo/`](../aide-demo/), deux postes côte à côte avec ce module et un faux serveur, réservée au professeur
+  (`?prof=chouette` une fois). Une règle qui change dans `Code.gs` se change aussi dans `aide-demo/demo.js`. Essai : `outils/essai-aide-demo.cjs`.
+- **Reprendre la main** : ouvrir une étape ensemble du déroulé (tout sauf `atelier` et `fin`) met l'aide en pause. Les
+  fenêtres se cachent, les demandes et leurs délais s'arrêtent, la cloche sonne le professeur. L'étape en autonomie suivante,
+  ou l'arrêt du déroulé, fait tout repartir : demandes, aidants et textes commencés. Pas de bouton de plus.
+- Le professeur est sonné, avec la phrase, si personne n'a pris la demande après 3 minutes, ou si l'élève aidé clique
+  « Ça ne suffit pas ». Cette sonnerie compte dans les trois par heure ; les demandes au groupe, non.
+- Demande faite devant la question de preuve : l'aidant voit la question, et le message qui contient la réponse est
+  refusé (« Explique sans donner le mot »). Pendant les gestes, une `redaction` ou une question `mixte` : rien à protéger.
+  Le serveur reconnaît la réponse dans `c[0]`, `mots`, `regle.egal/exact/contient/motif`, à une faute près. Pour un autre
+  mot à bannir : `"interdits": ["enveloppe"]` dans la question. Un `ok` dans la page n'est pas couvert.
+- Hors séance ou dans un cours sans `entraide`, la cloche sonne directement le professeur, comme partout.
+- Le tableau montre la demande et chaque indice sur la ligne de l'élève, et nomme ceux qui ont aidé à trouver.
+  Tout est gardé dans l'onglet « Entraide », refus compris.
+
+**À relire avant d'activer** : un `faux` ou un `aide` qui donne la réponse rend la demande inutile. Une liste peut porter
+plus de trois versions : le tirage prend la longueur de la liste, et plus de versions limite le souffleur à voix haute.
+Code : [`entraide.js`](entraide.js), `Code.gs` ▸ « Je demande de l'aide ». Essai : `essai-entraide.cjs` (campin-pedagogique).
 
 ## La scène de bloc (blocs sans code)
 
@@ -352,7 +387,7 @@ Une étape terminée se fête : bravo et confettis.
 
 ## Ce que le moteur fait seul
 
-Humeur du jour au bloc 1 ; avis en fin de parcours ; cloche 🔔 « J'attends de l'aide » (à la sonnerie, « Ça coince ? » du bloc s'ouvre dans une fenêtre que l'élève referme, cloche allumée (20/11/2026) ; relue du
+Humeur du jour au bloc 1 ; avis en fin de parcours (« C'était comment ? » : un clic, puis une phrase facultative), juste après la grille « Moi » et avant les mots croisés (22/12/2026 : placé dessous, presque personne ne le voyait) ; cloche 🔔 « J'attends de l'aide » (à la sonnerie, « Ça coince ? » du bloc s'ouvre dans une fenêtre que l'élève referme, cloche allumée (20/11/2026) ; relue du
 serveur après un rechargement, éteinte quand le professeur la traite ; **un clic sonne, sans question ni motif avant** (17/11/2026), **3 sonneries par heure au plus** (une sonnerie éteinte par l'élève dans la minute ne compte pas ; tant que la demande est en cours, la cloche bouge un peu toutes les 3 secondes) — code commun [`cloche.js`](cloche.js), à charger
 avant `blocs.js` comme dans `modele/index.html`) ; bandeau « bravo » ; reprise de
 l'avancement depuis le serveur ; aperçu professeur `#bloc=N` avec le choix de la version de la preuve ;

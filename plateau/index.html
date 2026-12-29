@@ -21,14 +21,21 @@ imaginaires et quelques défis d'essai. Rien n'est enregistré ailleurs. En clas
 professeur et le serveur corrige.</p>
 <p><a class="b" href="?vue=eleve">Jouer une partie comme un élève</a>
 <a class="b" href="?vue=tableau">Voir le plateau au tableau</a>
+<a class="b" href="?vue=eleve&amp;escales">🧭 Essayer les 7 escales</a>
+<a class="b" href="?vue=tableau&amp;cap">🏆 Voir le cap des 80 %</a>
 <a class="b" href="?vue=eleve&amp;jeu=course">Essayer la course</a>
 <a class="b" href="?vue=eleve&amp;jeu=grille">Essayer la mini-grille</a>
 <a class="b" href="?vue=eleve&amp;jeu=paires">Essayer les paires</a>
 <a class="b" href="?vue=eleve&amp;jeu=trois">Essayer les trois pareils</a>
 <a class="b" href="?vue=eleve&amp;dc=1">Essayer un défi de clan</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;arene=1">Essayer l'arène ⚔️</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;jeu=laby">Essayer le labyrinthe 🌀</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;enquete">Essayer l'enquête 🔎</a>
+<a class="b" href="?vue=eleve&amp;zero&amp;ile">Essayer l'île en grand 🏝️</a>
 <a class="b vide" href="?zero">Remettre l'essai à zéro</a></p>
-<p>Chaque clic sur « Jouer une partie » ouvre une nouvelle partie de huit défis : c'est ce qui se passe d'une séance
-à l'autre. La porte de la case 10 s'ouvre quand la classe a assez de clés.</p>
+<p>Trois étapes à découvrir : la crique aux lanternes, la forêt des lucioles et le refuge des étoiles. Chaque manche ouvre un nouveau décor.</p>
+<p>Chaque clic sur « Jouer une partie » ouvre une nouvelle partie de vingt défis en trois manches : c'est ce qui se passe d'une séance
+à l'autre. Aux cases 20 et 40, réunis les indices du clan pour ouvrir la porte.</p>
 </main>
 <script>
 /* Page d'essai réservée au professeur (Vincent, 15/12/2026 : un élève de 3e y jouait pendant le cours, la page étant
@@ -46,8 +53,9 @@ professeur et le serveur corrige.</p>
     return;
   }
   const charge = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; document.body.appendChild(s); });
-  charge('../pas-a-pas/plateau.js?v=aide-20261216').then(() => charge('essai.js?v=aide-20261216'));
+  charge('../pas-a-pas/plateau.js?v=escales-20261226').then(() => charge('essai.js?v=escales-20261226'));
 })();
 </script>
 </body>
 </html>
+

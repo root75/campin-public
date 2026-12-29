@@ -148,7 +148,29 @@ console.log('OK messagerie-2-1re : '+buts+' vues titrées par leur but.');}
 // le moteur la monte dans la page, et les deux fichiers changent de version pour que les postes les rechargent.
 {const fsM=require('node:fs'),FM=require('../messagerie-2-1re/pas-a-pas/fiche.js'),pageM=fsM.readFileSync(__dirname+'/../messagerie-2-1re/pas-a-pas/index.html','utf8');
 const grilles=JSON.parse(fsM.readFileSync(__dirname+'/../mots-croises/grilles.json','utf8')).grilles,moteur=fsM.readFileSync(__dirname+'/../pas-a-pas/blocs.js','utf8');
-assert.equal(FM.FIN.motsCroises,'messagerie-2');assert.ok(grilles[FM.FIN.motsCroises].mots.length>=8,'la grille des mots croisés existe');
+assert.equal(FM.FIN.motsCroises,'messagerie-2-1re');assert.ok(grilles[FM.FIN.motsCroises].mots.length>=8,'la grille des mots croisés existe');
 assert.match(moteur,/FIN\.motsCroises && \(!DECLARATIF \|\| premierManque\(\)>=BLOCS\.length\) && encartMotsCroises\(\)/);assert.match(moteur,/MotsCroises\.monte\(boite, id, g\[id\]\)/);
 assert.match(pageM,/pas-a-pas\/blocs\.js\?v=[^"]*grille-20261201/);assert.match(pageM,/messagerie-2-1re\/pas-a-pas\/fiche\.js\?v=[^"]*grille-20261201/);
 console.log('OK messagerie-2-1re : les mots croisés s’ouvrent à l’écran de fin.');}
+
+{
+  const id='messagerie-2-1re';
+  const revision=require('../messagerie-2-1re/pas-a-pas/revision.json');
+  assert.equal(revision.quiz.length,6);
+  for(const q of revision.quiz){
+    assert.equal(q.c.length,q.p.length);
+    assert.ok(q.h && q.e && q.p[0]===null && q.p.slice(1).every(Boolean));
+  }
+  const grille=require('../mots-croises/grilles.json').grilles[id];
+  assert.equal(grille.niveau,1);
+  assert.doesNotMatch(JSON.stringify(grille)+JSON.stringify(revision),/OneDrive|Modifier dans le navigateur/i);
+  const moments=require('../pas-a-pas/sequences.json')[id].moments;
+  const periodes=[];let total=0;
+  for(const m of moments){
+    total+=m.min;
+    if(m.type==='fin'){periodes.push(total);total=0;}
+  }
+  assert.deepEqual(periodes,[50,50]);
+  assert.equal(total,0);
+  assert.ok(moments[1].situations.some(s=>s.texte.includes('cadeaux.pdf')&&s.bonne===1));
+}

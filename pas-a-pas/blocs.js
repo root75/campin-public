@@ -30,6 +30,15 @@ const ecrit = o => { if(SUIVI || APERCU) return; try { localStorage.setItem(CLE,
 let etat = Object.assign({ atteint:0, erreurs:0 }, lit());   // atteint = premier bloc non validé
 let ici = Math.min(etat.atteint, BLOCS.length);
 let enAide = false;
+let etatEnvoi = "", numeroAide = 0, blocAide = 0, annulerApresEnvoi = false;
+function transitionAide(phase,texte){
+  etatEnvoi = phase;
+  const zone = document.getElementById("aide"), b = document.getElementById("aide-btn");
+  b.disabled = !!phase;
+  zone.classList.toggle("transmission",!!phase);
+  zone.setAttribute("aria-busy",String(!!phase));
+  if(texte) document.getElementById("aide-texte").textContent=texte;
+}
 /* Opt-in de la fiche : const PRESENTATION = "missions" (cloche, bulle, bravo). Les fiches Python n'en ont pas. */
 const MISSIONS = typeof PRESENTATION!=="undefined" && PRESENTATION==="missions";
 
@@ -789,9 +798,11 @@ function valideParProf(n){
 /* Redessine l'étape affichée sans perdre la place dans la page. */
 const redessine = () => { const y = scrollY; affiche(); scrollTo(0, y); };
 function demandeAccord(cle){
-  if(enAide && attendAccord===cle) return;
+  if(etatEnvoi || (enAide && attendAccord===cle)) return;
+  numeroAide++;
   const ancre = document.getElementById("aide"), commun = typeof Cloche!=="undefined";
   if(commun) Cloche.ferme(ancre);
+  blocAide=Number(cle.split(".")[0]);
   attendAccord = cle; accordPose = false; allumeAide(true);
   document.getElementById("aide-texte").textContent = ACCORD_ATTEND;
   redessine();
@@ -1407,6 +1418,26 @@ function sceneBloc(S){
   return { zone, joue };
 }
 
+/* L'aide du groupe passe par la cloche (Vincent, 21/12/2026) : au choix du cours, « "entraide": true » en tête de son
+   preuves.json. entraide.js n'est chargé que là, en suivi, et seulement si le serveur connaît la fonction. */
+const entraidePossible = () => { try { return !!(SUIVI && !APERCU && preuvesData && preuvesData.entraide===true && typeof google.script.run.entraideGroupe==="function"); } catch(e){ return false; } };
+/* Le bloc à l'écran, et si sa question de preuve attend une réponse : c'est elle que l'aidant verra, sa réponse protégée. */
+function ouJeBute(){
+  if(ici>=BLOCS.length) return null;
+  const f = document.querySelector("#bloc .preuve"), Q = BLOCS[ici].q || {};
+  return { bloc:ici+1, question: !!(Q.serveur && f && f.getClientRects().length && !f.querySelector(".retour.juste") && !f.closest(".gestes-en-cours") && !["mixte","redaction"].includes(Q.type)) };
+}
+function chargeEntraide(){
+  if(!entraidePossible() || document.getElementById("script-entraide")) return;
+  const s = el("script"); s.id = "script-entraide"; s.src = "https://root75.github.io/campin-public/pas-a-pas/entraide.js?v=debout-20261222";
+  s.onload = () => {
+    if(!window.Entraide) return;
+    Entraide.demarre({ cours:COURS, sous:qui, atteint:()=>etat.atteint, ou:ouJeBute, cherche:()=>ici<BLOCS.length && ici>=etat.atteint && !enPause(), minutes:b=>Number((BLOCS[b-1]||{}).min)||0, titre:b=>(BLOCS[b-1]||{}).titre||"", profSait:()=>enAide,
+      sonne:(bloc,mot)=>{ if(!enAide && !etatEnvoi) basculeAide({ bloc, mot }); }, eteint:()=>{ if(enAide && !attendAccord) basculeAide(); },
+      appel:(f,...args)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...args)) });
+  };
+  document.head.append(s);
+}
 /* La question de preuve. Faux : on explique, on compte, et on recommence. */
 function preuve(pr, B, apres){
   const Q = B.q;
@@ -1426,6 +1457,7 @@ function preuve(pr, B, apres){
     retour.className="retour juste"; retour.replaceChildren(txt("strong",null,Q.type==="rapport" ? "Étape déclarée faite." : Q.type==="enquete" ? (SUIVI && !APERCU ? "Réponse enregistrée." : "Réponse saisie pour cet essai.") : !apres && B._bravo ? "✅ "+B._bravo : "Oui, c'est ça."));
     if(Q.juste) retour.append(txt("p",null,Q.juste));
     retour.hidden=false;
+    if(!apres && window.Entraide) Entraide.reussi(ici+1);
     if(scene) scene.joue("juste");
     if(apres){
       envoie({etape:ici+1,type:"ouvert",reponse:"activité:"+v(reponse)});
@@ -1463,7 +1495,7 @@ function preuve(pr, B, apres){
     retour.className="retour faux"; retour.replaceChildren(txt("strong",null,"Pas encore."), expl);
     if(scene) scene.joue("faux");
     if(essais>=2){ retour.append(txt("p",null,"Ouvre « Ça coince ? » juste en dessous.")); document.getElementById("coince").open = true; }
-    if(essais>=3) retour.append(txt("p",null,"Toujours bloqué : demande à ton voisin, puis clique sur « J'attends de l'aide »."));
+    if(essais>=3) retour.append(txt("p",null,window.Entraide && Entraide.ouverte() ? "Toujours bloqué : sonne la cloche 🔔, ton groupe peut t’aider." : "Toujours bloqué : demande à ton voisin, puis clique sur « J'attends de l'aide »."));
     retour.hidden=false;
   };
 
@@ -1766,6 +1798,9 @@ function fin(z){
   z.append(txt("h2",null,FIN.titre), txt("p",null,FIN.texte));
   if(typeof FIN.diplome==="function"){ try { const d = FIN.diplome({ email:emailMoteur, classe:classeMoteur, valeurs:lisPartage() }); if(d) z.append(d); } catch(e){} }   // au choix de la fiche : un élément de plus sous le titre
   if(typeof GRILLE!=="undefined") z.append(grilleMoi());
+  // L'avis avant les mots croisés : placé dessous, à quatre ou cinq écrans du haut, 4 élèves sur 52 l'ont rempli
+  // (Messagerie 03, décembre 2026), contre 37 sur 41 dans Python où il se voyait en arrivant.
+  z.append(bilan());
   // Déclaratif : comme la phrase de la fin, la grille attend que toutes les étapes soient terminées.
   const jeu = FIN.motsCroises && (!DECLARATIF || premierManque()>=BLOCS.length) && encartMotsCroises(); if(jeu) z.append(jeu);
   z.append(encartRevisions());
@@ -1784,7 +1819,7 @@ function fin(z){
     zero.addEventListener("click",()=>{ etat = { atteint:0, erreurs:0, cases:{}, moi:{} }; ecrit(etat); oublieProgrammes(); try{ localStorage.removeItem(cleCases()); }catch(e){} casesDe = null; ici=0; humeur(); affiche(); });
     nav.append(zero);
   }
-  z.append(bilan(), plus, nav);
+  z.append(plus, nav);
   if(!DECLARATIF && !etat.fini){ etat.fini = true; ecrit(etat); envoie({ etape:BLOCS.length, type:"fini" }); }
 }
 /* La grille d'auto-évaluation « Moi » (const GRILLE) : une lettre par critère, enregistrée comme une case.
@@ -1879,28 +1914,42 @@ function humeur(changer){
   h.append(l, txt("p","note", SUIVI && !APERCU ? "Un clic, puis je commence. Mon professeur voit l'humeur de la classe." : "Un clic, puis je commence."));
 }
 
-/* Mon avis, à la fin : trois questions ouvertes, une ligne du journal chacune.
-   Même liste dans pas-a-pas/tableau.html. */
-const AVIS = [["plu","Ce qui m'a plu"],["progres","Ce qui m'a aidé à progresser"],["gene","Ce qui m'a gêné dans le cours en ligne"]];
+/* Mon avis, à la fin : un clic, puis une phrase facultative (Vincent, 22/12/2026 : avec trois cases à écrire,
+   101 réponses sur 261 étaient « rien », « tout » ou un point). Le clic part tout de suite.
+   Les noms du journal restent ceux d'avant, connus du serveur : avis-plu = le smiley, avis-progres = la phrase.
+   Même liste dans pas-a-pas/tableau.js. */
+const AVIS = [["🙂","Bien"],["😐","Moyen"],["🙁","Pas bien"]];
 function bilan(){
-  const f = el("form","encart bilan");
-  f.append(txt("h3",null,"💬 Mon avis sur ce cours"), txt("p","note","Quelques mots suffisent. Je peux laisser une case vide."));
-  const champs = AVIS.map(([k,t])=>{
-    const lab = el("label"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 200; ta.value = (etat.avis||{})[k] || "";
-    lab.append(txt("span",null,t), ta); f.append(lab); return ta;
+  const f = el("form","encart bilan"), suivi = SUIVI && !APERCU;
+  const a = etat.avis = Object.assign({}, etat.avis);
+  const merci = txt("p","note","");
+  merci.setAttribute("role","status");
+  const dit = ()=>{ merci.textContent = suivi ? "✅ Envoyé à ton professeur. Merci !" : "✅ Merci ! (Rien n'est envoyé : la fiche n'est pas suivie.)"; };
+  const l = el("div","smileys");
+  AVIS.forEach(([e,t])=>{
+    const v = e+" "+t, b = el("button", a.plu===v ? "choisi" : ""); b.type="button";
+    b.setAttribute("aria-pressed", String(a.plu===v));
+    b.append(txt("span","emoji",e), txt("span",null,t));
+    b.addEventListener("click",()=>{
+      if(a.plu!==v){ a.plu = v; ecrit(etat); envoie({ etape:BLOCS.length, type:"avis-plu", reponse:v }); }
+      [...l.children].forEach(x=>{ x.classList.toggle("choisi", x===b); x.setAttribute("aria-pressed", String(x===b)); });
+      dit();
+    });
+    l.append(b);
   });
-  const ok = txt("button","btn plein", etat.avis ? "Modifier mon avis" : "Envoyer mon avis"); ok.type="submit";
-  const merci = txt("p","note", etat.avis ? "✅ Avis envoyé. Merci !" : "");
-  const act = el("div","actions"); act.append(ok, merci); f.append(act);
+  const lab = el("label"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 200; ta.value = a.progres || "";
+  lab.append(txt("span",null,"Qu'est-ce qui t'a aidé ou bloqué ? (facultatif)"), ta);
+  const ok = txt("button","btn vide","Envoyer ma phrase"); ok.type="submit";
+  const act = el("div","actions"); act.append(ok, merci);
+  f.append(txt("h3",null,"💬 C'était comment ?"), txt("p","note", suivi ? "Un clic suffit. Ton professeur lit les réponses : réponds franchement, ce n'est pas coté." : "Un clic suffit."), l, lab, act);
   f.addEventListener("submit", e=>{
     e.preventDefault();
-    const a = {}; AVIS.forEach(([k],i)=>{ a[k] = champs[i].value.trim(); });
-    if(!Object.values(a).some(Boolean)){ merci.textContent = "J'écris au moins quelques mots dans une des cases."; return; }
-    etat.avis = a; ecrit(etat);
-    AVIS.forEach(([k])=>envoie({ etape:BLOCS.length, type:"avis-"+k, reponse:a[k] }));
-    ok.textContent = "Modifier mon avis";
-    merci.textContent = SUIVI && !APERCU ? "✅ Avis envoyé à mon professeur. Merci !" : "✅ Merci ! (Rien n'est envoyé : la fiche n'est pas suivie.)";
+    const t = ta.value.trim();
+    if(!t && !a.progres){ merci.textContent = "Écris d'abord quelques mots."; return; }
+    if(t!==a.progres){ a.progres = t; ecrit(etat); envoie({ etape:BLOCS.length, type:"avis-progres", reponse:t }); }
+    dit();
   });
+  if(AVIS.some(([e,t])=>a.plu===e+" "+t)) dit();
   return f;
 }
 
@@ -1926,7 +1975,7 @@ function motCloche(r){
   let ok = enAide && !attendAccord && SUIVI && !APERCU;
   try { ok = ok && typeof google.script.run.motAide==="function"; } catch(e) { ok = false; }
   Cloche.mot(ancre, ok ? { mot: r && r.mot, reponse: r && r.reponse,
-    envoie: t => new Promise((oui,non)=>google.script.run.withSuccessHandler(oui).withFailureHandler(non).motAide(COURS, Math.min(ici,BLOCS.length-1)+1, t)) } : null);
+    envoie: t => new Promise((oui,non)=>google.script.run.withSuccessHandler(oui).withFailureHandler(non).motAide(COURS, blocAide || Math.min(ici,BLOCS.length-1)+1, t)) } : null);
   if(!ok && r && r.reponse) Cloche.reponse(ancre, r.reponse);
 }
 /* À la sonnerie, « Ça coince ? » de l'étape s'ouvre dans une fenêtre (Vincent, 20/11/2026 : replié en bas de page,
@@ -1942,27 +1991,65 @@ function fenetreCoince(){
   const copie = liste.cloneNode(true); copie.removeAttribute("id");
   const ferme = txt("button","btn plein","J’ai lu : je ferme (ma cloche reste allumée)"); ferme.type = "button"; ferme.addEventListener("click",()=>d.close());
   const pied = el("div","actions"); pied.append(ferme);
-  d.replaceChildren(txt("h2",null,"🔔 Le professeur est prévenu"), txt("p",null,"En attendant qu’il arrive, je lis « Ça coince ? » : la réponse est peut-être ici."), copie, pied);
+  d.replaceChildren(txt("h2",null,SUIVI && !APERCU ? "🔔 Demande envoyée au professeur" : "🔔 Aperçu · aucune demande envoyée"), txt("p",null,"En attendant qu’il arrive, je lis « Ça coince ? » : la réponse est peut-être ici."), copie, pied);
   if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open",""); }
 }
 const fermeCoince = () => { const d = document.getElementById("coince-fenetre"); if(d && d.open) d.close(); };
-function basculeAide(){
-  const ancre = document.getElementById("aide"), etape = Math.min(ici,BLOCS.length-1)+1, commun = typeof Cloche!=="undefined";
+/* appel = { bloc, mot } : la cloche sonnée par entraide.js, quand le groupe n'a pas suffi ; ce que l'élève a écrit la suit. */
+function basculeAide(appel){
+  const ancre = document.getElementById("aide"), etape = appel ? appel.bloc : Math.min(ici,BLOCS.length-1)+1, commun = typeof Cloche!=="undefined";
   if(commun) Cloche.ferme(ancre);
-  if(enAide){ allumeAide(false); if(commun && Cloche.eteinte) Cloche.eteinte(); envoie({ etape, type:"aide-fin" }); if(attendAccord){ attendAccord = null; redessine(); } return; }
+  if(etatEnvoi){
+    // L’élève a réussi son bloc pendant l'envoi. Attendre la confirmation avant de retirer l'appel.
+    if(etatEnvoi==="appel") annulerApresEnvoi=true;
+    return;
+  }
+  numeroAide++;
+  if(enAide){
+    const termine=()=>{
+      transitionAide("");
+      allumeAide(false);
+      if(commun && Cloche.eteinte) Cloche.eteinte();
+      if(attendAccord){ attendAccord=null; redessine(); }
+      blocAide=0;
+      document.getElementById("aide-texte").textContent="Demande retirée. Tu peux continuer.";
+    };
+    if(!SUIVI || APERCU){
+      termine();
+      return;
+    }
+    transitionAide("retrait","Retrait en cours…");
+    google.script.run.withSuccessHandler(termine).withFailureHandler(()=>{
+      transitionAide("","Retrait non confirmé. Réessaie ou préviens ton professeur.");
+    }).noter(COURS,{etape:blocAide||etape,type:"aide-fin"});
+    return;
+  }
+  blocAide=etape;
+  annulerApresEnvoi=false;
   const refus = plein => {
-    allumeAide(false); fermeCoince();
+    transitionAide(""); allumeAide(false); fermeCoince();
     if(!commun){ document.getElementById("aide-texte").textContent = plein ? "Déjà 3 sonneries en une heure." : "Cloche non transmise. Réessaie dans un instant."; return; }
     Cloche.refuse({ ancre, plein, coince: document.getElementById("coince"),
       info: plein && SUIVI && !APERCU ? new Promise(ok=>google.script.run.withSuccessHandler(ok).withFailureHandler(()=>ok(null)).cloches(COURS)) : null });
   };
   if(!SUIVI || APERCU){
     if(commun && Cloche.restantes().n<=0){ refus(true); return; }
-    allumeAide(true); if(commun) Cloche.sonnee(); fenetreCoince(); return;
+    allumeAide(true); if(commun) Cloche.sonnee();
+    document.getElementById("aide-texte").textContent="Aperçu · aucune demande envoyée au professeur.";
+    fenetreCoince(); return;
   }
   if(commun && Cloche.oublie) Cloche.oublie(ancre);   // nouvelle sonnerie : le mot et la réponse d'avant s'effacent
-  allumeAide(true); fenetreCoince();
-  google.script.run.withSuccessHandler(()=>{ if(commun) Cloche.sonnee(); })
+  enAide=true;
+  transitionAide("appel","Envoi de ta demande au professeur…");
+  google.script.run.withSuccessHandler(()=>{
+    transitionAide("");
+    if(commun) Cloche.sonnee();
+    allumeAide(true);
+    document.getElementById("aide-texte").textContent="✓ Demande envoyée · bloc "+etape+". Continue ce que tu peux. Inutile de sonner à nouveau.";
+    if(annulerApresEnvoi) basculeAide();
+    else if(appel){ try { google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{}).motAide(COURS, etape, appel.mot); } catch(e){} }
+    else if(ici+1===etape) fenetreCoince();
+  })
     .withFailureHandler(err=>refus(/sonneries/.test(String(err && err.message || ""))))
     .noter(COURS, { etape, type:"aide", reponse:"" });
 }
@@ -1970,10 +2057,13 @@ function basculeAide(){
 const AIDE_REPOS = MISSIONS ? document.getElementById("aide-texte").textContent : "";
 function libelleAide(mot){
   const b = document.getElementById("aide-btn");
+  b.setAttribute("aria-pressed",String(enAide));
+  if(enAide) mot=attendAccord?"Annuler ma demande d’accord":window.Entraide && Entraide.demande()?"Ma demande":"Je n’ai plus besoin d’aide";   // « Ma demande » : le clic rouvre le panneau d'entraide.js
   if(!MISSIONS){ b.textContent = mot; return; }
   b.replaceChildren("🔔", txt("span","mot",mot)); b.setAttribute("aria-label",mot); b.title = enAide ? mot : AIDE_REPOS;
 }
-document.getElementById("aide-btn").addEventListener("click", basculeAide);
+document.getElementById("aide-texte").setAttribute("role","status");
+document.getElementById("aide-btn").addEventListener("click", ()=>{ if(!etatEnvoi && !attendAccord && window.Entraide && Entraide.cloche()) return; basculeAide(); });
 document.getElementById("memo-btn").addEventListener("click",()=>document.getElementById("memo").showModal());
 
 /* Démarrage. Avec le suivi : on reprend où le serveur s'est arrêté (autre poste, onglet fermé). */
@@ -1983,9 +2073,12 @@ const pretPreuves = chargePreuves();
 const quandPret = f => typeof PREUVES==="undefined" ? f() : pretPreuves.then(f);
 /* La cloche reste allumée après un rechargement (autre poste, onglet fermé). */
 function restaureAide(){
+  const numero=numeroAide;
   google.script.run.withSuccessHandler(r=>{
+    if(numero!==numeroAide) return;
     if(r && r.active===false && r.accord===true && DECLARATIF) accordRecu(caseAccord(r.bloc));   // accordé pendant que la fiche était fermée
     if(!r || r.active!==true || enAide) return;
+    blocAide=Number(r.bloc)||0;
     if(r.motif==="accord" && DECLARATIF){ const c = caseAccord(r.bloc) || caseAccord(ici+1); if(c && !etat.cases[c]){ attendAccord = c; accordPose = true; allumeAide(true); document.getElementById("aide-texte").textContent = ACCORD_ATTEND; redessine(); return; } }
     enAide = true; document.getElementById("aide").classList.add("active"); libelleAide("Je me suis débloqué");
     document.getElementById("aide-texte").textContent = (MISSIONS ? "🔔 Le professeur sait que tu attends. " : "✋ Ton professeur sait que tu attends. ")+"Continue ce qui reste possible.";
@@ -2025,7 +2118,7 @@ if(APERCU){
       if(s && s.reponses && !APERCU){ const r = reponsesGardees(); Object.entries(s.reponses).forEach(([b,v])=>{ r[b] = Object.assign({}, v, r[b]||{}); });
         try{ localStorage.setItem(cleReponses(), JSON.stringify(r)); }catch(e){} }
       if(s && s.atteint){ etat.atteint = s.atteint; etat.fini = s.atteint >= BLOCS.length; ici = Math.min(s.atteint, BLOCS.length); } }
-    const demarre = () => { affiche(); envoie({ etape:Math.min(ici,BLOCS.length-1)+1, type:"ouvert" }); restaureAide(); };
+    const demarre = () => { affiche(); envoie({ etape:Math.min(ici,BLOCS.length-1)+1, type:"ouvert" }); restaureAide(); chargeEntraide(); };
     if(typeof PREUVES==="undefined") demarre(); else pretPreuves.then(variantesServeur).then(demarre);
   }).withFailureHandler(()=>{
     if(essai < 2){ qui.textContent = "Connexion au suivi du professeur…"; setTimeout(()=>chargeEtat(essai+1), [2000,5000][essai]); return; }
@@ -2047,16 +2140,19 @@ if(APERCU){
 /* Le serveur renvoie un petit état mis en cache, sans relire le journal à chaque poste. */
 if(SUIVI && !APERCU){
   setInterval(()=>{
-    if(!enAide)return;
+    if(!enAide || etatEnvoi)return;
+    const numero=numeroAide;
     const poseAvant = accordPose;   // la demande d'accord était-elle écrite AVANT cette lecture ? (une lecture lancée plus tôt peut répondre après)
     google.script.run.withSuccessHandler(r=>{
+      if(numero!==numeroAide || etatEnvoi)return;
       if(r && r.active===true && enAide && r.reponse) motCloche(r);   // la réponse du professeur, cloche encore allumée
       if(r && r.valide) valideParProf(r.valide);   // le professeur a validé des étapes depuis le tableau
       if(!r || r.active!==false || !enAide)return;
       if(attendAccord && !poseAvant)return;   // la demande d'accord n'est pas encore écrite : cet état date d'avant le clic
-      enAide=false; motCloche(r);
+      enAide=false; blocAide=0; motCloche(r);
       document.getElementById("aide").classList.remove("active");
       libelleAide("J’attends de l’aide");
+      if(window.Entraide) Entraide.profPasse();
       document.getElementById("aide-texte").textContent="Demande traitée. Tu peux sonner à nouveau si besoin.";
       // Fermée par le professeur pendant une demande d'accord : c'est l'accord. Un serveur d'avant le 20/11/2026 ne dit pas « accord ».
       if(attendAccord){ if(accordPour(r, attendAccord)) accordRecu(attendAccord); else { attendAccord = null; redessine(); } }

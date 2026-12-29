@@ -45,3 +45,8 @@ for (const [cours, n] of [['python-3', 3], ['python-4', 3]]) {
   assert.match(page, /python-editeur\.js\?v=scenes?-/, cours + ' : éditeur avec la scène');
 }
 console.log('OK : éditeur Python commun, chargé par les trois fiches, recopié par aucune.');
+// Python tourne à côté de la page (23/12/2026) : un travailleur né d'un texte, et le repli dans la page s'il ne démarre pas.
+assert.match(commun, /new Worker\(adresse\)/);
+assert.match(commun, /importScripts\(m\.moteur \+ "pyodide\.js"\)/);
+assert.match(commun, /python = pythonTravailleur\(\)\.catch\(\(\) => pythonDansLaPage\(\)\);/, 'sans travailleur, Python se charge dans la page');
+new Function(commun.match(/const TRAVAILLEUR = `([\s\S]*?)`;/)[1].replace(/\\\\n/g, '\\n'));   // syntaxe du travailleur

@@ -8,8 +8,8 @@
    node outils/essai-saisons.cjs [dossier des captures]   (demande Playwright ; les dates et les contrastes : tests/) */
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const racine = path.join(__dirname, '..'), captures = process.argv[2] || '';
-const JOURS = { fetes: new Date(2026, 11, 2, 10), carnaval: new Date(2027, 1, 9, 10), printemps: new Date(2027, 3, 12, 10), vacances: new Date(2027, 5, 21, 10), halloween: new Date(2027, 9, 25, 10) };
-const HORS = [new Date(2027, 0, 9, 10), new Date(2026, 10, 30, 10), new Date(2027, 4, 17, 10), new Date(2027, 8, 6, 10)];
+const JOURS = { fetes: new Date(2026, 11, 2, 10), nouvelan: new Date(2027, 0, 4, 10), carnaval: new Date(2027, 1, 9, 10), printemps: new Date(2027, 3, 12, 10), vacances: new Date(2027, 5, 21, 10), halloween: new Date(2027, 9, 25, 10) };
+const HORS = [new Date(2027, 1, 1, 10), new Date(2026, 10, 30, 10), new Date(2027, 4, 17, 10), new Date(2027, 8, 6, 10)];
 const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN = 'https://root75.github.io/campin-public/enseignants/';
 
 (async () => {
@@ -57,15 +57,15 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
 
     // ----- Chaque saison, sur le portail d'un élève : sa guirlande, son dessin, rien de recouvert. -----
     for (const [id, jour] of Object.entries(JOURS)) {
-      const tombe = id === 'fetes' || id === 'carnaval';
+      // Plus rien ne tombe sur le portail (25/12/2026) ; en janvier, sa mise en page d'hiver garde le repère « hiver ».
       const page = await ouvre({ jour, classe: '2B' });
-      assert.deepEqual(await deco(page), { saison: id, guirlande: true, scene: true, chute: tombe, bouton: tombe }, id);
+      assert.deepEqual(await deco(page), { saison: id === 'nouvelan' ? 'hiver' : id, guirlande: true, scene: true, chute: false, bouton: false }, id);
+      if (id === 'nouvelan') assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('.deco-scene text'), t => t.textContent)), ['Bonne année', '2027']);
       const b = await boites(page);
       assert.ok(b.scene.left >= b.titre.right, id + ' : le dessin est à droite du titre, sans le toucher');
       assert.ok(b.guirlande.bottom <= b.bandeau.top, id + ' : la guirlande ne descend pas sur le bandeau');
       assert.ok(b.dessin >= 5 && b.accroches >= 5, id + ' : la guirlande et le dessin sont tracés');
       for (const sel of ['#theme', '#couleur-bouton', '#porte-cours', '#porte-revise', '[data-lanceur-applis] button']) assert.ok(await atteignable(page, sel), `${id} : ${sel} reste cliquable`);
-      if (tombe) assert.equal(await page.textContent('#deco-bouton'), id === 'fetes' ? '❄ Couper la neige' : '🎉 Couper les confettis');
       assert.deepEqual(page.erreurs, [], id);
       await capture(page, 'saison-' + id, { x: 0, y: 0, width: 1366, height: 330 });
       if (id === 'fetes') await capture(page, 'fetes-eleve-clair');
@@ -85,13 +85,14 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
       assert.deepEqual(page.erreurs, []); await page.close();
     }
 
-    // ----- Ce qui tombe : coupé d'un clic et gardé ; jamais pendant un cours ouvert ; jamais si les animations sont réduites. -----
-    let page = await ouvre({ jour: JOURS.fetes });
-    await page.click('#deco-bouton');
-    assert.equal((await deco(page)).chute, false); assert.equal(await page.textContent('#deco-bouton'), '❄ Remettre la neige');
-    await recharge(page);
-    assert.equal((await deco(page)).chute, false, 'neige coupée : le choix est gardé'); assert.equal((await deco(page)).guirlande, true);
-    await page.click('#deco-bouton'); assert.equal((await deco(page)).chute, true); await page.close();
+    // ----- Janvier après « Bonne année » : la mise en page d'hiver du portail reste, sans guirlande ni dessin. -----
+    let page = await ouvre({ jour: new Date(2027, 0, 20, 10) });
+    assert.deepEqual(await deco(page), { saison: 'hiver', guirlande: false, scene: false, chute: false, bouton: false });
+    assert.deepEqual(page.erreurs, []); await page.close();
+
+    // ----- Rien ne tombe sur le portail : ni page publique, ni cours ouvert, ni animations réduites. -----
+    page = await ouvre({ jour: JOURS.fetes });
+    assert.deepEqual(await deco(page), { saison: 'fetes', guirlande: true, scene: true, chute: false, bouton: false }); await page.close();
     page = await ouvre({ jour: JOURS.fetes, classe: '2B', seance: { titre: 'Messagerie 02', url: 'https://root75.github.io/campin-public/messagerie-2/' } });
     await page.waitForSelector('#maintenant:not([hidden])');
     assert.deepEqual(await deco(page), { saison: 'fetes', guirlande: true, scene: true, chute: false, bouton: false }); await page.close();
@@ -147,7 +148,7 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
     page = await ouvre({ jour: JOURS.fetes, classe: '2B', largeur: 390, hauteur: 780 });
     await page.click('#couleur-bouton'); await page.click('.couleur-choix[data-c=framboise]');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'téléphone, pastilles ouvertes : pas de défilement horizontal');
-    for (const sel of ['#theme', '#deco-bouton', '#couleur-bouton', '.couleur-choix[data-c=orange]', '[data-lanceur-applis] button']) assert.ok(await atteignable(page, sel), 'téléphone : ' + sel + ' reste cliquable');
+    for (const sel of ['#theme', '#couleur-bouton', '.couleur-choix[data-c=orange]', '[data-lanceur-applis] button']) assert.ok(await atteignable(page, sel), 'téléphone : ' + sel + ' reste cliquable');
     await capture(page, 'couleur-framboise-telephone', { x: 0, y: 0, width: 390, height: 780 }); await page.close();
     if (captures) for (const [c, theme] of [['violet', 'light'], ['turquoise', 'dark'], ['orange', 'light'], ['framboise', 'dark']]) {
       page = await ouvre({ jour: JOURS.fetes, classe: '2B', theme });
@@ -166,6 +167,6 @@ const PORTAIL = 'https://root75.github.io/campin-public/portail/?public', COIN =
     }
     page = await ouvre({ jour: JOURS.fetes });
     assert.equal(await page.isVisible('#cette-annee'), false, 'page publique : pas de « Plus tard cette année »'); await page.close();
-    console.log('essai-saisons : cinq décos de saison, le coin des enseignants, la couleur au choix et « Plus tard cette année » tiennent leurs promesses.');
+    console.log('essai-saisons : six décos de saison, le coin des enseignants, la couleur au choix et « Plus tard cette année » tiennent leurs promesses.');
   } finally { await nav.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -35,10 +35,11 @@ body{margin:0;background:var(--fond) linear-gradient(170deg,var(--fond),var(--fo
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;
+  padding:12px 16px;border:1px solid var(--trait);border-radius:18px;background:var(--carte)}
 .marque{display:flex;align-items:center;gap:12px;margin-right:auto}
 /* Le hibou de l'école : son texte est noir, il lui faut donc toujours un fond blanc. */
-.blason{width:72px;height:72px;border-radius:50%;background:#fff;padding:5px;flex:none}
+.blason{width:56px;height:56px;border-radius:50%;background:#fff;padding:5px;flex:none}
 .marque b{display:block;font:800 20px/1.1 var(--titre)}
 .marque span{color:var(--doux);font-size:15px}
 .pastille{border:1px solid var(--trait);border-radius:999px;padding:7px 14px;font:400 15px var(--corps);color:var(--texte);background:transparent;cursor:pointer}
@@ -48,6 +49,23 @@ a{color:inherit}
 .date span{color:var(--doux);font-size:14px}
 .date span b{color:var(--texte);font-variant-numeric:tabular-nums}
 
+:root[data-saison="hiver"] .accueil{
+  padding:clamp(16px,3vw,30px);
+  border:1px solid var(--trait);
+  border-inline-start:4px solid var(--accent);
+  border-radius:18px;
+  background:
+    linear-gradient(155deg,var(--carte) 42%,transparent 100%),
+    repeating-linear-gradient(145deg,transparent 0 22px,var(--trait) 23px,transparent 24px),
+    var(--fond2);
+}
+:root[data-saison="hiver"] .accueil .phrase{display:none}
+:root[data-saison="hiver"] .avis.public{border-color:var(--trait)}
+:root[data-saison="hiver"] .avis.public .etiquette{color:var(--doux)}
+@media (max-width:560px){
+  :root[data-saison="hiver"] .page{gap:14px}
+  :root[data-saison="hiver"] :is(.public,.seance) .bouton{text-align:center;width:100%}
+}
 h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .compte{margin:6px 0 0;color:var(--doux);overflow-wrap:anywhere}
 .compte b{color:var(--texte)}
@@ -69,6 +87,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .bouton{display:inline-block;background:var(--accent);color:var(--sur-accent);font:600 19px var(--titre);
   padding:13px 22px;border-radius:12px;text-decoration:none}
 .bouton:hover{filter:brightness(1.08)}
+#lien-prof{align-self:flex-start}
 
 /* Le haut allégé (Vincent, 28/11/2026) : deux portes basses, celles du cours de numérique. Les applis et École en ligne
    sont dans la grille à 9 points, en haut à droite ; les devoirs et les révisions se lisent juste dessous. */
@@ -230,6 +249,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
    caché tant que le serveur n'a pas reconnu un élève de ses classes ou le professeur (Vincent, 06/12/2026) : d'autres
    professeurs occupent le local, et leurs élèves arrivent sur ce portail. portail.js pose data-mes-cours. */
 :root:not([data-mes-cours]) :is(.portes,#du-jour,#cette-annee,.pied .du-cours){display:none!important}
+/* Le professeur hors aperçu : ni les portes des élèves ni leurs révisions (portail.js pose data-prof, 19/12/2026). */
+:root[data-prof] :is(.portes,#revisions,.pied a.du-cours){display:none!important}
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
 .pied a{color:var(--doux)}
 .auteur{margin-left:auto}
@@ -246,7 +267,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <body>
 <div class="page">
   <header class="bandeau">
-    <div class="marque"><img class="blason" src="https://root75.github.io/campin-public/assets/logo-campin.png" alt="Logo de l'Athénée royal Robert Campin : un hibou coiffé d'une toque" width="72" height="72">
+    <div class="marque"><img class="blason" src="https://root75.github.io/campin-public/assets/logo-campin.png" alt="Logo de l'Athénée royal Robert Campin : un hibou coiffé d'une toque" width="56" height="56">
       <div><b>Mon portail</b><span>Athénée royal Robert Campin · Informatique</span></div></div>
     <!-- La date du jour : l'élève en a besoin pour nommer son travail (AAAAMMJJ Titre – Prénom Nom). -->
     <p class="date" id="date" hidden><b id="date-jour"></b><span id="date-nommer" hidden>Pour nommer ton travail : <b id="date-nom"></b></span></p>
@@ -255,7 +276,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div data-lanceur-applis></div>
   </header>
 
-  <div>
+  <div class="accueil">
     <h1 id="bonjour">Bonjour, par où commences-tu ?</h1>
     <!-- La phrase du jour (portail/coin.js, 07/12/2026) : la même pour toute la classe, à lire en s'installant. -->
     <p class="phrase" id="phrase" hidden><span id="phrase-texte"></span> <span class="phrase-source" id="phrase-source"></span></p>
@@ -277,6 +298,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <p class="compte" id="compte" hidden></p>
   </div>
 
+  <a class="bouton" id="lien-prof" target="_top" href="#" hidden>Ouvrir le tableau du professeur ▸</a>
+
   <!-- État public : visible tant que le serveur n'a pas reconnu un compte de l'école. -->
   <section class="avis public" id="non-connecte">
     <div class="quoi">
@@ -284,7 +307,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <strong>Connecte-toi avec ton compte de l'école</strong>
       <p>Avec ton adresse <b>@arcampin.be</b>, tu ouvres Classroom, Drive et Outlook sans retaper ton mot de passe. Élève de M. Louviaux : tu arrives aussi droit dans ton cours.</p>
     </div>
-    <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter ▸</a>
+    <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter à mes cours ▸</a>
   </section>
 
   <!-- État connecté : la séance ouverte pour la classe, quand il y en a une. -->
@@ -358,6 +381,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div class="jeu-tete"><h2 id="jeu-titre">Mots croisés</h2><button class="pastille" id="jeu-fermer" type="button">Fermer la grille ✕</button></div>
     <div id="jeu-zone"></div>
   </section>
+
+  <div id="minute-curiosite" hidden></div>
 
   <!-- L'activité du jour (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Le mot du jour »
        (portail/activite.js, qui apporte aussi sa mise en forme). Rien n'est coté ni envoyé. -->
@@ -433,7 +458,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     </div>
   </section>
 
-  <p class="pied"><a id="lien-prof" target="_top" href="#" hidden>Tableau du professeur</a><a class="du-cours" target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions</a><span class="auteur du-cours">Professeur : M. Louviaux</span></p>
+  <p class="pied"><a class="du-cours" target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions</a><span class="auteur du-cours">Professeur : M. Louviaux</span></p>
 </div>
 <!-- Adresse absolue : Apps Script abîme un script écrit dans la page (outils/pas-a-pas/LISEZMOI.md). -->
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
@@ -445,7 +470,10 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <script src="https://root75.github.io/campin-public/portail/annee.js"></script>
 <!-- La couleur du portail, au choix de l'élève : « 🎨 Couleur », à côté de « Mode sombre » (portail/couleur.js). -->
 <script src="https://root75.github.io/campin-public/portail/couleur.js"></script>
-<!-- Les décos de saison : chacune s'allume et s'éteint seule à ses dates (portail/saisons.js). -->
-<script src="https://root75.github.io/campin-public/portail/saisons.js"></script>
+<script defer src="https://root75.github.io/campin-public/portail/decouvertes.js"></script>
+<script defer src="https://root75.github.io/campin-public/portail/outils-curieux.js"></script>
+<script defer src="https://root75.github.io/campin-public/portail/curiosite.js"></script>
+<!-- Le portail affiche les illustrations de saison sans animation de neige ni de confettis. -->
+<script src="https://root75.github.io/campin-public/portail/saisons.js" data-chute="non" data-hiver="oui"></script>
 </body>
 </html>

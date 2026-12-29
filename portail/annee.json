@@ -9,14 +9,13 @@
       { "signe": "🧩", "quoi": "commencer à coder : donner des ordres à l'ordinateur, pas à pas" }
     ],
     "2": [
-      { "signe": "✉️", "quoi": "envoyer un mail à plusieurs personnes, avec une pièce jointe" },
       { "signe": "📄", "quoi": "mettre en page un document complet : tableau, image, liste à puces" },
       { "signe": "🔎", "quoi": "chercher sur Internet et vérifier si une information est vraie" },
       { "signe": "🖥️", "quoi": "brancher un ordinateur toi-même et savoir à quoi sert chaque câble" }
     ],
     "3": [
       { "signe": "🐍", "quoi": "aller plus loin en Python" },
-      { "signe": "🗺️", "quoi": "dessiner la carte de ton niveau dans un tableur, puis y jouer" },
+      { "signe": "👣", "quoi": "repérer les traces que tu laisses en ligne et régler la confidentialité de ton compte" },
       { "signe": "🌐", "quoi": "créer tes premières pages web en HTML" }
     ]
   }

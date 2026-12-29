@@ -8,6 +8,7 @@
     "login.microsoftonline.com",
     "1jour1actu.com",
     "lejde.be",
+    "vikidia.org",
     "ecoleenligne.be"
   ],
   "cours": {
@@ -98,11 +99,21 @@
       "classroom.google.com",
       "drive.google.com"
     ],
+    "moteur-du-jeu": [
+      "classroom.google.com"
+    ],
     "labo-08": [
       "docs.google.com",
       "drive.google.com",
       "classroom.google.com",
       "turbowarp.org"
+    ],
+    "messagerie-1-1re": [
+      "outlook.cloud.microsoft",
+      "outlook.office.com",
+      "outlook.office365.com",
+      "m365.cloud.microsoft",
+      "arcampinbe-my.sharepoint.com"
     ]
   },
   "bonus": [

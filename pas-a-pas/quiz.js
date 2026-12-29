@@ -1,8 +1,7 @@
 /* Le quiz de la classe (Vincent, 14/12/2026 : « pour finir, le Kahoot on pourrait le faire aussi », « mais non, c'est
    mieux quand c'est nous »). Notre quiz façon émission, sans compte ni publicité : la question au tableau, chacun répond
    sur son poste, puis la bonne réponse et les cinq meilleurs de la manche. Les règles et les points sont au serveur
-   (Code.gs, « Le quiz de la classe ») ; les questions sur ce site (jeux/quiz/quiz.json, la première réponse est la
-   bonne). Ce fichier n'est chargé qu'au lancement du quiz, au tableau comme sur les postes.
+   (Code.gs, « Le quiz de la classe ») ; seuls les titres sont publics. Ce fichier n'est chargé qu'au lancement du quiz, au tableau comme sur les postes.
    - Quiz.eleve({ qz, cours }) : sur le poste, par-dessus la fiche (pas-a-pas/sequence-eleve.js, m.qz).
    - Quiz.tableau({ classes, quiz, titre, serveur, erreur }) : au tableau, relu toutes les 2 s.
    On nomme ceux qui réussissent, jamais les derniers : au tableau, les cinq meilleurs ; sur le poste, le rang
@@ -66,7 +65,18 @@ button.qz-tuile{cursor:pointer}button.qz-tuile:active{transform:translateY(2px)}
 
   /* La banque, pour l'aperçu du tableau sans serveur (tableau.js, DEMO_CL). */
   let banque = null;
-  function charge(){ return banque ? Promise.resolve(banque) : fetch(SITE + "jeux/quiz/quiz.json?v=" + Date.now()).then(r => r.json()).then(j => (banque = window.Quiz.banque = j.quiz || {})); }
+  function charge(){ return banque ? Promise.resolve(banque) : fetch(SITE + "jeux/quiz/quiz.json?v=" + Date.now()).then(r => r.json()).then(j => {
+    // Démo hors classe uniquement. Les exercices sont créés dans ce navigateur.
+    banque = window.Quiz.banque = j.quiz || {};
+    Object.values(banque).forEach(z => {
+      z.titre = "Démo calcul · " + z.titre;
+      z.questions = Array.from({ length: 12 }, (_, i) => {
+        const a = i + 2, b = 3 + Math.floor(Math.random() * 15);
+        return { t: "qcm", q: a + " + " + b + " = ?", c: [0, 1, -2, 3].map(n => String(a + b + n)) };
+      });
+    });
+    return banque;
+  }); }
 
   /* ===== Sur le poste ===== */
   let partie = null;

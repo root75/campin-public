@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Un poste — démo de l’aide</title>
+<style>
+:root{--encre:#1f2a33;--carte:#fff;--papier:#f3f5f7;--trait:#d5dce2;--doux:#5b6873;--encre-bouton:#1d5a73;--rouge:#b23a2e;--soleil:#f6c945;--fromage:#e3a922}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:14px 16px;color:var(--encre);background:#fffdf7;line-height:1.45}
+.btn{font:inherit;font-weight:700;border-radius:20px;padding:7px 14px;cursor:pointer;border:2px solid var(--encre-bouton);background:var(--encre-bouton);color:#fff}
+.btn.vide{background:none;color:var(--encre-bouton)}.btn:disabled{opacity:.55}
+.note{color:var(--doux);font-size:.92rem}
+.bloc{background:var(--carte);border:2px solid var(--trait);border-radius:14px;padding:12px 14px;margin:14px 0}.bloc h2{font-size:1.1rem;margin:0 0 6px;padding-right:64px}.bloc p{margin:0 0 8px}
+.bloc input{font:inherit;padding:7px;border-radius:10px;border:2px solid var(--doux);width:min(14rem,100%);box-sizing:border-box;margin:0 6px 6px 0}
+@media(min-width:560px){.bloc{width:calc(100% - 24rem);min-width:14rem;box-sizing:border-box}}
+#aide{position:fixed;top:10px;right:12px;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#aide-btn{width:54px;height:54px;border-radius:50%;border:3px solid var(--fromage);background:var(--carte);font-size:1.6rem;line-height:1;cursor:pointer}
+#aide.active #aide-btn{background:var(--soleil)}
+.ent-dock{width:min(22rem,calc(100vw - 24px))!important}
+#ensemble{display:none}.en-sequence #ensemble{display:block;font-size:1.3rem;font-weight:800;text-align:center;padding:60px 10px}.en-sequence .seul{display:none}
+</style>
+</head>
+<body>
+<div id="ensemble">👥 On travaille ensemble : regarde le tableau.</div>
+<div class="seul"><p id="qui" class="note" style="margin:0;padding-right:64px"></p><section class="bloc" id="bloc"></section></div>
+<section id="aide" aria-label="Demander de l’aide"><button id="aide-btn" type="button" aria-label="J’attends de l’aide">🔔</button></section>
+<script>
+/* Un poste de la démo : une étape de fiche toute simple, et le vrai module d'aide des cours (pas-a-pas/entraide.js).
+   Le faux serveur est dans la page qui contient ce poste (demo.js). Les relectures vont dix fois plus vite. */
+if(parent === window || !parent.Serveur) location.replace("./");
+else {
+  const MOI = new URLSearchParams(location.search).get("poste") === "eva" ? "eva" : "dan", S = parent.Serveur, DAN = MOI === "dan";
+  const lent = window.setInterval.bind(window); window.setInterval = (f, ms) => lent(f, ms / 10);
+  const lance = (ok, ko) => { const r = { withSuccessHandler:f => lance(f, ko), withFailureHandler:f => lance(ok, f) };
+    S.noms.forEach(n => { r[n] = (cours, ...a) => setTimeout(() => { try { const v = JSON.parse(JSON.stringify(S.appel(MOI, n, a))); if(ok) ok(v); } catch(e){ if(ko) ko(e); } }, 150); }); return r; };
+  window.google = { script:{ run:lance() } };
+  const el = (t, x, c) => { const n = document.createElement(t); if(c) n.className = c; if(x != null) n.textContent = x; return n; };
+  const bloc = document.getElementById("bloc"), aide = document.getElementById("aide"), qui = document.getElementById("qui"); let trouve = false, prof = false;
+  qui.textContent = "Connecté : " + (DAN ? "Dan" : "Eva");
+  if(DAN){
+    const f = el("form"), t = el("input"), r = el("p", "", "note"), b = el("button", "Je vérifie", "btn"); t.setAttribute("aria-label", "Ma réponse"); r.setAttribute("role", "status");
+    bloc.append(el("h2", "Bloc 3 · Les parties d’un mail"), el("p", S.question), f, r); f.append(t, b);
+    f.addEventListener("submit", e => { e.preventDefault(); if(!t.value.trim()) return;
+      if(!S.juste(t.value)){ r.textContent = "Pas encore. Relis la question, puis réessaie."; return; }
+      trouve = true; r.textContent = "✓ Bravo, c’est juste !"; b.disabled = true; prof = false; aide.classList.remove("active"); S.trouve(); Entraide.reussi(3); });
+  } else bloc.append(el("h2", "🎉 Tu as fini ta fiche"), el("p", "Tu peux relire ton travail."));
+  const s = el("script"); s.src = "../pas-a-pas/entraide.js?v=debout-20261222";
+  s.onload = () => {
+    Entraide.demarre({ cours:"demo", sous:qui, atteint:() => DAN ? 2 : 8, ou:() => DAN && !trouve ? { bloc:3, question:true } : null, cherche:() => DAN && !trouve, minutes:() => 5, titre:() => "Les parties d’un mail", profSait:() => prof,
+      sonne:() => { prof = true; aide.classList.add("active"); S.sonne(true); }, eteint:() => { prof = false; aide.classList.remove("active"); S.sonne(false); },
+      appel:(f, ...a) => new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[f](...a)) });
+    lent(() => Entraide.recoit(S.annonce(MOI)), 700);
+  };
+  document.body.append(s);
+  document.getElementById("aide-btn").addEventListener("click", () => Entraide.cloche());
+}
+</script>
+</body>
+</html>

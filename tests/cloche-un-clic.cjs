@@ -40,7 +40,8 @@ const boutons=ancre=>ancre.tous().filter(x=>x.tag==='button');
   /* Demande en cours : la cloche bouge un peu, en boucle ; rien si l'élève a réduit les animations. */
   const style=document.head.enfants.map(x=>x.textContent).join('');
   assert.match(style,/#aide\.active #aide-btn\{animation:[^}]*cloche-attend [^}]*infinite\}/);assert.match(style,/prefers-reduced-motion:reduce\)\{#aide\.active #aide-btn\{animation:none/);
-  assert.ok(/Cloche\.eteinte\(\);? ?envoie\(\{ etape, type:"aide-fin" \}\)/.test(lis('pas-a-pas/blocs.js')),'blocs.js décompte la sonnerie éteinte');
+  assert.match(lis("pas-a-pas/blocs.js"), /withSuccessHandler\(termine\)[\s\S]*?\.noter\(COURS,\{etape:blocAide\|\|etape,type:"aide-fin"\}\)/,"le retrait attend la confirmation du serveur");
+  assert.match(lis("pas-a-pas/blocs.js"), /const termine=\(\)=>\{[\s\S]*?Cloche\.eteinte\(\)/,"la sonnerie retirée est décomptée");
   /* Le moteur sonne au premier clic et n'ouvre plus de question. */
   const moteur=lis('pas-a-pas/blocs.js');
   assert.ok(!/Cloche\.verifie|CLOCHE_ACCORD/.test(moteur),'blocs.js ne passe plus par un panneau avant de sonner');

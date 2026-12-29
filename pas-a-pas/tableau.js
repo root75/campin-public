@@ -18,7 +18,7 @@ function majVoirCours(){
 }
 /* Mêmes listes que dans les fiches : l'humeur est enregistrée « emoji libellé ». */
 const HUMEURS = [["😄","Super"],["🙂","Bien"],["😐","Bof"],["🙁","Pas top"],["😣","Pas bien"]];
-const AVIS = [["plu","Ce qui m'a plu"],["progres","Ce qui m'a aidé à progresser"],["gene","Ce qui m'a gêné dans le cours en ligne"]];
+const AVIS = [["🙂","Bien"],["😐","Moyen"],["🙁","Pas bien"]];   // la fin de la fiche : un clic (avis-plu), puis une phrase (avis-progres)
 const RAFRAICHIR = 15000;
 const INACTIF = 8 * 60000;
 /* Coincé sans sonner : 10 min sur le même bloc, encore actif (pas inactif), sans cloche. */
@@ -38,14 +38,24 @@ const DIRECT_LECTURES = new Set(["ressourcesProf","catalogueCours","etat","preuv
   // Les jeux relus au tableau toutes les 6 s (13/12/2026) : sans ça, chaque relecture renvoyait tous les postes vers
   // Google (moment()) pendant toute la partie. Lancer, arrêter et prolonger un jeu envoient toujours leur signal.
   "plateauClasse","motsCroisesClasse","quizClasse"]);
+let prochainEssaiClan = 0;
+function envoieSignal(canal){
+  if(!DIRECT.essayer || typeof fetch !== "function" || MAIN.veille) return;
+  // Hors du labo, espacer les essais des clans. Les clics du professeur passent toujours.
+  if(canal && Date.now() < prochainEssaiClan) return;
+  let cle = ""; try { cle = localStorage.getItem("campin-direct-cle") || ""; } catch(e){}
+  const url = DIRECT.adresse + "/signal" + (canal ? "?canal=" + encodeURIComponent(canal) : "");
+  fetch(url, { method:"POST", keepalive:true, headers: cle ? { "X-Direct-Cle": cle } : {} })
+    .then(r => { prochainEssaiClan = r.ok ? 0 : Date.now() + 60000; })
+    .catch(() => { prochainEssaiClan = Date.now() + 60000; });
+}
 let signalDirectPrevu = 0;
 function signalDirect(){
   if(!DIRECT.essayer || typeof fetch !== "function" || signalDirectPrevu || MAIN.veille) return;
   // Plusieurs appels d'un même clic (une classe et ses classes suivies) : un seul signal.
   signalDirectPrevu = setTimeout(()=>{
     signalDirectPrevu = 0;
-    let cle = ""; try { cle = localStorage.getItem("campin-direct-cle") || ""; } catch(e){}
-    fetch(DIRECT.adresse + "/signal", { method:"POST", keepalive:true, headers: cle ? { "X-Direct-Cle": cle } : {} }).catch(()=>{});
+    envoieSignal();
   }, 300);
 }
 if(SUIVI && DIRECT.essayer && typeof Proxy === "function"){
@@ -132,7 +142,7 @@ const estInactif=(e,d)=>!e.fini && d.maintenant - e.derniere > INACTIF;
 const estSilencieux=(e,d)=>!e.fini && !e.aide && !!e.depuisBloc && d.maintenant - e.depuisBloc > SILENCIEUX && !estInactif(e,d);
 const FILTRES={
   aide:{titre:"Attendent de l'aide", garde:e=>!!e.aide},
-  bute:{titre:"Butent (3 erreurs ou +)", garde:e=>!e.fini && e.erreursIci>=3},
+  bute:{titre:"Butent (≥ 3 erreurs)", garde:e=>!e.fini && e.erreursIci>=3},
   silencieux:{titre:"Coincés sans sonner (10 min)", garde:estSilencieux},
   inactif:{titre:"Inactifs > 8 min", garde:estInactif},
   fini:{titre:"Ont fini", garde:e=>e.fini}
@@ -292,6 +302,7 @@ function dessinePlafond(){
   if(cle === clePlafond) return;          // ne pas défaire ce que le professeur est en train de choisir
   clePlafond = cle;
   const dernier = plafond && plafond<n ? plafond : n;
+  z.classList.toggle("limite",dernier<n);
   $("plafond-blocs").replaceChildren(...Array.from({length:n},(_,k)=>{
     const ouvert = k<dernier, b = txt("button","btn "+(ouvert ? "plein" : "vide"),(ouvert ? "" : "🔒 ")+(k+1)); b.type = "button"; b.dataset.bloc = k+1;
     b.style.cssText = "min-width:2.6rem;padding:4px 8px"; b.title = "Ouvrir les blocs 1 à "+(k+1)+(k+1<n ? ", fermer les suivants" : "");
@@ -318,6 +329,7 @@ function signaleCloches(n){
 function dessine(d){
   if(verifieMain(d)) return;
   dernieresDonnees = d;
+  actualiseAtelier();
   dessineChatSeance(d);
   signaleCloches((d.eleves||[]).filter(e=>e.aide).length);
   if($("ramener-classe"))$("ramener-classe").hidden=true;
@@ -361,6 +373,7 @@ function dessine(d){
   tuileAbsents.addEventListener("click",()=>filtreCompteur("absents"));
   $("chiffres").replaceChildren(txt("div","chiffre"), ...(liste.length ? [tuileAbsents] : []), ...cles.map(cle=>{
     const v = compte(cle), x = txt("button","chiffre"+(v && cle!=="fini" ? " alerte" : ""));
+    if(v) x.dataset.etat = cle;
     x.type = "button"; x.setAttribute("aria-pressed", String(filtreEleves===cle));
     x.title = filtreEleves===cle ? "Revoir toute la classe" : "Ne montrer que ces élèves";
     x.append(txt("b",null,v), txt("span",null,FILTRES[cle].titre));
@@ -387,6 +400,7 @@ function dessine(d){
     if(SUIVI&&(e._d||d).reprisesParSuivi&&(e._d||d).peutReprendre){const cours=$("cours").value,seance=e._seance||choisie();const r=txt("button","btn vide","Recommencer");r.type="button";r.setAttribute("aria-label","Faire recommencer "+nom(e.email));r.addEventListener("click",()=>{choisirEtape(nom(e.email),NB_BLOCS[cours]||n,e.atteint).then(bloc=>{if(!bloc)return;r.disabled=true;google.script.run.withSuccessHandler(()=>{charge();}).withFailureHandler(err=>{r.disabled=false;erreur(err);}).noter(cours,{type:'prof-reprise',email:e.email,debut:seance.debut,bloc:bloc});});});n1.append(r);}
     const bv = boutonValider(e, d, NB_BLOCS[$("cours").value]||n); if(bv) n1.append(bv);
     n1.append(caseRecompense(e));
+    if(SUIVI && e.atelierCode != null) n1.append(boutonAtelierCode(e));
     const bi = boutonIntervention(e, d); if(bi) n1.append(bi);
     const h = td("hum", e.humeur ? e.humeur.split(" ")[0] : ""); if(e.humeur) h.title = e.humeur;
     const b = txt("div","barre");
@@ -440,6 +454,12 @@ function dessine(d){
     else if(e.fini) etat.append(txt("span","pastille fini","✓ fini"));
     else if(e.erreursIci>=3) etat.append(txt("span","pastille bute","bute"));
     else if(estSilencieux(e,d)) etat.append(txt("span","pastille silence","⏳ "+ilya(d.maintenant-e.depuisBloc).replace("il y a ","")+" sur ce bloc, sans sonner"));
+    // « Je demande de l'aide » (21/12/2026) : la demande, qui aide, et chaque indice écrit, pour que le professeur les voie passer.
+    (((e._d||d).entraide||{}).demandes||[]).filter(x=>x.email===e.email).forEach(x=>{
+      etat.append(txt("span","pastille silence","🙋 demande à "+(x.classe ? "la classe" : "son groupe")+" · bloc "+x.b+(x.aidant ? " · "+x.aidant+(x.debout ? " aide sur place 🚶" : " aide") : "")+((e._d||d).entraide.pause ? " · en pause" : "")));
+      if(x.m) etat.append(txt("span","mot-eleve","« "+x.m+" »"));
+      x.indices.forEach(i=>etat.append(txt("span","mot-eleve","💡 "+i.n+" : « "+i.x+" »")));
+    });
     const der = td("num", derniereAction(e.derniere, !!choisie().fin || e.fini, d.maintenant));
     der.title=e.derniere?new Date(e.derniere).toLocaleString("fr-BE"):"Aucune action";
     if(!e.fini && d.maintenant - e.derniere > INACTIF) der.classList.add("inactif");
@@ -510,6 +530,9 @@ function ouEstLaClasse(d, el, n){
   const z = $("ou-classe");
   if(z){
     z.replaceChildren();
+    // Ceux dont un indice a permis à un camarade de trouver : nommés ici, sur la vue que le professeur projette.
+    const merci = {}; new Set([d].concat(el.map(e=>e._d||d))).forEach(x=>Object.entries((x.entraide||{}).merci||{}).forEach(([p,k])=>{ merci[p] = (merci[p]||0)+k; }));
+    if(Object.keys(merci).length) z.append(txt("p","merci-entraide","🤝 Ont aidé un camarade à trouver : "+Object.keys(merci).sort((a,b)=>a.localeCompare(b,"fr")).join(", ")));
     const prenom = prenoms(el), rang = e => estCoince(e,d) ? 0 : estInactif(e,d) ? 2 : 1;
     const ligne = (tete, qui) => {
       const r = txt("div","bl ou"), w = txt("div","qui");
@@ -581,19 +604,48 @@ function syntheses(d, el, n, ids){
   const sans = el.filter(e=>!e.humeur).length;
   if(sans) zh.append(txt("p","astuce",sans+" élève"+(sans>1?"s n'ont":" n'a")+" pas encore choisi."));
   resume("resume-humeur", HUMEURS.map(([m],i)=>parHumeur[i] ? m+" "+parHumeur[i] : "").filter(Boolean).join(" · ") || "pas encore de réponse");
-  const pires = Array.from({length:n},(_,k)=>[k+1, d.parBloc[ids ? ids[k] : k+1] || 0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  const principales = parBloc => Array.from({length:n},(_,k)=>[k+1, parBloc[ids ? ids[k] : k+1] || 0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  const pires = principales(d.parBloc);
   resume("resume-blocs", pires.length ? (d.declaratif ? "le plus de cloches : " : "le plus d’erreurs : ") + pires.map(([k,v])=>(d.declaratif ? "étape " : "bloc ")+k+" ("+v+")").join(", ") : (d.declaratif ? "aucune cloche" : "aucune erreur") + " pour l’instant");
 
+  const bilan = $("bilan"), seance = choisie();
+  if(bilan){
+    bilan.hidden = !seance.debut || enCours(seance, Number($("seance").value));
+    if(!bilan.hidden){
+      const groupe = d._classes ? el.filter(e=>e.classe===seance.classe) : el;
+      const difficultes = d._blocsSeance ? principales(d._blocsSeance) : pires;
+      const finis = groupe.filter(e=>e.fini).length;
+      bilan.replaceChildren(txt("strong",null,"Bilan de séance · "+seance.classe),
+        txt("p",null,groupe.length ? finis+" sur "+groupe.length+" ont terminé · "+(groupe.length-finis)+" à suivre" : "Aucune activité enregistrée."));
+      if(difficultes.length){
+        const ligne = txt("p",null,d.declaratif ? "À revoir selon les appels à l’aide — " : "À revoir selon les erreurs — ");
+        difficultes.forEach(([k,v],i)=>{
+          if(i) ligne.append(" · ");
+          ligne.append(lienBloc(ids ? ids[k-1] : k,(d.declaratif ? "Étape " : "Bloc ")+k+" ("+v+")"));
+        });
+        bilan.append(ligne);
+      }
+    }
+  }
   const za = $("avis"); za.replaceChildren();
-  AVIS.forEach(([k,t])=>{
-    const col = txt("div"); col.append(txt("h3",null,t));
-    const rep = el.filter(e=>e.avis && e.avis[k]);
-    if(!rep.length) col.append(txt("p","vide","Pas encore de réponse."));
-    else { const ul = txt("ul"); rep.forEach(e=>{ const li = txt("li",null,e.avis[k]+" "); li.append(txt("span","qui","— "+nom(e.email))); ul.append(li); }); col.append(ul); }
+  // Une colonne par smiley : qui l'a choisi, et sa phrase. Les réponses d'avant le 22/12/2026 (trois questions) à part.
+  const smiley = e => (AVIS.find(([m,t])=>e.avis && e.avis.plu===m+" "+t) || [])[0];
+  const colonne = (titre, rep, phrase)=>{
+    const col = txt("div"); col.append(txt("h3",null,titre));
+    if(!rep.length) col.append(txt("p","vide","Personne."));
+    else { const ul = txt("ul"); rep.forEach(e=>{ const p = phrase(e), li = txt("li",null,p ? p+" " : ""); li.append(txt("span","qui",(p ? "— " : "")+nom(e.email))); ul.append(li); }); col.append(ul); }
     za.append(col);
-  });
-  const nAvis = el.filter(e=>e.avis && AVIS.some(([k])=>e.avis[k])).length;
-  resume("resume-avis", nAvis ? nAvis+(nAvis>1?" élèves ont donné leur avis":" élève a donné son avis") : "pas encore d’avis");
+  };
+  const ontRepondu = el.filter(e=>e.avis && Object.values(e.avis).some(Boolean));
+  const parSmiley = AVIS.map(([m])=>ontRepondu.filter(e=>smiley(e)===m));
+  const autres = ontRepondu.filter(e=>!smiley(e));
+  if(!ontRepondu.length) za.append(txt("p","vide","Pas encore de réponse."));
+  else {
+    if(autres.length<ontRepondu.length) AVIS.forEach(([m,t],i)=>colonne(m+" "+t+" · "+parSmiley[i].length, parSmiley[i], e=>e.avis.progres));
+    if(autres.length) colonne("Sans smiley", autres, e=>["plu","progres","gene"].map(k=>e.avis[k]).filter(Boolean).join(" · "));
+  }
+  const nAvis = ontRepondu.length;
+  resume("resume-avis", nAvis ? nAvis+(nAvis>1?" élèves ont répondu":" élève a répondu")+AVIS.map(([m],i)=>parSmiley[i].length ? " · "+m+" "+parSmiley[i].length : "").join("") : "pas encore d’avis");
   phrasesLibres(el);
 }
 /* « Explique avec tes mots » : les phrases libres des blocs à trous, non jugées par la fiche, pour la
@@ -601,6 +653,27 @@ function syntheses(d, el, n, ids){
    Le panneau est créé ici (pas dans tableau.html) et reste caché tant qu'aucune phrase n'est arrivée. */
 let phrasesAvecNoms = false;
 function phrasesLibres(el){
+  // Les cotes sont privées, même sur un poste qui projette le tableau.
+  let bilan=$("cotes-formatives");
+  const coteDe=e=>Object.values(e.phrases || {}).find(t=>/^Formative [0-5]\/5 · /.test(t));
+  if(el.some(coteDe)){
+    if($("panneau-phrases")) $("panneau-phrases").hidden=true;
+    if(!bilan){
+      bilan=txt("details","panneau");
+      bilan.id="cotes-formatives";
+      bilan.append(txt("summary",null,"Évaluation formative sur 5 · ouvrir hors projection"),txt("ul"));
+      $("avis").closest(".panneau").before(bilan);
+    }
+    bilan.hidden=false;
+    const liste=bilan.querySelector("ul");
+    liste.replaceChildren();
+    el.forEach(e=>{
+      const resultat=coteDe(e);
+      liste.append(txt("li",null,nom(e.email)+" — "+(resultat || "Cote en attente")));
+    });
+    return;
+  }
+  if(bilan){ bilan.open=false; bilan.hidden=true; }
   let section = $("panneau-phrases");
   if(!section){
     section = txt("section","panneau"); section.id = "panneau-phrases";
@@ -673,6 +746,7 @@ function majReponses(force){
 voletReponses();
 $("cours").addEventListener("change", ()=>majReponses());
 function charge(){
+  if($("bilan") && contexteAffiche!==$("cours").value+":"+choisie().debut) $("bilan").hidden=true;
   if(!SUIVI){ dessine(demo()); return; }
   majReponses();
   const s = choisie();
@@ -684,6 +758,7 @@ function charge(){
     return Promise.all([s].concat(autres).map(x=>serveur("donnees", cours, x.debut, x.fin, x.classe))).then(l=>{
       if(demande!==numeroChargement || $("cours").value!==cours || choisie().debut!==s.debut) return;
       const d = l[0]; d._allerRetour = Date.now() - depart; d.eleves.forEach(e=>{ e.classe = s.classe; });
+      d._blocsSeance = {...d.parBloc}; // Le bilan reste celui de la séance sélectionnée.
       d._chats = [[s.classe, d]].concat(l.slice(1).map((dk,k)=>[autres[k].classe, dk]));
       l.slice(1).forEach((dk,k)=>{
         dk.eleves.forEach(e=>{ e.classe = autres[k].classe; e._seance = autres[k]; e._d = dk; });
@@ -719,14 +794,14 @@ function demo(){
   const vr = (...l) => l.map(([erreurs,eleves],k)=>({v:k+1, erreurs, eleves}));
   return { maintenant:t, parBloc:{1:2,4:5,5:3,6:9,8:4,9:6,10:2,12:1},
     variantes:{1:vr([1,3],[1,2],[0,3]), 4:vr([1,3],[4,3],[0,2]), 6:vr([2,3],[1,2],[6,3]), 9:vr([2,2],[2,3],[2,3])}, eleves:[
-    e("lina.dubois@arcampin.be",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
-    e("noah.martin@arcampin.be",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
-    e("ines.lambert@arcampin.be",12,2,0,2,{fini:true, humeur:"😄 Super", avis:{plu:"Les questions pour passer au bloc suivant, on sait tout de suite si c'est juste.", progres:"Ça coince ? quand je me trompais.", gene:""}}),
-    e("adam.peeters@arcampin.be",3,5,3,1,{depuisBloc:t-9*m, humeur:"😣 Pas bien"}),
-    e("lucas.renard@arcampin.be",4,1,1,2,{depuisBloc:t-14*m, humeur:"😐 Bof"}),
-    e("sara.janssens@arcampin.be",7,4,0,11,{phrases:{2:"Si je lis pas le message je sais pas quelle erreur c'est."}}),
-    e("yanis.leroy@arcampin.be",8,6,2,0,{aide:{bloc:9,depuis:t-1*m,motif:"accord"}, humeur:"😐 Bof"}),
-    e("emma.dupont@arcampin.be",12,1,0,1,{fini:true, humeur:"🙂 Bien", avis:{plu:"Travailler à mon rythme.", progres:"Refaire le programme moi-même.", gene:"Attendre que la page charge au début."}})
+    e("lina.dubois@example.invalid",5,7,4,1,{aide:{bloc:6,depuis:t-3*m,motif:"consigne"}, humeur:"🙁 Pas top"}),
+    e("noah.martin@example.invalid",9,3,1,0,{depuisBloc:t-2*m, humeur:"🙂 Bien", phrases:{2:"Parce que le message dit la ligne où chercher, sinon je change des trucs au hasard."}}),
+    e("ines.lambert@example.invalid",12,2,0,2,{fini:true, humeur:"😄 Super", avis:{plu:"Les questions pour passer au bloc suivant, on sait tout de suite si c'est juste.", progres:"Ça coince ? quand je me trompais.", gene:""}}),
+    e("adam.peeters@example.invalid",3,5,3,1,{depuisBloc:t-9*m, humeur:"😣 Pas bien"}),
+    e("lucas.renard@example.invalid",4,1,1,2,{depuisBloc:t-14*m, humeur:"😐 Bof"}),
+    e("sara.janssens@example.invalid",7,4,0,11,{phrases:{2:"Si je lis pas le message je sais pas quelle erreur c'est."}}),
+    e("yanis.leroy@example.invalid",8,6,2,0,{aide:{bloc:9,depuis:t-1*m,motif:"accord"}, humeur:"😐 Bof"}),
+    e("emma.dupont@example.invalid",12,1,0,1,{fini:true, humeur:"🙂 Bien", avis:{plu:"Travailler à mon rythme.", progres:"Refaire le programme moi-même.", gene:"Attendre que la page charge au début."}})
   ]};
 }
 
@@ -771,6 +846,22 @@ function reglageCadenas(){
     :"Pas de cadenas pour ce cours : ses sites ne sont pas encore listés (pas-a-pas/sites.json). Le bouton « 🔒 Lancer » reste disponible.";
 }
 /* Terminer : la séance en cours s'arrête, les élèves ne sont plus envoyés sur ce cours. Rien n'est effacé. */
+// Le rafraîchissement périodique conserve le choix du professeur.
+let vueSeance = "";
+function vueClasse(compacte){
+  document.body.classList.toggle("en-classe",compacte);
+  $("bande").hidden = compacte;
+  $("commandes").textContent = compacte ? "Commandes" : "En classe";
+  $("commandes").setAttribute("aria-expanded",String(!compacte));
+  ouvreFil(!compacte && !choisie().debut);
+}
+function ouvreFil(ouvert){
+  $("fil").setAttribute("aria-expanded",String(ouvert));
+  $("conducteur").hidden = !ouvert || $("fil").hidden;
+}
+$("commandes")?.addEventListener("click",()=>vueClasse(!$("bande").hidden));
+$("fil")?.addEventListener("click",()=>ouvreFil($("conducteur").hidden));
+
 function etatTerminer(){
   const i=Number($("seance").value),s=SEANCES[i]||{};
   $("terminer").hidden=!enCours(s,i);
@@ -778,6 +869,13 @@ function etatTerminer(){
   $("reprendre-seance").hidden=!(s.debut && derniere(s,i) && s.active===false);
   $("reprendre-seance").textContent="Rouvrir pour "+(s.classe||"la classe");
   /* La case « Séance » dit l'état ; un seul bouton plein, celui du geste attendu. */
+  const cleVue = [$("cours").value,s.debut,s.classe,enCours(s,i)].join("|");
+  if($("commandes") && vueSeance!==cleVue){
+    vueSeance=cleVue;
+    $("commandes").hidden=!enCours(s,i);
+    $("bilan").hidden=true;
+    vueClasse(enCours(s,i));
+  }
   const etat=$("etat-seance");if(!etat)return;
   const ouverte=enCours(s,i),classes=dernieresDonnees&&dernieresDonnees._classes?dernieresDonnees._classes.join(" + "):s.classe;
   etat.textContent=ouverte?"▶ "+classes+" en cours":s.debut?s.classe+" · séance terminée":"Aucune séance pour ce cours";
@@ -1161,6 +1259,94 @@ function duJour(texte, lance){
 const lancement = () => SEQ.etat ? SEQ.etat.lance : 0;
 
 /* L'état dans l'en-tête du tableau : lancer, reprendre, arrêter. */
+// Repères locaux du professeur, séparés par cours et par classe.
+function cleProf(){
+  return ["tableau",SUIVI ? "classe" : "demo",$("cours").value,choisie().classe].join(":");
+}
+function dernierMoment(){
+  try {
+    const repere = JSON.parse(localStorage.getItem(cleProf()));
+    if(repere && SEQ.contenu.moments[repere.i]?.titre===repere.titre) return repere;
+  } catch(e){}
+  return null;
+}
+function notesProf(m){
+  const pli = txt("details","repere-prof");
+  pli.append(txt("summary",null,"Notes prof · visibles à l’écran si ouvertes"));
+  if(m.repere) pli.append(txt("p",null,m.repere));
+  const cle = cleProf()+":note:"+m.titre;
+  const note = txt("textarea"), etat = txt("small");
+  note.rows = 2;
+  note.placeholder = "Mon rappel pour cette classe…";
+  note.setAttribute("aria-label","Note personnelle pour ce moment");
+  pli.addEventListener("toggle",()=>{
+    if(!pli.open) return;
+    etat.textContent = "Sur ce navigateur uniquement. Évite les données personnelles.";
+    try { note.value = localStorage.getItem(cle) || ""; }
+    catch(e){ etat.textContent = "Stockage local indisponible."; }
+  });
+  note.addEventListener("input",()=>{
+    try {
+      if(note.value) localStorage.setItem(cle,note.value);
+      else localStorage.removeItem(cle);
+      etat.textContent = "Enregistré sur ce navigateur.";
+    } catch(e){ etat.textContent = "Enregistrement impossible."; }
+  });
+  pli.append(note,etat);
+  return pli;
+}
+
+// Une seule catégorie par élève, même si plusieurs alertes sont actives.
+function bilanAtelier(d,classe,[debut,fin]){
+  let finis=0, aides=0, total=0;
+  for(const e of d.eleves){
+    if(d._classes && e.classe!==classe) continue;
+    total++;
+    const valide = e.etapes
+      ? Array.from({length:fin-debut+1},(_,i)=>e.etapes[debut-1+i]).every(Boolean)
+      : e.atteint>=fin;
+    if(e.fini || valide) finis++;
+    else if(estCoince(e,d)) aides++;
+  }
+  return {finis,aides,total,encours:total-finis-aides};
+}
+function actualiseAtelier(){
+  const zone = $("suivi-atelier");
+  if(!zone || !SEQ.etat || $("projection").hidden) return;
+  const d = dernieresDonnees, s = choisie(), m = momentCourant();
+  if(!d || (SUIVI && contexteAffiche!==$("cours").value+":"+s.debut)){
+    zone.textContent = "Suivi en attente…";
+    return;
+  }
+  const {finis,aides,total,encours} = bilanAtelier(d,s.classe,m.blocs);
+  zone.replaceChildren();
+  if(!total){ zone.textContent="Aucune activité enregistrée pour cette classe."; return; }
+  const barre = txt("progress");
+  barre.max=total; barre.value=finis;
+  barre.setAttribute("aria-label","Progression de l’atelier");
+  zone.append(txt("strong",null,finis+" / "+total+" · atelier terminé"),barre,
+    txt("span",null,encours+" en cours · "+aides+" à accompagner"));
+  if(finis/total>=.8) zone.append(txt("b",null,"Mise en commun possible"));
+}
+function defiAtelier(){
+  const cours = $("cours").value;
+  if(cours==="python-1") return "Change une valeur dans ton exemple. Prédis le résultat, puis vérifie-le.";
+  if(cours==="python-2") return "Invente une erreur dans une copie de ton code. Explique comment la repérer.";
+  if(cours==="python-3") return "Choisis une autre saisie. Prédis son type et le résultat du programme.";
+  if(cours==="python-4") return "Trouve deux valeurs qui font prendre deux chemins différents au programme.";
+  if(cours==="labo-07") return "Choisis un indice observé et explique quelle autre cause il permet d’écarter.";
+  return "Invente une nouvelle situation où la même règle s’applique. Justifie ton choix.";
+}
+
+function reprendreProjection(){
+  const demande = demandeSequence;
+  serveur("reprendreSequence",$("cours").value,choisie().classe).then(e=>{
+    if(demande!==demandeSequence || SEQ.apercu) return;
+    if(!e){ chargeSequence(); return; }
+    SEQ.etat=e;
+    ouvreProjection();
+  }).catch(erreur);
+}
 function dessineEtatSeq(){
   const z = $("seq-etat"); z.replaceChildren();
   dessinePlafond();   // le plafond affiché suit le moment du cours collectif
@@ -1194,6 +1380,10 @@ function dessineEtatSeq(){
     if(ouverte && SEQ.deplie !== cle && $("conducteur-details")){ SEQ.deplie = cle; $("conducteur-details").open = true; }
   }
   else z.append(txt("span","maj","Pour lancer avec la classe : Ouvrir pour une classe…"));
+  if(ouverte && !SEQ.etat && !SEQ.repere && !SUIVI){
+    const dernier = dernierMoment();
+    if(dernier) b("Repartir du moment "+(dernier.i+1)+" · "+dernier.titre,"vide",()=>allerA(dernier.i,"",true));
+  }
   b("Répéter sans les élèves", "vide", repeter);
   // « projetes » : à côté du cours collectif de la leçon, des déroulés pour le tableau seulement (une évaluation sur feuille).
   if(SEQ.projetes && !SEQ.etat) SEQ.projetes.forEach(d => b("Projeter · " + d.nom, "vide", () => projeteAussi(d)));
@@ -1221,11 +1411,11 @@ function choisitDeroule(k){ SEQ.choix = k; SEQ.contenu = deroule(k); dessineCond
    pour cette classe » en voulant revoir Messagerie 03 avant le cours). */
 const seanceOuverte = () => { const s = choisie(), k = SEANCES.indexOf(s); return !!(s.classe && k >= 0 && enCours(s, k)); };
 function repeter(i){
-  SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.etat = null; SEQ.depuis = 0;
+  SEQ.reel = SEQ.etat; SEQ.apercu = true; SEQ.demoAvant = DEMO_ETAT; SEQ.etat = null; SEQ.depuis = 0;
   allerA(typeof i === "number" ? i : 0, "", true);
 }
 function finRepetition(){
-  SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
+  DEMO_ETAT = SEQ.demoAvant; SEQ.apercu = false; SEQ.etat = SEQ.reel || null; SEQ.reel = null; SEQ.depuis = 0; SEQ.rep = null;
   if(SEQ.projetes && SEQ.contenu && SEQ.contenu.projete){ SEQ.contenu = SEQ.base; dessineConducteur(); }
   dessineEtatSeq();
 }
@@ -1243,7 +1433,23 @@ function dessineConducteur(){
      sont pas visibles » — il voulait lancer les mots croisés ensemble de la leçon). Seul l'état « en cours · moment N »
      (case Cours collectif du bandeau) reste caché au repos, comme décidé le 06/12. */
   panneau.hidden = !c;
-  if(panneau.hidden) return;
+  if($("fil")){
+    $("fil").hidden = !c;
+    const zone = $("fil-actuel"), i = SEQ.etat?.i, m = c?.moments[i];
+    zone.replaceChildren();
+    zone.hidden = !m || SEQ.apercu || $("terminer").hidden;
+    if(!zone.hidden){
+      const suivant = c.moments[i+1];
+      const blocs = m.blocs ? " · bloc"+(m.blocs[0]===m.blocs[1] ? " "+m.blocs[0] : "s "+m.blocs.join(" à ")) : "";
+      const retour = txt("button","btn vide","Reprendre la projection");
+      retour.type="button";
+      retour.addEventListener("click",reprendreProjection);
+      zone.append(txt("strong",null,"Maintenant "+(i+1)+"/"+c.moments.length+" · "+m.titre+blocs),
+        txt("span",null,suivant ? "Ensuite · "+suivant.titre : "Dernier moment"),retour);
+    }
+    ouvreFil($("fil").getAttribute("aria-expanded")==="true" && (SEQ.apercu || m?.type!=="atelier"));
+  }
+  if(!c) return;
   $("conducteur-titre").textContent = (c.projete ? "À projeter — " : "Séquence — ") + c.titre;
   const duree = c.moments.reduce((n,m)=>n+(m.min||0),0);
   $("conducteur-objectif").textContent = (c.objectif || "") + " · Environ " + duree + " min, à adapter au groupe.";
@@ -1260,6 +1466,7 @@ function dessineConducteur(){
   c.moments.forEach((m,i)=>{
     const debut=cumul;cumul+=m.min||0;
     const li = txt("li"), b = txt("button","btn vide",(i <= atteint ? "✓ " : "")+m.titre+" · ≈"+(m.min||0)+" min · repère "+debut+"–"+cumul+" min");
+    if(i === enCoursI) b.setAttribute("aria-current","step");
     if(i <= atteint) li.classList.add("fait");
     b.type="button"; b.addEventListener("click",()=>{ if(!SEQ.apercu && (c.projete || !seanceOuverte())) repeter(i); else allerA(i); }); li.append(b);
     if(i === enCoursI) li.append(txt("span","repere-ici","← en cours"));
@@ -1271,7 +1478,7 @@ function dessineConducteur(){
     if(m.code) li.append(txt("pre","programme-projete",m.code));
     if(m.trace) li.append(tableTrace(m.trace));
     if(m.exemple) li.append(txt("p",null,m.exemple));
-    if(m.repere) li.append(txt("p","astuce",m.repere));
+    li.append(notesProf(m));
     if(m.blocs){
       const liens = txt("p",null,"Fiche élève : ");
       liens.append(lienBloc(m.blocs[0],"bloc "+m.blocs[0]));
@@ -1396,10 +1603,12 @@ async function lanceJeu(j, classes, b, avant){
       if(!servies.length) throw new Error("Aucune classe servie.");
       MotsCroisesEnsemble.ouvre({ classes: servies, grille: j.id, base: SITE_JEUX, serveur: serveurCl, erreur });
     } else if(j.type === "plateau"){
-      if(!window.Plateau) throw new Error("Le plateau ne s'est pas chargé : recharge le tableau (F5).");
+      await chargePlateau();
       const parties = await serveurCl("plateauEnsemble", cl, "lancer"), servies = Object.keys(parties || {});
       if(!servies.length) throw new Error("Aucune classe servie.");
-      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur });
+      // Deux classes lancées ensemble peuvent partager le même numéro de partie.
+      Plateau.tableau({ classes: servies, serveur: serveurCl, erreur,
+        signaleClan: SUIVI && servies.length === 1 ? envoieSignal : null });
     } else if(j.type === "quiz"){
       // Le quiz de la classe (Vincent, 14/12/2026) : quiz.js n'est chargé qu'ici, au premier lancement.
       await chargeQuiz();
@@ -1431,6 +1640,13 @@ function cleJeuxJour(){
   return h.toString(36);
 }
 let quizOutil = null;
+/* Le plateau (300 Ko) n'est chargé qu'au premier lancement, comme le quiz : le tableau s'ouvre plus vite (19/12/2026). */
+let plateauOutil = null;
+function chargePlateau(){
+  if(window.Plateau) return Promise.resolve();
+  return plateauOutil || (plateauOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
+    x.src = SITE_JEUX + "pas-a-pas/plateau.js?v=escales-20261226-clans-20261227"; x.onload = oui; x.onerror = ()=>{ plateauOutil = null; non(new Error("Le plateau ne se charge pas : recharge le tableau (F5).")); }; document.head.append(x); }));
+}
 function chargeQuiz(){
   if(window.Quiz) return Promise.resolve();
   return quizOutil || (quizOutil = new Promise((oui, non)=>{ const x = document.createElement("script");
@@ -1481,12 +1697,21 @@ function allerA(i, phase, nouvelle){
 }
 function ouvreProjection(){
   $("projection").hidden = false; document.body.style.overflow = "hidden";
-  if(!SEQ.depuis) SEQ.depuis = Date.now();
+  const cle = cleProf()+":"+SEQ.etat.lance+":"+SEQ.etat.i;
+  if(!SEQ.depuis || cle!==SEQ.horloge) SEQ.depuis = Date.now();
+  SEQ.horloge = cle;
+  if(!SUIVI && !SEQ.apercu && choisie().classe){
+    try { localStorage.setItem(cleProf(),JSON.stringify({i:SEQ.etat.i,titre:momentCourant().titre})); } catch(e){}
+  }
+  document.querySelector(".page").inert = true;
   dessineEtatSeq(); scene(); rafraichitReponses();
   clearInterval(SEQ.minuterie);
   SEQ.minuterie = setInterval(()=>{ chrono(); rafraichitReponses(); }, 3000);
 }
 function fermeProjection(){
+  if(SUIVI && !confirm("Le tableau de bord affiche les noms et le suivi individuel. As-tu coupé la projection de l’écran partagé ?")) return;
+  document.querySelector(".page").inert = false;
+  $("scene").querySelectorAll(".repere-prof").forEach(pli=>pli.open=false);
   $("projection").hidden = true; document.body.style.overflow = "";
   clearInterval(SEQ.minuterie);
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -1525,7 +1750,9 @@ function chrono(){
   const m = momentCourant(), s = Math.floor((Date.now() - SEQ.depuis)/1000);
   const c = $("seq-chrono");
   c.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0") + (m.min ? " / ≈" + m.min + " min" : "");
-  c.classList.toggle("depasse", !!m.min && s > m.min*60);
+  const ecart = s - m.min*60;
+  c.classList.toggle("depasse", ecart>0 && !!m.min);
+  if(m.min) c.textContent += ecart>0 ? " · +"+Math.ceil(ecart/60)+" min" : " · reste "+Math.ceil(-ecart/60)+" min";
 }
 
 /* L'action propre au moment, dans la barre du bas. */
@@ -1603,7 +1830,76 @@ function scene(){
   $("seq-suiv").disabled = SEQ.etat.i === n-1;
   if(vis && m.type === "ecran") box.append(...(m.question ? [txt("h2","grand",m.question)] : []), vis);
   if(!vis && (m.type === "ecran" || m.type === "fin" || m.type === "atelier")){
+    if(m.bilanImposteur){
+      const bilan = txt("div","moyen"), sortie = txt("p","reponse-projetee");
+      const noms = ["Rappel","Mot de passe","Cadeau","Changement"];
+      const champs = ["Séries complètes","Points","Verdicts justes",...noms.map(n=>"Oublis · "+n)].map(n=>{
+        const label = txt("label",null,n+" "), input = document.createElement("input");
+        input.type="number"; input.min="0"; input.style.cssText="width:5em;font:inherit;margin:0 .6em .4em 0";
+        label.append(input); bilan.append(label); return input;
+      });
+      bilan.oninput=()=>{
+        const [n,p,v,...oublis]=champs.map(c=>c.valueAsNumber);
+        const manque=oublis.reduce((a,b)=>a+b,0), max=Math.max(...oublis);
+        if(!n || champs.some(c=>!c.checkValidity() || !c.value) || v>4*n || max>n ||
+           p<v+4*n-manque || p>v+8*n-manque){
+          jauge.removeAttribute("value"); etatBouclier.textContent="";
+          sortie.textContent="Complète les totaux et vérifie leur cohérence (0 si aucun oubli)."; return;
+        }
+        jauge.value=100*p/(12*n);
+        etatBouclier.textContent="🛡 Protection de la classe · "+n+" séries complètes · objectif 80 %";
+        sortie.textContent=(p*5>=48*n?"🎉 Objectif atteint ! Badge collectif « Gardiens de la classe » ":"Encore un effort ! ")+
+          (100*p/(12*n)).toFixed(1)+" % · "+v+"/"+(4*n)+" verdicts justes · "+(2*n)+" pièges présentés · "+
+          (max?"À revoir : "+noms.filter((_,i)=>oublis[i]===max).join(", ")+" ("+max+")":"Tous les indices repérés !");
+      };
+      const jauge=document.createElement("progress");
+      jauge.max=100;
+      jauge.style.cssText="width:100%;height:28px;accent-color:#078577";
+      jauge.setAttribute("aria-label","Protection de la classe");
+      const charger=txt("button","btn","Actualiser le bouclier");
+      charger.type="button";
+      const etatBouclier=txt("p","moyen");
+      const secours=document.createElement("details");
+      secours.append(txt("summary",null,"Totaux anonymes · saisie de secours"),bilan);
+      charger.onclick=()=>{
+        const series=(dernieresDonnees?.eleves||[]).map(e=>e.phrases?.[3]).filter(v=>/^Bouclier [01]{12}$/.test(v)).map(v=>v.slice(-12));
+        if(!series.length){
+          etatBouclier.textContent="Aucune série complète reçue. Actualise le suivi ou utilise les totaux de secours.";
+          return;
+        }
+        const total=i=>series.filter(v=>v[i]==="1").length;
+        const valeurs=[series.length,series.reduce((a,v)=>a+v.split("1").length-1,0),
+          total(0)+total(3)+total(6)+total(9),...[1,4,7,10].map(i=>series.length-total(i))];
+        champs.forEach((c,i)=>c.value=valeurs[i]);
+        bilan.oninput();
+      };
+      box.append(etatBouclier,jauge,sortie,charger,secours);
+      if(typeof dernieresDonnees!=="undefined" && dernieresDonnees && typeof contexteAffiche!=="undefined" && contexteAffiche===$("cours").value+":"+choisie().debut) charger.click();
+
+    }
     (m.lignes||[]).forEach((l,k)=>box.append(txt(k ? "p" : "h2", k ? "moyen" : "grand", duJour(l, lancement()))));
+    if(m.alerteMission){
+      const enveloppe=txt("div",null,"✉  ALERTE   /   MISSION 03");
+      enveloppe.style.cssText="background:#122e48;color:#b4f4dd;border-radius:16px;padding:24px;font:bold 1.3em system-ui;letter-spacing:.08em";
+      const son=txt("button","btn","♫ Écouter le signal");
+      son.type="button";
+      son.onclick=()=>{
+        const ctx=new AudioContext(), gain=ctx.createGain();
+        gain.gain.value=.045;
+        gain.connect(ctx.destination);
+        [440,660,880].forEach((hz,i)=>{
+          const o=ctx.createOscillator();
+          o.frequency.value=hz;
+          o.connect(gain); o.start(ctx.currentTime+i*.16); o.stop(ctx.currentTime+i*.16+.12);
+          if(i===2) o.onended=()=>ctx.close();
+        });
+      };
+      box.append(enveloppe,son);
+      if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+        enveloppe.animate([{transform:"perspective(500px) rotateX(-80deg)",opacity:0},{transform:"none",opacity:1}],{duration:670});
+        [...box.querySelectorAll("h2,p")].forEach((l,i)=>l.animate([{opacity:0},{opacity:1}],{delay:400+i*480,duration:450,fill:"backwards"}));
+      }
+    }
     if(m.paires){ const g = txt("div","paires"); m.paires.forEach(([a,b])=>{ const c = txt("div","paire"); c.append(txt("b",null,a), txt("span",null,b)); g.append(c); }); box.append(g); }
     if(m.exemple && !m.trace) box.append(txt("p","exemple", m.exemple));   // avec un tableau (trace), l'exemple est la version texte des postes élèves
     if(m.reponse && SEQ.montre) box.append(txt("p","reponse-projetee", duJour(m.reponse, lancement())));
@@ -1615,11 +1911,19 @@ function scene(){
     m.questions.forEach(t=>q.append(txt("p",null,t))); box.append(q);
   }
   if(m.type === "atelier"){
-    box.append(txt("p","atelier-note","Travail autonome : les fiches restent accessibles sur les postes."));
-    if(m.blocs){ const l=txt("p"); l.append(lienBloc(m.blocs[0],"Voir le bloc "+m.blocs[0]+" en aperçu")); box.append(l); }
-  }
-  if(m.repere){
-    const d=txt("details","repere-prof"); d.append(txt("summary",null,"Repère professeur — visible si ouvert au projecteur"),txt("p",null,m.repere)); box.append(d);
+    box.classList.add("atelier");
+    if(m.blocs){
+      const suivi = txt("div");
+      suivi.id="suivi-atelier";
+      if(!SEQ.apercu) box.append(suivi);
+      const outils = txt("div","outils-atelier");
+      const defi = txt("details");
+      defi.append(txt("summary",null,"Défi facultatif"),txt("p",null,defiAtelier()));
+      outils.append(lienBloc(m.blocs[0],"Aperçu du bloc "+m.blocs[0]),defi);
+      box.append(outils);
+    }
+    const suite = SEQ.contenu.moments[SEQ.etat.i+1];
+    if(suite) box.append(txt("p","suite-atelier","Ensuite · "+suite.titre));
   }
   if(m.type === "mots"){
     box.append(txt("h2","grand", m.question));
@@ -1655,8 +1959,18 @@ function scene(){
   }
   if(m.type === "tri") box.append(tri(m, r));
   if(m.type === "vote") box.append(vote(m, r, SEQ.etat.phase));
+  box.append(notesProf(m));
+  const ancien = $("scene").querySelector(".repere-prof");
+  const identifiant = cleProf()+":"+SEQ.etat.lance+":"+SEQ.etat.i+":"+SEQ.etat.phase;
+  const meme = $("scene").dataset.moment===identifiant;
+  const saisie = meme && ancien?.contains(document.activeElement) ? document.activeElement : null;
+  if(meme && ancien && ancien.open) box.querySelector(".repere-prof").replaceWith(ancien);
+  $("scene").dataset.moment=identifiant;
   if(typeof Rituel !== "undefined") Rituel.surScene(box, SEQ.etat.i, m);   // le journal du jour sous l'écran « Aujourd'hui » (rituel.js)
   $("scene").replaceChildren(box);
+  if(!meme) $("scene").scrollTop=0;
+  if(saisie?.isConnected) saisie.focus({preventScroll:true});
+  actualiseAtelier();
   action(); chrono(); pousseCommun();
 }
 
@@ -1855,7 +2169,7 @@ const DEMO_CL = {
        classes:{ "1C":["messagerie-1"], "2B":["messagerie-1","messagerie-2"], "2E":["messagerie-1","messagerie-2"], "3F":["python-1"] },
        modes:{}, listes:["messagerie-1","messagerie-2"], chats:{}, liens:{}, classroom:["2B","3F"], progres:true,
        derniers:{ "2B":{ cours:"messagerie-1", quand:Date.now() - 7 * 86400000, active:false }, "2E":{ cours:"messagerie-1", quand:Date.now() - 20 * 60000, active:true }, "3F":{ cours:"python-1", quand:Date.now() - 2 * 86400000, active:false } },
-       eleves:[{email:"lea.dupont@arcampin.be",classe:"2B"},{email:"noah.martin@arcampin.be",classe:"2E"},{email:"sami.benali@arcampin.be",classe:"2B"}] },
+       eleves:[{email:"lea.dupont@example.invalid",classe:"2B"},{email:"noah.martin@example.invalid",classe:"2E"},{email:"sami.benali@example.invalid",classe:"2B"}] },
   classesEtCours(){ return this.d; },
   devoirsClasse(c){ const j = 86400000, t = Date.now();
     return { classe:c, lien:"https://classroom.google.com/", travaux:[
@@ -1923,11 +2237,11 @@ const DEMO_CL = {
   chatLire(depuis, c){ const s = this.d.chats[c]; if(!s) return { ouvert:false };
     return { ouvert:true, classe:c, salon:s.debut, jusqua:s.jusqua, muet:false, muets:s.muets, dernier:this.fil.length,
       masques:this.fil.filter(m=>m.masque).map(m=>m.id), messages:this.fil.filter(m=>m.id > depuis).map(m=>({ ...m })) }; },
-  chatEcrire(t, depuis, c){ this.fil.push({ id:this.fil.length + 1, t:Date.now(), nom:"Le professeur", email:"prof@arcampin.be", texte:t, moi:true, masque:false }); return this.chatLire(depuis, c); },
+  chatEcrire(t, depuis, c){ this.fil.push({ id:this.fil.length + 1, t:Date.now(), nom:"Le professeur", email:"prof@example.invalid", texte:t, moi:true, masque:false }); return this.chatLire(depuis, c); },
   chatMasquer(c, id, oui){ this.fil.find(m=>m.id === id).masque = oui; return this.chatLire(0, c); },
   chatParole(c, e, oui){ const s = this.d.chats[c]; s.muets = s.muets.filter(x=>x !== e); if(oui) s.muets.push(e); return this.chatLire(0, c); },
   interventionsEleves(){ const t = Date.now(), j = 86400000;
-    return { depuis: t - 80 * j, eleves: { "lea.dupont@arcampin.be":[{ t:t - 2 * j, cours:"messagerie-1", bloc:4, motif:"consigne" }, { t:t - 9 * j, cours:"messagerie-1", bloc:2, motif:"cloche" }, { t:t - 9 * j + 600000, cours:"messagerie-1", bloc:3, motif:"comportement" }] } }; },
+    return { depuis: t - 80 * j, eleves: { "lea.dupont@example.invalid":[{ t:t - 2 * j, cours:"messagerie-1", bloc:4, motif:"consigne" }, { t:t - 9 * j, cours:"messagerie-1", bloc:2, motif:"cloche" }, { t:t - 9 * j + 600000, cours:"messagerie-1", bloc:3, motif:"comportement" }] } }; },
   changerClasse(e, c){ if(c) this.d.eleves.find(x=>x.email===e).classe = c; else this.d.eleves = this.d.eleves.filter(x=>x.email!==e); return this.d; }
 };
 function serveurCl(fn, ...args){
@@ -2337,6 +2651,24 @@ function dessineClasses(d){
 }
 /* « Je m'occupe » : une case 🎁 à côté du nom. Cochée = la récompense est ouverte une heure pour cet élève.
    Partagée par le suivi en direct et la liste des élèves. */
+function boutonAtelierCode(e){
+  const seance = e._seance || choisie(), cours = $("cours").value;
+  const fin = Number(e.atelierCode), actif = fin > Date.now();
+  const heure = new Date(fin).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
+  const b = txt("button","btn vide",actif ? "Retirer Code · " + heure : "Code · 15 min");
+  b.type = "button";
+  b.title = actif ? "Fermer l’atelier sur la fiche de cet élève" : "Autoriser uniquement l’atelier de programmation, pendant le travail individuel";
+  b.setAttribute("aria-label", b.title + " · " + nom(e.email));
+  b.addEventListener("click", async () => {
+    if(MAIN.veille) return;
+    b.disabled = true;
+    try {
+      await serveur("autoriserAtelierCode", cours, seance.classe, seance.debut, e.email, !actif);
+      charge();
+    } catch(err){ b.disabled = false; erreur(err); }
+  });
+  return b;
+}
 function caseRecompense(e, apres){
   const fin = Number(e.recompense) || 0, l = txt("label", "recompense"), c = txt("input");
   c.type = "checkbox"; c.checked = !!fin;
@@ -2470,7 +2802,21 @@ async function chargeCatalogue(frais=false){
 }
 actualiser.addEventListener("click",()=>chargeCatalogue(true));
 if(!SUIVI){document.title="APERÇU FICTIF — tableau professeur";$("demo").hidden=false;}
-const ADRESSE_TABLEAU='https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=prof';
+// Le raccourci public reste la source de l'adresse du tableau pour les nouveaux onglets.
+const ACCES_PROF = "https://root75.github.io/campin-public/prof/";
+async function liensProf(){
+  try {
+    const reponse = await fetch(ACCES_PROF,{credentials:"omit"});
+    if(!reponse.ok) return;
+    const doc = new DOMParser().parseFromString(await reponse.text(),"text/html");
+    const url = new URL(doc.querySelector("main a[href]").href);
+    if(url.protocol!=="https:" || url.hostname!=="script.google.com" || url.searchParams.get("vue")!=="prof") return;
+    for(const [nom,o] of Object.entries(ONGLETS)){
+      if(o.id) url.searchParams.set("onglet",nom); else url.searchParams.delete("onglet");
+      if($(o.lien)) $(o.lien).href=url.href;
+    }
+  } catch(e){ /* Le clic ordinaire reste sur place et le raccourci ouvre la séance. */ }
+}
 /* Trois onglets dans la même page : Séance (le tableau du cours), Cours et classes, Élèves. On passe de l'un à
    l'autre sans recharger : le suivi continue, et les cloches restent comptées dans le titre de l'onglet du navigateur.
    ?onglet=classes ou ?onglet=eleves ouvre directement cet onglet. Même script, mêmes droits professeur. */
@@ -2492,7 +2838,8 @@ function montreOnglet(nom){
   try{if(SUIVI&&google.script.history)google.script.history.replace(null,o.id?{vue:'prof',onglet:nom}:{vue:'prof'},'');}catch(e){}
 }
 function ouvreVueProf(parametres){
-  const lien=o=>SUIVI?ADRESSE_TABLEAU+(o?'&onglet='+o:''):location.pathname+(o?'?onglet='+o:'');
+  if(SUIVI) liensProf();
+  const lien=o=>SUIVI?ACCES_PROF:location.pathname+(o?'?onglet='+o:'');
   for(const [nom,o] of Object.entries(ONGLETS)){
     const a=$(o.lien);if(!a)continue;
     a.href=lien(o.id?nom:'');a.target='_top';
@@ -2562,7 +2909,7 @@ function annonceIntervention(e, cours, id, motif){
   });
 }
 /* Aperçu fictif : les interventions restent dans la page. */
-const DEMO_INTERVENTIONS = { par:{ "adam.peeters@arcampin.be":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
+const DEMO_INTERVENTIONS = { par:{ "adam.peeters@example.invalid":[{ t:Date.now() - 600000, motif:"technique", id:"i1" }, { t:Date.now() - 300000, motif:"cloche", id:"" }] },
   ajoute(e, motif){ const id = "i" + Date.now(); (this.par[e.email] = this.par[e.email] || []).push({ t:Date.now(), motif, id }); return { id }; },
   retire(e, id){ this.par[e.email] = (this.par[e.email] || []).filter(x=>x.id !== id); return { annulee:true }; } };
 
@@ -2619,7 +2966,7 @@ function choisirValidation(qui, n, e){
   return new Promise(ok=>{ d.onclose = ()=>ok(d.returnValue==="ok" ? Number(sel.value) : 0); d.returnValue = ""; d.showModal(); });
 }
 /* Aperçu fictif : les validations restent dans la page. */
-const DEMO_VALIDEES = { par:{ "lucas.renard@arcampin.be":4 },
+const DEMO_VALIDEES = { par:{ "lucas.renard@example.invalid":4 },
   ajoute(e, bloc){ this.par[e.email] = bloc; return { valide:true, bloc }; },
   applique(e){ const k = this.par[e.email]; if(!k) return e;
     if(k > e.atteint){ e.parProf = Array.from({length:k-e.atteint},(_,i)=>e.atteint+1+i); e.atteint = k; e.erreursIci = 0; if(e.aide && e.aide.bloc<=k) e.aide = null; }

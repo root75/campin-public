@@ -1,0 +1,105 @@
+{
+ "titre": "Messagerie 02 — Je lis, je réponds, je transfère",
+ "surtitre": "Numérique · 1re · Messagerie 02",
+ "essentiel": [
+  "Avant d’ouvrir, je vérifie <strong>qui écrit</strong> et <strong>quel fichier est attendu</strong>. En cas de doute, je demande au professeur.",
+  "Le <strong>trombone</strong> signale la pièce jointe. Je lis le document annoncé avec <strong>Aperçu</strong>.",
+  "Avec <strong>Répondre</strong>, j’écris au professeur. Je garde mes réponses personnelles pour lui.",
+  "Je retrouve mon message dans <strong>Éléments envoyés</strong>. Un brouillon attend encore son envoi.",
+  "Pour <strong>transférer</strong> les questions, je repars du mail d’origine et je vérifie la pièce jointe.",
+  "Je mets mon voisin dans <strong>À</strong> et le professeur en copie visible dans <strong>Cc</strong>."
+ ],
+ "quiz": [
+  {
+   "q": "Le nom de ton professeur apparaît sur un message inattendu. Que fais-tu avant d’ouvrir le fichier ?",
+   "c": [
+    "Je vérifie la demande directement avec lui.",
+    "J’ouvre si le nom me semble familier.",
+    "J’ouvre si le fichier se termine par .pdf."
+   ],
+   "p": [
+    null,
+    "Un nom affiché peut être trompeur.",
+    "Un PDF inattendu mérite aussi une vérification."
+   ],
+   "h": "As-tu entendu une annonce en classe ?",
+   "e": "Si le message surprend, vérifie par un autre moyen avant d’ouvrir."
+  },
+  {
+   "q": "Où peux-tu lire les cinq questions sans modifier le document attendu ?",
+   "c": [
+    "Dans Aperçu, sur la carte du fichier.",
+    "Dans la ligne Objet.",
+    "Dans Éléments envoyés."
+   ],
+   "p": [
+    null,
+    "L’objet donne le titre du mail.",
+    "Ce dossier contient les messages que tu as envoyés."
+   ],
+   "h": "Cherche la petite flèche sur la pièce jointe.",
+   "e": "Aperçu permet de lire la pièce jointe dans Outlook."
+  },
+  {
+   "q": "Ton professeur écrit à la classe. Lui seul doit lire tes réponses. Quel bouton utilises-tu ?",
+   "c": [
+    "Répondre",
+    "Répondre à tous",
+    "Transférer"
+   ],
+   "p": [
+    null,
+    "Les autres destinataires visibles risquent de lire ta réponse.",
+    "Tu veux répondre à l’expéditeur."
+   ],
+   "h": "Pense au nombre de lecteurs souhaité.",
+   "e": "Répondre adresse ton message à la personne qui t’a écrit. Vérifie la ligne À."
+  },
+  {
+   "q": "Ta réponse est encore dans Brouillons. Comment vérifier qu’elle est partie ?",
+   "c": [
+    "Je la relis, je l’envoie et je regarde dans Éléments envoyés.",
+    "Je ferme l’onglet.",
+    "Je vérifie le trombone."
+   ],
+   "p": [
+    null,
+    "Fermer le message le laisse en brouillon.",
+    "Le trombone indique une pièce jointe."
+   ],
+   "h": "Où Outlook range-t-il les messages partis ?",
+   "e": "Retrouve ta réponse dans Éléments envoyés avant de quitter Outlook."
+  },
+  {
+   "q": "Tu dois faire suivre uniquement les questions du professeur. Que transfères-tu ?",
+   "c": [
+    "Le message d’origine avec son document.",
+    "Ta réponse avec tes deux phrases personnelles.",
+    "Un nouveau mail vide."
+   ],
+   "p": [
+    null,
+    "Ta réponse contient tes informations personnelles.",
+    "Un mail vide ne contient pas les questions."
+   ],
+   "h": "Cherche où se trouve le document.",
+   "e": "Rouvre l’original, clique sur Transférer et contrôle la présence du fichier."
+  },
+  {
+   "q": "Ton voisin doit agir et ton professeur reçoit une copie visible. Où places-tu leurs noms ?",
+   "c": [
+    "Voisin dans À et professeur dans Cc.",
+    "Les deux dans Cci.",
+    "Professeur dans À et voisin dans Cc."
+   ],
+   "p": [
+    null,
+    "La copie cachée masque les destinataires concernés.",
+    "Qui doit agir en premier ?"
+   ],
+   "h": "Cc veut dire copie carbone.",
+   "e": "À désigne ici le destinataire principal. Cc permet d’informer le professeur."
+  }
+ ],
+ "mots_croises": true
+}

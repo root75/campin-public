@@ -76,7 +76,11 @@ assert.equal(p.ctx.document.documentElement.dataset.mesCours, 'oui', 'élève d\
   assert.ok(!/Choisir ma classe|lien-choisir/.test(html + script), 'pas de lien « Choisir ma classe »');
   assert.ok(!/classe à choisir|Choisir ma classe/.test(x.$('compte').textContent + JSON.stringify(x.$('compte').children)), 'pas de lien dans le bandeau du compte');
   const pr = lance({ email:'prof@example.test', prenom:'Vincent', classe:'', prof:true, mesCours:'https://x/exec', tableau:'https://x/exec?vue=prof', classes:[] });
-  assert.equal(pr.ctx.document.documentElement.dataset.mesCours, 'oui', 'le professeur voit tout'); }
+  assert.equal(pr.ctx.document.documentElement.dataset.mesCours, 'oui', 'le professeur voit tout');
+  // Vincent, 19/12/2026 : les portes « Mes cours » / « Je révise » et les révisions sont pour les élèves.
+  assert.equal(pr.ctx.document.documentElement.dataset.prof, 'oui', 'le professeur : portes et révisions des élèves cachées');
+  const ap = lance({ email:'prof@example.test', prenom:'Vincent', classe:'', prof:true, apercu:'3F', mesCours:'https://x/exec', tableau:'https://x/exec?vue=prof', classes:[] });
+  assert.equal(ap.ctx.document.documentElement.dataset.prof, undefined, '« Voir en tant que » : le portail de l’élève, portes comprises'); }
 // Outlook dans « Mon école », pour tous, à côté d'École en ligne.
 { const ecole = html.slice(html.indexOf('<section class="manuels" id="ecole"'), html.indexOf('<section class="manuels" id="manuels"'));
   assert.match(ecole, /href="https:\/\/outlook\.cloud\.microsoft\/mail\/"[^>]*><img[^>]*outlook\.svg"[^>]*><b>Outlook<\/b>/); }
