@@ -3,6 +3,10 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const {chromium}=require("playwright");
 const racine=path.resolve(__dirname,".."), site="https://root75.github.io/campin-public/";
 
+const pageOutils=`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body><div id="minute-curiosite" data-enseignants hidden></div>
+${["decouvertes","outils-curieux","curiosite"].map(f=>`<script defer src="../portail/${f}.js"></script>`).join("")}</body></html>`;
+
 (async()=>{
   const nav=await chromium.launch();
   try{
@@ -14,6 +18,9 @@ const racine=path.resolve(__dirname,".."), site="https://root75.github.io/campin
       const req=route.request(), url=req.url().split("?")[0];
       if(req.method()!=="GET") envois.push(req.method());
       if(!url.startsWith(site))return route.abort();
+      // « Le coin des enseignants » ne porte plus « Curieux de tout » ni ses outils (Vincent, 29/12/2026). Les outils de
+      // classe vivent encore dans la vue professeur du portail : l'essai les monte sur une page à lui, sans serveur.
+      if(url===site+"essai-outils-prof/")return route.fulfill({contentType:"text/html",body:pageOutils});
       const f=path.resolve(racine,url.slice(site.length)+(url.endsWith("/")?"index.html":""));
       if(!f.startsWith(racine+path.sep)||!fs.existsSync(f))return route.abort();
       return route.fulfill({path:f});
@@ -49,7 +56,7 @@ const racine=path.resolve(__dirname,".."), site="https://root75.github.io/campin
     await el("rejouer").click();
     assert.ok(await el("proposition").isHidden());
     assert.equal(await el("titreDessin").inputValue(),"");
-    await p.goto(site+"enseignants/");
+    await p.goto(site+"essai-outils-prof/");
     await el("infos").locator("summary").first().click();
     await el("proposition").locator("summary").first().click();
     await el("fichier").setInputFiles({name:f.suggestedFilename(),mimeType:"application/json",buffer:fs.readFileSync(fichier)});
