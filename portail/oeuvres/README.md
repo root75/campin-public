@@ -1,6 +1,17 @@
-# La minute curiosité
+# Curieux de tout
 
-Les élèves voient une découverte par ouverture du portail. Les six cartes de la rotation utilisent des ressources de ce dépôt. Le navigateur mémorise seulement un index par vue. Le déclenchement d’une séance masque la carte et ferme le dialogue. Le portail enseignant et la vue professeur ajoutent la sélection, la projection et les liens vers les musées. Dans « Voir en tant que », on conserve la vue élève.
+Les deux portails utilisent 365 cartes locales. Il y a 6 œuvres et illustrations, 3 détails mystères issus de ces œuvres, 100 escales, 118 éléments chimiques, 60 mots, 38 sujets et 40 exercices de logique déclinés en 5 séries. Les deux tableaux supplémentaires d’Édimbourg utilisent le réseau uniquement sur demande du professeur.
+
+Une carte par ouverture. Cinq anniversaires ont priorité à la date correspondante. Le navigateur conserve l’index de rotation, la date d’un anniversaire et les identifiants des cartes réussies sur ce profil. Le passeport peut être vidé. Aucun résultat n’est transmis. « Voir en tant que » laisse la progression intacte. Une séance active masque la rubrique et interrompt le minuteur.
+
+Dans la vue professeur, choisir une découverte et la projeter en quatre temps. Pour un remplacement, préparer une activité à partir de la sélection. Les outils de tableau utilisent les numéros des présents et les votes à main levée. Une proposition de création se transmet manuellement par fichier JSON. Seul le professeur connecté peut la diffuser après relecture via le serveur de Mes cours s’il prend en charge publierCuriosite. Une seule création par classe pendant sept jours, retirable avant l’échéance.
+
+## Repères pour relire les cartes
+
+- Fond de carte simplifié à partir de [Natural Earth, terres émergées au 1:110m](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/), domaine public. Les points sont approximatifs. Les salutations illustrent un usage parmi d’autres.
+- [Tableau périodique de l’IUPAC](https://iupac.org/what-we-do/periodic-table-of-elements/), [Royal Society of Chemistry](https://periodic-table.rsc.org/).
+- [Métiers du SIEP](https://metiers.siep.be/), [Mes études](https://www.mesetudes.be/). Les formations indiquées sont des exemples en Belgique francophone.
+- [Patrimoine de Tournai](https://www.visittournai.be/), [histoire du Web au CERN](https://home.cern/science/computing/birth-web).
 
 ## Crédits
 
@@ -13,4 +24,4 @@ Les élèves voient une découverte par ouverture du portail. Les six cartes de 
 
 Deux tableaux supplémentaires des National Galleries of Scotland, [le patineur de Raeburn](https://commons.wikimedia.org/wiki/File:The_Skating_Minister.jpg) et [les chutes du Niagara de Church](https://commons.wikimedia.org/wiki/File:Frederic_Edwin_Church_-_Niagara_Falls,_from_the_American_Side_-_Google_Art_Project.jpg), passent par Wikimedia Commons uniquement lorsque le professeur choisit leur entrée « en ligne ». En cas de blocage, le portail conserve l’œuvre précédente et propose la notice du musée.
 
-Pour vérifier les deux vues et les six cartes, lancer `node tests/curiosite.cjs` depuis la racine du dépôt.
+Pour vérifier les deux vues et les 365 cartes, lancer `node tests/curiosite.cjs` depuis la racine du dépôt.
