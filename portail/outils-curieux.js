@@ -71,7 +71,7 @@ globalThis.OutilsCurieux=function(racine,carte,groupes){
   <button id="publier" disabled>Publier 7 jours</button><button id="retirer" disabled>Retirer</button></div><p id="enCours"></p></div>
   <p id="local">Préparation locale. La diffusion à une classe nécessite la vue professeur connectée de Mes cours et la fonction de publication active.</p>
   <p id="etat" role="status"></p></details>`;
-  racine.append(boite);
+  el("infos").insertBefore(boite,el("appui"));
   const idees=[
     "Arts et maths · Isolez une forme dans une image. Faites décrire sa position à un binôme qui doit la reproduire sans voir l’original.",
     "Français et sciences · Séparez observations et hypothèses en deux colonnes. Quelle expérience départagerait deux explications ?",

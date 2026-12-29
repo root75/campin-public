@@ -390,7 +390,7 @@ ${prof ? "" : '<div id="options"><button class="pastille" id="a"></button><butto
 </section>`; }
 
 const outils = `<dialog id="toile" aria-label="Observer ensemble"><div class="loupe"><img referrerpolicy="no-referrer" id="panneau" alt=""></div><div id="dire" aria-live="polite"></div><footer><button class="pastille" id="etape">Afficher la question</button><button class="pastille" id="sortir">Fin de la projection</button></footer></dialog>
-<details id="infos"><summary>Pistes pédagogiques et escales à Édimbourg</summary><div id="appui"><section><h3>Pour lancer la discussion</h3><p id="aideProf"></p></section>
+<details id="infos"><summary>Outils de classe · tableau, groupes, remplacement, créations et pistes pédagogiques</summary><div id="appui"><section><h3>Pour lancer la discussion</h3><p id="aideProf"></p></section>
 <section><h3>Escales à Édimbourg</h3><p>Sur Google Arts & Culture, en ligne</p><div id="ressources">
 <a target="_blank" rel="noopener noreferrer" href="https://artsandculture.google.com/asset/edinburgh-castle-from-the-foot-of-the-vennel-horatio-mcculloch/JAFNzcLdqCRKUg?hl=fr">Le château en 1845</a>
 <a target="_blank" rel="noopener noreferrer" href="https://artsandculture.google.com/asset/skating-duddingston-loch-john-patrick/_wEIbvHLS9_bmA?hl=fr">Les patineurs vers 1900</a>
