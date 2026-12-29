@@ -1,6 +1,12 @@
 {
- "maj": "2026-12-27",
+ "maj": "2026-12-29",
  "actus": [
+  {
+   "titre": "Le gouvernement belge : Vers des élections?",
+   "lien": "https://www.lejde.be/agence-kids/2026/12/28/le-gouvernement-belge-vers-des-elections-48430/",
+   "source": "Le JDE",
+   "date": "2026-12-28"
+  },
   {
    "titre": "Au théâtre, Caroline Vigneaux dépoussière \"Le Cid\", de Corneille, pour les jeunes",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/au-theatre-caroline-vigneaux-depoussiere-le-cid-de-corneille-pour-les-jeunes_8305221.html",
@@ -52,12 +58,6 @@
   {
    "titre": "De moins en moins de journalistes pour informer…",
    "lien": "https://www.lejde.be/belgique/2026/12/16/de-moins-en-moins-de-journalistes-pour-informer-48198/",
-   "source": "Le JDE",
-   "date": "2026-12-16"
-  },
-  {
-   "titre": "Une explosion dramatique en Serbie",
-   "lien": "https://www.lejde.be/monde/2026/12/16/un-explosion-dramatique-en-serbie-48193/",
    "source": "Le JDE",
    "date": "2026-12-16"
   },
