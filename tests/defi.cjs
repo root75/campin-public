@@ -51,6 +51,14 @@ for (const an of ['', '1', '2', '3']) for (let k = 0; k < 200; k++) {
 assert.equal(P.defisDe(t, '1').length, t.listes['1re'].length); assert.equal(P.defisDe(t, '')[0].id, t.listes['1re'][0]);
 assert.equal(P.defisDe(t, '2')[0].id, t.listes['2e-3e'][0]); assert.equal(P.defisDe(t, '3').length, t.listes['2e-3e'].length);
 assert.equal(P.defisDe({}, '1').length, 0);
+// « Une autre énigme » : deux par jour, jamais celle du jour ni celles des dix jours d'école autour, jamais deux fois en dix jours.
+for (const an of ['1', '2']) { const l = P.defisDe(t, an);
+  for (let k = 0; k < 120; k++) {
+    const a = P.autresDefis(l, k); assert.equal(a.length, 2); assert.notEqual(a[0].id, a[1].id);
+    for (let j = -10; j <= 10; j++) for (const x of a) assert.notEqual(x.id, P.aTour(l, k + j).id, 'trop près du jour');
+    for (let j = 1; j <= 10; j++) for (const x of a) assert.ok(!P.autresDefis(l, k + j).some(y => y.id === x.id), 'déjà donnée ces dix jours');
+  } }
+assert.equal(P.autresDefis([1, 2, 3], 0).length, 0);
 const q = s => P.quandAvant(new Date(s + 'T10:00:00'));
 assert.equal(q('2027-01-04'), 'de vendredi'); assert.equal(q('2027-01-05'), "d'hier"); assert.equal(q('2027-01-09'), 'de jeudi');
 assert.equal(P.aTour([], 3), null);
