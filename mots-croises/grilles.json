@@ -97,6 +97,54 @@
         }
       ]
     },
+    "messagerie-2-1re": {
+      "titre": "Messagerie 02 — Je lis, je réponds, je transfère",
+      "sujet": "Aperçu, réponse et transfert dans Outlook",
+      "niveau": 1,
+      "revision": "revisions/je-revise/?cours=messagerie-2-1re",
+      "mots": [
+        {
+          "mot": "trombone",
+          "indice": "L’icône 📎 qui signale un document attaché au message."
+        },
+        {
+          "mot": "transférer",
+          "indice": "Faire suivre le message original à un autre destinataire."
+        },
+        {
+          "mot": "répondre",
+          "indice": "Écrire à la personne qui vient de m’envoyer un message."
+        },
+        {
+          "mot": "aperçu",
+          "indice": "Commande pour lire le document directement dans Outlook."
+        },
+        {
+          "mot": "expéditeur",
+          "indice": "La personne qui a écrit le message."
+        },
+        {
+          "mot": "objet",
+          "indice": "Le titre du courriel."
+        },
+        {
+          "mot": "joint",
+          "indice": "Le fichier qui accompagne un courriel est un fichier …"
+        },
+        {
+          "mot": "copie",
+          "indice": "La ligne Cc permet de recevoir une … visible."
+        },
+        {
+          "mot": "brouillons",
+          "indice": "Dossier des messages commencés qui attendent encore leur envoi."
+        },
+        {
+          "mot": "envoyés",
+          "indice": "Pour vérifier que ton message est parti, ouvre le dossier Éléments …"
+        }
+      ]
+    },
     "messagerie-2": {
       "titre": "Je réponds, je joins, je transfère",
       "sujet": "Pièce jointe, Répondre, Transférer",

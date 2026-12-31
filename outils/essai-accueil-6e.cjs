@@ -64,7 +64,7 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
   const lance = () => { py = spawn('python3', [service], { env: { ...process.env, ACCUEIL_PORT: PORT, ACCUEIL_ORIGINES: base, ACCUEIL_CLE_PROF: CLE }, stdio: ['ignore', 'ignore', 'inherit'] }); };
   const suite = '?prof=chouette&service=http://127.0.0.1:' + (service ? PORT : 1);
   async function page(nom, f, taille, plus = '') {
-    const c = await nav.newContext({ viewport: taille || { width: 1366, height: 768 } }), p = await c.newPage();
+    const c = await nav.newContext({ colorScheme: process.env.A6_SOMBRE ? 'dark' : 'light', viewport: taille || { width: 1366, height: 768 } }), p = await c.newPage();
     p.on('pageerror', e => erreurs.push(nom + ' : ' + e.message));
     await p.addInitScript(cle => { window.A6_VITE = 1; try { localStorage.setItem('accueil-6e-cle', cle); } catch (e) {} }, CLE);
     await p.goto(base + '/accueil-6e/' + f + suite + plus); return p;
@@ -92,7 +92,9 @@ const etat = p => p.evaluate(() => JSON.parse(sessionStorage.getItem('accueil-6e
       const [w] = await Promise.all([g.context().waitForEvent('page'), g.click('text=Créer mon jeu')]); w.on('pageerror', e => erreurs.push('blocs : ' + e.message));
       await w.waitForSelector('text=Étape 1 sur 5'); await w.waitForFunction(() => window.vm && vm.runtime.targets.length === 4 && document.querySelectorAll('.blocklyBlockCanvas [data-id]').length > 15, null, { timeout: 60000 }); await attends(1000); await photo(w, 'creation-1');
       await w.click('text=🙋 Aide'); await w.waitForSelector('text=ombre grise');
-      await w.click('.a6-aider'); await w.fill('#a6-bandeau input', 'Regarde sous la boucle'); await w.click('text=Envoyer'); await w.waitForSelector('text=Ton indice est parti');
+      await w.click('.a6-aider'); await w.fill('#a6-bandeau input', 'Regarde sous la boucle');
+      // L'éditeur suit le thème sombre du système : le champ du bandeau reste clair, texte foncé.
+      assert.deepEqual(await w.evaluate(() => { const c = getComputedStyle(document.querySelector('#a6-bandeau input')); return [c.backgroundColor, c.color]; }), ['rgb(255, 255, 255)', 'rgb(29, 43, 58)'], 'champ d\'indice lisible'); await photo(w, 'creation-aider'); await w.click('text=Envoyer'); await w.waitForSelector('text=Ton indice est parti');
       await glisse(w, 'up arrow', 'left arrow', false, true); await w.waitForSelector('text=à l\'intérieur d\'un autre', { timeout: 5000 }); await photo(w, 'creation-presque');
       await glisse(w, 'up arrow', 'left arrow');   // sorti du « si », posé plus bas
       await glisse(w, 'up arrow', 'left arrow'); await glisse(w, 'down arrow', 'up arrow'); await w.click('text=Étape suivante', { timeout: 9000 });

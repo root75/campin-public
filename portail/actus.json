@@ -1,6 +1,36 @@
 {
- "maj": "2026-12-23",
+ "maj": "2026-12-30",
  "actus": [
+  {
+   "titre": "ISS : mission réparation réussie !",
+   "lien": "https://www.lejde.be/monde/2026/12/30/iss-mission-reparation-reussie-48436/",
+   "source": "Le JDE",
+   "date": "2026-12-30"
+  },
+  {
+   "titre": "Si tu avais une baguette magique… voici vos réponses (vidéo)",
+   "lien": "https://www.lejde.be/belgique/2026/12/29/si-tu-avais-une-baguette-magique-voici-vos-reponses-video-48390/",
+   "source": "Le JDE",
+   "date": "2026-12-29"
+  },
+  {
+   "titre": "Le gouvernement belge : Vers des élections?",
+   "lien": "https://www.lejde.be/agence-kids/2026/12/28/le-gouvernement-belge-vers-des-elections-48430/",
+   "source": "Le JDE",
+   "date": "2026-12-28"
+  },
+  {
+   "titre": "Au théâtre, Caroline Vigneaux dépoussière \"Le Cid\", de Corneille, pour les jeunes",
+   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/au-theatre-caroline-vigneaux-depoussiere-le-cid-de-corneille-pour-les-jeunes_8305221.html",
+   "source": "franceinfo junior",
+   "date": "2026-12-27"
+  },
+  {
+   "titre": "Pourquoi offre-t-on des cadeaux à Noël ?",
+   "lien": "https://www.lejde.be/uncategorized/2026/12/24/pourquoi-offre-t-on-des-cadeaux-a-noel-48235/",
+   "source": "Le JDE",
+   "date": "2026-12-24"
+  },
   {
    "titre": "Arefeh Azimi, adolescente iranienne de 13 ans, attire tous les regards",
    "lien": "https://www.lejde.be/monde/2026/12/23/arefeh-azimi-adolescente-de-13-ans-attire-tous-les-regards-en-iran-48413/",
@@ -32,30 +62,6 @@
    "date": "2026-12-17"
   },
   {
-   "titre": "Gaston découvre le monde: Belle nature et rugby en Nouvelle-Zélande",
-   "lien": "https://www.lejde.be/monde/2026/12/17/gaston-decouvre-le-monde-belle-nature-et-rugby-en-nouvelle-zelande-48072/",
-   "source": "Le JDE",
-   "date": "2026-12-17"
-  },
-  {
-   "titre": "De moins en moins de journalistes pour informer…",
-   "lien": "https://www.lejde.be/belgique/2026/12/16/de-moins-en-moins-de-journalistes-pour-informer-48198/",
-   "source": "Le JDE",
-   "date": "2026-12-16"
-  },
-  {
-   "titre": "Une explosion dramatique en Serbie",
-   "lien": "https://www.lejde.be/monde/2026/12/16/un-explosion-dramatique-en-serbie-48193/",
-   "source": "Le JDE",
-   "date": "2026-12-16"
-  },
-  {
-   "titre": "Tuto brico dans une classe partenaire: on a fabriqué une tête de lutin! (vidéo)",
-   "lien": "https://www.lejde.be/belgique/2026/12/16/tuto-brico-dans-une-classe-partenaire-on-a-fabrique-une-tete-de-lutin-video-48022/",
-   "source": "Le JDE",
-   "date": "2026-12-16"
-  },
-  {
    "titre": "Cinéma : comment Ahmed Sylla a prêté sa voix au \"Chat Chapeauté\" ?",
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/cinema-comment-ahmed-sylla-a-prete-sa-voix-au-chat-chapeaute_8282990.html",
    "source": "franceinfo junior",
@@ -66,12 +72,6 @@
    "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/prochaine-mission-spatiale-objectif-lune-mars-thomas-pesquet-repond-a-des-questions-d-enfants_8272826.html",
    "source": "franceinfo junior",
    "date": "2026-12-06"
-  },
-  {
-   "titre": "Que va étudier la mission BepiColombo autour de la planète Mercure ?",
-   "lien": "https://www.franceinfo.fr/replay-radio/france-info-junior/que-va-etudier-la-mission-bepicolombo-autour-de-la-planete-mercure_8250550.html",
-   "source": "franceinfo junior",
-   "date": "2026-11-29"
   }
  ]
 }

@@ -29,7 +29,7 @@ const NOMMER = ["rat-de-ville-formatif", "rat-de-ville-6"];
 
 /* ----- État connecté : tout vient du serveur. ----- */
 function affiche(d){
-  if(!d || !d.email){ mathsAnnee(""); return; }   // compte hors école : la page reste dans son état public
+  if(!d || !d.email){ mathsAnnee(""); defiAnnee(""); return; }   // compte hors école : la page reste dans son état public
   $("non-connecte").hidden = true;
   $("bonjour").textContent = "Bonjour " + (d.prenom || "") + ", par où commences-tu ?";
   /* Élève sans classe : aucun lien pour choisir une classe (Vincent, 15/12/2026). Les élèves des autres professeurs
@@ -57,7 +57,10 @@ function affiche(d){
   // depuis le cache du serveur peut ne pas encore avoir le second lien : d'où le contrôle.)
   if(annee) for(const id of ["porte-revise", "toutes-revisions"]){ const a = $(id); if(a) a.href = SITE + "revisions/?niveau=" + annee; }
   mathsAnnee(annee, d.prof || d.apercu ? "" : d.classe);
+  defiAnnee(annee);
   // L'activité du jour (portail/activite.js) choisit ses phrases et ses mots d'après l'année et les cours de la classe.
+  globalThis.CuriositeClasse = { apercu:!!d.apercu, semaine:d.curiosite||null,
+    groupes:d.prof&&!d.apercu?d.selectionsCurieuses:null };
   globalThis.PortailClasse = { annee, cours: Array.isArray(d.cours) ? d.cours : [], prof: !!d.prof };
   try { document.dispatchEvent(new CustomEvent("portail-classe")); } catch(e) {}
   if(!d.prof || d.apercu) mesRevisions(d.cours);
@@ -548,8 +551,8 @@ function joue(id, titre, secours){
 $("jeu-fermer").addEventListener("click", () => { $("jeu-portail").hidden = true; $("jeu-zone").replaceChildren(); });
 function gras(t){ const b = document.createElement("b"); b.textContent = t; return b; }
 
-/* ----- Le défi du jour (Vincent, 25/11/2026). -----
-   Un défi de logique maison, le même pour tout le monde, qui change chaque jour d'école (lundi-vendredi ; le
+/* ----- L'énigme du jour (Vincent, 16/12/2026 ; « défi du jour » depuis le 25/11/2026). -----
+   Une énigme maison (devinette ou logique), plus facile en 1re (29/12/2026), qui change chaque jour d'école (lundi-vendredi ; le
    week-end garde celui du vendredi). Corrigé ici, sur la page : trois essais, puis la solution. Connecté, un défi
    réussi est noté sur le serveur (monProgres, clé « defi:AAAAMMJJ ») : un point portail, que l'élève et le
    professeur voient, et qui ne compte jamais dans une cote. « Pour aller plus loin » : une tâche du lab beOI,
@@ -566,38 +569,52 @@ function jourDefi(d){
 function aTour(liste, rang){ const n = Array.isArray(liste) ? liste.length : 0; return n ? liste[((rang % n) + n) % n] : null; }
 /** Une réponse comme on la compare : sans majuscules, accents, espaces ni ponctuation. */
 function normalise(t){ return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+/** Un mot sans son article (« un clavier », « l'avenir » ▸ « clavier », « avenir »), pour les devinettes. */
+function sansArticle(t){ return normalise(String(t == null ? "" : t).trim().replace(/^(?:(?:les|le|la|une|un|des|du)\s+|[ld]['’]\s*)/i, "")); }
 function reponseJuste(defi, r){
   if(!defi) return false;
   if(defi.type === "choix") return r === defi.reponse;
-  if(defi.type === "nombre"){ const n = Number(String(r).trim().replace(",", ".")); return String(r).trim() !== "" && n === Number(defi.reponse); }
-  return normalise(r) !== "" && normalise(r) === normalise(defi.reponse);
+  if(defi.type === "nombre"){ const m = String(r).trim().match(/^(\d+(?:[.,]\d+)?)\s*[a-zà-ÿ]*\s*\.?$/i); return !!m && Number(m[1].replace(",", ".")) === Number(defi.reponse); }   // « 9 moutons », « 2 kg » : l'unité est acceptée
+  const bonnes = [defi.reponse].concat(Array.isArray(defi.accepte) ? defi.accepte : []);
+  return sansArticle(r) !== "" && bonnes.some(b => normalise(r) === normalise(b) || sansArticle(r) === sansArticle(b));
 }
 /** Le nombre de défis réussis, d'après ce que le serveur sait de l'élève. */
 function pointsDefis(etats){ return Object.keys(etats || {}).filter(k => /^defi:\d{8}$/.test(k) && etats[k] === "fait").length; }
 
 let DEFI = null, DEFI_ELEVE = false;
-function etatDefiLocal(){ try { const x = JSON.parse(localStorage.getItem("portail-defi") || "null"); if(x && DEFI && x.cle === DEFI.cle) return x; } catch(e) {} return DEFI ? { cle: DEFI.cle, essais: 0, fini: "" } : null; }
+function etatDefiLocal(){ try { const x = JSON.parse(localStorage.getItem("portail-defi") || "null"); if(x && DEFI && x.cle === DEFI.cle && x.id === DEFI.defi.id) return x; } catch(e) {} return DEFI ? { cle: DEFI.cle, id: DEFI.defi.id, essais: 0, fini: "" } : null; }
 function gardeDefi(x){ try { localStorage.setItem("portail-defi", JSON.stringify(x)); } catch(e) {} }
 function peintDefi(){
   if(!DEFI) return;
-  const d = DEFI.defi, local = etatDefiLocal(), serveur = PROGRES_SERVEUR[DEFI.cle] === "fait";
+  /* « Une autre énigme ▸ » (Vincent, 30/12/2026 : l'élève qui revient à sa deuxième heure trouve du neuf). Après l'énigme
+     du jour, trouvée ou non, deux autres au plus, sans point ; « n » dit laquelle il regarde (0 = celle du jour). */
+  const local = etatDefiLocal(), n = Math.min(local.n || 0, DEFI.autres.length), d = n ? DEFI.autres[n - 1] : DEFI.defi;
+  const serveur = !n && PROGRES_SERVEUR[DEFI.cle] === "fait";
   const fini = serveur ? "reussi" : local.fini, form = $("defi-form"), retour = $("defi-retour");
   $("defi-titre").textContent = d.titre;
+  $("defi-etat").textContent = (n ? "· en plus " : "") + (fini === "reussi" ? "✅ trouvée" : fini === "rate" ? "· réponse dans le cadre" : "");
+  if(DEFI.hier){ $("defi-hier").replaceChildren("La réponse " + DEFI.quand + " (« " + DEFI.hier.titre + " ») : ", gras(DEFI.hier.reponse), ". " + (DEFI.hier.explication || "")); $("defi-hier").hidden = false; }
   $("defi-enonce").replaceChildren(...d.enonce.map(l => { const p = document.createElement("p"); p.textContent = l; return p; }));
   if(fini){
     form.replaceChildren(); form.hidden = true;
     retour.className = "defi-retour " + (fini === "reussi" ? "bravo" : "encore");
-    retour.replaceChildren(gras(fini === "reussi" ? "Bravo, défi réussi ! " : "La réponse était : " + d.reponse + ". "), d.explication || "",
-      fini === "reussi" && !DEFI_ELEVE ? " Connecte-toi avec ton compte de l'école pour gagner ton point." : "", " Un nouveau défi t'attend au prochain jour d'école.");
+    retour.replaceChildren(gras(fini === "reussi" ? "Bravo, tu as trouvé ! " : "La réponse était : " + d.reponse + ". "), d.explication || "",
+      fini === "reussi" && !n && !DEFI_ELEVE ? " Connecte-toi avec ton compte de l'école pour gagner ton point." : "",
+      n < DEFI.autres.length ? " " : " Une nouvelle énigme t'attend au prochain jour d'école.");
+    if(n < DEFI.autres.length){
+      const b = document.createElement("button"); b.type = "button"; b.className = "lien"; b.textContent = "Une autre énigme ▸";
+      b.addEventListener("click", () => { const x = etatDefiLocal(); x.n = n + 1; x.essais = 0; x.fini = ""; gardeDefi(x); peintDefi(); });
+      retour.append(b);
+    }
     retour.hidden = false;
   } else {
-    form.hidden = false;
+    form.hidden = false; retour.hidden = true;   // le « Bravo » de l'énigme d'avant ne reste pas sous la nouvelle
     let champ = null;
     const valide = r => {
       const x = etatDefiLocal();
       if(reponseJuste(d, r)){
         x.fini = "reussi"; gardeDefi(x);
-        if(DEFI_ELEVE) monProgres(DEFI.cle + "~fait").catch(() => {});
+        if(DEFI_ELEVE && !n) monProgres(DEFI.cle + "~fait").catch(() => {});   // le point : l'énigme du jour seulement
       } else {
         x.essais++; if(x.essais >= DEFI_ESSAIS) x.fini = "rate"; gardeDefi(x);
         if(!x.fini){
@@ -616,30 +633,49 @@ function peintDefi(){
     } else {
       champ = document.createElement("input"); champ.type = "text"; champ.setAttribute("aria-label", "Ta réponse");
       if(d.type === "nombre") champ.setAttribute("inputmode", "numeric");
-      champ.placeholder = "Ta réponse";
+      champ.placeholder = d.type === "nombre" ? "Ta réponse (un nombre)" : "Ta réponse";
       const b = document.createElement("button"); b.type = "submit"; b.className = "valider"; b.textContent = "Vérifier";
       form.replaceChildren(champ, b);
       form.onsubmit = e => { e.preventDefault(); valide(champ.value); };
     }
   }
   const pts = pointsDefis(PROGRES_SERVEUR);
-  $("defi-points").textContent = "🧩 " + pts + " point" + (pts > 1 ? "s" : "") + " défi" + (pts > 1 ? "s" : "") + " · ils ne comptent pas dans tes cotes";
-  $("defi-points").hidden = !DEFI_ELEVE;
+  $("defi-points").textContent = "🧩 " + pts + " énigme" + (pts > 1 ? "s" : "") + " trouvée" + (pts > 1 ? "s" : "") + " · elles ne comptent pas dans tes cotes";
+  $("defi-points").hidden = !DEFI_ELEVE || !pts;
   $("defi").hidden = false;
 }
-function chargeDefi(maintenant){
+/** Les énigmes d'une année, dans l'ordre du fichier : « 1re » (plus facile) aussi quand la classe n'est pas connue. */
+function defisDe(t, annee){
+  const ids = (t && t.listes || {})[annee === "2" || annee === "3" ? "2e-3e" : "1re"];
+  return (Array.isArray(ids) ? ids : []).map(id => (t.defis || []).find(d => d.id === id)).filter(Boolean);
+}
+/** Les deux énigmes en plus du jour : prises loin dans la liste (un tiers, deux tiers), pour ne dévoiler ni celle
+    de demain ni celles des semaines qui viennent ; chaque jour en donne deux autres. */
+function autresDefis(liste, rang){
+  const pas = Math.floor(liste.length / 3);
+  return pas < 5 ? [] : [aTour(liste, rang + pas), aTour(liste, rang + 2 * pas)];
+}
+/** Ce que l'on dit de l'énigme d'avant : le lundi, c'est celle de vendredi ; le week-end garde l'énigme du vendredi. */
+function quandAvant(d){ const s = d.getDay(); return s === 1 ? "de vendredi" : s === 0 || s === 6 ? "de jeudi" : "d'hier"; }
+/** L'énigme attend l'année de la classe (defiAnnee) : sinon un élève de 2e verrait d'abord celle des 1res. */
+let DEFIS_LUS = null, DEFI_ANNEE = SUIVI ? null : "";
+function choisitDefi(maintenant){
+  const t = DEFIS_LUS; if(!t || DEFI_ANNEE === null) return;
+  const j = jourDefi(maintenant), liste = defisDe(t, DEFI_ANNEE), defi = aTour(liste, j.rang);
+  if(!defi || typeof defi.titre !== "string" || !Array.isArray(defi.enonce)) return;
+  const hier = aTour(liste, j.rang - 1);
+  DEFI = { cle: j.cle, defi, hier: hier && hier !== defi ? hier : null, quand: quandAvant(maintenant), autres: autresDefis(liste, j.rang) };
+  const b = aTour(t.beoi, j.rang);   // l'Olympiade d'informatique : à partir de la 2e
+  if((DEFI_ANNEE === "2" || DEFI_ANNEE === "3") && b && typeof b.url === "string" && b.url.startsWith("https://lab.be-oi.be/")){
+    $("defi-beoi").href = b.url; $("defi-beoi").textContent = b.titre + (b.annee ? " (Olympiade " + b.annee + ")" : "") + " ▸";
+    $("defi-plus").hidden = false;
+  }
+  peintDefi();
+}
+function defiAnnee(annee){ DEFI_ANNEE = annee || ""; choisitDefi(new Date()); }
+function chargeDefi(){
   if(typeof fetch !== "function") return;
-  fetch(DEFIS).then(r => r.ok ? r.json() : Promise.reject()).then(t => {
-    const j = jourDefi(maintenant), defi = aTour(t.defis, j.rang);
-    if(!defi || typeof defi.titre !== "string" || !Array.isArray(defi.enonce)) return;
-    DEFI = { cle: j.cle, defi };
-    const b = aTour(t.beoi, j.rang);
-    if(b && typeof b.url === "string" && b.url.startsWith("https://lab.be-oi.be/")){
-      $("defi-beoi").href = b.url; $("defi-beoi").textContent = b.titre + (b.annee ? " (Olympiade " + b.annee + ")" : "") + " ▸";
-      $("defi-plus").hidden = false;
-    }
-    peintDefi();
-  }).catch(() => {});
+  fetch(DEFIS).then(r => r.ok ? r.json() : Promise.reject()).then(t => { DEFIS_LUS = t; choisitDefi(new Date()); }).catch(() => {});
 }
 /** Professeur : « Voir en tant que » une classe, sous la ligne du compte. Chaque lien recharge le portail en aperçu. */
 function voirEnTantQue(d){
@@ -659,7 +695,7 @@ function defiConnecte(d){
   monProgres("").then(peintDefi, () => {});
   peintDefi();
 }
-chargeDefi(new Date());
+chargeDefi();
 
 /* ----- Un coup de pouce en maths (Vincent, 28/11/2026) : droit au cours de Khan Academy de son année. -----
    Une 1re voit le cours de 1re, une 2e le cours de 2e et les révisions pour le CE1D, une 3e le cours de 3e
@@ -885,7 +921,7 @@ function lienPortail(l){
 }
 
 if(SUIVI){
-  google.script.run.withSuccessHandler(affiche).withFailureHandler(() => mathsAnnee("")).portail((document.body && document.body.dataset && document.body.dataset.apercu) || "");
+  google.script.run.withSuccessHandler(affiche).withFailureHandler(() => { mathsAnnee(""); defiAnnee(""); }).portail((document.body && document.body.dataset && document.body.dataset.apercu) || "");
 } else if(location.protocol === "https:" && !/[?&]public\b/.test(location.search)){
   // « ?public » garde la page publique, pour la montrer sans être redirigé.
   // Sans compte de l'école, Google répond par sa page de connexion : le navigateur la refuse comme script, rien ne se passe.
@@ -935,6 +971,6 @@ if(typeof fetch === "function"){
     montre();
   }).catch(() => {});
 }
-globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, pointsDefis,
+globalThis.PortailEssai = { nouvelles, quandNouvelle, dateNom, dateJour, revisionsDe, devoirsA, annoncesA, miseEnForme, cote, jourDefi, aTour, reponseJuste, normalise, sansArticle, defisDe, quandAvant, autresDefis, pointsDefis,
   anneeDe, rejoindrePour, mathsLues, coursPour, echauffementValide, echauffementPour, questionsEchauffement };
 })();

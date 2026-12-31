@@ -21,6 +21,8 @@ imaginaires et quelques défis d'essai. Rien n'est enregistré ailleurs. En clas
 professeur et le serveur corrige.</p>
 <p><a class="b" href="?vue=eleve">Jouer une partie comme un élève</a>
 <a class="b" href="?vue=tableau">Voir le plateau au tableau</a>
+<a class="b" href="?vue=eleve&amp;escales">🧭 Essayer les 7 escales</a>
+<a class="b" href="?vue=tableau&amp;cap">🏆 Voir le cap des 80 %</a>
 <a class="b" href="?vue=eleve&amp;jeu=course">Essayer la course</a>
 <a class="b" href="?vue=eleve&amp;jeu=grille">Essayer la mini-grille</a>
 <a class="b" href="?vue=eleve&amp;jeu=paires">Essayer les paires</a>
@@ -51,7 +53,7 @@ professeur et le serveur corrige.</p>
     return;
   }
   const charge = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; document.body.appendChild(s); });
-  charge('../pas-a-pas/plateau.js?v=leger-20261223').then(() => charge('essai.js?v=leger-20261223'));
+  charge('../pas-a-pas/plateau.js?v=escales-20261226').then(() => charge('essai.js?v=escales-20261226'));
 })();
 </script>
 </body>

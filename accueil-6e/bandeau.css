@@ -12,6 +12,9 @@ html.a6 [class*=gui_body-wrapper]{height:100%!important}
 #a6-bandeau .a6-indice{color:#1c7455;font-size:16px}
 #a6-bandeau button{flex:none;font:700 17px "Segoe UI",system-ui,sans-serif;border:2px solid #16324f;border-radius:12px;background:#fff;color:#16324f;padding:9px 16px;cursor:pointer}
 #a6-bandeau .a6-fort{background:#e4572e;border-color:#e4572e;color:#fff}#a6-bandeau .a6-aider{background:#2f9e78;border-color:#2f9e78;color:#fff}
-#a6-bandeau input{font:inherit;width:min(100%,24em);margin:4px 8px 4px 0;padding:7px 10px;border:2px solid #16324f;border-radius:10px;box-sizing:border-box}
+#a6-bandeau input{font:inherit;width:min(100%,24em);margin:4px 8px 4px 0;padding:7px 10px;border:2px solid #16324f;border-radius:10px;box-sizing:border-box;background:#fff;color:#1d2b3a;color-scheme:light}
+/* L'éditeur a un thème sombre (il suit le système) : le bandeau, lui, reste clair, champ compris. */
+#a6-bandeau{color-scheme:light}#a6-bandeau input::placeholder{color:#5c7083;opacity:1}
 #a6-bandeau button:focus-visible,#a6-bandeau input:focus-visible{outline:4px solid #ffc83d}
 #a6-bandeau [role=alert]{color:#a8321a;margin-left:8px}
+#a6-bandeau form{display:flex;align-items:center;gap:8px}#a6-bandeau form input{flex:1;min-width:6em;width:auto;margin:0}

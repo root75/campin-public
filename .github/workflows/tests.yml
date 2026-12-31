@@ -47,6 +47,12 @@ jobs:
           # Sans --with-deps : le runner a déjà les bibliothèques de Chromium (leçon du dépôt privé : le job tombait
           # quand le miroir Ubuntu ne répondait pas).
           npx playwright install chromium
+      - name: Défis et journal de la 3F dans Chromium
+        run: |
+          node outils/essai-defi-3f.cjs
+          node outils/essai-jdc-menu-3f.cjs
+      - name: Courrier express et révision de Messagerie 02
+        run: node outils/essai-courrier-express.cjs
       - name: node outils/verifier-cours.cjs --reseau
         run: node outils/verifier-cours.cjs --reseau
       - name: La tuile « maths » du portail, jouée dans Chromium
@@ -55,6 +61,8 @@ jobs:
         run: node outils/essai-mots-croises-ensemble.cjs
       - name: Le plateau de la classe (poste et tableau), joué dans Chromium
         run: node outils/essai-plateau.cjs
+      - name: Les sept escales et le cap collectif du plateau
+        run: node outils/essai-escales.cjs
       - name: L'accueil des 6e primaires (un enfant, sans serveur), joué dans Chromium
         run: node outils/essai-accueil-6e.cjs
       - name: « Des blocs au Python » (les missions, le vrai Python), joué dans Chromium
@@ -69,6 +77,15 @@ jobs:
         run: node outils/essai-saisons.cjs
       - name: La page qui essaie les sites de « Je m'occupe » depuis un poste, jouée dans Chromium
         run: node outils/essai-verifier-sites.cjs
+      - name: Six essais qui ne tournaient qu'à la main (cloche, île, mots croisés, Pixel mystère, Python, tableau en classe)
+        run: |
+          echec=0
+          for t in cloche ile mots-croises proposition python-travailleur tableau-en-classe; do
+            echo "::group::outils/essai-$t.cjs"
+            node "outils/essai-$t.cjs" || { echec=1; echo "::error file=outils/essai-$t.cjs::essai-$t échoue"; }
+            echo "::endgroup::"
+          done
+          exit $echec
       - name: Le cours modèle, généré depuis sa fiche puis ouvert étape par étape
         run: |
           cp -r . "$RUNNER_TEMP/essai"

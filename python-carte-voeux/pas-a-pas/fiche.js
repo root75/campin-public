@@ -83,8 +83,8 @@ const budget = (tapes, attendus) => ({
 const EXEMPLE = `Ton prénom ? Léa
 Combien d'étoiles ? 12
 ************
-Joyeux Noël Léa !
-Bonne année 2027 !
+Bonne année Léa !
+Meilleurs vœux pour 2027 !
 ************`;
 const MODELE = `# Ma carte de vœux : elle demande un prénom et un nombre d'étoiles
 prenom = input("Ton prénom ? ")
@@ -112,8 +112,8 @@ const BLOCS = [
     bulle:"Une carte de vœux, c'est personnel : le programme demande le prénom.",
     veux:"Afficher un message de vœux avec le prénom tapé.",
     fais:CASES("Lis, dans l'encadré, <b>ce que le programme doit faire</b>.", "Complète <b>la ligne print( )</b>.", EXECUTER+" Tape un prénom dans la console."),
-    ...message("Joyeux Noël", ["Léa","Noah"]),
-    variantes:[message("Bonnes fêtes", ["Inès","Tom"]), message("Bonne année", ["Sami","Zoé"])] },
+    ...message("Bonne année", ["Léa","Noah"]),
+    variantes:[message("Meilleurs vœux", ["Inès","Tom"]), message("Bonne rentrée", ["Sami","Zoé"])] },
   { partie:"A — Je m'entraîne dans la page", titre:"Autant d'étoiles que je veux", min:6, indices:true,
     bulle:"Le programme demande combien d'étoiles… et plante. Tu connais ce bug !",
     veux:"Réparer un programme arrêté par une TypeError, avec int( ).",
@@ -127,8 +127,8 @@ const BLOCS = [
     coince:["Un texte × 3, c'est le texte écrit trois fois, collé.", "L'espace fait partie du texte : il est répété aussi."],
     ...predis(`print("Ho" * 3)`, "HoHoHo", [["Ho Ho Ho","Python colle les morceaux : aucun espace n'est ajouté."],["Ho3","Le * répète le texte, il ne colle pas le nombre."],["Une ligne rouge TypeError","Un texte × un nombre, Python sait le faire."]],
               "\"Ho\" * 3 donne HoHoHo : le texte répété trois fois, collé."),
-    variantes:[predis(`print("Noël " * 2)`, "Noël Noël ", [["NoëlNoël","L'espace est DANS le texte : il est répété aussi."],["Noël 2","Le * répète le texte, il ne colle pas le nombre."],["Une ligne rouge TypeError","Un texte × un nombre, Python sait le faire."]],
-                       "\"Noël \" * 2 donne « Noël Noël  » : l'espace fait partie du texte, il est répété."),
+    variantes:[predis(`print("Bravo " * 2)`, "Bravo Bravo ", [["BravoBravo","L'espace est DANS le texte : il est répété aussi."],["Bravo 2","Le * répète le texte, il ne colle pas le nombre."],["Une ligne rouge TypeError","Un texte × un nombre, Python sait le faire."]],
+                       "\"Bravo \" * 2 donne « Bravo Bravo  » : l'espace fait partie du texte, il est répété."),
                predis(`print("*" * 3 + "!")`, "***!", [["*3!","Le * répète le texte, il ne colle pas le nombre."],["Une ligne rouge TypeError","\"*\" * 3 est un texte, et un texte + un texte, ça se colle."],["*!*!*!","Python calcule d'abord la répétition, puis colle le point d'exclamation."]],
                        "\"*\" * 3 donne ***, puis + \"!\" colle le point d'exclamation : ***!")] },
   { partie:"A — Je m'entraîne dans la page", titre:"Le budget des cadeaux", min:6, indices:true,
@@ -148,7 +148,7 @@ const BLOCS = [
                `Exécute (<span class="chemin">▶</span> ou <b>F5</b>), réponds aux questions dans la console du bas, puis enregistre (<b>Ctrl + S</b>).`),
     vois:"Dans la console de Thonny, ta carte s'affiche avec le prénom et le nombre d'étoiles tapés, sans ligne rouge.",
     extra:`<p>Un exemple d'affichage (on a tapé Léa, puis 12) :</p>` + CODE(EXEMPLE) + `<p>Le début du programme :</p>` + CODE(MODELE) +
-          `<div class="encart"><p><b>Bonne année 2027 !</b> Pour l'écrire sans taper 2027 : <code>print("Bonne année", 2026 + 1, "!")</code></p></div>`,
+          `<div class="encart"><p><b>Meilleurs vœux pour 2027 !</b> Pour l'écrire sans taper 2027 : <code>print("Meilleurs vœux pour", 2026 + 1, "!")</code></p></div>`,
     coince:["Le # est AltGr + 3. Une ligne qui commence par # n'est pas exécutée : elle est écrite pour celui qui lit le programme.",
             "TypeError à la ligne de la guirlande : int( ) autour du input( ) du nombre d'étoiles.",
             "Rien ne s'affiche après la question : clique dans la console du bas de Thonny, tape ta réponse, puis Enter.",
@@ -181,10 +181,10 @@ const BLOCS = [
 ];
 
 const FIN = {
-  titre:"🎄 Carte de vœux terminée !",
-  bulle:"Bravo ! Ton programme parle à son utilisateur. Joyeuses fêtes !",
+  titre:"🎆 Carte de vœux terminée !",
+  bulle:"Bravo ! Ton programme parle à son utilisateur. Bonne année !",
   texte:"Tu sais demander une réponse avec input( ), la transformer en nombre avec int( ), répéter un texte avec * et assembler un message avec les virgules de print( ).",
-  plus:"Défis, dans une copie de ta carte (Fichier ▸ Enregistrer sous… 03_Carte-defi_Nom.py) : (1) un sapin de cinq lignes, chaque ligne avec plus d'étoiles, centrées par des espaces : print(\" \" * 4 + \"*\" * 1), puis print(\" \" * 3 + \"*\" * 3)… (2) un cadre autour du message : une ligne \"*\" * 20, puis \"* \" + prenom + \" *\". (3) le compte à rebours : demande le jour de décembre et affiche combien de jours il reste avant Noël (25 moins le jour). (4) Aide un voisin qui cherche encore : tu poses des questions, tu ne touches pas sa souris.",
+  plus:"Défis, dans une copie de ta carte (Fichier ▸ Enregistrer sous… 03_Carte-defi_Nom.py) : (1) une pyramide de cinq lignes, chaque ligne avec plus d'étoiles, centrées par des espaces : print(\" \" * 4 + \"*\" * 1), puis print(\" \" * 3 + \"*\" * 3)… (2) un cadre autour du message : une ligne \"*\" * 20, puis \"* \" + prenom + \" *\". (3) le compte à rebours : demande le jour de janvier et affiche combien de jours il reste avant la fin du mois (31 moins le jour). (4) Aide un voisin qui cherche encore : tu poses des questions, tu ne touches pas sa souris.",
   citation:{
     texte:"Les programmes doivent être écrits pour être lus par des humains, et seulement accessoirement pour être exécutés par des machines.",
     auteur:"Harold Abelson et Gerald Jay Sussman", source:"Structure and Interpretation of Computer Programs (1985), préface, traduit de l'anglais",

@@ -546,7 +546,24 @@ const Rituel = (() => {
       // Premier affichage (bouton ou ouverture automatique) : le même journal part sur les postes de la classe.
       // « ◀ Le journal » (phase donnée) ne le renvoie pas : les élèves qui ont cliqué « J'ai noté » ne le revoient pas.
       // Au repos : un aperçu, rien ne part aux postes.
-      if(!phase && !demo() && enSeance() && lignes().length){ ETAT.envoi = cleEnvoi(); serveurJ("journalSurPostes", classes(), act ? BASE + act.chemin : "").catch(e => (typeof erreur === "function" ? erreur : console.error)(e)); }
+      if(!phase && !demo() && enSeance() && lignes().length){
+        // Pendant une partie, le poste range le journal comme déjà lu. Suspendre d'abord le plateau
+        // sans le réinitialiser, y compris si le professeur a refermé sa fenêtre de jeu.
+        const destinataires = lignes().map(x => x.classe), cle = cleEnvoi();
+        ETAT.envoi = cle;
+        if(window.Plateau) window.Plateau.ferme();
+        const envoyer = async () => {
+          await serveurJ("arreterPlateau", destinataires);
+          if(cle !== cleEnvoi() || !enSeance()) return;
+          await serveurJ("journalSurPostes", destinataires, act ? BASE + act.chemin : "");
+        };
+        envoyer().catch(e => {
+          if(ETAT.envoi !== cle) return;
+          ETAT.envoi = "";
+          corps.append(txt("p", "rituel-astuce", "Envoi aux postes non confirmé. Faites recopier le journal projeté ou réessayez."));
+          (typeof erreur === "function" ? erreur : console.error)(e);
+        });
+      }
       corps.append(txt("h2", null, "📓 On note le journal de classe"), blocJournal(true) || txt("p", "rituel-astuce", "Pas de journal pour ce cours : ✎ Journal, dans la bande du haut."),
         txt("p", "rituel-astuce", "Sur ton journal papier. Quand c’est noté : " + (grille ? act.titre.toLowerCase() + " de la leçon." : "tu reprends ton travail.")));
       if(grille) btn(act.titre + " ▶", "", () => ouvreFin("jeu"), "Passer à la révision (→)");
@@ -557,7 +574,8 @@ const Rituel = (() => {
     } else corps.append(txt("h2", null, "On termine"), txt("p", "rituel-astuce", "Tu continues ton travail jusqu’à la sonnerie."));
     btn("Fermer", "vide", fermeFin, "Revenir à ce qu’on projetait (Esc)");
     z.append(corps, pied);
-    (document.fullscreenElement || document.body).append(z);
+    const hote = document.fullscreenElement;
+    (hote && hote.isConnected ? hote : document.body).append(z);
   }
   function fermeFin(){ ETAT.ouvert = false; if($("rituel-fin")) $("rituel-fin").remove(); }
 

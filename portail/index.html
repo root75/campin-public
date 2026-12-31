@@ -35,10 +35,11 @@ body{margin:0;background:var(--fond) linear-gradient(170deg,var(--fond),var(--fo
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;
+  padding:12px 16px;border:1px solid var(--trait);border-radius:18px;background:var(--carte)}
 .marque{display:flex;align-items:center;gap:12px;margin-right:auto}
 /* Le hibou de l'école : son texte est noir, il lui faut donc toujours un fond blanc. */
-.blason{width:72px;height:72px;border-radius:50%;background:#fff;padding:5px;flex:none}
+.blason{width:56px;height:56px;border-radius:50%;background:#fff;padding:5px;flex:none}
 .marque b{display:block;font:800 20px/1.1 var(--titre)}
 .marque span{color:var(--doux);font-size:15px}
 .pastille{border:1px solid var(--trait);border-radius:999px;padding:7px 14px;font:400 15px var(--corps);color:var(--texte);background:transparent;cursor:pointer}
@@ -48,6 +49,23 @@ a{color:inherit}
 .date span{color:var(--doux);font-size:14px}
 .date span b{color:var(--texte);font-variant-numeric:tabular-nums}
 
+:root[data-saison="hiver"] .accueil{
+  padding:clamp(16px,3vw,30px);
+  border:1px solid var(--trait);
+  border-inline-start:4px solid var(--accent);
+  border-radius:18px;
+  background:
+    linear-gradient(155deg,var(--carte) 42%,transparent 100%),
+    repeating-linear-gradient(145deg,transparent 0 22px,var(--trait) 23px,transparent 24px),
+    var(--fond2);
+}
+:root[data-saison="hiver"] .accueil .phrase{display:none}
+:root[data-saison="hiver"] .avis.public{border-color:var(--trait)}
+:root[data-saison="hiver"] .avis.public .etiquette{color:var(--doux)}
+@media (max-width:560px){
+  :root[data-saison="hiver"] .page{gap:14px}
+  :root[data-saison="hiver"] :is(.public,.seance) .bouton{text-align:center;width:100%}
+}
 h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .compte{margin:6px 0 0;color:var(--doux);overflow-wrap:anywhere}
 .compte b{color:var(--texte)}
@@ -69,6 +87,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .bouton{display:inline-block;background:var(--accent);color:var(--sur-accent);font:600 19px var(--titre);
   padding:13px 22px;border-radius:12px;text-decoration:none}
 .bouton:hover{filter:brightness(1.08)}
+#lien-prof{align-self:flex-start}
 
 /* Le haut allégé (Vincent, 28/11/2026) : deux portes basses, celles du cours de numérique. Les applis et École en ligne
    sont dans la grille à 9 points, en haut à droite ; les devoirs et les révisions se lisent juste dessous. */
@@ -157,8 +176,17 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .panneau .nouvelle-titre{font:600 19px/1.3 var(--titre);color:var(--texte);margin:0}
 .nouvelle-titre a{text-decoration:none}.nouvelle-titre a:hover{text-decoration:underline}
 .lien{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-.defi .defi-titre{font:600 19px/1.3 var(--titre);color:var(--texte);margin:0}
-.defi-enonce p{margin:6px 0 0;color:var(--texte)}
+.defi{margin:12px 0 0;border:1px solid var(--trait);border-radius:14px;background:var(--carte);max-width:46rem}
+.defi summary{cursor:pointer;padding:10px 14px;font-size:17px;color:var(--texte);list-style:none;display:flex;gap:10px;align-items:baseline;white-space:nowrap}
+.defi summary::-webkit-details-marker{display:none}
+.defi summary::after{content:"Je cherche ▾";margin-left:auto;color:var(--accent);font-weight:700;font-size:15px}
+.defi[open] summary::after{content:"Replier ▴"}
+.defi .defi-h{font:700 17px var(--titre);color:var(--ok)}
+.defi .defi-titre{font:600 17px/1.3 var(--titre);color:var(--texte);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.defi .defi-etat{color:var(--ok);font-weight:700;font-size:15px}
+.defi-corps{padding:0 14px 12px}
+.defi-corps p{margin:6px 0 0;font-size:16px;color:var(--doux)}
+.defi-enonce p{margin:6px 0 0;color:var(--texte);font-size:17px}
 .defi-reponse{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .defi-reponse input{font:inherit;font-size:17px;flex:1 1 7rem;min-width:0;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--trait);background:var(--fond2);color:var(--texte)}
 .defi-reponse button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--trait);background:var(--fond2);color:var(--texte);cursor:pointer}
@@ -166,7 +194,9 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .defi-reponse .valider{background:var(--accent);color:var(--sur-accent);border-color:var(--accent);font-weight:700}
 .defi .defi-retour{color:var(--texte)}.defi .defi-retour.bravo b{color:var(--ok)}.defi .defi-retour.encore b{color:var(--accent)}
 .defi .defi-points{color:var(--ok);font-weight:700}
+.defi .defi-hier{font-size:15px}
 .defi-plus a{color:var(--accent)}
+@media (max-width:560px){.defi:not([open]) .defi-titre{display:none}.defi summary::after{content:"▾"}.defi[open] summary::after{content:"▴"}.defi[open] summary{white-space:normal}}
 .maths .maths-pas{font-size:14px;color:var(--doux);margin:0}
 .maths-cours{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .maths-cours a{font:inherit;font-size:17px;min-height:44px;display:inline-flex;align-items:center;padding:6px 16px;border-radius:10px;border:1px solid var(--trait);background:var(--fond2);color:var(--texte);text-decoration:none}
@@ -238,7 +268,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <body>
 <div class="page">
   <header class="bandeau">
-    <div class="marque"><img class="blason" src="https://root75.github.io/campin-public/assets/logo-campin.png" alt="Logo de l'Athénée royal Robert Campin : un hibou coiffé d'une toque" width="72" height="72">
+    <div class="marque"><img class="blason" src="https://root75.github.io/campin-public/assets/logo-campin.png" alt="Logo de l'Athénée royal Robert Campin : un hibou coiffé d'une toque" width="56" height="56">
       <div><b>Mon portail</b><span>Athénée royal Robert Campin · Informatique</span></div></div>
     <!-- La date du jour : l'élève en a besoin pour nommer son travail (AAAAMMJJ Titre – Prénom Nom). -->
     <p class="date" id="date" hidden><b id="date-jour"></b><span id="date-nommer" hidden>Pour nommer ton travail : <b id="date-nom"></b></span></p>
@@ -247,12 +277,29 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div data-lanceur-applis></div>
   </header>
 
-  <div>
+  <div class="accueil">
     <h1 id="bonjour">Bonjour, par où commences-tu ?</h1>
     <!-- La phrase du jour (portail/coin.js, 07/12/2026) : la même pour toute la classe, à lire en s'installant. -->
     <p class="phrase" id="phrase" hidden><span id="phrase-texte"></span> <span class="phrase-source" id="phrase-source"></span></p>
+    <!-- L'énigme du jour (Vincent, 16/12/2026 ; l'ancien « défi du jour » du bas de page, 25/11/2026) : sous la phrase du
+         jour, repliée en une ligne pour ne pas retarder le début du cours ; un clic l'ouvre. Une par jour d'école,
+         plus facile en 1re (defi/defis.json, « listes »), corrigée sur la page ; la réponse de la veille se lit le lendemain.
+         Connecté, une énigme trouvée donne un point portail, qui ne compte jamais dans une cote. -->
+    <details class="defi" id="defi" hidden>
+      <summary><span class="defi-h">🧩 L'énigme du jour</span> <span class="defi-titre" id="defi-titre"></span> <span class="defi-etat" id="defi-etat"></span></summary>
+      <div class="defi-corps">
+        <div class="defi-enonce" id="defi-enonce"></div>
+        <form class="defi-reponse" id="defi-form" autocomplete="off"></form>
+        <p class="defi-retour" id="defi-retour" aria-live="polite" hidden></p>
+        <p class="defi-points" id="defi-points" hidden></p>
+        <p class="defi-hier" id="defi-hier" hidden></p>
+        <p class="defi-plus" id="defi-plus" hidden>Pour aller plus loin : <a id="defi-beoi" target="_top" href="#"></a></p>
+      </div>
+    </details>
     <p class="compte" id="compte" hidden></p>
   </div>
+
+  <a class="bouton" id="lien-prof" target="_top" href="#" hidden>Ouvrir le tableau du professeur ▸</a>
 
   <!-- État public : visible tant que le serveur n'a pas reconnu un compte de l'école. -->
   <section class="avis public" id="non-connecte">
@@ -261,7 +308,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <strong>Connecte-toi avec ton compte de l'école</strong>
       <p>Avec ton adresse <b>@arcampin.be</b>, tu ouvres Classroom, Drive et Outlook sans retaper ton mot de passe. Élève de M. Louviaux : tu arrives aussi droit dans ton cours.</p>
     </div>
-    <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter ▸</a>
+    <a class="bouton" id="se-connecter" target="_top" href="https://script.google.com/a/macros/arcampin.be/s/AKfycbyOPTaq-L1PuittB1rkkiL9OOtShFc2WpiD8H_pH_INaw9ePWenCzhlIPlHu4zBOgLk/exec?vue=portail">Me connecter à mes cours ▸</a>
   </section>
 
   <!-- État connecté : la séance ouverte pour la classe, quand il y en a une. -->
@@ -336,6 +383,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     <div id="jeu-zone"></div>
   </section>
 
+  <div id="minute-curiosite" hidden></div>
+
   <!-- L'activité du jour (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Le mot du jour »
        (portail/activite.js, qui apporte aussi sa mise en forme). Rien n'est coté ni envoyé. -->
   <section class="panneau du-jour" id="du-jour" hidden aria-labelledby="du-jour-h">
@@ -402,17 +451,6 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
       <!-- Sans le fichier des titres, les deux journaux restent à un clic. -->
       <p id="nouvelle-repli">Deux journaux faits pour les jeunes : <a target="_top" href="https://www.lejde.be/"><b>Le JDE</b></a> et <a target="_top" href="https://www.franceinfo.fr/replay-radio/france-info-junior/"><b>franceinfo junior</b></a>.</p>
     </div>
-    <!-- Le défi du jour (Vincent, 25/11/2026) : un défi de logique maison, un autre chaque jour d'école (defi/defis.json),
-         corrigé sur la page. Connecté, un défi réussi donne un point portail, qui ne compte jamais dans une cote. -->
-    <div class="panneau defi" id="defi" hidden aria-labelledby="defi-h">
-      <h2 id="defi-h">🧩 Le défi du jour</h2>
-      <p class="defi-titre" id="defi-titre"></p>
-      <div class="defi-enonce" id="defi-enonce"></div>
-      <form class="defi-reponse" id="defi-form" autocomplete="off"></form>
-      <p class="defi-retour" id="defi-retour" aria-live="polite" hidden></p>
-      <p class="defi-points" id="defi-points" hidden></p>
-      <p class="defi-plus" id="defi-plus" hidden>Pour aller plus loin : <a id="defi-beoi" target="_top" href="#"></a></p>
-    </div>
     <!-- Un coup de pouce en maths (Vincent, 28/11/2026) : droit au cours de Khan Academy de son année (portail/maths.json),
          pour s'entraîner en plus du cours de maths. Rien n'est coté ni enregistré. -->
     <div class="panneau maths" id="maths" hidden aria-labelledby="maths-h">
@@ -421,7 +459,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
     </div>
   </section>
 
-  <p class="pied"><a id="lien-prof" target="_top" href="#" hidden>Tableau du professeur</a><a class="du-cours" target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions</a><span class="auteur du-cours">Professeur : M. Louviaux</span></p>
+  <p class="pied"><a class="du-cours" target="_top" href="https://root75.github.io/campin-public/revisions/">Toutes les révisions</a><span class="auteur du-cours">Professeur : M. Louviaux</span></p>
 </div>
 <!-- Adresse absolue : Apps Script abîme un script écrit dans la page (outils/pas-a-pas/LISEZMOI.md). -->
 <script src="https://root75.github.io/campin-public/portail/portail.js"></script>
@@ -433,7 +471,10 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 <script src="https://root75.github.io/campin-public/portail/annee.js"></script>
 <!-- La couleur du portail, au choix de l'élève : « 🎨 Couleur », à côté de « Mode sombre » (portail/couleur.js). -->
 <script src="https://root75.github.io/campin-public/portail/couleur.js"></script>
-<!-- Les décos de saison : chacune s'allume et s'éteint seule à ses dates (portail/saisons.js). -->
-<script src="https://root75.github.io/campin-public/portail/saisons.js"></script>
+<script defer src="https://root75.github.io/campin-public/portail/decouvertes.js"></script>
+<script defer src="https://root75.github.io/campin-public/portail/outils-curieux.js"></script>
+<script defer src="https://root75.github.io/campin-public/portail/curiosite.js"></script>
+<!-- Le portail affiche les illustrations de saison sans animation de neige ni de confettis. -->
+<script src="https://root75.github.io/campin-public/portail/saisons.js" data-chute="non" data-hiver="oui"></script>
 </body>
 </html>
