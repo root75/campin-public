@@ -196,6 +196,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 .defi .defi-points{color:var(--ok);font-weight:700}
 .defi .defi-hier{font-size:15px}
 .defi-plus a{color:var(--accent)}
+.defi.mot-jour{margin-top:8px}.defi.mot-jour .defi-h{color:var(--accent)}
 @media (max-width:560px){.defi:not([open]) .defi-titre{display:none}.defi summary::after{content:"▾"}.defi[open] summary::after{content:"▴"}.defi[open] summary{white-space:normal}}
 .maths .maths-pas{font-size:14px;color:var(--doux);margin:0}
 .maths-cours{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -249,7 +250,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 /* Ce qui ne parle que des cours de M. Louviaux (Mes cours, Je révise, l'activité du jour, Plus tard cette année) reste
    caché tant que le serveur n'a pas reconnu un élève de ses classes ou le professeur (Vincent, 06/12/2026) : d'autres
    professeurs occupent le local, et leurs élèves arrivent sur ce portail. portail.js pose data-mes-cours. */
-:root:not([data-mes-cours]) :is(.portes,#du-jour,#cette-annee,.pied .du-cours){display:none!important}
+:root:not([data-mes-cours]) :is(.portes,#du-jour,#mot-jour,#cette-annee,.pied .du-cours){display:none!important}
 /* Le professeur hors aperçu : ni les portes des élèves ni leurs révisions (portail.js pose data-prof, 19/12/2026). */
 :root[data-prof] :is(.portes,#revisions,.pied a.du-cours){display:none!important}
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--doux);font-size:15px;margin:0}
@@ -295,6 +296,13 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
         <p class="defi-hier" id="defi-hier" hidden></p>
         <p class="defi-plus" id="defi-plus" hidden>Pour aller plus loin : <a id="defi-beoi" target="_top" href="#"></a></p>
       </div>
+    </details>
+    <!-- Le mot du jour (Vincent, 31/12/2026) : un mot de vocabulaire des cours de la classe à retrouver d'après sa
+         définition, un par jour d'école, replié comme l'énigme (portail/activite.js). Dedans, l'accès direct aux mots
+         croisés du cours. Réservé aux élèves des cours, comme les portes. -->
+    <details class="defi mot-jour" id="mot-jour" hidden>
+      <summary><span class="defi-h">📖 Le mot du jour</span> <span class="defi-titre" id="mot-jour-titre"></span> <span class="defi-etat" id="mot-jour-etat"></span></summary>
+      <div class="defi-corps" id="mot-jour-zone"></div>
     </details>
     <p class="compte" id="compte" hidden></p>
   </div>
@@ -352,7 +360,7 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
          avec son lien vers Classroom ; les révisions, elles, étaient tout en bas. Connecté : l'année de la classe. -->
     <a class="porte" id="porte-revise" target="_top" href="https://root75.github.io/campin-public/revisions/">
       <span class="rond"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="4"/><path d="M15 25l6 6 12-13"/></svg></span>
-      <b>Je révise</b><span>l'essentiel de mes cours, des quiz, des cartes</span></a>
+      <b>Je révise</b><span>l'essentiel de mes cours, des quiz, des mots croisés</span></a>
   </nav>
 
   <!-- Connecté : les dernières annonces du flux Classroom du cours de la classe (serveur : mesAnnonces). Sinon, rien. -->
@@ -385,8 +393,8 @@ h1{font:800 clamp(28px,4.2vw,42px)/1.1 var(--titre);margin:0;text-wrap:balance}
 
   <div id="minute-curiosite" hidden></div>
 
-  <!-- L'activité du jour (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Le mot du jour »
-       (portail/activite.js, qui apporte aussi sa mise en forme). Rien n'est coté ni envoyé. -->
+  <!-- L'activité du jour (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Une question
+       d'avant » (portail/activite.js, qui apporte aussi sa mise en forme). Rien n'est coté ni envoyé. -->
   <section class="panneau du-jour" id="du-jour" hidden aria-labelledby="du-jour-h">
     <h2 id="du-jour-h"></h2>
     <div id="du-jour-zone"></div>

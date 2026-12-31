@@ -548,6 +548,7 @@ function joue(id, titre, secours){
     $("jeu-zone").replaceChildren("La grille ne s'ouvre pas ici. ", a);
   });
 }
+globalThis.PortailJoue = joue;   // « Le mot du jour » (activite.js) ouvre la grille du cours de son mot
 $("jeu-fermer").addEventListener("click", () => { $("jeu-portail").hidden = true; $("jeu-zone").replaceChildren(); });
 function gras(t){ const b = document.createElement("b"); b.textContent = t; return b; }
 
