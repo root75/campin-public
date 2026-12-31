@@ -1,0 +1,102 @@
+{
+ "_lisezmoi": "Traces 01 — Ce que mon navigateur retient — GÉNÉRÉ par outils/nouveau-cours.cjs depuis sequence.json : ne pas modifier ici. Lu par revisions/je-revise/.",
+ "titre": "Traces 01 — Ce que mon navigateur retient",
+ "surtitre": "Informatique et laboratoire · 3e · Traces 01",
+ "essentiel": [
+  "Le navigateur garde trois traces <strong>sur le poste</strong> : l’<strong>historique</strong> (les pages visitées), les <strong>cookies</strong> (ce qui permet aux sites de me reconnaître) et le <strong>cache</strong> (des copies d’images).",
+  "J’ouvre l’historique avec <span class=\"touche\">Ctrl + H</span>. J’efface avec <span class=\"touche\">Ctrl + Shift + Delete</span> : je choisis la <strong>période</strong>, puis ce que j’efface.",
+  "Effacer les <strong>cookies</strong> me déconnecte de tous les sites. Effacer l’<strong>historique</strong> ne me déconnecte pas.",
+  "Effacer sur le poste n’efface pas <strong>ailleurs</strong> : le réseau de l’école a noté le nom des sites, le site a noté ma connexion, mon compte peut avoir noté mon activité.",
+  "La <strong>navigation privée</strong> ne laisse pas de trace sur le poste. Elle ne me cache ni du réseau ni des sites.",
+  "Mon compte garde la liste des <strong>appareils</strong> où il est ouvert, et des <strong>réglages de confidentialité</strong> : le rond de mon profil ▸ Gérer votre compte Google.",
+  "Sur un poste partagé, je <strong>ferme ma session</strong> avant de partir : Démarrer ▸ mon nom ▸ Se déconnecter. Fermer l’onglet ne suffit pas."
+ ],
+ "quiz": [
+  {
+   "q": "Quelle trace permet à un site de te reconnaître quand tu reviens ?",
+   "c": [
+    "Un cookie",
+    "Le cache",
+    "L’historique",
+    "Le fond d’écran"
+   ],
+   "p": [
+    null,
+    "Le cache garde des images, il ne sait pas qui tu es.",
+    "L’historique est la liste des pages, il ne te connecte pas.",
+    "Le fond d’écran n’a rien à voir avec les sites."
+   ],
+   "h": "Un petit fichier déposé par le site.",
+   "e": "Le cookie : le site le dépose dans ton navigateur pour te reconnaître."
+  },
+  {
+   "q": "Quel raccourci ouvre l’historique de Chrome ?",
+   "c": [
+    "Ctrl + H",
+    "Ctrl + P",
+    "Ctrl + S",
+    "Windows + L"
+   ],
+   "p": [
+    null,
+    "Ctrl + P : imprimer.",
+    "Ctrl + S : enregistrer.",
+    "Windows + L : verrouiller la session."
+   ],
+   "h": "H comme…",
+   "e": "Ctrl + H, comme historique."
+  },
+  {
+   "q": "Tu effaces tout ton historique dans Chrome. Qui sait encore quels sites ton poste a demandés ?",
+   "c": [
+    "Le réseau de l’école",
+    "Plus personne",
+    "Seulement ton voisin",
+    "Le clavier"
+   ],
+   "p": [
+    null,
+    "Tu n’as effacé que la trace du poste.",
+    "Ton voisin ne voit que ce qu’il a regardé sur ton écran.",
+    "Le clavier ne retient rien."
+   ],
+   "h": "Une page passe par une route avant d’arriver.",
+   "e": "Le réseau a noté le nom des sites demandés. Ton effacement ne le concerne pas."
+  },
+  {
+   "q": "Que fait la navigation privée ?",
+   "c": [
+    "Elle ne garde ni historique ni cookies sur le poste, une fois la fenêtre fermée.",
+    "Elle te rend invisible sur Internet.",
+    "Elle empêche l’école de voir les sites demandés.",
+    "Elle efface ton compte."
+   ],
+   "p": [
+    null,
+    "Les sites et le réseau te voient comme d’habitude.",
+    "Le réseau voit passer les demandes, privées ou non.",
+    "Ton compte ne change pas."
+   ],
+   "h": "Privée pour qui ?",
+   "e": "Privée pour le prochain utilisateur du poste, rien de plus."
+  },
+  {
+   "q": "Tu quittes un poste partagé. Quel geste ferme vraiment ta session ?",
+   "c": [
+    "Démarrer ▸ mon nom ▸ Se déconnecter",
+    "Fermer l’onglet",
+    "Éteindre l’écran",
+    "Réduire la fenêtre"
+   ],
+   "p": [
+    null,
+    "Ton compte reste ouvert dans Chrome.",
+    "L’écran est noir, la session est toujours ouverte.",
+    "La fenêtre est cachée, pas fermée."
+   ],
+   "h": "Il se trouve dans le menu Démarrer.",
+   "e": "Se déconnecter ferme la session Windows, avec Chrome et tous tes comptes."
+  }
+ ],
+ "mots_croises": true
+}
