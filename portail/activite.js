@@ -1,6 +1,8 @@
 (() => {
-/* L'activité du jour du portail (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Le mot du
-   jour », le surlendemain « Une question d'avant » (03/12/2026), et ainsi de suite, week-end compris.
+/* L'activité du jour du portail (Vincent, 28/11/2026) : un jour « Deux minutes de clavier », le lendemain « Une question
+   d'avant » (03/12/2026), et ainsi de suite, week-end compris. « Le mot du jour », lui, a quitté cette alternance
+   (Vincent, 31/12/2026 : « un mot de vocabulaire à trouver », à côté de l'énigme) : un mot par jour d'école, replié en
+   une ligne sous l'énigme du jour, avec un accès direct aux mots croisés du cours d'où il vient.
    - Clavier : l'élève recopie des phrases de son cours pendant deux minutes (portail/clavier.json). La lenteur au clavier
      freine toutes les classes ; c'est aussi une occupation calme pour celui qui a fini.
    - Mot du jour : une définition, il retrouve le mot (les mots des mots croisés, mots-croises/grilles.json).
@@ -11,14 +13,22 @@
    publique), toutes les années sont proposées. Chargé par son adresse absolue, comme les autres scripts du portail. */
 const SITE = "https://root75.github.io/campin-public/";
 const CLAVIER = SITE + "portail/clavier.json", GRILLES = SITE + "mots-croises/grilles.json", QUESTIONS = SITE + "portail/questions.json";
-const ORDRE = ["clavier", "mot", "question"];
+const ORDRE = ["clavier", "question"];
 const DUREE = 120, ESSAIS_MOT = 3;
 
 /* ----- Ce qui se calcule sans page (vérifié par tests/activite.cjs). ----- */
 /** Le rang du jour : le nombre de jours depuis le lundi 31/08/2026, week-end compris. */
 function rangJour(d){ return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 7, 31)) / 864e5); }
-/** Le clavier, puis le mot du jour, puis une question d'avant, et on recommence. */
-function activiteDuJour(rang){ return ORDRE[((rang % 3) + 3) % 3]; }
+/** Le rang du jour d'école, pour le mot du jour : cinq par semaine depuis le lundi 31/08/2026 ; samedi et dimanche gardent
+ *  le vendredi (comme l'énigme du jour). */
+function rangEcole(d){
+  const j = new Date(d.getFullYear(), d.getMonth(), d.getDate()), s = j.getDay();
+  if(s === 6) j.setDate(j.getDate() - 1); else if(s === 0) j.setDate(j.getDate() - 2);
+  const jours = rangJour(j), semaines = Math.floor(jours / 7);
+  return semaines * 5 + (jours - semaines * 7);
+}
+/** Le clavier, puis une question d'avant, et on recommence. */
+function activiteDuJour(rang){ return ORDRE[((rang % ORDRE.length) + ORDRE.length) % ORDRE.length]; }
 /** L'activité qui suit (celle de demain). */
 function suivante(quoi){ return ORDRE[(ORDRE.indexOf(quoi) + 1) % ORDRE.length]; }
 /** Un mélange toujours le même pour une même graine : tous les postes d'une classe voient la même chose le même jour. */
@@ -52,8 +62,8 @@ function motsPour(t, annee, cours){
   const annees = sans(tous.filter(m => annee && m.niveau === String(annee)));
   return annees.length ? annees : sans(tous);
 }
-/** Le mot d'un jour : la liste, mélangée une fois pour toutes, avance d'un mot à chaque jour « mot ». */
-function motDu(mots, rang){ const l = melange(mots, 7); return l.length ? l[((Math.floor(rang / 3) % l.length) + l.length) % l.length] : null; }
+/** Le mot d'un jour d'école (rangEcole) : la liste, mélangée une fois pour toutes, avance d'un mot par jour d'école. */
+function motDu(mots, rang){ const l = melange(mots, 7); return l.length ? l[((rang % l.length) + l.length) % l.length] : null; }
 /** Les questions possibles : celles des cours de la classe ; à défaut celles de son année ; à défaut toutes. */
 function questionsPour(t, annee, cours){
   const par = t && t.cours && typeof t.cours === "object" ? t.cours : {};
@@ -67,7 +77,7 @@ function questionsPour(t, annee, cours){
   return annees.length ? annees : toutes;
 }
 /** La question d'un jour : même principe que le mot, une question de plus à chaque jour « question ». */
-function questionDu(questions, rang){ const l = melange(questions, 11); return l.length ? l[((Math.floor(rang / 3) % l.length) + l.length) % l.length] : null; }
+function questionDu(questions, rang){ const l = melange(questions, 11); return l.length ? l[((Math.floor(rang / ORDRE.length) % l.length) + l.length) % l.length] : null; }
 /** Ce qui est tapé, comparé à la phrase : combien de caractères justes depuis le début, où est la première faute (-1 :
  *  aucune), et si la phrase est finie. L'apostrophe courbe et l'espace insécable valent leurs touches du clavier. */
 function compare(cible, tape){
@@ -81,7 +91,7 @@ function bilan(justes, frappes, fautes, secondes){
   const parMinute = secondes > 0 ? Math.round(justes * 60 / secondes) : 0;
   return { justes, parMinute, precision: frappes > 0 ? Math.max(0, Math.round(100 * (frappes - fautes) / frappes)) : 0 };
 }
-globalThis.ActiviteEssai = { rangJour, activiteDuJour, suivante, melange, normalise, phrasesPour, motsPour, motDu, questionsPour, questionDu, compare, bilan };
+globalThis.ActiviteEssai = { rangJour, rangEcole, activiteDuJour, suivante, melange, normalise, phrasesPour, motsPour, motDu, questionsPour, questionDu, compare, bilan };
 
 /* ----- La page. ----- */
 if(typeof document === "undefined" || typeof fetch !== "function") return;
@@ -112,10 +122,6 @@ const css = `
   background:var(--fond2);color:var(--texte);cursor:pointer;text-decoration:none}
 .dj-boutons button:hover,.dj-boutons a:hover{border-color:var(--accent)}
 .dj-boutons .fort{background:var(--accent);color:var(--sur-accent);border-color:var(--accent);font-weight:700}
-.du-jour .dj-indice{font:600 clamp(20px,2.4vw,26px)/1.3 var(--titre);color:var(--texte);margin:10px 0 0}
-.dj-mot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.dj-mot input{font:inherit;font-size:19px;flex:1 1 12rem;min-width:0;min-height:48px;padding:6px 14px;border-radius:10px;border:2px solid var(--trait);background:var(--fond2);color:var(--texte)}
-.dj-mot input:focus{border-color:var(--accent);outline:none}
 .du-jour .dj-retour{color:var(--texte)}.du-jour .dj-retour b{color:var(--ok)}
 .du-jour .dj-note{font-size:14px}
 .du-jour .dj-question{font:600 clamp(19px,2.2vw,24px)/1.35 var(--titre);color:var(--texte);margin:8px 0 0}
@@ -130,7 +136,7 @@ const css = `
 { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); }
 
 const cree = (balise, classe, texte) => { const e = document.createElement(balise); if(classe) e.className = classe; if(texte != null) e.textContent = texte; return e; };
-const NOMS = { clavier: "⌨️ Deux minutes de clavier", mot: "📖 Le mot du jour", question: "🔁 Une question d'avant" };
+const NOMS = { clavier: "⌨️ Deux minutes de clavier", question: "🔁 Une question d'avant" };
 let CLASSE = globalThis.PortailClasse || null, COMMENCE = false, MONTREE = "";
 const lis = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject());
 
@@ -201,44 +207,62 @@ function clavier(t, rang){
   return true;
 }
 
-/* ----- Le mot du jour. ----- */
+/* ----- Le mot du jour : une ligne repliée sous l'énigme du jour, un mot par jour d'école. -----
+   La définition se lit dans la ligne ; un clic l'ouvre. Trois essais, puis « Voir le mot ». Ce qui est trouvé reste noté
+   dans ce navigateur pour la journée ; rien n'est coté ni envoyé. « Mots croisés » ouvre la grille du cours d'où vient
+   le mot, dans le portail (portail.js : PortailJoue) ou, à défaut, dans sa page. */
+const ligneMot = document.getElementById("mot-jour"), zoneMot = document.getElementById("mot-jour-zone");
+const titreMot = document.getElementById("mot-jour-titre"), etatMot = document.getElementById("mot-jour-etat");
 function motDuJour(t, rang){
+  if(!ligneMot || !zoneMot || !titreMot || !etatMot) return false;
   const m = motDu(motsPour(t, CLASSE ? CLASSE.annee : "", CLASSE ? CLASSE.cours : []), rang);
   if(!m) return false;
-  const lettres = normalise(m.mot).length;
-  let essais = 0;
-  const consigne = cree("p", "dj-consigne", "Quel mot du cours se cache derrière cette définition ?");
-  const indice = cree("p", "dj-indice", m.indice);
-  const aide = cree("p", "", lettres + " lettres.");
-  const form = cree("form", "dj-mot"); form.autocomplete = "off";
-  const champ = cree("input"); champ.type = "text"; champ.setAttribute("aria-label", "Ta réponse");
-  for(const [k, v] of [["autocomplete", "off"], ["autocapitalize", "off"], ["autocorrect", "off"], ["spellcheck", "false"]]) champ.setAttribute(k, v);
-  const boutons = cree("div", "dj-boutons"); boutons.style.marginTop = "0";
-  const valider = cree("button", "fort", "Vérifier"); valider.type = "submit";
-  const voir = cree("button", "", "Voir le mot"); voir.type = "button"; voir.hidden = true;
-  boutons.append(valider, voir); form.append(champ, boutons);
-  const retour = cree("div", "dj-retour"); retour.setAttribute("aria-live", "polite");
-  const devoile = trouve => {
-    COMMENCE = true; champ.disabled = true; valider.disabled = true; voir.hidden = true;
-    const p = cree("p"); p.append(trouve ? "✓ Bravo, c'est bien " : "Le mot était ", cree("b", "", m.mot), ".");
-    const suite = cree("div", "dj-boutons");
-    if(m.titre) suite.append(cree("span", "", "Ce mot vient de « " + m.titre + " »."));
-    if(m.revision){ const a = cree("a", "", "Revoir ce cours ▸"); a.href = SITE + m.revision; a.target = "_top"; suite.append(a); }
-    const g = cree("a", "", "Ses mots croisés ▸"); g.href = SITE + "mots-croises/?cours=" + encodeURIComponent(m.cours); g.target = "_top"; suite.append(g);
-    retour.replaceChildren(p, suite);
+  const lettres = normalise(m.mot).length, cle = rang + ":" + normalise(m.mot);
+  const lu = () => { try { const x = JSON.parse(localStorage.getItem("portail-mot") || "null"); if(x && x.cle === cle) return x; } catch(e) {} return { cle, essais: 0, fini: "" }; };
+  const garde = x => { try { localStorage.setItem("portail-mot", JSON.stringify(x)); } catch(e) {} };
+  const croises = () => {
+    const url = SITE + "mots-croises/?cours=" + encodeURIComponent(m.cours), texte = "Les mots croisés de ce cours ▸";
+    if(typeof globalThis.PortailJoue !== "function"){ const a = cree("a", "", texte); a.href = url; a.target = "_top"; return a; }
+    const b = cree("button", "lien", texte); b.type = "button";
+    b.addEventListener("click", () => globalThis.PortailJoue(m.cours, m.titre, url));
+    return b;
   };
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    if(!normalise(champ.value)) return;
-    COMMENCE = true;
-    if(normalise(champ.value) === normalise(m.mot)) return devoile(true);
-    essais++;
-    retour.replaceChildren(cree("p", "", "Pas encore. " + (essais === 1 ? "Indice : il commence par « " + [...m.mot][0].toUpperCase() + " »." : "Relis la définition, mot par mot.")));
-    if(essais >= ESSAIS_MOT) voir.hidden = false;
-    champ.select();
-  });
-  voir.addEventListener("click", () => devoile(false));
-  zone.replaceChildren(consigne, indice, aide, form, retour);
+  const peint = () => {
+    const x = lu();
+    titreMot.textContent = m.indice;
+    etatMot.textContent = x.fini === "trouve" ? "✅ trouvé" : x.fini === "vu" ? "· réponse dans le cadre" : "";
+    const indice = cree("div", "defi-enonce"); indice.append(cree("p", "", m.indice));
+    const pied = cree("p"); pied.append(m.titre ? "Un mot de « " + m.titre + " ». " : "", croises());
+    if(x.fini){
+      const p = cree("p", "defi-retour " + (x.fini === "trouve" ? "bravo" : "encore"));
+      p.append(cree("b", "", x.fini === "trouve" ? "Bravo, c'est bien " + m.mot + " ! " : "Le mot était : " + m.mot + ". "), "Un nouveau mot t'attend au prochain jour d'école.");
+      if(m.revision){ const a = cree("a", "", "Revoir ce cours ▸"); a.href = SITE + m.revision; a.target = "_top"; pied.append(" · ", a); }
+      zoneMot.replaceChildren(indice, p, pied);
+      return;
+    }
+    const form = cree("form", "defi-reponse"); form.autocomplete = "off";
+    const champ = cree("input"); champ.type = "text"; champ.setAttribute("aria-label", "Ta réponse"); champ.placeholder = "Le mot (" + lettres + " lettres)";
+    for(const [k, v] of [["autocomplete", "off"], ["autocapitalize", "off"], ["autocorrect", "off"], ["spellcheck", "false"]]) champ.setAttribute(k, v);
+    const valider = cree("button", "valider", "Vérifier"); valider.type = "submit";
+    const voir = cree("button", "", "Voir le mot"); voir.type = "button"; voir.hidden = x.essais < ESSAIS_MOT;
+    form.append(champ, valider, voir);
+    const retour = cree("p", "defi-retour encore"); retour.setAttribute("aria-live", "polite"); retour.hidden = true;
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if(!normalise(champ.value)) return;
+      const y = lu();
+      if(normalise(champ.value) === normalise(m.mot)){ y.fini = "trouve"; garde(y); return peint(); }
+      y.essais++; garde(y);
+      retour.replaceChildren(cree("b", "", "Pas encore. "), y.essais === 1 ? "Indice : il commence par « " + [...m.mot][0].toUpperCase() + " »." : "Relis la définition, mot par mot.");
+      retour.hidden = false;
+      if(y.essais >= ESSAIS_MOT) voir.hidden = false;
+      champ.select();
+    });
+    voir.addEventListener("click", () => { const y = lu(); y.fini = "vu"; garde(y); peint(); });
+    zoneMot.replaceChildren(indice, form, retour, pied);
+  };
+  peint();
+  ligneMot.hidden = false;
   return true;
 }
 
@@ -277,9 +301,9 @@ function questionDuJour(t, rang){
 const RANG = rangJour(new Date()), DU_JOUR = activiteDuJour(RANG);
 function montre(quoi){
   MONTREE = quoi; COMMENCE = false;
-  return lis({ clavier: CLAVIER, mot: GRILLES, question: QUESTIONS }[quoi]).then(t => {
+  return lis({ clavier: CLAVIER, question: QUESTIONS }[quoi]).then(t => {
     if(MONTREE !== quoi) return;
-    if(!({ clavier, mot: motDuJour, question: questionDuJour }[quoi])(t, RANG)) return;
+    if(!({ clavier, question: questionDuJour }[quoi])(t, RANG)) return;
     entete(quoi, quoi === DU_JOUR);
     // Le professeur peut regarder les autres activités (les élèves, eux, les trouvent les jours suivants).
     if(CLASSE && CLASSE.prof){
@@ -292,8 +316,10 @@ function montre(quoi){
 // Le portail connecté dit la classe un peu après le chargement : on l'attend (4 s au plus) plutôt que de changer de phrase sous les yeux.
 const connecte = typeof google !== "undefined" && google.script && google.script.run;
 let parti = false;
-const part = () => { if(parti && COMMENCE) return; parti = true; CLASSE = globalThis.PortailClasse || CLASSE; montre(MONTREE || DU_JOUR); };
+// Le mot du jour suit la classe tant que l'élève n'a rien tapé dedans (la ligne est repliée : il ne voit pas le changement).
+const montreMot = () => { if(ligneMot && ligneMot.open) return; lis(GRILLES).then(t => motDuJour(t, rangEcole(new Date()))).catch(() => {}); };
+const part = () => { CLASSE = globalThis.PortailClasse || CLASSE; montreMot(); if(parti && COMMENCE) return; parti = true; montre(MONTREE || DU_JOUR); };
 document.addEventListener("portail-classe", part);
 if(CLASSE || !connecte) part(); else setTimeout(() => { if(!parti) part(); }, 4000);
-globalThis.PortailActivite = { montre };
+globalThis.PortailActivite = { montre, montreMot };
 })();

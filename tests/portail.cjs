@@ -67,7 +67,7 @@ assert.match(script, /theme\(garde === "dark" \? "dark" : "light"\)/);
 
 // Les blocs des cours de M. Louviaux (Vincent, 06/12/2026) : cachés par la feuille de style tant que portail.js n'a pas
 // posé data-mes-cours, c'est-à-dire pour la page publique et pour un élève qui n'est dans aucune de ses classes.
-assert.match(html, /:root:not\(\[data-mes-cours\]\) :is\(\.portes,#du-jour,#cette-annee,\.pied \.du-cours\)\{display:none!important\}/);
+assert.match(html, /:root:not\(\[data-mes-cours\]\) :is\(\.portes,#du-jour,#mot-jour,#cette-annee,\.pied \.du-cours\)\{display:none!important\}/);
 assert.match(html, /<a class="du-cours"[^>]*>Toutes les révisions<\/a>/);
 assert.equal(p.ctx.document.documentElement.dataset.mesCours, 'oui', 'élève d\'une classe : les blocs du cours s\'affichent');
 { const x = lance({ email:'autre@example.test', prenom:'Alex', classe:'', prof:false, mesCours:'https://x/exec', devoirs:'', seance:null, tableau:'' });
